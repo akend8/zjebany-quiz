@@ -193,6 +193,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
     <textarea id="cDesc" placeholder="Np. Pokażę wam herb sprzed lat. Zgadnijcie, co to za klub. Kto zgadnie, zgarnia punkt."></textarea>
     <label for="cDef">Stałe pytanie <small>(opcjonalnie, wpisze się samo w nowe pytania)</small></label>
     <input type="text" id="cDef" placeholder="Np. Co to za drużyna?">
+    <label class="chk"><input type="checkbox" id="cOrd"> Pytania po kolei (od najstarszego), a nie losowo</label>
     <label class="chk"><input type="checkbox" id="cZoom"> Nowe pytania od razu w trybie zbliżenia</label>
     <div id="parBox"><label for="cPar">Należy do</label>
     <select id="cPar"></select></div>
@@ -355,7 +356,7 @@ $('#cColors').onclick=e=>{const b=e.target.closest('button');if(b)setColor(b.dat
 function openCat(c,parent){
   editC=c||null;const par=c?(c.parent||''):(parent||'');
   $('#cTitle').textContent=c?(par?'Edytuj podkategorię':'Edytuj kategorię'):(par?'Nowa podkategoria':'Nowa kategoria');
-  $('#cName').value=c?.name||'';$('#cDef').value=c?.def||'';$('#cDesc').value=c?.desc||'';$('#cZoom').checked=!!c?.zoom;$('#cName').placeholder=par?'Np. Mundiale':'Np. Piłka nożna';
+  $('#cName').value=c?.name||'';$('#cDef').value=c?.def||'';$('#cDesc').value=c?.desc||'';$('#cZoom').checked=!!c?.zoom;$('#cOrd').checked=!!c?.ordered;$('#cName').placeholder=par?'Np. Mundiale':'Np. Piłka nożna';
   setColor(c?.color||(par?catOf(par)?.color:null)||COLORS[cats.length%COLORS.length]);
   $('#cPar').innerHTML='<option value="">Nic (kategoria główna)</option>'+tops().filter(t=>t.id!==c?.id).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
   $('#cPar').value=par;$('#parBox').hidden=!!(c&&subsOf(c.id).length);
@@ -366,7 +367,7 @@ $('#cCancel').onclick=()=>$('#cSheet').hidden=true;
 $('#cForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;const name=$('#cName').value.trim();if(!name)return;
   const parent=$('#parBox').hidden?'':$('#cPar').value;
-  try{const r=editC?db.doc('categories/'+editC.id):db.collection('categories').doc();await r.set({name,desc:$('#cDesc').value.trim(),def:$('#cDef').value.trim(),zoom:$('#cZoom').checked,color:cColor,parent,createdAt:editC?.createdAt||Date.now()});if(parent){sel=parent;sub=r.id}else{sel=r.id;sub=null}$('#cSheet').hidden=true;toast(editC?'Zapisane':parent?'Nowa podkategoria!':'Nowa kategoria!')}catch(err){fail(err)}
+  try{const r=editC?db.doc('categories/'+editC.id):db.collection('categories').doc();await r.set({name,desc:$('#cDesc').value.trim(),def:$('#cDef').value.trim(),zoom:$('#cZoom').checked,ordered:$('#cOrd').checked,color:cColor,parent,createdAt:editC?.createdAt||Date.now()});if(parent){sel=parent;sub=r.id}else{sel=r.id;sub=null}$('#cSheet').hidden=true;toast(editC?'Zapisane':parent?'Nowa podkategoria!':'Nowa kategoria!')}catch(err){fail(err)}
 };
 $('#cDel').onclick=async()=>{
   const ids=[editC.id,...subsOf(editC.id).map(x=>x.id)],Q=qs.filter(q=>ids.includes(q.cat)),d=$('#cDel'),ns=ids.length-1;
