@@ -1,7 +1,7 @@
 {
 const ZL=[[14,3],[7,2],[3.5,1],[1,0]];
 const PCOL=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef','#b5e48c','#ffadad','#fdffb6','#a0c4ff'];
-const MOCK=['Co to było?!','Mózg się zawiesił','Zjeb tygodnia!','Wstydź się','Buuuuu!','Nawet babcia by wiedziała','Ała, to bolało','Gratulacje, jesteś najsłabszym ogniwem','Szkoła się kłania','Mama byłaby zawiedziona','Odpowiedź z kosmosu','Tego nie da się odzobaczyć'];
+const MOCK=['Ja pierdolę, co to było?!','Mózg ci się wylogował, kurwa','Zjeb tygodnia, gratulacje!','Matka cię upuściła w dzieciństwie?','Ty serio za darmo oddychasz?','Kurwa, nawet pies by wiedział','IQ jak temperatura w lodówce','Siadaj, pała, i spierdalaj do ławki','Odpowiedź z dupy, prosto z serca','Ktoś ci płaci za te głupoty?','Szkoła z ciebie płacze','Sraczka intelektualna w pełnej krasie','Tego już nie odzobaczymy, debilu','Wstydź się, ćwoku','Gratulacje, jesteś najgłupszym ogniwem'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
