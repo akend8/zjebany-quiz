@@ -57,7 +57,7 @@ function pilJoin(code){
 }
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
-  if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,zoom:q.zoom||null,points:q.points};if(S.phase==='answer')vq.answer=q.answer}
+  if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
   return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
 }
 function send(){
@@ -125,7 +125,7 @@ function pilRender(){
     const q=qOf(S.qId),val=qValue(q),loss=(S.selfPick?2:1)*qLoss(q),firstTry=!S.picker;
     h=`<p class="lead">Odpowiada <b>${esc(who?.name)}</b>${S.selfPick?' · ryzyko x2':''}</p>
     <div class="box"><div class="lab">Pytanie</div><div class="val">${esc(q?.text)}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>
-    <div class="box"><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`;
+    <div class="box"><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`;
     if(ph==='question'){
       h+=`<div class="act">${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
       <div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>
@@ -221,7 +221,8 @@ function tvRender(){
   if(mode!=='tv'||!root)return;
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
-  const key=[tvOnline,chanCode,S?.g,ph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length:'',ph==='pick'?S.players.length:''].join('|');
+  const kph=ph==='answer'?'question':ph;
+  const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length:'',ph==='pick'?S.players.length:''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
   if(key!==tvPhaseKey){
@@ -258,7 +259,7 @@ function tvRender(){
     else if(ph==='question'||ph==='answer'){
       const q=qOf(S.qId),c=catOf(q?.cat);
       st.innerHTML=`<div class="qWrap"><div class="qTop"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span><span class="tag w">Odpowiada: ${esc(who?.name)}</span>${S.selfPick?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}<span class="tag y" id="qpts"></span></div>
-      ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div></div>`:'<div></div>'}
+      ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
       <div style="display:grid;gap:2vh;justify-items:center"><div class="qText">${esc(q?.text)}</div><div id="ansSlot"></div></div></div>`;
       if(!q?.imageId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
       const im=$('#qimg');if(im)im.onload=()=>tvZoom();
@@ -309,6 +310,12 @@ function tvAnswer(){
   if(slot.dataset.q===S.qId&&slot.innerHTML)return;
   slot.dataset.q=S.qId;const q=qOf(S.qId);
   slot.innerHTML=`<div class="ans"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
+  const box=document.querySelector('.qImg'),ai=$('#aimg');
+  if(q?.answerImageId&&box&&ai){
+    ai.src=img(q.answerImageId);
+    setTimeout(()=>{if(S?.qId!==q.id)return;box.classList.add('flipOut');sfx.whoosh();
+      setTimeout(()=>{const o=$('#qimg');if(o)o.hidden=true;ai.hidden=false;box.classList.remove('flipOut');box.classList.add('flipIn');confetti(60)},550)},q.zoom?1700:700);
+  }
 }
 function tvFx(){
   if(!S)return;const f=S.fx;

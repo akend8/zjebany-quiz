@@ -112,3 +112,10 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .note{font-size:14px;color:#a9c9c7;margin-top:10px}
 @media(prefers-reduced-motion:reduce){.tv *,.tv *::before{animation:none!important;transition:none!important}}
 .code{font:800 22vh/1 "Baloo 2",sans-serif;color:#fff;letter-spacing:.08em;margin-top:2vh;text-shadow:0 .06em 0 #ff4d6d,0 .12em 0 #000;animation:pulse 2s ease-in-out infinite}
+
+.qWrap{perspective:1400px}
+#aimg{width:100%;height:100%;object-fit:contain;display:block}
+.qImg.flipOut{animation:flipOut .55s ease-in forwards}
+.qImg.flipIn{animation:flipIn .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes flipOut{to{transform:rotateY(90deg) scale(.85)}}
+@keyframes flipIn{from{transform:rotateY(-90deg) scale(.85)}}
