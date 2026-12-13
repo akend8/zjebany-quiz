@@ -59,7 +59,7 @@ function pilJoin(code){
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
   if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioStart:+q.audioStart||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
-  return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
+  return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
 }
 function send(){
   if(!S)return;try{localStorage.setItem('zq-state',JSON.stringify(S))}catch{}
@@ -264,7 +264,7 @@ function tvRender(){
       const q=qOf(S.qId),c=catOf(q?.cat);
       st.innerHTML=`<div class="qWrap"><div class="qTop"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span><span class="tag w">Odpowiada: ${esc(who?.name)}</span>${S.selfPick?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}<span class="tag y" id="qpts"></span></div>
       ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.audioId?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
-      <div style="display:grid;gap:2vh;justify-items:center"><div class="qText">${esc(q?.text)}</div><div id="ansSlot"></div></div></div>`;
+      <div style="display:grid;gap:2vh;justify-items:center">${c?.quote?quoteHTML(q,c):`<div class="qText">${esc(q?.text)}</div>`}<div id="ansSlot"></div></div></div>`;
       au.pause();if(q?.audioId){au.src=img(q.audioId);au.preload='auto';au.load()}
       if(!q?.imageId&&!q?.audioId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
       const im=$('#qimg');if(im)im.onload=()=>tvZoom();
@@ -281,6 +281,11 @@ function tvRender(){
   if(ph==='question'||ph==='answer'){tvZoom();tvAnswer();tvPlay()}
   else au.pause();
   tvFx();
+}
+function quoteHTML(q,c){
+  const L=String(q?.text||'').split(/\n+/).map(x=>x.trim().replace(/^[„"“”«»]+|[„"“”«»]+$/g,'').trim()).filter(Boolean);
+  const len=L.join(' ').length,fs=len>320?3.2:len>200?3.8:len>110?4.6:6;
+  return `<div class="qLead">${esc(c.def||'Kto to powiedział?')}</div><div class="quotes" style="--fs:${fs}vh">${L.map((l,i)=>`<blockquote style="animation-delay:${.3+i*.9}s">${esc(l)}</blockquote>`).join('')}</div>`;
 }
 function tvWheel(){
   const w=S.wheel,svg=$('#wsvg');if(!svg)return;

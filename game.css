@@ -124,3 +124,12 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .vinyl i{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0d2b30 0 8%,#ff4d6d 9% 100%);border:.6vh solid #ffd23f}
 .vinyl.spin{animation:spin 1.6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+.qLead{font:800 4vh "Baloo 2",sans-serif;color:#ffd23f;text-align:center}
+.quotes{display:grid;gap:2.2vh;max-width:84vw;width:100%}
+.quotes blockquote{position:relative;margin:0;background:rgba(255,255,255,.07);border-radius:3vh;padding:2.4vh 7vh;font:700 var(--fs,5vh)/1.2 "Baloo 2",sans-serif;text-align:center;animation:quoteIn .7s cubic-bezier(.2,1.4,.4,1) both}
+.quotes blockquote::before,.quotes blockquote::after{position:absolute;font:800 14vh/1 Georgia,serif;color:#ff4d6d}
+.quotes blockquote::before{content:"„";left:1.4vh;bottom:-2vh}
+.quotes blockquote::after{content:"”";right:1.4vh;top:.4vh}
+.quotes blockquote:nth-child(even){transform:rotate(.6deg)}
+@keyframes quoteIn{from{opacity:0;transform:translateY(4vh) scale(.9)}}
