@@ -1,4 +1,6 @@
-body.game{padding:0;overflow:hidden;background:#0d2b30}
+body.game{padding:0;background:#0d2b30}
+@media (orientation:landscape){body.game:has(.tv){overflow:hidden}}
+@media (orientation:portrait){.tv{position:relative;min-height:100vh}}
 body.game>header,body.game>main,body.game>.fab{display:none!important}
 #game{min-height:100vh}
 /* ---------- TV ---------- */
