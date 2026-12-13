@@ -165,7 +165,7 @@ function pilClick(e){
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id));
     if(!L.length)return toast('Brak pytań w tej kategorii');
-    const q=catOf(S.catId)?.ordered?[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0]:rnd(L);return act(n=>{n.qId=q.id;n.zoomStep=0;n.play=null;n.phase='question';n.used=[...(n.used||[]),q.id]});
+    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.zoomStep=0;n.play=null;n.phase='question';n.used=[...(n.used||[]),q.id]});
   }
   if(a==='play')return act(n=>{n.play={id:uid(),step:Math.min(n.zoomStep||0,3)}});
   if(a==='longer')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1);n.play={id:uid(),step:n.zoomStep}});
