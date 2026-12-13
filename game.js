@@ -1,7 +1,7 @@
 {
 const ZL=[[14,3],[7,2],[3.5,1],[1,0]];
 const PCOL=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef','#b5e48c','#ffadad','#fdffb6','#a0c4ff'];
-const MOCK=['Co to było?!','Mózg się zawiesił','Zjeb tygodnia!','Wstydź się','Buuuuu!','Nawet babcia by wiedziała','Ała, to bolało'];
+const MOCK=['Co to było?!','Mózg się zawiesił','Zjeb tygodnia!','Wstydź się','Buuuuu!','Nawet babcia by wiedziała','Ała, to bolało','Gratulacje, jesteś najsłabszym ogniwem','Szkoła się kłania','Mama byłaby zawiedziona','Odpowiedź z kosmosu','Tego nie da się odzobaczyć'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -130,10 +130,9 @@ function pilRender(){
     if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
       h+=`<div class="act">${q?.audioId?`<button type="button" data-a="play">▶ Zagraj ${MUS[st][0]} s (za ${MUS[st][1]} pkt)</button>${st<3?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MUS[st+1][0]} s za ${MUS[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
-      ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}
-      <button type="button" class="alt" data-a="mock">Wyśmiej głupią odpowiedź −1</button></div>`;
+      ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}</div>`;
     }else{
-      h+=`<div class="act"><button type="button" class="alt" data-a="mock">Wyśmiej −1</button><button type="button" data-a="next">${S.last==='ok'?esc(who?.name)+' wybiera dalej':S.picker?esc(pk?.name)+' wybiera ponownie':'Znowu koło fortuny'}</button></div>`;
+      h+=`<div class="act"><button type="button" data-a="next">${S.last==='ok'?esc(who?.name)+' wybiera dalej':S.picker?esc(pk?.name)+' wybiera ponownie':'Znowu koło fortuny'}</button></div>`;
     }
   }else if(ph==='end'){
     h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.</p><div class="act"><button type="button" data-a="newgame">Nowa gra</button></div>`;
@@ -172,7 +171,7 @@ function pilClick(e){
   if(a==='zoomOut')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1)});
   if(a==='faces'){const k=+b.dataset.n,v=k-1;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';n.fx={id:uid(),type:'ok',p:p.id,d:v,faces:k}})}
   if(a==='right'){const q=qOf(S.qId),v=qValue(q);return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';n.fx={id:uid(),type:'ok',p:p.id,d:v}})}
-  if(a==='wrong'){const q=qOf(S.qId),l=S.picker?(S.selfPick?2:1)*qLoss(q):0;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score-=l;n.last='bad';n.phase='answer';n.fx={id:uid(),type:'bad',p:p.id,d:-l}})}
+  if(a==='wrong'){const q=qOf(S.qId),l=S.picker?(S.selfPick?2:1)*qLoss(q):0;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score-=l;n.last='bad';n.phase='answer';n.fx={id:uid(),type:'bad',p:p.id,d:-l,txt:rnd(MOCK)}})}
   if(a==='mock')return act(n=>{const p=n.players.find(x=>x.id===n.current);if(!p)return;p.score-=1;n.fx={id:uid(),type:'mock',p:p.id,d:-1,txt:rnd(MOCK)}});
   if(a==='next'){
     if(!playable().length)return act(n=>{n.phase='end'});
@@ -241,7 +240,7 @@ function tvRender(){
         '<b>Koło fortuny zjebów</b> losuje, kto zaczyna. Ten ktoś wybiera kategorię i odpowiada.',
         'Dobra odpowiedź? <b>Ty wybierasz</b>, kto odpowiada dalej i z jakiej kategorii.',
         'Możesz wybrać siebie, ale za błąd tracisz <b>podwójnie</b>. Ryzyk-fizyk.',
-        'Zła odpowiedź zabiera punkty. Za wyjątkowo głupią: <b>wyśmianie i −1</b>.',
+        'Zła odpowiedź zabiera punkty i zawsze kończy się <b>publicznym wyśmianiem</b>.',
         'Gra trwa, aż skończą się pytania. Wygrywa największy mózg wśród zjebów.'
       ].map((r,i)=>`<li style="animation-delay:${1.2+i*.45}s">${r}</li>`).join('')}</ul></div>`;
       sfx.whoosh();
@@ -354,7 +353,7 @@ function tvFx(){
   if(f.type==='plus'||f.type==='minus')return;
   const v=document.createElement('div');v.className='verdict';
   if(f.type==='ok'){v.innerHTML=`<div class="ok">${f.faces?f.faces+'/4!':'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
-  else if(f.type==='bad'){v.innerHTML=`<div class="bad">PUDŁO!<small>${esc(p?.name)} ${f.d?f.d:'bez kary'}</small></div>`;sfx.bad();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
+  else if(f.type==='bad'){v.innerHTML=`<div class="bad">PUDŁO!<small>${esc(f.txt||'')}</small><small>${esc(p?.name)} ${f.d?f.d:'bez kary'}</small></div>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   document.body.append(v);setTimeout(()=>v.remove(),3000);
 }
