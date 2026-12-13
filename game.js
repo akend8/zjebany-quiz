@@ -59,7 +59,7 @@ function pilJoin(code){
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
   if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioStart:+q.audioStart||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
-  return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
+  return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
 }
 function send(){
   if(!S)return;try{localStorage.setItem('zq-state',JSON.stringify(S))}catch{}
@@ -130,7 +130,7 @@ function pilRender(){
     if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
       h+=`<div class="act">${q?.audioId?`<button type="button" data-a="play">▶ Zagraj ${MUS[st][0]} s (za ${MUS[st][1]} pkt)</button>${st<3?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MUS[st+1][0]} s za ${MUS[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
-      <div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>
+      ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}
       <button type="button" class="alt" data-a="mock">Wyśmiej głupią odpowiedź −1</button></div>`;
     }else{
       h+=`<div class="act"><button type="button" class="alt" data-a="mock">Wyśmiej −1</button><button type="button" data-a="next">${S.last==='ok'?esc(who?.name)+' wybiera dalej':S.picker?esc(pk?.name)+' wybiera ponownie':'Znowu koło fortuny'}</button></div>`;
@@ -170,6 +170,7 @@ function pilClick(e){
   if(a==='play')return act(n=>{n.play={id:uid(),step:Math.min(n.zoomStep||0,3)}});
   if(a==='longer')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1);n.play={id:uid(),step:n.zoomStep}});
   if(a==='zoomOut')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1)});
+  if(a==='faces'){const k=+b.dataset.n,v=k-1;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';n.fx={id:uid(),type:'ok',p:p.id,d:v,faces:k}})}
   if(a==='right'){const q=qOf(S.qId),v=qValue(q);return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';n.fx={id:uid(),type:'ok',p:p.id,d:v}})}
   if(a==='wrong'){const q=qOf(S.qId),l=S.picker?(S.selfPick?2:1)*qLoss(q):0;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score-=l;n.last='bad';n.phase='answer';n.fx={id:uid(),type:'bad',p:p.id,d:-l}})}
   if(a==='mock')return act(n=>{const p=n.players.find(x=>x.id===n.current);if(!p)return;p.score-=1;n.fx={id:uid(),type:'mock',p:p.id,d:-1,txt:rnd(MOCK)}});
@@ -303,6 +304,7 @@ let tvLoadedOnce=true;
 function tvZoom(){
   const q=qOf(S.qId),im=$('#qimg'),z=$('#zpts'),pts=$('#qpts');
   const step=S.phase==='answer'?3:Math.min(S.zoomStep||0,3);
+  if(pts&&catOf(q?.cat)?.faces){pts.textContent='4 twarze = 3 pkt · 3 = 2 · 2 = 1';pts.hidden=S.phase==='answer';return}
   if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MUS[step][0]} s · za ${MUS[step][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):`Za ${+q?.points||1} pkt`;
   if(pts)pts.hidden=!pts.textContent;
   if(!im||!q)return;
@@ -351,7 +353,7 @@ function tvFx(){
   const el=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
   if(f.type==='plus'||f.type==='minus')return;
   const v=document.createElement('div');v.className='verdict';
-  if(f.type==='ok'){v.innerHTML=`<div class="ok">DOBRZE!<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
+  if(f.type==='ok'){v.innerHTML=`<div class="ok">${f.faces?f.faces+'/4!':'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
   else if(f.type==='bad'){v.innerHTML=`<div class="bad">PUDŁO!<small>${esc(p?.name)} ${f.d?f.d:'bez kary'}</small></div>`;sfx.bad();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   document.body.append(v);setTimeout(()=>v.remove(),3000);
