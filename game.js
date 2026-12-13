@@ -1,0 +1,330 @@
+{
+const ZL=[[14,3],[7,2],[3.5,1],[1,0]];
+const PCOL=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef','#b5e48c','#ffadad','#fdffb6','#a0c4ff'];
+const MOCK=['Co to było?!','Mózg się zawiesił','Zjeb tygodnia!','Wstydź się','Buuuuu!','Nawet babcia by wiedziała','Ała, to bolało'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+let db=null,chan=null,chanCode=null,tvOnline=false,cats=[],qs=[],S=null,mode=null,root=null,lastV='',saving=false,dirty=false,wheelRot=0,seenFx=null,seenSpin=null,zoomTimer=null;
+
+const V=()=>mode==='tv'?(S?.view||{cats:[],q:null,avail:[]}):null;
+const catOf=id=>(V()?V().cats:cats).find(c=>c.id===id);
+const qOf=id=>V()?(V().q?.id===id?V().q:null):qs.find(q=>q.id===id);
+const pl=id=>S?.players?.find(p=>p.id===id);
+const img=id=>ZQ.imgUrl(id);
+const catLabel=c=>{const p=c&&c.parent&&catOf(c.parent);return p?p.name+' · '+c.name:(c?.name||'')};
+function playable(){if(V())return V().avail.map(a=>({c:catOf(a.id),n:a.n})).filter(x=>x.c);const used=new Set(S?.used||[]);return cats.map(c=>({c,n:qs.filter(q=>q.cat===c.id&&!used.has(q.id)).length})).filter(x=>x.n>0)}
+const qValue=q=>q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
+const qLoss=q=>q?.zoom?1:(+q?.points||1);
+
+/* ---------------- mount ---------------- */
+function mount(){
+  const m=window.ZQ_TV?'tv':(location.hash||'').slice(1);
+  const next=m==='tv'||m==='pilot'?m:null;
+  if(next===mode)return;
+  mode=next;
+  document.body.classList.toggle('game',!!mode);
+  if(root){root.remove();root=null}
+  if(!mode)return;
+  root=document.createElement('div');root.id='game';document.body.append(root);
+  if(mode==='tv')tvInit();else pilRender();
+  start();
+}
+let started=false;
+async function start(){
+  if(started)return;started=true;
+  if(mode==='tv'){tvConnect();return}
+  await ZQ.requireLogin();db=ZQ.db;
+  try{const L=JSON.parse(localStorage.getItem('zq-state')||'null');if(L&&L.g)S=L}catch{}
+  db.collection('categories').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
+  db.collection('questions').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
+  const code=localStorage.getItem('zq-code');if(code)pilJoin(code);
+  draw();
+}
+function take(d){
+  if(S&&d.g===S.g&&(d.v||0)<=(S.v||0))return;
+  S=JSON.parse(JSON.stringify(d));draw();
+}
+/* --- łączenie telefon <-> TV (kanał z kodem) --- */
+function pilJoin(code){
+  code=String(code).replace(/\D/g,'').slice(0,4);if(code.length!==4)return toast('Kod ma 4 cyfry');
+  if(chan){ZQ.sb.removeChannel(chan);chan=null}
+  chanCode=code;tvOnline=false;localStorage.setItem('zq-code',code);
+  chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
+  chan.on('broadcast',{event:'hello'},()=>{tvOnline=true;send();draw()});
+  chan.subscribe(st=>{if(st==='SUBSCRIBED'){chan.send({type:'broadcast',event:'ping',payload:{}});send()}draw()});
+}
+function viewFor(){
+  const q=qOf(S?.qId);let vq=null;
+  if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,zoom:q.zoom||null,points:q.points};if(S.phase==='answer')vq.answer=q.answer}
+  return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
+}
+function send(){
+  if(!S)return;try{localStorage.setItem('zq-state',JSON.stringify(S))}catch{}
+  if(!chan)return;
+  chan.send({type:'broadcast',event:'state',payload:{...S,view:viewFor()}}).catch?.(e=>console.error(e));
+}
+function tvConnect(){
+  let code=localStorage.getItem('zq-tvcode');
+  if(!code){code=String(1000+Math.floor(Math.random()*9000));localStorage.setItem('zq-tvcode',code)}
+  chanCode=code;tvRender();
+  if(!ZQ.sb){return}
+  chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
+  chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;take(payload)}});
+  chan.on('broadcast',{event:'ping'},()=>{tvOnline=true;tvRender();chan.send({type:'broadcast',event:'hello',payload:{}})});
+  chan.subscribe(st=>{if(st==='SUBSCRIBED')chan.send({type:'broadcast',event:'hello',payload:{}})});
+}
+function draw(){if(mode==='tv')tvRender();else if(mode==='pilot')pilRender()}
+window.addEventListener('hashchange',mount);
+
+/* ---------------- state writes (pilot) ---------------- */
+function act(fn){
+  const n=JSON.parse(JSON.stringify(S||{}));fn(n);n.v=(S?.v||0)+1;S=n;pilRender();send();
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------------- PILOT ---------------- */
+let draftPlayers=null,draftMode='solo';
+function scoreHTML(){
+  if(!S?.players)return'';
+  return `<div class="sc">${S.players.map(p=>`<div class="${p.id===S.current?'cur':''}" style="--c:${esc(p.color)}"><i></i><span>${esc(p.name)}</span><b>${p.score}</b><button type="button" data-adj="-1" data-p="${esc(p.id)}">−1</button><button type="button" data-adj="1" data-p="${esc(p.id)}">+1</button></div>`).join('')}</div><p class="note">Plusy i minusy tutaj to ręczna poprawka punktów, gdyby coś poszło nie tak.</p>`;
+}
+function codeBox(){return `<div class="box"><div class="lab">Kod z telewizora</div><div class="two"><input type="text" inputmode="numeric" maxlength="4" id="tvCode" value="${esc(chanCode||'')}" placeholder="np. 4821" style="font-size:22px;text-align:center"><button type="button" data-a="join">Połącz</button></div><div class="note">${chan?(tvOnline?'✓ Telewizor połączony':'Czekam na telewizor z kodem '+esc(chanCode)+'…'):'Nie połączono'}</div></div>`}
+function pilRender(){
+  if(mode!=='pilot'||!root)return;
+  const ph=S?.phase||'setup';
+  const who=pl(S?.current),pk=pl(S?.picker);
+  const top=`<div class="bar"><a href="#">← Edytor</a><span class="note">${chan?(tvOnline?'TV ✓':'TV …'):'TV ✗'}</span>${ph!=='setup'?'<button type="button" data-a="menu">Menu</button>':''}</div>`;
+  let h='';
+  if(ph==='setup'){
+    if(!draftPlayers)draftPlayers=(S?.players?.map(p=>p.name))||['',''];
+    h=`<h2>Nowa gra</h2><p class="lead">Na telewizorze otwórz adres <b>${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv.html</b>. Pokaże się 4-cyfrowy kod.</p>${codeBox()}
+    <div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
+    <label>${draftMode==='team'?'Drużyny':'Gracze'}</label>
+    <div class="plist">${draftPlayers.map((n,i)=>`<div><input type="text" data-i="${i}" value="${esc(n)}" placeholder="${draftMode==='team'?'Nazwa drużyny':'Imię'} ${i+1}"><button type="button" data-rm="${i}">Usuń</button></div>`).join('')}</div>
+    <div class="act"><button type="button" class="alt" data-a="addp">+ Dodaj ${draftMode==='team'?'drużynę':'gracza'}</button><button type="button" data-a="go">Start gry!</button></div>`;
+    if(S?.players&&S.phase&&S.phase!=='setup')h+='';
+  }else if(ph==='intro'){
+    h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci „Siema zjeby” i zasady. Jak wszyscy przeczytają:</p><div class="act"><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div>`;
+  }else if(ph==='wheel'){
+    const spun=S.wheel&&S.wheel.done===false;
+    h=`<h2>Koło fortuny zjebów</h2><p class="lead">${S.wheel?.target&&!spun?'Wylosowane: <b>'+esc(pl(S.wheel.target)?.name)+'</b>. Wybiera kategorię i odpowiada.':'Losujemy, kto odpowiada.'}</p>
+    <div class="act"><button type="button" data-a="spin">${S.wheel?.target?'Kręć jeszcze raz':'Kręć kołem!'}</button>${S.wheel?.target?'<button type="button" class="ok" data-a="wheelGo">Dalej: wybór kategorii</button>':''}</div>`;
+  }else if(ph==='pick'){
+    h=`<h2>${esc(pk?.name)} wybiera</h2><p class="lead">Kto teraz odpowiada? Wybranie siebie to ryzyko: za błąd minus podwójnie.</p>
+    <div class="pick">${S.players.map(p=>`<button type="button" data-who="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)} <small>${p.id===S.picker?'siebie, ryzyko x2':p.score+' pkt'}</small></button>`).join('')}</div>`;
+  }else if(ph==='category'){
+    const P=playable();
+    h=`<h2>Kategoria</h2><p class="lead">Wybiera ${esc((pk||who)?.name)}, odpowiada ${esc(who?.name)}${S.selfPick?' (ryzyko x2)':''}.</p>
+    ${P.length?`<div class="pick">${P.map(({c,n})=>`<button type="button" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}">${esc(catLabel(c))} <small>${n} pyt.</small></button>`).join('')}</div>`:'<p class="lead">Nie ma już pytań.</p><div class="act"><button type="button" data-a="end">Koniec gry</button></div>'}`;
+  }else if(ph==='desc'){
+    const c=catOf(S.catId);
+    h=`<h2>${esc(catLabel(c))}</h2><p class="lead">Na TV widać opis kategorii.</p><div class="act"><button type="button" data-a="draw">Losuj pytanie</button><button type="button" class="alt" data-a="backCat">Zmień kategorię</button></div>`;
+  }else if(ph==='question'||ph==='answer'){
+    const q=qOf(S.qId),val=qValue(q),loss=(S.selfPick?2:1)*qLoss(q),firstTry=!S.picker;
+    h=`<p class="lead">Odpowiada <b>${esc(who?.name)}</b>${S.selfPick?' · ryzyko x2':''}</p>
+    <div class="box"><div class="lab">Pytanie</div><div class="val">${esc(q?.text)}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>
+    <div class="box"><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`;
+    if(ph==='question'){
+      h+=`<div class="act">${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
+      <div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>
+      <button type="button" class="alt" data-a="mock">Wyśmiej głupią odpowiedź −1</button></div>`;
+    }else{
+      h+=`<div class="act"><button type="button" class="alt" data-a="mock">Wyśmiej −1</button><button type="button" data-a="next">${S.last==='ok'?esc(who?.name)+' wybiera dalej':S.picker?esc(pk?.name)+' wybiera ponownie':'Znowu koło fortuny'}</button></div>`;
+    }
+  }else if(ph==='end'){
+    h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.</p><div class="act"><button type="button" data-a="newgame">Nowa gra</button></div>`;
+  }
+  if(S?.menu&&ph!=='setup')h+=codeBox()+`<div class="box"><div class="lab">Menu</div><div class="act"><button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`;
+  root.innerHTML=`<div class="pil">${top}${h}${ph!=='setup'?scoreHTML():''}</div>`;
+}
+function pilClick(e){
+  const b=e.target.closest('button');if(!b||mode!=='pilot')return;
+  const a=b.dataset.a;
+  if(b.dataset.m){draftMode=b.dataset.m;return pilRender()}
+  if(b.dataset.rm){draftPlayers.splice(+b.dataset.rm,1);return pilRender()}
+  if(b.dataset.adj){const d=+b.dataset.adj,id=b.dataset.p;return act(n=>{const p=n.players.find(x=>x.id===id);p.score+=d;n.fx={id:uid(),type:d>0?'plus':'minus',p:id,d}})}
+  if(b.dataset.who){const id=b.dataset.who;return act(n=>{n.current=id;n.selfPick=id===n.picker;n.phase='category'})}
+  if(b.dataset.cat){const id=b.dataset.cat;return act(n=>{n.catId=id;n.phase='desc'})}
+  if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
+  if(a==='menu'){S.menu=!S.menu;return pilRender()}
+  if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
+  if(a==='go'){
+    const names=draftPlayers.map(s=>s.trim()).filter(Boolean);
+    if(names.length<2)return toast('Potrzeba minimum 2 graczy');
+    S={g:uid(),v:0};
+    return act(n=>{n.mode=draftMode;n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length]}));n.phase='intro';n.used=[];n.picker=null;n.current=null;n.wheel=null})
+  }
+  if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
+  if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
+  if(a==='wheelGo')return act(n=>{n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
+  if(a==='backCat')return act(n=>{n.phase='category'});
+  if(a==='draw'){
+    const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id));
+    if(!L.length)return toast('Brak pytań w tej kategorii');
+    const q=rnd(L);return act(n=>{n.qId=q.id;n.zoomStep=0;n.phase='question';n.used=[...(n.used||[]),q.id]});
+  }
+  if(a==='zoomOut')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1)});
+  if(a==='right'){const q=qOf(S.qId),v=qValue(q);return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';n.fx={id:uid(),type:'ok',p:p.id,d:v}})}
+  if(a==='wrong'){const q=qOf(S.qId),l=S.picker?(S.selfPick?2:1)*qLoss(q):0;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score-=l;n.last='bad';n.phase='answer';n.fx={id:uid(),type:'bad',p:p.id,d:-l}})}
+  if(a==='mock')return act(n=>{const p=n.players.find(x=>x.id===n.current);if(!p)return;p.score-=1;n.fx={id:uid(),type:'mock',p:p.id,d:-1,txt:rnd(MOCK)}});
+  if(a==='next'){
+    if(!playable().length)return act(n=>{n.phase='end'});
+    return act(n=>{
+      if(n.last==='ok'){n.picker=n.current;n.phase='pick'}
+      else if(n.picker){n.phase='pick'}
+      else{n.phase='wheel';n.wheel=null;n.current=null}
+      n.selfPick=false;
+    });
+  }
+  if(a==='end')return act(n=>{n.menu=false;n.phase='end'});
+  if(a==='newgame'){draftPlayers=S?.players?.map(p=>p.name)||null;draftMode=S?.mode||'solo';S={g:uid(),v:0};return act(n=>{n.phase='setup'})}
+}
+document.addEventListener('click',pilClick);
+document.addEventListener('input',e=>{if(mode==='pilot'&&e.target.matches('.plist input'))draftPlayers[+e.target.dataset.i]=e.target.value});
+
+/* ---------------- TV ---------------- */
+let actx=null,tvPhaseKey='';
+function tvInit(){
+  root.innerHTML=`<div class="tv"><div class="stage" id="stage"></div><div class="score" id="tvScore"></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
+  const ub=$('#unBtn');ub.focus();
+  ub.onclick=()=>{try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove()};
+  tvPhaseKey='';tvRender();
+}
+function tone(f,d,type='square',vol=.08,slide=0){if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d)}
+const sfx={
+  ok(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.12),i*110))},
+  bad(){tone(220,.7,'sawtooth',.12,80)},
+  mock(){[400,300,200].forEach((f,i)=>setTimeout(()=>tone(f,.3,'sawtooth',.1,f*.7),i*250))},
+  tick(){tone(900,.04,'square',.05)},
+  win(){[392,523,659,784,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.12),i*140))},
+  whoosh(){tone(200,.5,'sine',.1,900)},
+};
+function confetti(n=80){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');document.body.append(b);setTimeout(()=>b.remove(),1700)}}
+function bgDots(){return `<div class="bg">${Array.from({length:8},(_,i)=>`<i style="width:${10+i*4}vh;height:${10+i*4}vh;left:${(i*23)%95}%;top:${(i*41)%85}%;background:${PCOL[i]};animation-delay:${-i*1.1}s"></i>`).join('')}</div>`}
+function wheelSVG(players){
+  const n=players.length,a=360/n,R=50;
+  const segs=players.map((p,i)=>{const s=(i*a-90)*Math.PI/180,e=((i+1)*a-90)*Math.PI/180,m=((i+.5)*a-90);
+    const x1=50+R*Math.cos(s),y1=50+R*Math.sin(s),x2=50+R*Math.cos(e),y2=50+R*Math.sin(e);
+    const fs=Math.max(2.4,Math.min(5,40/Math.max(4,p.name.length)));
+    return `<path d="M50 50 L${x1} ${y1} A${R} ${R} 0 ${a>180?1:0} 1 ${x2} ${y2}Z" fill="${esc(p.color)}" stroke="#0d2b30" stroke-width=".6"/><text x="${50+R*.62}" y="50" transform="rotate(${m} 50 50)" text-anchor="middle" dominant-baseline="middle" font-family="Baloo 2" font-weight="800" font-size="${fs}" fill="#14080c">${esc(p.name)}</text>`}).join('');
+  return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)">${segs}<circle cx="50" cy="50" r="7" fill="#fff" stroke="#0d2b30" stroke-width="1.2"/></svg>`;
+}
+function tvScore(){
+  const el=$('#tvScore');if(!el)return;
+  const show=S?.players&&!['setup','intro','end'].includes(S.phase);
+  el.hidden=!show;if(!show)return;
+  el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}"><i></i>${esc(p.name)}<b>${p.score}</b></div>`).join('');
+}
+function tvRender(){
+  if(mode!=='tv'||!root)return;
+  const st=$('#stage');if(!st)return;
+  const ph=S?.phase||'setup';
+  const key=[tvOnline,chanCode,S?.g,ph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length:'',ph==='pick'?S.players.length:''].join('|');
+  tvScore();
+  const who=pl(S?.current),pk=pl(S?.picker);
+  if(key!==tvPhaseKey){
+    tvPhaseKey=key;
+    if(ph==='setup')st.innerHTML=`${bgDots()}<div style="text-align:center"><h1 class="logo">Zjeb-any Quiz</h1><p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div>`;
+    else if(ph==='intro'){
+      const t='Siema zjeby!';
+      st.innerHTML=`${bgDots()}<div><h1 class="hello">${[...t].map((ch,i)=>`<span style="animation-delay:${i*80}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</h1>
+      <ul class="rules">${[
+        'Witajcie w <b>Zjeb-any Quizie</b>. Odpowiadacie na głos, prowadzący daje punkty.',
+        '<b>Koło fortuny zjebów</b> losuje, kto zaczyna. Ten ktoś wybiera kategorię i odpowiada.',
+        'Dobra odpowiedź? <b>Ty wybierasz</b>, kto odpowiada dalej i z jakiej kategorii.',
+        'Możesz wybrać siebie, ale za błąd tracisz <b>podwójnie</b>. Ryzyk-fizyk.',
+        'Zła odpowiedź zabiera punkty. Za wyjątkowo głupią: <b>wyśmianie i −1</b>.',
+        'Gra trwa, aż skończą się pytania. Wygrywa największy mózg wśród zjebów.'
+      ].map((r,i)=>`<li style="animation-delay:${1.2+i*.45}s">${r}</li>`).join('')}</ul></div>`;
+      sfx.whoosh();
+    }
+    else if(ph==='wheel'){
+      st.innerHTML=`<div class="wheelBox"><h2>Koło fortuny zjebów</h2><div class="wheel"><div class="ptr"></div>${wheelSVG(S.players)}</div><div id="wres"></div></div>`;
+      seenSpin=null;
+    }
+    else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${esc(p.name)}<small>${p.id===S.picker?'siebie = ryzyko x2':p.score+' pkt'}</small></div>`).join('')}</div></div>`;
+    else if(ph==='category'){
+      const P=playable();
+      st.innerHTML=`<div style="text-align:center"><p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?` · kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}
+      <div class="board">${P.map(({c,n},i)=>`<div class="tile" style="--c:${esc(c.color)};animation-delay:${i*90}ms"><small>${c.parent?esc(catOf(c.parent)?.name):'&nbsp;'}</small>${esc(c.name)}<small>${n} pyt.</small></div>`).join('')}</div></div>`;
+    }
+    else if(ph==='desc'){
+      const c=catOf(S.catId);
+      st.innerHTML=`${bgDots()}<div class="catHero" style="--c:${esc(c?.color)}"><h2>${esc(c?.name)}</h2>${c?.desc?`<p>${esc(c.desc)}</p>`:''}${S.selfPick?'<div class="risk">'+esc(who?.name)+' gra o podwójną stawkę!</div>':''}</div>`;
+      sfx.whoosh();
+    }
+    else if(ph==='question'||ph==='answer'){
+      const q=qOf(S.qId),c=catOf(q?.cat);
+      st.innerHTML=`<div class="qWrap"><div class="qTop"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span><span class="tag w">Odpowiada: ${esc(who?.name)}</span>${S.selfPick?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}<span class="tag y" id="qpts"></span></div>
+      ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div></div>`:'<div></div>'}
+      <div style="display:grid;gap:2vh;justify-items:center"><div class="qText">${esc(q?.text)}</div><div id="ansSlot"></div></div></div>`;
+      if(!q?.imageId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
+      const im=$('#qimg');if(im)im.onload=()=>tvZoom();
+    }
+    else if(ph==='end'){
+      const R=[...S.players].sort((a,b)=>b.score-a.score),top=[R[1],R[0],R[2]].filter(Boolean),H={0:'48vh',1:'36vh',2:'26vh'};
+      st.innerHTML=`<div style="text-align:center;width:100%"><h1 class="logo" style="font-size:9vh">Mistrz zjebów: ${esc(R[0]?.name)}</h1>
+      <div class="podium">${top.map(p=>{const r=R.indexOf(p);return `<div style="--c:${esc(p.color)};height:${H[r]};animation-delay:${(2-r)*.5}s">${r+1}. ${esc(p.name)}<b>${p.score}</b></div>`}).join('')}</div>
+      ${R.length>3?`<p class="rest">${R.slice(3).map((p,i)=>`${i+4}. ${esc(p.name)} (${p.score})`).join(' · ')}</p>`:''}</div>`;
+      setTimeout(()=>{confetti(140);sfx.win()},1200);
+    }
+  }
+  if(ph==='wheel')tvWheel();
+  if(ph==='question'||ph==='answer'){tvZoom();tvAnswer()}
+  tvFx();
+}
+function tvWheel(){
+  const w=S.wheel,svg=$('#wsvg');if(!svg)return;
+  if(!w||w.spin===seenSpin)return;
+  const first=seenSpin===null&&tvLoadedOnce;seenSpin=w.spin;
+  const i=S.players.findIndex(p=>p.id===w.target),n=S.players.length,a=360/n;
+  const base=Math.ceil(wheelRot/360)*360+360*6,target=base+(360-(i+.5)*a)+(Math.random()-.5)*a*.6;
+  wheelRot=target;
+  const res=$('#wres');res.innerHTML='';
+  svg.style.transform=`rotate(${wheelRot}deg)`;
+  let t=0;const tick=setInterval(()=>{sfx.tick();if((t+=1)>40)clearInterval(tick)},130);
+  setTimeout(()=>{clearInterval(tick);res.innerHTML=`<div class="win">Zaczyna: <em>${esc(pl(w.target)?.name)}</em>!</div>`;confetti();sfx.ok()},5600);
+}
+let tvLoadedOnce=true;
+function tvZoom(){
+  const q=qOf(S.qId),im=$('#qimg'),z=$('#zpts'),pts=$('#qpts');
+  const step=S.phase==='answer'?3:Math.min(S.zoomStep||0,3);
+  if(pts)pts.textContent=q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):`Za ${+q?.points||1} pkt`;
+  if(pts)pts.hidden=!pts.textContent;
+  if(!im||!q)return;
+  if(!im.naturalWidth)return;
+  if(!q.zoom){im.style.transform='';im.style.opacity=1;return}
+  const iw=im.naturalWidth,ih=im.naturalHeight,sc=ZL[step][0];
+  const bw=im.clientWidth,bh=im.clientHeight;
+  const k=Math.min(bw/iw,bh/ih),ox=(bw-iw*k)/2+q.zoom.x*iw*k,oy=(bh-ih*k)/2+q.zoom.y*ih*k;
+  if(!im.dataset.ready){im.style.transition='none';im.style.transformOrigin=`${ox}px ${oy}px`;im.style.transform=`scale(${sc})`;void im.offsetWidth;im.style.transition='';im.dataset.ready=1}
+  im.style.transformOrigin=`${ox}px ${oy}px`;im.style.transform=`scale(${sc})`;im.style.opacity=1;
+  if(z){z.hidden=S.phase==='answer';z.textContent=`Zbliżenie ${step+1}/4`}
+}
+function tvAnswer(){
+  const slot=$('#ansSlot');if(!slot)return;
+  if(S.phase!=='answer'){slot.innerHTML='';return}
+  if(slot.dataset.q===S.qId&&slot.innerHTML)return;
+  slot.dataset.q=S.qId;const q=qOf(S.qId);
+  slot.innerHTML=`<div class="ans"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
+}
+function tvFx(){
+  if(!S)return;const f=S.fx;
+  if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
+  if(!f||f.id===seenFx)return;seenFx=f.id;
+  const p=pl(f.p),st=$('#stage');
+  const el=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+  if(f.type==='plus'||f.type==='minus')return;
+  const v=document.createElement('div');v.className='verdict';
+  if(f.type==='ok'){v.innerHTML=`<div class="ok">DOBRZE!<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
+  else if(f.type==='bad'){v.innerHTML=`<div class="bad">PUDŁO!<small>${esc(p?.name)} ${f.d?f.d:'bez kary'}</small></div>`;sfx.bad();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
+  else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
+  document.body.append(v);setTimeout(()=>v.remove(),3000);
+}
+let fxBootDone=false;
+addEventListener('resize',()=>{if(mode==='tv'&&S&&(S.phase==='question'))tvZoom()});
+
+mount();
+}
