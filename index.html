@@ -94,6 +94,11 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .foot{margin:36px 0 0;color:var(--mute);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .foot button{background:transparent;border:2px solid #2b6068;color:var(--mute)}
 .busy{opacity:.6;pointer-events:none}
+.aud{background:var(--bg);border-radius:16px;padding:10px;margin-top:8px}
+.aud audio{width:100%}
+.aud .hint{color:var(--mute);font-size:14px;margin:6px 0}
+.two2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.two2 b{color:var(--yel);flex:1}
 .zbox{margin-top:10px}
 .zbox .hint{color:var(--mute);font-size:14px;margin:8px 0}
 .zlv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -159,6 +164,11 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
         <div class="zlv" id="zlv"></div>
       </div>
     </div>
+    <label>Muzyka <small>(opcjonalnie, plik mp3, robi z pytania „Jaka to melodia”)</small></label>
+    <label class="pic" id="audBox"><input type="file" id="audFile" accept="audio/*"><span>Dotknij, żeby dodać piosenkę</span></label>
+    <div class="aud" id="audPrev" hidden><audio id="audEl" controls preload="metadata"></audio>
+      <p class="hint">Puść piosenkę, zatrzymaj w miejscu, od którego ma lecieć fragment, i kliknij przycisk.</p>
+      <div class="two2"><button type="button" id="audSet">Start tutaj</button><b id="audStartTxt">Start: 0:00</b><button type="button" id="rmAud">Usuń</button></div></div>
     <label>Obrazek odpowiedzi <small>(opcjonalnie, np. aktualny herb, pokaże się z efektem przejścia)</small></label>
     <label class="pic" id="apicBox"><input type="file" id="aFile" accept="image/*"><span>Dotknij, żeby dodać obrazek odpowiedzi</span></label>
     <div class="prev" id="aprev" hidden><img id="aprevImg" alt="Podgląd obrazka odpowiedzi"><button type="button" id="rmAPic">Usuń</button></div>
@@ -208,7 +218,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let db=null,assets=null,cats=[],qs=[],sel=null,sub=null,cParent='',loadedC=false,loadedQ=false;
 const ZL=[[14,3],[7,2],[3.5,1],[1,0]];
 let zoom=null;
-let apic=null;
+let apic=null,aud=null,audStart=0;
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 let editQ=null,editC=null,pts=1,pic=null,cColor=COLORS[0];
 
 const dots=$('#dots');
@@ -220,7 +231,7 @@ const catOf=id=>cats.find(c=>c.id===id);
 const tops=()=>cats.filter(c=>!c.parent||!catOf(c.parent));
 const subsOf=id=>cats.filter(c=>c.parent===id);
 const inTop=(q,id)=>q.cat===id||catOf(q.cat)?.parent===id;
-const qCard=(q,i)=>`<button type="button" class="q" data-q="${esc(q.id)}" style="animation-delay:${Math.min(i,10)*40}ms"><span class="n">${i+1}</span><span><div class="t">${esc(q.text)}</div>${q.answer?`<div class="a"><b>Odp:</b> ${esc(q.answer)}</div>`:'<div class="miss">Brak odpowiedzi, dotknij i wpisz</div>'}${q.note?`<div class="note">${esc(q.note)}</div>`:''}<span class="pts">${q.zoom?'3→0':esc(q.points||1)} pkt</span>${q.zoom?'<span class="ztag">Zbliżenie</span>':''}${q.answerImageId?'<span class="ztag" style="background:var(--yel)">+ obrazek odp.</span>':''}</span>${q.imageId?`<img src="${imgSrc(q)}" alt="" loading="lazy">`:'<span></span>'}</button>`;
+const qCard=(q,i)=>`<button type="button" class="q" data-q="${esc(q.id)}" style="animation-delay:${Math.min(i,10)*40}ms"><span class="n">${i+1}</span><span><div class="t">${esc(q.text)}</div>${q.answer?`<div class="a"><b>Odp:</b> ${esc(q.answer)}</div>`:'<div class="miss">Brak odpowiedzi, dotknij i wpisz</div>'}${q.note?`<div class="note">${esc(q.note)}</div>`:''}<span class="pts">${q.zoom||q.audioId?'3→0':esc(q.points||1)} pkt</span>${q.zoom?'<span class="ztag">Zbliżenie</span>':''}${q.answerImageId?'<span class="ztag" style="background:var(--yel)">+ obrazek odp.</span>':''}${q.audioId?'<span class="ztag" style="background:#4cc9f0">Melodia</span>':''}</span>${q.imageId?`<img src="${imgSrc(q)}" alt="" loading="lazy">`:'<span></span>'}</button>`;
 const imgSrc=q=>q.imageId?ZQ.imgUrl(q.imageId):'';
 
 function render(){
@@ -280,12 +291,13 @@ function drawZoom(){
 $('#zMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;zoom=+b.dataset.z?(zoom||{x:.5,y:.5}):null;drawZoom()};
 $('#prevImg').addEventListener('click',e=>{if(!zoom)return;const im=e.currentTarget,b=im.getBoundingClientRect(),iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(b.width/iw,b.height/ih),ox=(b.width-iw*k)/2,oy=(b.height-ih*k)/2;
   zoom={x:Math.min(1,Math.max(0,(e.clientX-b.left-ox)/(iw*k))),y:Math.min(1,Math.max(0,(e.clientY-b.top-oy)/(ih*k)))};drawZoom()});
+function showAud(){const has=aud&&(aud.blob||aud.id);$('#audPrev').hidden=!has;$('#audBox').hidden=!!has;$('#ptsBox').hidden=!!has||!!zoom;if(has){const src=aud.blob?aud.url:ZQ.imgUrl(aud.id);if($('#audEl').dataset.src!==src){$('#audEl').src=src;$('#audEl').dataset.src=src}}$('#audStartTxt').textContent='Start: '+mmss(audStart)}
 function showAPic(){const has=apic&&(apic.blob||apic.id);$('#aprev').hidden=!has;$('#apicBox').hidden=!!has;if(has)$('#aprevImg').src=apic.blob?apic.url:ZQ.imgUrl(apic.id)}
 function showPic(){const has=pic&&(pic.blob||pic.id);$('#prev').hidden=!has;$('#picBox').hidden=!!has;if(has)$('#prevImg').src=pic.blob?pic.url:ZQ.imgUrl(pic.id);drawZoom()}
 function openQ(q){
   editQ=q||null;$('#qTitle').textContent=q?'Edytuj pytanie':'Nowe pytanie';
   $('#qText').value=q?q.text:(catOf(sub||sel)?.def||'');$('#qAns').value=q?.answer||'';$('#qNote').value=q?.note||'';
-  zoom=q?(q.zoom||null):(catOf(sub||sel)?.zoom?{x:.5,y:.5}:null);setPts(+(q?.points)||1);pic=q?.imageId?{id:q.imageId}:null;$('#qFile').value='';showPic();apic=q?.answerImageId?{id:q.answerImageId}:null;$('#aFile').value='';showAPic();
+  zoom=q?(q.zoom||null):(catOf(sub||sel)?.zoom?{x:.5,y:.5}:null);setPts(+(q?.points)||1);pic=q?.imageId?{id:q.imageId}:null;$('#qFile').value='';showPic();apic=q?.answerImageId?{id:q.answerImageId}:null;$('#aFile').value='';showAPic();aud=q?.audioId?{id:q.audioId}:null;audStart=+(q?.audioStart)||0;$('#audFile').value='';$('#audEl').pause?.();showAud();
   $('#qCat').innerHTML=tops().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`+subsOf(c.id).map(x=>`<option value="${esc(x.id)}">\u00a0\u00a0\u21b3 ${esc(x.name)}</option>`).join('')).join('');$('#qCat').value=q?.cat||sub||sel;
   const d=$('#qDel');d.hidden=!q;d.classList.remove('sure');d.textContent='Usuń';
   $('#qSheet').hidden=false;setTimeout(()=>$('#qText').focus(),300);
@@ -294,6 +306,10 @@ $('#fab').onclick=()=>openQ(null);
 $('#qCat').onchange=()=>{if(editQ)return;const t=$('#qText').value.trim(),d=catOf($('#qCat').value)?.def;if(d&&(!t||cats.some(c=>c.def===t)))$('#qText').value=d};
 $('#qPts').onclick=e=>{const b=e.target.closest('button');if(b)setPts(+b.dataset.p)};
 $('#qCancel').onclick=()=>$('#qSheet').hidden=true;
+$('#audFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>40e6)return toast('Plik za duży (max 40 MB)');aud={blob:f,url:URL.createObjectURL(f)};audStart=0;showAud()};
+$('#rmAud').onclick=()=>{aud=null;audStart=0;$('#audEl').pause();$('#audFile').value='';showAud()};
+$('#audSet').onclick=()=>{audStart=Math.round($('#audEl').currentTime*10)/10;showAud();toast('Start ustawiony: '+mmss(audStart))};
+$('#qCancel').addEventListener('click',()=>$('#audEl').pause());
 $('#rmAPic').onclick=()=>{apic=null;$('#aFile').value='';showAPic()};
 $('#aFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const blob=await shrink(f);apic={blob,url:URL.createObjectURL(blob)};showAPic()}catch(err){console.error(err);toast('Nie umiem otworzyć tego pliku')}};
 $('#rmPic').onclick=()=>{pic=null;$('#qFile').value='';showPic()};
@@ -315,12 +331,14 @@ $('#qForm').onsubmit=async e=>{
   const btn=$('#qSave');btn.classList.add('busy');btn.textContent='Zapisuję…';
   try{
     let imageId=pic?.id||null;
+    let audioId=aud?.id||null;
+    if(aud?.blob){btn.textContent='Wgrywam piosenkę…';const a=await assets.upload(aud.blob);audioId=a.id}
     let answerImageId=apic?.id||null;
     if(apic?.blob){const a=await assets.upload(apic.blob);answerImageId=a.id}
     if(pic?.blob){if(!assets)throw new Error('no assets');const a=await assets.upload(pic.blob);imageId=a.id}
-    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),points:zoom&&imageId?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,createdAt:editQ?.createdAt||Date.now()};
+    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioStart:audioId?audStart:0,createdAt:editQ?.createdAt||Date.now()};
     await (editQ?db.doc('questions/'+editQ.id):db.collection('questions').doc()).set(data);
-    const dc=catOf(data.cat);if(dc?.parent){sel=dc.parent;if(sub)sub=dc.id}else{sel=data.cat;sub=null}$('#qSheet').hidden=true;
+    const dc=catOf(data.cat);if(dc?.parent){sel=dc.parent;if(sub)sub=dc.id}else{sel=data.cat;sub=null}$('#qSheet').hidden=true;$('#audEl').pause();
     const r=btn.getBoundingClientRect();confetti(innerWidth/2,innerHeight*.5);toast(editQ?'Poprawione!':'Pytanie dodane! Znajomi już się boją.');
   }catch(err){fail(err)}
   btn.classList.remove('busy');btn.textContent='Zapisz';
@@ -376,6 +394,7 @@ $('#impIn').onchange=async e=>{
     for(const [i,q] of Q.entries()){
       toast(`Importuję ${i+1} z ${Q.length}…`);
       const {id,imageData,answerImageData,...d}=q;
+      if(d.audioData){const b=await (await fetch(d.audioData)).blob();d.audioId=(await assets.upload(b)).id;delete d.audioData}
       if(answerImageData){const b=await (await fetch(answerImageData)).blob();d.answerImageId=(await assets.upload(b)).id}
       if(imageData){const b=await (await fetch(imageData)).blob();const a=await assets.upload(b);d.imageId=a.id}
       await db.doc('questions/'+id).set(d);n++

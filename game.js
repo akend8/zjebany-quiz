@@ -15,8 +15,9 @@ const pl=id=>S?.players?.find(p=>p.id===id);
 const img=id=>ZQ.imgUrl(id);
 const catLabel=c=>{const p=c&&c.parent&&catOf(c.parent);return p?p.name+' · '+c.name:(c?.name||'')};
 function playable(){if(V())return V().avail.map(a=>({c:catOf(a.id),n:a.n})).filter(x=>x.c);const used=new Set(S?.used||[]);return cats.map(c=>({c,n:qs.filter(q=>q.cat===c.id&&!used.has(q.id)).length})).filter(x=>x.n>0)}
-const qValue=q=>q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
-const qLoss=q=>q?.zoom?1:(+q?.points||1);
+const MUS=[[1,3],[2,2],[5,1],[15,0]];
+const qValue=q=>q?.audioId?MUS[Math.min(S.zoomStep||0,3)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
+const qLoss=q=>q?.zoom||q?.audioId?1:(+q?.points||1);
 
 /* ---------------- mount ---------------- */
 function mount(){
@@ -57,7 +58,7 @@ function pilJoin(code){
 }
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
-  if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
+  if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioStart:+q.audioStart||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
   return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
 }
 function send(){
@@ -127,7 +128,8 @@ function pilRender(){
     <div class="box"><div class="lab">Pytanie</div><div class="val">${esc(q?.text)}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>
     <div class="box"><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`;
     if(ph==='question'){
-      h+=`<div class="act">${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
+      const st=Math.min(S.zoomStep||0,3);
+      h+=`<div class="act">${q?.audioId?`<button type="button" data-a="play">▶ Zagraj ${MUS[st][0]} s (za ${MUS[st][1]} pkt)</button>${st<3?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MUS[st+1][0]} s za ${MUS[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
       <div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>
       <button type="button" class="alt" data-a="mock">Wyśmiej głupią odpowiedź −1</button></div>`;
     }else{
@@ -163,8 +165,10 @@ function pilClick(e){
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id));
     if(!L.length)return toast('Brak pytań w tej kategorii');
-    const q=rnd(L);return act(n=>{n.qId=q.id;n.zoomStep=0;n.phase='question';n.used=[...(n.used||[]),q.id]});
+    const q=rnd(L);return act(n=>{n.qId=q.id;n.zoomStep=0;n.play=null;n.phase='question';n.used=[...(n.used||[]),q.id]});
   }
+  if(a==='play')return act(n=>{n.play={id:uid(),step:Math.min(n.zoomStep||0,3)}});
+  if(a==='longer')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1);n.play={id:uid(),step:n.zoomStep}});
   if(a==='zoomOut')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1)});
   if(a==='right'){const q=qOf(S.qId),v=qValue(q);return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';n.fx={id:uid(),type:'ok',p:p.id,d:v}})}
   if(a==='wrong'){const q=qOf(S.qId),l=S.picker?(S.selfPick?2:1)*qLoss(q):0;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score-=l;n.last='bad';n.phase='answer';n.fx={id:uid(),type:'bad',p:p.id,d:-l}})}
@@ -259,9 +263,10 @@ function tvRender(){
     else if(ph==='question'||ph==='answer'){
       const q=qOf(S.qId),c=catOf(q?.cat);
       st.innerHTML=`<div class="qWrap"><div class="qTop"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span><span class="tag w">Odpowiada: ${esc(who?.name)}</span>${S.selfPick?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}<span class="tag y" id="qpts"></span></div>
-      ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
+      ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.audioId?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
       <div style="display:grid;gap:2vh;justify-items:center"><div class="qText">${esc(q?.text)}</div><div id="ansSlot"></div></div></div>`;
-      if(!q?.imageId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
+      au.pause();if(q?.audioId){au.src=img(q.audioId);au.preload='auto';au.load()}
+      if(!q?.imageId&&!q?.audioId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
       const im=$('#qimg');if(im)im.onload=()=>tvZoom();
     }
     else if(ph==='end'){
@@ -273,7 +278,8 @@ function tvRender(){
     }
   }
   if(ph==='wheel')tvWheel();
-  if(ph==='question'||ph==='answer'){tvZoom();tvAnswer()}
+  if(ph==='question'||ph==='answer'){tvZoom();tvAnswer();tvPlay()}
+  else au.pause();
   tvFx();
 }
 function tvWheel(){
@@ -292,7 +298,7 @@ let tvLoadedOnce=true;
 function tvZoom(){
   const q=qOf(S.qId),im=$('#qimg'),z=$('#zpts'),pts=$('#qpts');
   const step=S.phase==='answer'?3:Math.min(S.zoomStep||0,3);
-  if(pts)pts.textContent=q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):`Za ${+q?.points||1} pkt`;
+  if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MUS[step][0]} s · za ${MUS[step][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):`Za ${+q?.points||1} pkt`;
   if(pts)pts.hidden=!pts.textContent;
   if(!im||!q)return;
   if(!im.naturalWidth)return;
@@ -304,12 +310,27 @@ function tvZoom(){
   im.style.transformOrigin=`${ox}px ${oy}px`;im.style.transform=`scale(${sc})`;im.style.opacity=1;
   if(z){z.hidden=S.phase==='answer';z.textContent=`Zbliżenie ${step+1}/4`}
 }
+const au=new Audio();let seenPlay=null,auTimer=null;
+function playClip(start,dur){
+  clearTimeout(auTimer);const v=$('#qimg');
+  try{au.currentTime=start||0}catch{}
+  au.volume=1;
+  const stop=()=>{let k=0;const f=setInterval(()=>{au.volume=Math.max(0,1-(k+=.2));if(k>=1){clearInterval(f);au.pause();au.volume=1;v?.classList.remove('spin')}},40)};
+  au.onplaying=()=>{au.onplaying=null;v?.classList.add('spin');clearTimeout(auTimer);auTimer=setTimeout(stop,dur*1000)};
+  const p=au.play();if(p&&p.catch)p.catch(e=>console.error(e));
+}
+function tvPlay(){
+  const q=qOf(S.qId);if(!q?.audioId||S.phase!=='question')return;
+  const pl=S.play;if(!pl||pl.id===seenPlay)return;seenPlay=pl.id;
+  playClip(q.audioStart,MUS[Math.min(pl.step,3)][0]);
+}
 function tvAnswer(){
   const slot=$('#ansSlot');if(!slot)return;
   if(S.phase!=='answer'){slot.innerHTML='';return}
   if(slot.dataset.q===S.qId&&slot.innerHTML)return;
   slot.dataset.q=S.qId;const q=qOf(S.qId);
   slot.innerHTML=`<div class="ans"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
+  if(q?.audioId)setTimeout(()=>{if(S?.qId===q.id&&S.phase==='answer')playClip(q.audioStart,20)},q.answerImageId?900:300);
   const box=document.querySelector('.qImg'),ai=$('#aimg');
   if(q?.answerImageId&&box&&ai){
     ai.src=img(q.answerImageId);

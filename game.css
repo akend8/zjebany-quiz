@@ -119,3 +119,8 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .qImg.flipIn{animation:flipIn .7s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes flipOut{to{transform:rotateY(90deg) scale(.85)}}
 @keyframes flipIn{from{transform:rotateY(-90deg) scale(.85)}}
+.vbox{display:grid;place-items:center;background:radial-gradient(circle,#174850,#071a1d)}
+.vinyl{width:min(58vh,90%);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 .6vh,#222 .6vh 1.2vh);display:grid;place-items:center;box-shadow:0 2vh 5vh rgba(0,0,0,.6)}
+.vinyl i{width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#0d2b30 0 8%,#ff4d6d 9% 100%);border:.6vh solid #ffd23f}
+.vinyl.spin{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
