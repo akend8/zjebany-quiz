@@ -126,7 +126,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1215d">
+<link rel="stylesheet" href="game.css?v=1215e">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff4d6d">
 </head>
@@ -172,6 +172,11 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
     <div class="aud" id="audPrev" hidden><audio id="audEl" controls preload="metadata"></audio>
       <p class="hint">Puść piosenkę, zatrzymaj w miejscu, od którego ma lecieć fragment, i kliknij przycisk.</p>
       <div class="two2"><button type="button" id="audSet">Start tutaj</button><b id="audStartTxt">Start: 0:00</b><button type="button" id="rmAud">Usuń</button></div></div>
+    <label>Filmik po odpowiedzi <small>(opcjonalnie, np. teledysk, max 50 MB)</small></label>
+    <label class="pic" id="avBox"><input type="file" id="avFile" accept="video/*"><span>Dotknij, żeby dodać filmik</span></label>
+    <div class="aud" id="avPrev" hidden><video id="avEl" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;max-height:240px"></video>
+      <p class="hint">Przewiń do miejsca, od którego ma lecieć po odpowiedzi, i kliknij „Start tutaj”.</p>
+      <div class="two2"><button type="button" id="avSet">Start tutaj</button><b id="avTxt">Start: 0:00</b><button type="button" id="rmAv">Usuń</button></div></div>
     <label>Teledysk z YouTube po odpowiedzi <small>(opcjonalnie, wklej link)</small></label>
     <div style="display:grid;grid-template-columns:3fr 1fr;gap:8px"><input type="url" id="qYt" placeholder="https://youtu.be/..."><input type="text" id="qYtStart" placeholder="od 1:05" inputmode="numeric"></div>
     <p class="hint" id="qYtHint">Po odsłonięciu odpowiedzi TV puści filmik od podanego momentu. Jak link ma już czas (np. ?t=65), wpisze się sam.</p>
@@ -219,9 +224,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1215d"></script>
+<script src="config.js?v=1215e"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1215d"></script>
+<script src="store.js?v=1215e"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -231,7 +236,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let db=null,assets=null,cats=[],qs=[],sel=null,sub=null,cParent='',loadedC=false,loadedQ=false;
 const ZL=[[14,3],[7,2],[3.5,1],[1,0]];
 let zoom=null;
-let apic=null,aud=null,audStart=0,vid=null,vidStart=0,vidStop=0;
+let apic=null,aud=null,audStart=0,vid=null,vidStart=0,vidStop=0,av=null,avStart=0;
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 let editQ=null,editC=null,pts=1,pic=null,cColor=COLORS[0];
 
@@ -311,6 +316,7 @@ function drawZoom(){
 $('#zMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;zoom=+b.dataset.z?(zoom||{x:.5,y:.5}):null;drawZoom()};
 $('#prevImg').addEventListener('click',e=>{if(!zoom)return;const im=e.currentTarget,b=im.getBoundingClientRect(),iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(b.width/iw,b.height/ih),ox=(b.width-iw*k)/2,oy=(b.height-ih*k)/2;
   zoom={x:Math.min(1,Math.max(0,(e.clientX-b.left-ox)/(iw*k))),y:Math.min(1,Math.max(0,(e.clientY-b.top-oy)/(ih*k)))};drawZoom()});
+function showAv(){const has=av&&(av.blob||av.id);$('#avPrev').hidden=!has;$('#avBox').hidden=!!has;if(has){const src=av.blob?av.url:ZQ.imgUrl(av.id);if($('#avEl').dataset.src!==src){$('#avEl').src=src;$('#avEl').dataset.src=src}}$('#avTxt').textContent='Start: '+mmss(avStart)}
 function showVid(){const has=vid&&(vid.blob||vid.id);$('#vidPrev').hidden=!has;$('#vidBox').hidden=!!has;if(has){const src=vid.blob?vid.url:ZQ.imgUrl(vid.id);if($('#vidEl').dataset.src!==src){$('#vidEl').src=src;$('#vidEl').dataset.src=src}}$('#vidTxt').textContent='Start '+mmss(vidStart)+' · Stop '+(vidStop?mmss(vidStop):'nie ustawiony')}
 function showAud(){const has=aud&&(aud.blob||aud.id);$('#audPrev').hidden=!has;$('#audBox').hidden=!!has;$('#ptsBox').hidden=!!has||!!zoom;if(has){const src=aud.blob?aud.url:ZQ.imgUrl(aud.id);if($('#audEl').dataset.src!==src){$('#audEl').src=src;$('#audEl').dataset.src=src}}$('#audStartTxt').textContent='Start: '+mmss(audStart)}
 function showAPic(){const has=apic&&(apic.blob||apic.id);$('#aprev').hidden=!has;$('#apicBox').hidden=!!has;if(has)$('#aprevImg').src=apic.blob?apic.url:ZQ.imgUrl(apic.id)}
@@ -318,7 +324,7 @@ function showPic(){const has=pic&&(pic.blob||pic.id);$('#prev').hidden=!has;$('#
 function openQ(q){
   editQ=q||null;$('#qTitle').textContent=q?'Edytuj pytanie':'Nowe pytanie';
   $('#qText').value=q?q.text:(catOf(sub||sel)?.def||'');$('#qAns').value=q?.answer||'';$('#qNote').value=q?.note||'';
-  zoom=q?(q.zoom||null):(catOf(sub||sel)?.zoom?{x:.5,y:.5}:null);setPts(+(q?.points)||1);pic=q?.imageId?{id:q.imageId}:null;$('#qFile').value='';showPic();apic=q?.answerImageId?{id:q.answerImageId}:null;$('#aFile').value='';showAPic();vid=q?.videoId?{id:q.videoId}:null;vidStart=+(q?.videoStart)||0;vidStop=+(q?.videoStop)||0;$('#vidFile').value='';$('#vidEl').pause();showVid();$('#qYt').value=q?.ytId?'https://youtu.be/'+q.ytId:'';$('#qYtStart').value=q?.ytId&&q.ytStart?mmss(q.ytStart):'';aud=q?.audioId?{id:q.audioId}:null;audStart=+(q?.audioStart)||0;$('#audFile').value='';$('#audEl').pause?.();showAud();
+  zoom=q?(q.zoom||null):(catOf(sub||sel)?.zoom?{x:.5,y:.5}:null);setPts(+(q?.points)||1);pic=q?.imageId?{id:q.imageId}:null;$('#qFile').value='';showPic();apic=q?.answerImageId?{id:q.answerImageId}:null;$('#aFile').value='';showAPic();vid=q?.videoId?{id:q.videoId}:null;vidStart=+(q?.videoStart)||0;vidStop=+(q?.videoStop)||0;$('#vidFile').value='';$('#vidEl').pause();showVid();av=q?.ansVideoId?{id:q.ansVideoId}:null;avStart=+(q?.ansVideoStart)||0;$('#avFile').value='';$('#avEl').pause?.();showAv();$('#qYt').value=q?.ytId?'https://youtu.be/'+q.ytId:'';$('#qYtStart').value=q?.ytId&&q.ytStart?mmss(q.ytStart):'';aud=q?.audioId?{id:q.audioId}:null;audStart=+(q?.audioStart)||0;$('#audFile').value='';$('#audEl').pause?.();showAud();
   $('#qCat').innerHTML=tops().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`+subsOf(c.id).map(x=>`<option value="${esc(x.id)}">\u00a0\u00a0\u21b3 ${esc(x.name)}</option>`).join('')).join('');$('#qCat').value=q?.cat||sub||sel;
   const d=$('#qDel');d.hidden=!q;d.classList.remove('sure');d.textContent='Usuń';
   $('#qSheet').hidden=false;setTimeout(()=>$('#qText').focus(),300);
@@ -328,6 +334,9 @@ $('#qCat').onchange=()=>{if(editQ)return;const t=$('#qText').value.trim(),d=catO
 $('#qPts').onclick=e=>{const b=e.target.closest('button');if(b)setPts(+b.dataset.p)};
 $('#qCancel').onclick=()=>$('#qSheet').hidden=true;
 $('#vidFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>50e6)return toast('Filmik za duży (max 50 MB). Przytnij go w galerii.');vid={blob:f,url:URL.createObjectURL(f)};vidStart=0;vidStop=0;showVid()};
+$('#avFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>50e6)return toast('Filmik za duży (max 50 MB). Przytnij go w galerii.');av={blob:f,url:URL.createObjectURL(f)};avStart=0;showAv()};
+$('#rmAv').onclick=()=>{av=null;avStart=0;$('#avEl').pause();$('#avFile').value='';showAv()};
+$('#avSet').onclick=()=>{avStart=Math.round($('#avEl').currentTime*10)/10;showAv();toast('Start: '+mmss(avStart))};
 $('#rmVid').onclick=()=>{vid=null;vidStart=vidStop=0;$('#vidEl').pause();$('#vidFile').value='';showVid()};
 $('#vidSetA').onclick=()=>{vidStart=Math.round($('#vidEl').currentTime*10)/10;if(vidStop&&vidStop<=vidStart)vidStop=0;showVid();toast('Start: '+mmss(vidStart))};
 $('#vidSetB').onclick=()=>{const t=Math.round($('#vidEl').currentTime*10)/10;if(t<=vidStart)return toast('Stop musi być po starcie');vidStop=t;showVid();toast('Stop: '+mmss(vidStop))};
@@ -368,6 +377,8 @@ $('#qForm').onsubmit=async e=>{
   try{
     let imageId=pic?.id||null;
     if(vid&&!vidStop){btn.classList.remove('busy');btn.textContent='Zapisz';return toast('Ustaw moment stopu w filmiku')}
+    let ansVideoId=av?.id||null;
+    if(av?.blob){btn.textContent='Wgrywam filmik…';const a=await assets.upload(av.blob);ansVideoId=a.id}
     let videoId=vid?.id||null;
     if(vid?.blob){btn.textContent='Wgrywam filmik…';const a=await assets.upload(vid.blob);videoId=a.id}
     let audioId=aud?.id||null;
@@ -375,7 +386,7 @@ $('#qForm').onsubmit=async e=>{
     let answerImageId=apic?.id||null;
     if(apic?.blob){const a=await assets.upload(apic.blob);answerImageId=a.id}
     if(pic?.blob){if(!assets)throw new Error('no assets');const a=await assets.upload(pic.blob);imageId=a.id}
-    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioStart:audioId?audStart:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,ytId:ytParse().id,ytStart:ytParse().start,createdAt:editQ?.createdAt||Date.now()};
+    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioStart:audioId?audStart:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,ansVideoId,ansVideoStart:ansVideoId?avStart:0,ytId:ytParse().id,ytStart:ytParse().start,createdAt:editQ?.createdAt||Date.now()};
     await (editQ?db.doc('questions/'+editQ.id):db.collection('questions').doc()).set(data);
     const dc=catOf(data.cat);if(dc?.parent){sel=dc.parent;if(sub)sub=dc.id}else{sel=data.cat;sub=null}$('#qSheet').hidden=true;$('#audEl').pause();$('#vidEl').pause();
     const r=btn.getBoundingClientRect();confetti(innerWidth/2,innerHeight*.5);toast(editQ?'Poprawione!':'Pytanie dodane! Znajomi już się boją.');
@@ -458,6 +469,6 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
 })();
 }
 </script>
-<script src="game.js?v=1215d"></script>
+<script src="game.js?v=1215e"></script>
 </body>
 </html>
