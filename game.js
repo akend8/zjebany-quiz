@@ -15,8 +15,8 @@ const pl=id=>S?.players?.find(p=>p.id===id);
 const img=id=>ZQ.imgUrl(id);
 const catLabel=c=>{const p=c&&c.parent&&catOf(c.parent);return p?p.name+' · '+c.name:(c?.name||'')};
 function playable(){if(V())return V().avail.map(a=>({c:catOf(a.id),n:a.n})).filter(x=>x.c);const used=new Set(S?.used||[]);return cats.map(c=>({c,n:qs.filter(q=>q.cat===c.id&&!used.has(q.id)).length})).filter(x=>x.n>0)}
-const MUS=[[1,3],[2,2],[5,1],[15,0]];
-const qValue=q=>q?.audioId?MUS[Math.min(S.zoomStep||0,3)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
+const MUS=[[1,3],[3,2],[5,1]];const MUSMAX=MUS.length-1;
+const qValue=q=>q?.audioId?MUS[Math.min(S.zoomStep||0,MUSMAX)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
 const qLoss=q=>q?.zoom||q?.audioId?1:(+q?.points||1);
 
 /* ---------------- mount ---------------- */
@@ -150,7 +150,7 @@ function pilRender(){
     <div class="box"><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`;
     if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
-      h+=`<div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button>${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId?`<button type="button" data-a="play">▶ Zagraj ${MUS[st][0]} s (za ${MUS[st][1]} pkt)</button>${st<3?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MUS[st+1][0]} s za ${MUS[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
+      h+=`<div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button>${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId?`<button type="button" data-a="play">▶ Zagraj ${MUS[Math.min(st,MUSMAX)][0]} s (za ${MUS[Math.min(st,MUSMAX)][1]} pkt)</button>${st<MUSMAX?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MUS[st+1][0]} s za ${MUS[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
       ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}</div>`;
     }else{
       h+=`<div class="act"><button type="button" data-a="next">${S.last==='ok'?esc(who?.name)+' wybiera dalej':S.picker?esc(pk?.name)+' wybiera ponownie':'Znowu koło fortuny'}</button></div>`;
@@ -191,7 +191,7 @@ function pilClick(e){
   }
   if(a==='vplay')return act(n=>{n.vplay=uid()});
   if(a==='play')return act(n=>{n.play={id:uid(),step:Math.min(n.zoomStep||0,3)}});
-  if(a==='longer')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1);n.play={id:uid(),step:n.zoomStep}});
+  if(a==='longer')return act(n=>{n.zoomStep=Math.min(MUSMAX,(n.zoomStep||0)+1);n.play={id:uid(),step:n.zoomStep}});
   if(a==='zoomOut')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1)});
   if(a==='faces'){const k=+b.dataset.n,v=k-1;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';n.fx={id:uid(),type:'ok',p:p.id,d:v,faces:k}})}
   if(a==='right'){const q=qOf(S.qId),v=qValue(q);return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';n.fx={id:uid(),type:'ok',p:p.id,d:v}})}
@@ -318,7 +318,7 @@ function autoDesc(c){
   if(!c)return'';
   if(c.faces)return'Na zdjęciu kilka twarzy zlepionych w jedną krzywą mordę. Zgadnij, kto tam siedzi.\n4 twarze = 3 pkt · 3 twarze = 2 pkt · 2 twarze = 1 pkt';
   if(c.zoom)return'Pokażę zdjęcie w ogromnym zbliżeniu. Zgadniesz od razu: 3 pkt.\nKażde oddalenie to punkt mniej. Na całym zdjęciu już tylko 0.';
-  if(c.kind==='music')return'Puszczam kawałek piosenki. Zgadnij tytuł albo wykonawcę.\n1 sekunda = 3 pkt · 2 sekundy = 2 pkt · 5 sekund = 1 pkt';
+  if(c.kind==='music')return'Puszczam kawałek piosenki. Zgadnij tytuł albo wykonawcę.\n1 sekunda = 3 pkt · 3 sekundy = 2 pkt · 5 sekund = 1 pkt';
   if(c.kind==='video')return'Puszczam filmik i zatrzymuję go w najlepszym momencie.\nZgadnij, co się zaraz stanie!';
   if(c.quote)return'Przeczytam cytat. Zgadnij, kto to powiedział.';
   return (c.def?c.def+'\n':'')+'Odpowiadasz na głos. Dobrze? Zgarniasz punkty i wybierasz, kto dalej.';
@@ -345,7 +345,7 @@ function tvZoom(){
   const q=qOf(S.qId),im=$('#qimg'),z=$('#zpts'),pts=$('#qpts');
   const step=S.phase==='answer'?3:Math.min(S.zoomStep||0,3);
   if(pts&&catOf(q?.cat)?.faces){pts.textContent='4 twarze = 3 pkt · 3 = 2 · 2 = 1';pts.hidden=S.phase==='answer'}
-  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MUS[step][0]} s · za ${MUS[step][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):`Za ${+q?.points||1} pkt`;
+  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MUS[Math.min(step,MUSMAX)][0]} s · za ${MUS[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):`Za ${+q?.points||1} pkt`;
   if(pts&&!catOf(q?.cat)?.faces)pts.hidden=!pts.textContent;
   if(!im||!q)return;
   if(!im.naturalWidth)return;
@@ -387,7 +387,7 @@ function tvPlay(){
   tvVidPlay();
   const q=qOf(S.qId);if(!q?.audioId||S.phase!=='question')return;
   const pl=S.play;if(!pl||pl.id===seenPlay)return;seenPlay=pl.id;
-  playClip(q.audioStart,MUS[Math.min(pl.step,3)][0]);
+  playClip(q.audioStart,MUS[Math.min(pl.step,MUSMAX)][0]);
 }
 function tvAnswer(){
   const slot=$('#ansSlot');if(!slot)return;
