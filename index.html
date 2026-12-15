@@ -106,8 +106,8 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .zbox .hint{color:var(--mute);font-size:14px;margin:8px 0}
 .zlv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .zlv div{text-align:center;font-weight:800;font-size:13px;color:var(--yel)}
-.zlv .w{aspect-ratio:1;overflow:hidden;border-radius:10px;background:#000;margin-bottom:4px}
-.zlv img{width:100%;height:100%;object-fit:cover;display:block}
+.zlv .w{aspect-ratio:5/3;overflow:hidden;border-radius:10px;background:#000;margin-bottom:4px}
+.zlv img{width:100%;height:100%;object-fit:contain;display:block}
 .prev.zoom img{cursor:crosshair}
 .pin{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border:4px solid var(--yel);border-radius:50%;box-shadow:0 0 0 3px #000;pointer-events:none}
 .ztag{display:inline-block;background:var(--pink);color:#1b0610;font-weight:800;border-radius:999px;padding:0 10px;font-size:14px;margin:6px 0 0 6px}
@@ -301,7 +301,9 @@ function drawZoom(){
   const place=()=>{const b=im.getBoundingClientRect(),pb=$('#prev').getBoundingClientRect(),iw=im.naturalWidth||1,ih=im.naturalHeight||1,k=Math.min(b.width/iw,b.height/ih),ox=(b.width-iw*k)/2,oy=(b.height-ih*k)/2;
     pin.style.left=(b.left-pb.left+ox+zoom.x*iw*k)+'px';pin.style.top=(b.top-pb.top+oy+zoom.y*ih*k)+'px'};
   if(im.complete)place();else im.onload=place;
-  $('#zlv').innerHTML=ZL.map(([z,p])=>`<div><div class="w"><img src="${esc(src)}" alt="" style="transform-origin:${zoom.x*100}% ${zoom.y*100}%;transform:scale(${z})"></div>${p} pkt</div>`).join('');
+  $('#zlv').innerHTML=ZL.map(([z,p])=>`<div><div class="w"><img src="${esc(src)}" alt="" data-z="${z}"></div>${p} pkt</div>`).join('');
+  const fit=i=>{const bw=i.clientWidth,bh=i.clientHeight,iw=i.naturalWidth,ih=i.naturalHeight,sc=+i.dataset.z;if(!iw||!bw)return;const k=Math.min(bw/iw,bh/ih),ox=(bw-iw*k)/2+zoom.x*iw*k,oy=(bh-ih*k)/2+zoom.y*ih*k;i.style.transformOrigin='0 0';i.style.transform=sc>1?`translate(${bw/2-ox*sc}px,${bh/2-oy*sc}px) scale(${sc})`:'none'};
+  for(const i of $('#zlv').querySelectorAll('img')){if(i.complete)fit(i);else i.onload=()=>fit(i)}
 }
 $('#zMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;zoom=+b.dataset.z?(zoom||{x:.5,y:.5}):null;drawZoom()};
 $('#prevImg').addEventListener('click',e=>{if(!zoom)return;const im=e.currentTarget,b=im.getBoundingClientRect(),iw=im.naturalWidth,ih=im.naturalHeight,k=Math.min(b.width/iw,b.height/ih),ox=(b.width-iw*k)/2,oy=(b.height-ih*k)/2;
