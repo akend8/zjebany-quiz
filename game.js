@@ -244,7 +244,7 @@ const sfx={
   win(){[392,523,659,784,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.12),i*140))},
   whoosh(){tone(200,.5,'sine',.1,900)},
 };
-function confetti(n=80){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');document.body.append(b);setTimeout(()=>b.remove(),1700)}}
+function confetti(n=36){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fr=document.createDocumentFragment(),all=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');fr.append(b);all.push(b)}document.body.append(fr);setTimeout(()=>all.forEach(b=>b.remove()),1700)}
 function bgDots(){return `<div class="bg">${Array.from({length:8},(_,i)=>`<i style="width:${10+i*4}vh;height:${10+i*4}vh;left:${(i*23)%95}%;top:${(i*41)%85}%;background:${PCOL[i]};animation-delay:${-i*1.1}s"></i>`).join('')}</div>`}
 function wheelSVG(players){
   const n=players.length,a=360/n,R=50;
@@ -449,11 +449,11 @@ function tvFx(){
   const p=pl(f.p),st=$('#stage');
   const el=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
   if(f.type==='plus'||f.type==='minus')return;
-  const v=document.createElement('div');v.className='verdict';
+  const v=document.createElement('div');v.className='verdict'+(f.type==='bad'?' long':'');
   if(f.type==='ok'){v.innerHTML=`<div class="ok">${f.faces?f.faces+'/4!':'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
   else if(f.type==='bad'){v.innerHTML=`<div class="bad">PUDŁO!<small>${esc(f.txt||'')}</small><small>${esc(p?.name)} ${f.d?f.d:'bez kary'}</small></div>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
-  document.body.append(v);setTimeout(()=>v.remove(),3000);
+  requestAnimationFrame(()=>document.body.append(v));setTimeout(()=>v.remove(),f.type==='bad'?6000:3000);
 }
 let fxBootDone=false;
 addEventListener('resize',()=>{if(mode==='tv'&&S&&(S.phase==='question'))tvZoom()});

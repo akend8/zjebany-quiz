@@ -53,7 +53,7 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .zpts{position:absolute;top:2vh;right:2vh;background:#ffd23f;color:#2a1e00;font:800 4vh "Baloo 2";padding:.6vh 2.4vh;border-radius:99vh;animation:zoomIn .4s both}
 .ans{font:800 7vh "Baloo 2";color:#ffd23f;text-align:center;animation:zoomIn .6s both}
 .ans small{display:block;font:700 3vh Nunito;color:#a9c9c7}
-.verdict{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.verdict{will-change:opacity;position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
 .verdict div{font:800 18vh "Baloo 2";padding:2vh 6vh;border-radius:4vh;transform:rotate(-6deg);animation:stamp .5s cubic-bezier(.3,1.8,.5,1) both,fadeOut .6s 2.2s forwards;box-shadow:0 2vh 0 #000}
 .verdict .ok{background:#3ddc97;color:#062a1a}
 .verdict .bad{background:#ff4d6d;color:#1b0610}
@@ -79,7 +79,7 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .unlock{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,14,16,.85);z-index:20}
 .unlock button{font:800 4vh "Baloo 2";background:#ffd23f;color:#2a1e00;border-radius:99vh;padding:2vh 6vh;min-height:0}
 .unlock button:focus{outline:1vh solid #fff}
-.boom{position:fixed;width:1.4vh;height:1.4vh;border-radius:.3vh;z-index:30;pointer-events:none;animation:boom 1.6s ease-out forwards}
+.boom{will-change:transform,opacity;position:fixed;width:1.4vh;height:1.4vh;border-radius:.3vh;z-index:30;pointer-events:none;animation:boom 1.6s ease-out forwards}
 @keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
 /* ---------- PILOT ---------- */
 .pil{max-width:640px;margin:auto;padding:14px 14px 40px;color:#f4fbfa}
@@ -149,3 +149,5 @@ google-cast-launcher{width:44px;height:44px;flex:none;cursor:pointer;--connected
 .scd summary::before{content:'▸ ';color:#ffd23f}
 .scd[open] summary::before{content:'▾ '}
 .scd .sc{margin-top:4px;margin-bottom:8px}
+.verdict.long div{animation:stamp .5s cubic-bezier(.3,1.8,.5,1) both,fadeOut .6s 5.3s forwards}
+.verdict div{will-change:transform,opacity}
