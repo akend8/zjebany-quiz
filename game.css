@@ -16,7 +16,7 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .hello span{display:inline-block;animation:bounceIn .7s cubic-bezier(.3,1.8,.5,1) both}
 @keyframes bounceIn{from{transform:translateY(-60vh) rotate(-30deg);opacity:0}}
 .rules{list-style:none;padding:0;margin:4vh auto 0;max-width:80vw;font-size:3.3vh;display:grid;gap:1.6vh}
-.rules li{background:rgba(255,255,255,.07);border-left:1vh solid #ffd23f;border-radius:1.5vh;padding:1.2vh 2vh;animation:slideL .6s both}
+.rules li{background:rgba(255,255,255,.07);border-left:1vh solid #ffd23f;border-radius:1.5vh;padding:1.2vh 2vh;animation:slideL 1s cubic-bezier(.2,.8,.3,1) both}
 .rules b{color:#ffd23f}
 @keyframes slideL{from{transform:translateX(-80vw);opacity:0}}
 .wheelBox{display:grid;place-items:center;gap:3vh}

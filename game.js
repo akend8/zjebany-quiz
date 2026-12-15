@@ -279,7 +279,7 @@ function tvRender(){
         'Możesz wybrać siebie, ale za błąd tracisz <b>podwójnie</b>. Ryzyk-fizyk.',
         'Zła odpowiedź zabiera punkty i zawsze kończy się <b>publicznym wyśmianiem</b>.',
         'Gra trwa, aż skończą się pytania. Wygrywa największy mózg wśród zjebów.'
-      ].map((r,i)=>`<li style="animation-delay:${1.2+i*.45}s">${r}</li>`).join('')}</ul></div>`;
+      ].map((r,i)=>`<li style="animation-delay:${2+i*2.5}s">${r}</li>`).join('')}</ul></div>`;
       sfx.whoosh();
     }
     else if(ph==='wheel'){
