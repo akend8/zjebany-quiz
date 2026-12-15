@@ -217,7 +217,8 @@ let actx=null,tvPhaseKey='';
 function tvInit(){
   root.innerHTML=`<div class="tv"><div class="stage" id="stage"></div><div class="score" id="tvScore"></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
   const ub=$('#unBtn');ub.focus();
-  ub.onclick=()=>{try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove()};
+  const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove();removeEventListener('keydown',unlock,true)};
+  $('#unlock').onclick=unlock;addEventListener('keydown',unlock,true);
   tvPhaseKey='';tvRender();
   if(window.ZQ_CAST&&window.cast?.framework){
     $('#unlock')?.remove();try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{}
