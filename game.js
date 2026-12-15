@@ -78,7 +78,7 @@ function pilJoin(code){
 }
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
-  if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||null;vq.ansVideoStart=+q.ansVideoStart||0;vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
+  if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
   return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
 }
 function send(){
