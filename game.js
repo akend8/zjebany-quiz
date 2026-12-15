@@ -41,11 +41,31 @@ async function start(){
   db.collection('categories').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
   db.collection('questions').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
   const code=localStorage.getItem('zq-code');if(code)pilJoin(code);
+  castInit();
   draw();
 }
 function take(d){
   if(S&&d.g===S.g&&(d.v||0)<=(S.v||0))return;
   S=JSON.parse(JSON.stringify(d));draw();
+}
+/* --- Cast (przycisk przesyłania na TV) --- */
+let castReady=false;
+function castInit(){
+  const id=window.ZQ_CONFIG?.castAppId;if(!id||window.ZQ_TV||castInit.done)return;castInit.done=true;
+  window.__onGCastApiAvailable=ok=>{
+    if(!ok)return;
+    const cc=cast.framework.CastContext.getInstance();
+    cc.setOptions({receiverApplicationId:id,autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
+    const hello=()=>{const ss=cc.getCurrentSession();if(!ss)return;
+      let code=chanCode||String(1000+Math.floor(Math.random()*9000));
+      ss.sendMessage('urn:x-cast:zq',{code}).catch(e=>console.error(e));
+      if(code!==chanCode)pilJoin(code);else{chan?.send({type:'broadcast',event:'ping',payload:{}});send()}
+      setTimeout(()=>{ss.sendMessage('urn:x-cast:zq',{code}).catch(()=>{})},2500)};
+    cc.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED,e=>{
+      if(e.sessionState==='SESSION_STARTED'||e.sessionState==='SESSION_RESUMED')hello()});
+    castReady=true;draw();
+  };
+  const sc=document.createElement('script');sc.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';document.head.append(sc);
 }
 /* --- łączenie telefon <-> TV (kanał z kodem) --- */
 function pilJoin(code){
@@ -66,7 +86,8 @@ function send(){
   if(!chan)return;
   chan.send({type:'broadcast',event:'state',payload:{...S,view:viewFor()}}).catch?.(e=>console.error(e));
 }
-function tvConnect(){
+function tvConnect(forced){
+  if(forced){localStorage.setItem('zq-tvcode',forced);if(chan){ZQ.sb.removeChannel(chan);chan=null}}
   let code=localStorage.getItem('zq-tvcode');
   if(!code){code=String(1000+Math.floor(Math.random()*9000));localStorage.setItem('zq-tvcode',code)}
   chanCode=code;tvRender();
@@ -91,7 +112,7 @@ function scoreHTML(){
   if(!S?.players)return'';
   return `<div class="sc">${S.players.map(p=>`<div class="${p.id===S.current?'cur':''}" style="--c:${esc(p.color)}"><i></i><span>${esc(p.name)}</span><b>${p.score}</b><button type="button" data-adj="-1" data-p="${esc(p.id)}">−1</button><button type="button" data-adj="1" data-p="${esc(p.id)}">+1</button></div>`).join('')}</div><p class="note">Plusy i minusy tutaj to ręczna poprawka punktów, gdyby coś poszło nie tak.</p>`;
 }
-function codeBox(){return `<div class="box"><div class="lab">Kod z telewizora</div><div class="two"><input type="text" inputmode="numeric" maxlength="4" id="tvCode" value="${esc(chanCode||'')}" placeholder="np. 4821" style="font-size:22px;text-align:center"><button type="button" data-a="join">Połącz</button></div><div class="note">${chan?(tvOnline?'✓ Telewizor połączony':'Czekam na telewizor z kodem '+esc(chanCode)+'…'):'Nie połączono'}</div></div>`}
+function codeBox(){return `${castReady?'<div class="box castBox"><div class="lab">Przesyłanie na TV (to samo Wi-Fi)</div><div class="castRow"><google-cast-launcher></google-cast-launcher><span>Kliknij ikonkę i wybierz telewizor</span></div></div>':''}<div class="box"><div class="lab">Kod z telewizora</div><div class="two"><input type="text" inputmode="numeric" maxlength="4" id="tvCode" value="${esc(chanCode||'')}" placeholder="np. 4821" style="font-size:22px;text-align:center"><button type="button" data-a="join">Połącz</button></div><div class="note">${chan?(tvOnline?'✓ Telewizor połączony':'Czekam na telewizor z kodem '+esc(chanCode)+'…'):'Nie połączono'}</div></div>`}
 function pilRender(){
   if(mode!=='pilot'||!root)return;
   const ph=S?.phase||'setup';
@@ -198,6 +219,12 @@ function tvInit(){
   const ub=$('#unBtn');ub.focus();
   ub.onclick=()=>{try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove()};
   tvPhaseKey='';tvRender();
+  if(window.ZQ_CAST&&window.cast?.framework){
+    $('#unlock')?.remove();try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{}
+    const ctx=cast.framework.CastReceiverContext.getInstance();
+    ctx.addCustomMessageListener('urn:x-cast:zq',e=>{const c=String(e.data?.code||'').replace(/\D/g,'').slice(0,4);if(c.length===4&&c!==chanCode)tvConnect(c)});
+    ctx.start({disableIdleTimeout:true,skipPlayersLoad:true});
+  }
 }
 function tone(f,d,type='square',vol=.08,slide=0){if(!actx)return;const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d)}
 const sfx={

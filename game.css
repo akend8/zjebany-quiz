@@ -137,3 +137,6 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 @keyframes quoteIn{from{opacity:0;transform:translateY(4vh) scale(.9)}}
 .vidBox video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
 .whatnext{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,26,29,.55);font:800 13vh "Baloo 2",sans-serif;color:#ffd23f;text-shadow:0 .06em 0 #ff4d6d,0 .12em 0 #000;animation:stamp .5s cubic-bezier(.3,1.8,.5,1) both}
+
+.castRow{display:flex;align-items:center;gap:14px;font-weight:700}
+google-cast-launcher{width:44px;height:44px;flex:none;cursor:pointer;--connected-color:#ffd23f;--disconnected-color:#f4fbfa}
