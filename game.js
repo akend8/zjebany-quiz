@@ -114,6 +114,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ---------------- PILOT ---------------- */
 let draftPlayers=null,draftMode='solo';
+let scoreOpen=false;
 function scoreHTML(){
   if(!S?.players)return'';
   return `<div class="sc">${S.players.map(p=>`<div class="${p.id===S.current?'cur':''}" style="--c:${esc(p.color)}"><i></i><span>${esc(p.name)}</span><b>${p.score}</b><button type="button" data-adj="-1" data-p="${esc(p.id)}">−1</button><button type="button" data-adj="1" data-p="${esc(p.id)}">+1</button></div>`).join('')}</div><p class="note">Plusy i minusy tutaj to ręczna poprawka punktów, gdyby coś poszło nie tak.</p>`;
@@ -165,7 +166,8 @@ function pilRender(){
     h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.</p><div class="act"><button type="button" data-a="newgame">Nowa gra</button></div>`;
   }
   if(S?.menu&&ph!=='setup')h+=codeBox()+`<div class="box"><div class="lab">Menu</div><div class="act"><button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`;
-  root.innerHTML=`<div class="pil">${top}${h}${ph!=='setup'?scoreHTML():''}</div>`;
+  root.innerHTML=`<div class="pil">${top}${h}${ph!=='setup'?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja (poprawki)</summary>${scoreHTML()}</details>`:''}</div>`;
+  root.querySelector('details.scd')?.addEventListener('toggle',e=>{scoreOpen=e.target.open});
 }
 function pilClick(e){
   const b=e.target.closest('button');if(!b||mode!=='pilot')return;

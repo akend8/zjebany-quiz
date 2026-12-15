@@ -143,3 +143,9 @@ google-cast-launcher{width:44px;height:44px;flex:none;cursor:pointer;--connected
 .qImg.ytBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .stage.sceneIn{animation:sceneIn .45s cubic-bezier(.2,.8,.3,1) both}
 @keyframes sceneIn{from{opacity:0}to{opacity:1}}
+.scd{margin-top:18px;border-radius:14px;background:#0f3a40;padding:4px 10px}
+.scd summary{cursor:pointer;padding:10px 4px;font-weight:800;color:#a9c9c7;list-style:none}
+.scd summary::-webkit-details-marker{display:none}
+.scd summary::before{content:'▸ ';color:#ffd23f}
+.scd[open] summary::before{content:'▾ '}
+.scd .sc{margin-top:4px;margin-bottom:8px}
