@@ -172,6 +172,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
     <div class="aud" id="audPrev" hidden><audio id="audEl" controls preload="metadata"></audio>
       <p class="hint">Puść piosenkę, zatrzymaj w miejscu, od którego ma lecieć fragment, i kliknij przycisk.</p>
       <div class="two2"><button type="button" id="audSet">Start tutaj</button><b id="audStartTxt">Start: 0:00</b><button type="button" id="rmAud">Usuń</button></div></div>
+    <label>Teledysk z YouTube po odpowiedzi <small>(opcjonalnie, wklej link)</small></label>
+    <div style="display:grid;grid-template-columns:3fr 1fr;gap:8px"><input type="url" id="qYt" placeholder="https://youtu.be/..."><input type="text" id="qYtStart" placeholder="od 1:05" inputmode="numeric"></div>
+    <p class="hint" id="qYtHint">Po odsłonięciu odpowiedzi TV puści filmik od podanego momentu. Jak link ma już czas (np. ?t=65), wpisze się sam.</p>
     <label>Filmik <small>(opcjonalnie, „Co się stanie?”, max 50 MB)</small></label>
     <label class="pic" id="vidBox"><input type="file" id="vidFile" accept="video/*"><span>Dotknij, żeby dodać filmik</span></label>
     <div class="aud" id="vidPrev" hidden><video id="vidEl" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;max-height:280px"></video>
@@ -315,7 +318,7 @@ function showPic(){const has=pic&&(pic.blob||pic.id);$('#prev').hidden=!has;$('#
 function openQ(q){
   editQ=q||null;$('#qTitle').textContent=q?'Edytuj pytanie':'Nowe pytanie';
   $('#qText').value=q?q.text:(catOf(sub||sel)?.def||'');$('#qAns').value=q?.answer||'';$('#qNote').value=q?.note||'';
-  zoom=q?(q.zoom||null):(catOf(sub||sel)?.zoom?{x:.5,y:.5}:null);setPts(+(q?.points)||1);pic=q?.imageId?{id:q.imageId}:null;$('#qFile').value='';showPic();apic=q?.answerImageId?{id:q.answerImageId}:null;$('#aFile').value='';showAPic();vid=q?.videoId?{id:q.videoId}:null;vidStart=+(q?.videoStart)||0;vidStop=+(q?.videoStop)||0;$('#vidFile').value='';$('#vidEl').pause();showVid();aud=q?.audioId?{id:q.audioId}:null;audStart=+(q?.audioStart)||0;$('#audFile').value='';$('#audEl').pause?.();showAud();
+  zoom=q?(q.zoom||null):(catOf(sub||sel)?.zoom?{x:.5,y:.5}:null);setPts(+(q?.points)||1);pic=q?.imageId?{id:q.imageId}:null;$('#qFile').value='';showPic();apic=q?.answerImageId?{id:q.answerImageId}:null;$('#aFile').value='';showAPic();vid=q?.videoId?{id:q.videoId}:null;vidStart=+(q?.videoStart)||0;vidStop=+(q?.videoStop)||0;$('#vidFile').value='';$('#vidEl').pause();showVid();$('#qYt').value=q?.ytId?'https://youtu.be/'+q.ytId:'';$('#qYtStart').value=q?.ytId&&q.ytStart?mmss(q.ytStart):'';aud=q?.audioId?{id:q.audioId}:null;audStart=+(q?.audioStart)||0;$('#audFile').value='';$('#audEl').pause?.();showAud();
   $('#qCat').innerHTML=tops().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`+subsOf(c.id).map(x=>`<option value="${esc(x.id)}">\u00a0\u00a0\u21b3 ${esc(x.name)}</option>`).join('')).join('');$('#qCat').value=q?.cat||sub||sel;
   const d=$('#qDel');d.hidden=!q;d.classList.remove('sure');d.textContent='Usuń';
   $('#qSheet').hidden=false;setTimeout(()=>$('#qText').focus(),300);
@@ -329,6 +332,16 @@ $('#rmVid').onclick=()=>{vid=null;vidStart=vidStop=0;$('#vidEl').pause();$('#vid
 $('#vidSetA').onclick=()=>{vidStart=Math.round($('#vidEl').currentTime*10)/10;if(vidStop&&vidStop<=vidStart)vidStop=0;showVid();toast('Start: '+mmss(vidStart))};
 $('#vidSetB').onclick=()=>{const t=Math.round($('#vidEl').currentTime*10)/10;if(t<=vidStart)return toast('Stop musi być po starcie');vidStop=t;showVid();toast('Stop: '+mmss(vidStop))};
 $('#qCancel').addEventListener('click',()=>$('#vidEl').pause());
+function ytParse(){
+  const u=$('#qYt').value.trim();if(!u)return{id:null,start:0};
+  const m=u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)||u.match(/^([\w-]{11})$/);
+  const st=$('#qYtStart').value.trim();let start=0;
+  if(st){const p=st.split(':').map(Number);start=p.length>1?p[0]*60+(p[1]||0):p[0]||0}
+  else{const t=u.match(/[?&](?:t|start)=(\d+)/);if(t)start=+t[1]}
+  return{id:m?m[1]:null,start:Math.max(0,Math.round(start))};
+}
+$('#qYt').oninput=()=>{const y=ytParse();$('#qYtHint').textContent=!$('#qYt').value.trim()?'Po odsłonięciu odpowiedzi TV puści filmik od podanego momentu.':y.id?'✓ Link OK, start '+mmss(y.start):'Nie rozpoznaję linku do YouTube'};
+$('#qYtStart').oninput=$('#qYt').oninput;
 $('#audFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>40e6)return toast('Plik za duży (max 40 MB)');aud={blob:f,url:URL.createObjectURL(f)};audStart=0;showAud()};
 $('#rmAud').onclick=()=>{aud=null;audStart=0;$('#audEl').pause();$('#audFile').value='';showAud()};
 $('#audSet').onclick=()=>{audStart=Math.round($('#audEl').currentTime*10)/10;showAud();toast('Start ustawiony: '+mmss(audStart))};
@@ -362,7 +375,7 @@ $('#qForm').onsubmit=async e=>{
     let answerImageId=apic?.id||null;
     if(apic?.blob){const a=await assets.upload(apic.blob);answerImageId=a.id}
     if(pic?.blob){if(!assets)throw new Error('no assets');const a=await assets.upload(pic.blob);imageId=a.id}
-    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioStart:audioId?audStart:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,createdAt:editQ?.createdAt||Date.now()};
+    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioStart:audioId?audStart:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,ytId:ytParse().id,ytStart:ytParse().start,createdAt:editQ?.createdAt||Date.now()};
     await (editQ?db.doc('questions/'+editQ.id):db.collection('questions').doc()).set(data);
     const dc=catOf(data.cat);if(dc?.parent){sel=dc.parent;if(sub)sub=dc.id}else{sel=data.cat;sub=null}$('#qSheet').hidden=true;$('#audEl').pause();$('#vidEl').pause();
     const r=btn.getBoundingClientRect();confetti(innerWidth/2,innerHeight*.5);toast(editQ?'Poprawione!':'Pytanie dodane! Znajomi już się boją.');
