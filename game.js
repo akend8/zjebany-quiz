@@ -59,7 +59,7 @@ function pilJoin(code){
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
   if(q){vq={id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
-  return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
+  return{cats:cats.map(c=>({id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n}))};
 }
 function send(){
   if(!S)return;try{localStorage.setItem('zq-state',JSON.stringify(S))}catch{}
@@ -117,7 +117,7 @@ function pilRender(){
     <div class="pick">${S.players.map(p=>`<button type="button" data-who="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)} <small>${p.id===S.picker?'siebie, ryzyko x2':p.score+' pkt'}</small></button>`).join('')}</div>`;
   }else if(ph==='category'){
     const P=playable();
-    h=`<h2>Kategoria</h2><p class="lead">Wybiera ${esc((pk||who)?.name)}, odpowiada ${esc(who?.name)}${S.selfPick?' (ryzyko x2)':''}.</p>
+    h=`<h2>Kategoria</h2><p class="lead">Wybiera ${esc((pk||who)?.name)}, odpowiada ${esc(who?.name)}${S.selfPick?' (ryzyko x2)':''}.</p>${pk?'<button class="ghost" data-a="backPick">← Zmień gracza</button>':''}
     ${P.length?`<div class="pick">${P.map(({c,n})=>`<button type="button" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}">${esc(catLabel(c))} <small>${n} pyt.</small></button>`).join('')}</div>`:'<p class="lead">Nie ma już pytań.</p><div class="act"><button type="button" data-a="end">Koniec gry</button></div>'}`;
   }else if(ph==='desc'){
     const c=catOf(S.catId);
@@ -129,7 +129,7 @@ function pilRender(){
     <div class="box"><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`;
     if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
-      h+=`<div class="act">${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId?`<button type="button" data-a="play">▶ Zagraj ${MUS[st][0]} s (za ${MUS[st][1]} pkt)</button>${st<3?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MUS[st+1][0]} s za ${MUS[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
+      h+=`<div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button>${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId?`<button type="button" data-a="play">▶ Zagraj ${MUS[st][0]} s (za ${MUS[st][1]} pkt)</button>${st<3?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MUS[st+1][0]} s za ${MUS[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
       ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}</div>`;
     }else{
       h+=`<div class="act"><button type="button" data-a="next">${S.last==='ok'?esc(who?.name)+' wybiera dalej':S.picker?esc(pk?.name)+' wybiera ponownie':'Znowu koło fortuny'}</button></div>`;
@@ -161,6 +161,8 @@ function pilClick(e){
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
   if(a==='wheelGo')return act(n=>{n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
   if(a==='backCat')return act(n=>{n.phase='category'});
+  if(a==='undoQ')return act(n=>{n.used=(n.used||[]).filter(x=>x!==n.qId);n.qId=null;n.play=null;n.vplay=null;n.phase='category'});
+  if(a==='backPick')return act(n=>{n.phase='pick';n.current=null;n.selfPick=false});
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id));
     if(!L.length)return toast('Brak pytań w tej kategorii');
@@ -237,7 +239,7 @@ function tvRender(){
       const t='Siema zjeby!';
       st.innerHTML=`${bgDots()}<div><h1 class="hello">${[...t].map((ch,i)=>`<span style="animation-delay:${i*80}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</h1>
       <ul class="rules">${[
-        'Witajcie w <b>Zjeb-any Quizie</b>. Odpowiadacie na głos, prowadzący daje punkty.',
+        'Witajcie w <b>Zjebanym Quizie</b>! Odpowiadacie na głos, prowadzący daje punkty.',
         '<b>Koło fortuny zjebów</b> losuje, kto zaczyna. Ten ktoś wybiera kategorię i odpowiada.',
         'Dobra odpowiedź? <b>Ty wybierasz</b>, kto odpowiada dalej i z jakiej kategorii.',
         'Możesz wybrać siebie, ale za błąd tracisz <b>podwójnie</b>. Ryzyk-fizyk.',
@@ -258,7 +260,7 @@ function tvRender(){
     }
     else if(ph==='desc'){
       const c=catOf(S.catId);
-      st.innerHTML=`${bgDots()}<div class="catHero" style="--c:${esc(c?.color)}"><h2>${esc(c?.name)}</h2>${c?.desc?`<p>${esc(c.desc)}</p>`:''}${S.selfPick?'<div class="risk">'+esc(who?.name)+' gra o podwójną stawkę!</div>':''}</div>`;
+      st.innerHTML=`${bgDots()}<div class="catHero" style="--c:${esc(c?.color)}"><h2>${esc(c?.name)}</h2><p>${esc(c?.desc||autoDesc(c))}</p>${S.selfPick?'<div class="risk">'+esc(who?.name)+' gra o podwójną stawkę!</div>':''}</div>`;
       sfx.whoosh();
     }
     else if(ph==='question'||ph==='answer'){
@@ -283,6 +285,15 @@ function tvRender(){
   if(ph==='question'||ph==='answer'){tvZoom();tvAnswer();tvPlay()}
   else{au.pause();cancelAnimationFrame(vRaf)}
   tvFx();
+}
+function autoDesc(c){
+  if(!c)return'';
+  if(c.faces)return'Na zdjęciu kilka twarzy zlepionych w jedną krzywą mordę. Zgadnij, kto tam siedzi.\n4 twarze = 3 pkt · 3 twarze = 2 pkt · 2 twarze = 1 pkt';
+  if(c.zoom)return'Pokażę zdjęcie w ogromnym zbliżeniu. Zgadniesz od razu: 3 pkt.\nKażde oddalenie to punkt mniej. Na całym zdjęciu już tylko 0.';
+  if(c.kind==='music')return'Puszczam kawałek piosenki. Zgadnij tytuł albo wykonawcę.\n1 sekunda = 3 pkt · 2 sekundy = 2 pkt · 5 sekund = 1 pkt';
+  if(c.kind==='video')return'Puszczam filmik i zatrzymuję go w najlepszym momencie.\nZgadnij, co się zaraz stanie!';
+  if(c.quote)return'Przeczytam cytat. Zgadnij, kto to powiedział.';
+  return (c.def?c.def+'\n':'')+'Odpowiadasz na głos. Dobrze? Zgarniasz punkty i wybierasz, kto dalej.';
 }
 function quoteHTML(q,c){
   const L=String(q?.text||'').split(/\n+/).map(x=>x.trim().replace(/^[„"“”«»]+|[„"“”«»]+$/g,'').trim()).filter(Boolean);

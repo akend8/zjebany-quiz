@@ -42,13 +42,13 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .catHero p{font-size:4vh;margin:4vh 0 0;white-space:pre-wrap;animation:slideL .7s .3s both}
 .risk{display:inline-block;background:#ff4d6d;color:#1b0610;font:800 3.6vh "Baloo 2";padding:.6vh 3vh;border-radius:99vh;margin-top:3vh;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
-.qWrap{width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2.5vh;justify-items:center}
+.qWrap{position:absolute;inset:3vh 4vw;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2.5vh;justify-items:center}
 .qTop{display:flex;gap:2vh;align-items:center;flex-wrap:wrap;justify-content:center}
 .tag{background:var(--c);color:#14080c;font:800 3vh "Baloo 2";padding:.6vh 2.4vh;border-radius:99vh}
 .tag.w{background:#fff}
 .tag.y{background:#ffd23f}
 .qText{font:800 6.4vh/1.1 "Baloo 2",sans-serif;text-align:center;max-width:88vw;animation:zoomIn .5s both}
-.qImg{position:relative;width:min(80vw,120vh);height:100%;min-height:20vh;overflow:hidden;border-radius:2.4vh;background:#000;box-shadow:0 2vh 4vh rgba(0,0,0,.5);animation:zoomIn .5s both}
+.qImg{position:relative;width:min(80vw,120vh);height:100%;max-height:100%;min-height:0;overflow:hidden;border-radius:2.4vh;background:#000;box-shadow:0 2vh 4vh rgba(0,0,0,.5);animation:zoomIn .5s both}
 .qImg img{width:100%;height:100%;object-fit:contain;transition:transform 1.4s cubic-bezier(.3,1,.3,1);display:block}
 .zpts{position:absolute;top:2vh;right:2vh;background:#ffd23f;color:#2a1e00;font:800 4vh "Baloo 2";padding:.6vh 2.4vh;border-radius:99vh;animation:zoomIn .4s both}
 .ans{font:800 7vh "Baloo 2";color:#ffd23f;text-align:center;animation:zoomIn .6s both}
