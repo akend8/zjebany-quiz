@@ -94,6 +94,11 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .status{color:var(--mute);text-align:center;padding:30px 0}
 .boom{position:fixed;width:10px;height:10px;border-radius:2px;z-index:30;pointer-events:none;animation:boom .9s ease-out forwards}
 @keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+.usage{margin:30px 0 0;padding:14px 16px;border-radius:16px;background:#0f3a40;color:var(--mute);font-size:14px}
+.usage .ut{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;color:#f4fbfa}
+.usage .ubar{height:12px;border-radius:8px;background:#0a2a2e;overflow:hidden}
+.usage .ubar i{display:block;height:100%;width:0;border-radius:8px;background:#3ddc97;transition:width .6s ease,background .3s}
+.usage small{display:block;margin-top:6px}
 .foot{margin:36px 0 0;color:var(--mute);font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .foot button{background:transparent;border:2px solid #2b6068;color:var(--mute)}
 .busy{opacity:.6;pointer-events:none}
@@ -126,7 +131,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1215i">
+<link rel="stylesheet" href="game.css?v=1215j">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff4d6d">
 </head>
@@ -143,6 +148,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 <main>
   <div class="cats" id="cats"></div>
   <div id="view"><p class="status">Wczytuję Twoje pytania…</p></div>
+  <div class="usage" id="usage"><div class="ut"><b>Miejsce na pliki</b><span id="usageTxt">liczę…</span></div><div class="ubar"><i id="usageBar"></i></div><small>Darmowy limit to 1000 MB na wszystkie zdjęcia, piosenki i filmiki.</small></div>
   <div class="foot"><span>Wszystko zapisuje się samo.</span><button id="backup" type="button">Skopiuj kopię zapasową</button><button id="impBtn" type="button">Import z pliku</button><input type="file" id="impIn" accept=".json,application/json" hidden><button id="logout" type="button">Wyloguj</button></div>
 </main>
 <button class="fab" id="fab" type="button" hidden>+ Pytanie</button>
@@ -226,9 +232,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1215i"></script>
+<script src="config.js?v=1215j"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1215i"></script>
+<script src="store.js?v=1215j"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -297,6 +303,19 @@ $('#view').addEventListener('click',async e=>{
     try{const {id:i1,...d1}=q,{id:i2,...d2}=o;await db.doc('questions/'+i1).set({...d1,createdAt:b});await db.doc('questions/'+i2).set({...d2,createdAt:a})}catch(err){fail(err)}return}
   const q=e.target.closest('[data-q]');if(q)openQ(qs.find(x=>x.id===q.dataset.q));
 });
+const LIMIT_MB=1000;let usageT=null;
+function usageSoon(){clearTimeout(usageT);usageT=setTimeout(usageCalc,800)}
+async function usageCalc(){
+  const ids=new Set();for(const q of qs)for(const k of ['imageId','answerImageId','audioId','videoId','ansVideoId'])if(q[k])ids.add(q[k]);
+  let cache={};try{cache=JSON.parse(localStorage.getItem('zq-sizes')||'{}')}catch{}
+  const todo=[...ids].filter(id=>!(id in cache));
+  for(let i=0;i<todo.length;i+=6)await Promise.all(todo.slice(i,i+6).map(async id=>{try{const r=await fetch(ZQ.imgUrl(id),{method:'HEAD',cache:'no-store'});const n=+r.headers.get('content-length');if(r.ok&&n)cache[id]=n}catch{}}));
+  try{localStorage.setItem('zq-sizes',JSON.stringify(cache))}catch{}
+  let total=0,miss=0;for(const id of ids){if(cache[id])total+=cache[id];else miss++}
+  const mb=total/1048576,pct=Math.min(100,mb/LIMIT_MB*100);
+  $('#usageTxt').textContent=`${mb<10?mb.toFixed(1):Math.round(mb)} z ${LIMIT_MB} MB (${Math.round(pct)}%)${miss?' · '+miss+' plików nie udało się sprawdzić':''}`;
+  const b=$('#usageBar');b.style.width=Math.max(pct,1)+'%';b.style.background=pct>90?'#ff4d6d':pct>70?'#ffd23f':'#3ddc97';
+}
 function fail(err){console.error(err);toast(err&&err.code==='quota_exceeded'?'Brak miejsca: usuń coś starego':'Nie udało się zapisać. Spróbuj jeszcze raz.')}
 
 /* question sheet */
@@ -469,10 +488,10 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
   if(!db){clearTimeout(timer);$('#view').innerHTML='<p class="status">Zaloguj się w Claude, żeby zapisywać pytania.</p>';return}
   const err=e=>{console.error(e);clearTimeout(timer);$('#view').innerHTML='<p class="status">Coś poszło nie tak z wczytaniem. Odśwież stronę za chwilę.</p>'};
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){loadedC=true;clearTimeout(timer)}else if(cats.length)loadedC=true;render()},err);
-  db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));loadedQ=true;render()},err);
+  db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));loadedQ=true;render();usageSoon()},err);
 })();
 }
 </script>
-<script src="game.js?v=1215i"></script>
+<script src="game.js?v=1215j"></script>
 </body>
 </html>
