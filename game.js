@@ -206,7 +206,10 @@ function pilClick(e){
   if(b.dataset.aucwho){const id=b.dataset.aucwho;return act(n=>{n.auc={...(n.auc||{bid:0}),who:id}})}
   if(b.dataset.folder){const id=b.dataset.folder;return act(n=>{n.catParent=id})}
   if(a==='folderUp')return act(n=>{n.catParent=null});
-  if(b.dataset.cat){const id=b.dataset.cat;return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
+  if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
+    if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=qs.filter(x=>x.cat===id&&!used.has(x.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
+      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id]})}
+    return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
   if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
@@ -334,7 +337,8 @@ function tvRender(){
       ${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
         const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkategorie':''}));
         const cols=L.length<=4?2:L.length<=9?3:4;
-        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>`:''}<div class="board" style="grid-template-columns:repeat(${cols},1fr);--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms">${esc(x.name)}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div>`;
+        const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
+        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="grid-template-columns:repeat(${cols},1fr);--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms">${esc(x.name)}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div>`;
     }
     else if(ph==='desc'){
       const c=catOf(S.catId);
