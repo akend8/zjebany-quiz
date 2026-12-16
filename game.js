@@ -561,7 +561,11 @@ function showFx(f){
   if(f.type==='ok'){v.innerHTML=`<div class="ok">${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
   else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);v.innerHTML=`<div class="bad">CO ZA ZJEB!<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
-  requestAnimationFrame(()=>document.body.append(v));setTimeout(()=>v.remove(),f.type==='bad'?6000:3000);
+  const qt=low&&(f.type==='ok'||f.type==='bad')?document.querySelector('.tv .qText'):null;
+  if(qt){const w=String(f.type==='bad'?f.txt||'':'').split(/\s+/).filter(Boolean);
+    qt.classList.remove('vrd','ok','bad');void qt.offsetWidth;qt.classList.add('vrd',f.type);
+    qt.innerHTML=`<b>${f.type==='bad'?'CO ZA ZJEB!':(f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!')}</b> <em>${esc(p?.name)}</em>${w.length?`<span>${w.map((x,i)=>`<i style="animation-delay:${(.5+i*.12).toFixed(2)}s">${esc(x)}</i>`).join(' ')}</span>`:''}`}
+  else{requestAnimationFrame(()=>document.body.append(v));setTimeout(()=>v.remove(),f.type==='bad'?6000:3000)}
   if(fly){const n=+f.d,ch=document.createElement('div');ch.className='pFly '+(n<0?'neg':'pos')+(low?' low':'');ch.textContent=(n>0?'+':'−')+Math.abs(n);
     setTimeout(()=>{document.body.append(ch);sfx.whoosh?.()},f.type==='bad'?1300:900);
     setTimeout(()=>{const t=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(!t){ch.remove();return}
