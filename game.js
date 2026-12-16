@@ -494,7 +494,7 @@ function tvAnswer(){
   if(S.phase!=='answer'){slot.innerHTML='';slot.dataset.q='';return}
   if(slot.dataset.q===S.qId)return;
   slot.dataset.q=S.qId;const q=qOf(S.qId);
-  const fx=S.fx,D=fx&&fx.id!==slot.dataset.fx&&(fx.type==='bad'||fx.type==='ok')?(fx.type==='bad'?5700:2600):0;slot.dataset.fx=fx?.id||'';
+  const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   setTimeout(()=>{if(S?.qId!==q?.id||S.phase!=='answer')return;
   const gc=catOf(q?.cat);slot.innerHTML=(gc?.duel||gc?.auc)&&!q?.answer?'':`<div class="ans"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
   if(q?.ytId||q?.ansVideoId){
@@ -534,6 +534,10 @@ function tvFx(){
   if(!S)return;const f=S.fx;
   if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
   if(!f||f.id===seenFx)return;seenFx=f.id;
+  const W=(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?2800:0;
+  setTimeout(()=>showFx(f),W);
+}
+function showFx(f){
   const p=pl(f.p),st=$('#stage');
   const el=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
   if(f.type==='plus'||f.type==='minus')return;
