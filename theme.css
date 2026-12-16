@@ -140,3 +140,16 @@ body.game .verdict.long div{animation:vIn .55s cubic-bezier(.2,1.4,.4,1) both,vO
 .tv .big{font-size:6vh}
 .tv .tile.fold{padding-right:6vh;padding-left:6vh}
 .tv .folderD{font:600 2.8vh/1.35 Montserrat;color:#dbe4ff;white-space:pre-wrap;max-width:80vw;margin:1.4vh auto 0;background:rgba(11,22,80,.6);border:.3vh solid rgba(245,197,66,.45);border-radius:1.4vh;padding:1.6vh 3vh;animation:tagIn .5s .1s both}
+
+/* obrót herbu (wyższa specyficzność niż wejście obrazka) */
+.tv .qWrap{perspective:160vh}
+.tv .qImg.flipOut{animation:flipOutTV .6s cubic-bezier(.5,0,.75,0) forwards}
+.tv .qImg.flipIn{animation:flipInTV .9s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes flipOutTV{to{transform:rotateY(90deg) scale(.9);box-shadow:0 0 12vh rgba(245,197,66,.9)}}
+@keyframes flipInTV{from{transform:rotateY(-90deg) scale(.9);box-shadow:0 0 12vh rgba(245,197,66,.9)}60%{box-shadow:0 0 8vh rgba(245,197,66,.7)}}
+/* Krzywe Mordy: rozklejanie pasami */
+.tv .strips{position:absolute;inset:0;perspective:120vh;z-index:3}
+.tv .strip{position:absolute;top:0;bottom:0;overflow:hidden;transform-origin:50% 50%;animation:stripIn .75s cubic-bezier(.2,1.2,.4,1) both;box-shadow:0 0 0 .2vh rgba(245,197,66,.8)}
+.tv .strip img{position:absolute;top:0;height:100%;object-fit:contain;max-width:none}
+@keyframes stripIn{from{transform:rotateY(-95deg) translateY(-6vh);opacity:0}70%{opacity:1}}
+.tv #qimg.peel{transition:transform .9s ease,filter .9s ease,opacity .9s;transform:scale(1.08)!important;filter:blur(.6vh) brightness(.6);opacity:.7}
