@@ -496,7 +496,7 @@ function tvAnswer(){
   slot.dataset.q=S.qId;const q=qOf(S.qId);
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   setTimeout(()=>{if(S?.qId!==q?.id||S.phase!=='answer')return;
-  const gc=catOf(q?.cat);slot.innerHTML=(gc?.duel||gc?.auc)&&!q?.answer?'':`<div class="ans"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
+  const gc=catOf(q?.cat);const aDel=q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0;slot.innerHTML=(gc?.duel||gc?.auc)&&!q?.answer?'':`<div class="ans" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
   if(q?.ytId||q?.ansVideoId){
     au.pause();
     setTimeout(()=>{if(S?.qId!==q.id||S.phase!=='answer')return;const v=$('#qvid');v?.pause?.();
@@ -534,7 +534,7 @@ function tvFx(){
   if(!S)return;const f=S.fx;
   if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
   if(!f||f.id===seenFx)return;seenFx=f.id;
-  const W=(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?2800:0;
+  const W=(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(qOf(S.qId)?.answerImageId?3600:2800):0;
   setTimeout(()=>showFx(f),W);
 }
 function showFx(f){
