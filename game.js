@@ -548,3 +548,9 @@ addEventListener('resize',()=>{if(mode==='tv'&&S&&(S.phase==='question'))tvZoom(
 
 mount();
 }
+
+// Mały numer wersji w rogu (z ?v= w tagu skryptu)
+(()=>{const s=document.querySelector('script[src*="game.js"]');const v=s&&new URL(s.src,location.href).searchParams.get('v');if(!v)return;
+const d=document.createElement('div');d.id='zqVer';d.textContent='v'+v;
+d.style.cssText='position:fixed;top:4px;right:8px;z-index:99999;font:600 11px/1 system-ui,sans-serif;color:#fff;opacity:.35;pointer-events:none;letter-spacing:.5px';
+(document.body?Promise.resolve():new Promise(r=>addEventListener('DOMContentLoaded',r))).then(()=>document.body.appendChild(d))})();
