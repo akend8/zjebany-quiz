@@ -121,7 +121,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ---------------- PILOT ---------------- */
 let draftPlayers=null,draftMode='solo';
-let scoreOpen=false;
+let scoreOpen=false,ansOpen=null;
 const pTimerStart={};
 setInterval(()=>{const el=document.getElementById('pTimer');if(!el||mode!=='pilot')return;const k=el.dataset.from;if(!pTimerStart[k])pTimerStart[k]=Date.now();const left=Math.max(0,+el.dataset.len-(Date.now()-pTimerStart[k])/1000);el.textContent=left>0?Math.ceil(left)+' s':'CZAS!';el.classList.toggle('over',left<=0)},200);
 function scoreHTML(){
@@ -165,7 +165,7 @@ function pilRender(){
     const q=qOf(S.qId),val=qValue(q),loss=(S.selfPick?2:1)*qLoss(q),firstTry=!S.picker;
     h=`<p class="lead">Odpowiada <b>${esc(who?.name)}</b>${S.selfPick?' · ryzyko x2':''}</p>
     <div class="box"><div class="lab">Pytanie</div><div class="val">${esc(q?.text)}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>
-    <div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`;
+    ${ph==='answer'?`<div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`:`<details class="ansd"${ansOpen===S.qId?' open':''}><summary>👁 Pokaż odpowiedź (tylko dla Ciebie)</summary><div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div></details>`}`;
     const qc=catOf(q?.cat);
     if(ph==='question'&&cFlag(qc,'duel')){
       const D=S.duel;
@@ -194,6 +194,7 @@ function pilRender(){
   if(S?.menu&&ph!=='setup')h+=codeBox()+`<div class="box"><div class="lab">Menu</div><div class="act"><button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`;
   root.innerHTML=`<div class="pil">${top}${h}${ph!=='setup'?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja (poprawki)</summary>${scoreHTML()}</details>`:''}</div>`;
   root.querySelector('details.scd')?.addEventListener('toggle',e=>{scoreOpen=e.target.open});
+  root.querySelector('details.ansd')?.addEventListener('toggle',e=>{ansOpen=e.target.open?S.qId:null});
 }
 function pilClick(e){
   const b=e.target.closest('button');if(!b||mode!=='pilot')return;
