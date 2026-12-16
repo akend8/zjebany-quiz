@@ -297,6 +297,14 @@ function wheelSVG(players){
   const pegs=players.map((p,i)=>{const t=(i*a-90)*Math.PI/180;return `<circle cx="${50+47.5*Math.cos(t)}" cy="${50+47.5*Math.sin(t)}" r="1.6" fill="url(#wpeg)" stroke="#7a5a00" stroke-width=".3"/>`}).join('');
   return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)"><defs><radialGradient id="wshade" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".92" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><radialGradient id="wpeg" cx="35%" cy="35%"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#c9971a"/></radialGradient><radialGradient id="whub" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6d0"/><stop offset=".6" stop-color="#f5c542"/><stop offset="1" stop-color="#8a6508"/></radialGradient></defs>${segs}<circle cx="50" cy="50" r="50" fill="url(#wshade)"/>${pegs}<circle cx="50" cy="50" r="8.5" fill="url(#whub)" stroke="#6b4e00" stroke-width=".6"/><circle cx="50" cy="50" r="3" fill="#0b1650" opacity=".5"/></svg>`;
 }
+function fitBoard(){
+  const b=document.querySelector('.tv .board');if(!b)return;
+  const sc=$('#tvScore'),lim=(sc&&!sc.hidden?sc.getBoundingClientRect().top:innerHeight)-innerHeight*.02;
+  b.style.maxHeight='none';
+  let f=1;b.style.setProperty('--fz',f);
+  for(let i=0;i<14&&b.getBoundingClientRect().bottom>lim;i++){f*=.9;b.style.setProperty('--fz',f)}
+}
+addEventListener('resize',()=>{if(mode==='tv')fitBoard()});
 function tvScore(){
   const el=$('#tvScore');if(!el)return;
   const show=S?.players&&!['setup','intro','end'].includes(S.phase);
@@ -337,9 +345,10 @@ function tvRender(){
       st.innerHTML=`<div style="text-align:center"><p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?` · kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}
       ${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
         const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkategorie':''}));
-        const cols=L.length<=4?2:L.length<=9?3:4;
+        const cols=L.length<=4?2:L.length<=6?3:L.length<=12?4:5;
         const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
         return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="grid-template-columns:repeat(${cols},1fr);--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms">${esc(x.name)}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div>`;
+      requestAnimationFrame(fitBoard);
     }
     else if(ph==='desc'){
       const c=catOf(S.catId);
