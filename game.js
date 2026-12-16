@@ -539,13 +539,24 @@ function tvFx(){
 }
 function showFx(f){
   const p=pl(f.p),st=$('#stage');
-  const el=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
-  if(f.type==='plus'||f.type==='minus')return;
+  const el=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);
+  const bump=()=>{const e=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}};
+  if(f.type==='plus'||f.type==='minus'){bump();return}
+  // punkty lecą na tablicę: do czasu przylotu tablica pokazuje stary wynik
+  const fly=(f.type==='ok'||f.type==='bad')&&f.d&&el;
+  if(fly){const b=el.querySelector('b');if(b){b.dataset.n=b.textContent;b.textContent=(+b.textContent||0)-(+f.d||0)}}
   const v=document.createElement('div');v.className='verdict'+(f.type==='bad'?' long':'');
   if(f.type==='ok'){v.innerHTML=`<div class="ok">${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
-  else if(f.type==='bad'){v.innerHTML=`<div class="bad">CO ZA ZJEB!<small>${esc(f.txt||'')}</small><small>${esc(p?.name)} ${f.d?f.d:'bez kary'}</small></div>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
+  else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);v.innerHTML=`<div class="bad">CO ZA ZJEB!<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   requestAnimationFrame(()=>document.body.append(v));setTimeout(()=>v.remove(),f.type==='bad'?6000:3000);
+  if(fly){const n=+f.d,ch=document.createElement('div');ch.className='pFly '+(n<0?'neg':'pos');ch.textContent=(n>0?'+':'−')+Math.abs(n);
+    setTimeout(()=>{document.body.append(ch);sfx.whoosh?.()},f.type==='bad'?5300:2100);
+    setTimeout(()=>{const t=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(!t){ch.remove();return}
+      const a=ch.getBoundingClientRect(),z=t.getBoundingClientRect();
+      ch.style.transform=`translate(${z.left+z.width/2-(a.left+a.width/2)}px,${z.top+z.height/2-(a.top+a.height/2)}px) scale(.35)`;ch.classList.add('go');
+      setTimeout(()=>{ch.remove();const b=t.querySelector('b');if(b&&b.dataset.n!=null){b.textContent=b.dataset.n;delete b.dataset.n}bump();sfx.tick?.()},900)},f.type==='bad'?6000:2800)}
+  else bump();
 }
 let fxBootDone=false;
 addEventListener('resize',()=>{if(mode==='tv'&&S&&(S.phase==='question'))tvZoom()});
