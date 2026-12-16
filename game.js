@@ -6,6 +6,11 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const DUEL_S=10,AUC_S=60;
+function catGroups(){
+  const P=playable(),G=new Map();
+  for(const x of P){const top=x.c.parent||x.c.id;if(!G.has(top))G.set(top,{c:catOf(top)||x.c,n:0,kids:[]});const g=G.get(top);g.n+=x.n;g.kids.push(x)}
+  return [...G.values()].map(g=>({...g,folder:g.kids.some(k=>k.c.id!==g.c.id)}));
+}
 const cFlag=(c,k)=>!!(c&&(c[k]||catOf(c.parent)?.[k]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 let db=null,chan=null,chanCode=null,tvOnline=false,cats=[],qs=[],S=null,mode=null,root=null,lastV='',saving=false,dirty=false,wheelRot=0,seenFx=null,seenSpin=null,zoomTimer=null;
@@ -150,7 +155,9 @@ function pilRender(){
   }else if(ph==='category'){
     const P=playable();
     h=`<h2>Kategoria</h2><p class="lead">Wybiera ${esc((pk||who)?.name)}, odpowiada ${esc(who?.name)}${S.selfPick?' (ryzyko x2)':''}.</p>${pk?'<button class="ghost" data-a="backPick">← Zmień gracza</button>':''}
-    ${P.length?`<div class="pick">${P.map(({c,n})=>`<button type="button" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}">${esc(catLabel(c))} <small>${n} pyt.</small></button>`).join('')}</div>`:'<p class="lead">Nie ma już pytań.</p><div class="act"><button type="button" data-a="end">Koniec gry</button></div>'}`;
+    ${P.length?(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
+      if(F)return `<div class="box"><div class="lab">${esc(F.c.name)}: wybierz podkategorię</div><div class="pick">${F.kids.map(({c,n})=>`<button type="button" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}">${c.id===F.c.id?'Ogólne':esc(c.name)} <small>${n} pyt.</small></button>`).join('')}</div><div class="act"><button type="button" class="alt" data-a="folderUp">← Wróć do kategorii</button></div></div>`;
+      return `<div class="pick">${G.map(g=>g.folder?`<button type="button" data-folder="${esc(g.c.id)}" style="--c:${esc(g.c.color)}">${esc(g.c.name)} › <small>${g.kids.length} podkat. · ${g.n} pyt.</small></button>`:`<button type="button" data-cat="${esc(g.c.id)}" style="--c:${esc(g.c.color)}">${esc(g.c.name)} <small>${g.n} pyt.</small></button>`).join('')}</div>`})():'<p class="lead">Nie ma już pytań.</p><div class="act"><button type="button" data-a="end">Koniec gry</button></div>'}`;
   }else if(ph==='desc'){
     const c=catOf(S.catId);
     h=`<h2>${esc(catLabel(c))}</h2><p class="lead">Na TV widać opis kategorii.</p><div class="act"><button type="button" data-a="draw">Losuj pytanie</button><button type="button" class="alt" data-a="backCat">Zmień kategorię</button></div>`;
@@ -194,10 +201,12 @@ function pilClick(e){
   if(b.dataset.m){draftMode=b.dataset.m;return pilRender()}
   if(b.dataset.rm){draftPlayers.splice(+b.dataset.rm,1);return pilRender()}
   if(b.dataset.adj){const d=+b.dataset.adj,id=b.dataset.p;return act(n=>{const p=n.players.find(x=>x.id===id);p.score+=d;n.fx={id:uid(),type:d>0?'plus':'minus',p:id,d}})}
-  if(b.dataset.who){const id=b.dataset.who;return act(n=>{n.current=id;n.selfPick=id===n.picker;n.phase='category'})}
+  if(b.dataset.who){const id=b.dataset.who;return act(n=>{n.current=id;n.catParent=null;n.selfPick=id===n.picker;n.phase='category'})}
   if(b.dataset.duel){const id=b.dataset.duel;return act(n=>{n.duel={a:n.current,b:id,turn:n.current,tid:uid(),n:0,t0:Date.now()}})}
   if(b.dataset.aucwho){const id=b.dataset.aucwho;return act(n=>{n.auc={...(n.auc||{bid:0}),who:id}})}
-  if(b.dataset.cat){const id=b.dataset.cat;return act(n=>{n.catId=id;n.phase='desc'})}
+  if(b.dataset.folder){const id=b.dataset.folder;return act(n=>{n.catParent=id})}
+  if(a==='folderUp')return act(n=>{n.catParent=null});
+  if(b.dataset.cat){const id=b.dataset.cat;return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
   if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
@@ -209,7 +218,7 @@ function pilClick(e){
   }
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
-  if(a==='wheelGo')return act(n=>{n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
+  if(a==='wheelGo')return act(n=>{n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
   if(a==='backCat')return act(n=>{n.phase='category'});
   if(a==='undoQ')return act(n=>{n.duel=null;n.auc=null;n.used=(n.used||[]).filter(x=>x!==n.qId);n.qId=null;n.play=null;n.vplay=null;n.phase='category'});
   if(a==='backPick')return act(n=>{n.phase='pick';n.current=null;n.selfPick=false});
@@ -295,7 +304,7 @@ function tvRender(){
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
-  const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length:'',ph==='pick'?S.players.length:''].join('|');
+  const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
   if(key!==tvPhaseKey){
@@ -322,7 +331,10 @@ function tvRender(){
     else if(ph==='category'){
       const P=playable();
       st.innerHTML=`<div style="text-align:center"><p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?` · kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}
-      <div class="board">${P.map(({c,n},i)=>`<div class="tile" style="--c:${esc(c.color)};animation-delay:${i*90}ms"><small>${c.parent?esc(catOf(c.parent)?.name):'&nbsp;'}</small>${esc(c.name)}<small>${n} pyt.</small></div>`).join('')}</div></div>`;
+      ${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
+        const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkategorie':''}));
+        const cols=L.length<=4?2:L.length<=9?3:4;
+        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>`:''}<div class="board" style="grid-template-columns:repeat(${cols},1fr);--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms">${esc(x.name)}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div>`;
     }
     else if(ph==='desc'){
       const c=catOf(S.catId);
