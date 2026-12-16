@@ -491,9 +491,11 @@ function tvPreload(){
 }
 function tvAnswer(){
   const slot=$('#ansSlot');if(!slot)return;
-  if(S.phase!=='answer'){slot.innerHTML='';return}
-  if(slot.dataset.q===S.qId&&slot.innerHTML)return;
+  if(S.phase!=='answer'){slot.innerHTML='';slot.dataset.q='';return}
+  if(slot.dataset.q===S.qId)return;
   slot.dataset.q=S.qId;const q=qOf(S.qId);
+  const fx=S.fx,D=fx&&fx.id!==slot.dataset.fx&&(fx.type==='bad'||fx.type==='ok')?(fx.type==='bad'?5700:2600):0;slot.dataset.fx=fx?.id||'';
+  setTimeout(()=>{if(S?.qId!==q?.id||S.phase!=='answer')return;
   const gc=catOf(q?.cat);slot.innerHTML=(gc?.duel||gc?.auc)&&!q?.answer?'':`<div class="ans"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
   if(q?.ytId||q?.ansVideoId){
     au.pause();
@@ -519,6 +521,7 @@ function tvAnswer(){
     setTimeout(()=>{if(S?.qId!==q.id)return;box.classList.add('flipOut');sfx.whoosh();
       setTimeout(()=>{const o=$('#qimg');if(o)o.hidden=true;ai.hidden=false;box.classList.remove('flipOut');box.classList.add('flipIn');confetti(60)},550)},q.zoom?1700:700);
   }
+  },D);
 }
 function tvFx(){
   if(!S)return;const f=S.fx;
