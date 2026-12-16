@@ -182,3 +182,5 @@ button.big{min-height:64px;font-size:20px}
 .ansd summary::-webkit-details-marker{display:none}
 .ansd[open] summary{color:#ffd23f}
 .ansd .box{margin:4px 0 10px}
+.trapBox{background:linear-gradient(180deg,#fde68a,#d97706);color:#2a1300;font:800 20px "Baloo 2";text-align:center}
+.penBox .val{color:#ffd23f}

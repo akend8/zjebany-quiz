@@ -131,7 +131,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1.009">
+<link rel="stylesheet" href="game.css?v=1.010">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff4d6d">
 </head>
@@ -149,7 +149,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   <div class="cats" id="cats"></div>
   <div id="view"><p class="status">Wczytuję Twoje pytania…</p></div>
   <div class="usage" id="usage"><div class="ut"><b>Miejsce na pliki</b><span id="usageTxt">liczę…</span></div><div class="ubar"><i id="usageBar"></i></div><small>Darmowy limit to 1000 MB na wszystkie zdjęcia, piosenki i filmiki.</small></div>
-  <div class="foot"><span>Wszystko zapisuje się samo.</span><button id="backup" type="button">Skopiuj kopię zapasową</button><button id="impBtn" type="button">Import z pliku</button><input type="file" id="impIn" accept=".json,application/json" hidden><button id="logout" type="button">Wyloguj</button></div>
+  <div class="foot"><span>Wszystko zapisuje się samo.</span><button id="penBtn" type="button">🎡 Koło kary</button><button id="backup" type="button">Pobierz kopię zapasową</button><button id="impBtn" type="button">Import z pliku</button><input type="file" id="impIn" accept=".json,application/json" hidden><button id="logout" type="button">Wyloguj</button></div>
 </main>
 <button class="fab" id="fab" type="button" hidden>+ Pytanie</button>
 <input type="file" id="bulkIn" accept="image/*" multiple>
@@ -178,6 +178,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
     <div class="aud" id="audPrev" hidden><video id="audEl" controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#000;max-height:240px"></video>
       <p class="hint">Puść piosenkę, zatrzymaj w miejscu, od którego ma lecieć fragment, i kliknij przycisk.</p>
       <div class="two2"><button type="button" id="audSet">Start tutaj</button><b id="audStartTxt">Start: 0:00</b><button type="button" id="rmAud">Usuń</button></div>
+      <label class="chk"><input type="checkbox" id="audRev"> Puść od tyłu (odwrócona piosenka)</label>
       <div id="audAnsRow" hidden><p class="hint">To plik mp4, więc po odpowiedzi TV puści go jako filmik. Przewiń do miejsca, od którego ma lecieć, i kliknij:</p>
       <div class="two2"><button type="button" id="audAnsSet">Odpowiedź od tutaj</button><b id="audAnsTxt">Odpowiedź od: 0:00</b></div></div></div>
     <label>Filmik po odpowiedzi <small>(opcjonalnie, np. teledysk, max 50 MB)</small></label>
@@ -233,10 +234,21 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
     </div>
   </form>
 </div>
+<div class="sheet" id="pSheet" hidden>
+  <form class="panel" id="pForm">
+    <h3>🎡 Koło kary</h3>
+    <label for="penTx">Kary na kole <small>(jedna kara w linijce; koło wypada po 2 złych odpowiedziach z rzędu)</small></label>
+    <textarea id="penTx" rows="10"></textarea>
+    <div class="row">
+      <button type="button" id="pCancel">Anuluj</button>
+      <button type="submit" class="save">Zapisz</button>
+    </div>
+  </form>
+</div>
 
-<script src="config.js?v=1.009"></script>
+<script src="config.js?v=1.010"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.009"></script>
+<script src="store.js?v=1.010"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -347,6 +359,7 @@ function showPic(){const has=pic&&(pic.blob||pic.id);$('#prev').hidden=!has;$('#
 function openQ(q){
   editQ=q||null;$('#qTitle').textContent=q?'Edytuj pytanie':'Nowe pytanie';
   $('#qText').value=q?q.text:(catOf(sub||sel)?.def||'');$('#qAns').value=q?.answer||'';$('#qNote').value=q?.note||'';
+  $('#audRev').checked=!!q?.audioRev;
   zoom=q?(q.zoom||null):(catOf(sub||sel)?.zoom?{x:.5,y:.5}:null);setPts(+(q?.points)||1);pic=q?.imageId?{id:q.imageId}:null;$('#qFile').value='';showPic();apic=q?.answerImageId?{id:q.answerImageId}:null;$('#aFile').value='';showAPic();vid=q?.videoId?{id:q.videoId}:null;vidStart=+(q?.videoStart)||0;vidStop=+(q?.videoStop)||0;$('#vidFile').value='';$('#vidEl').pause();showVid();av=q?.ansVideoId?{id:q.ansVideoId}:null;avStart=+(q?.ansVideoStart)||0;$('#avFile').value='';$('#avEl').pause?.();showAv();$('#qYt').value=q?.ytId?'https://youtu.be/'+q.ytId:'';$('#qYtStart').value=q?.ytId&&q.ytStart?mmss(q.ytStart):'';aud=q?.audioId?{id:q.audioId}:null;audStart=+(q?.audioStart)||0;audVideo=!!q?.audioVideo;audAns=+(q?.audioAnsStart)||0;$('#audFile').value='';$('#audEl').pause?.();showAud();
   $('#qCat').innerHTML=tops().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`+subsOf(c.id).map(x=>`<option value="${esc(x.id)}">\u00a0\u00a0\u21b3 ${esc(x.name)}</option>`).join('')).join('');$('#qCat').value=q?.cat||sub||sel;
   const d=$('#qDel');d.hidden=!q;d.classList.remove('sure');d.textContent='Usuń';
@@ -411,7 +424,7 @@ $('#qForm').onsubmit=async e=>{
     let answerImageId=apic?.id||null;
     if(apic?.blob){const a=await assets.upload(apic.blob);answerImageId=a.id}
     if(pic?.blob){if(!assets)throw new Error('no assets');const a=await assets.upload(pic.blob);imageId=a.id}
-    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioStart:audioId?audStart:0,audioVideo:!!audioId&&audVideo,audioAnsStart:audioId&&audVideo?audAns:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,ansVideoId,ansVideoStart:ansVideoId?avStart:0,ytId:ytParse().id,ytStart:ytParse().start,createdAt:editQ?.createdAt||Date.now()};
+    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioRev:!!audioId&&$('#audRev').checked,audioStart:audioId?audStart:0,audioVideo:!!audioId&&audVideo,audioAnsStart:audioId&&audVideo?audAns:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,ansVideoId,ansVideoStart:ansVideoId?avStart:0,ytId:ytParse().id,ytStart:ytParse().start,createdAt:editQ?.createdAt||Date.now()};
     await (editQ?db.doc('questions/'+editQ.id):db.collection('questions').doc()).set(data);
     const dc=catOf(data.cat);if(dc?.parent){sel=dc.parent;if(sub)sub=dc.id}else{sel=data.cat;sub=null}$('#qSheet').hidden=true;$('#audEl').pause();$('#vidEl').pause();
     const r=btn.getBoundingClientRect();confetti(innerWidth/2,innerHeight*.5);toast(editQ?'Poprawione!':'Pytanie dodane! Znajomi już się boją.');
@@ -474,14 +487,21 @@ $('#impIn').onchange=async e=>{
       if(imageData){const b=await (await fetch(imageData)).blob();const a=await assets.upload(b);d.imageId=a.id}
       await db.doc('questions/'+id).set(d);n++
     }
+    if(Array.isArray(J.penalties)&&J.penalties.length){await db.doc('settings/penalties').set({list:J.penalties})}
     confetti(innerWidth/2,innerHeight*.5);toast(`Zaimportowane: ${n}`);
   }catch(err){console.error(err);toast('Import się nie udał')}
 };
 $('#logout').onclick=async()=>{await ZQ.sb.auth.signOut();location.reload()};
-$('#backup').onclick=async()=>{
-  const data=JSON.stringify({categories:cats,questions:qs},null,1);
-  try{await navigator.clipboard.writeText(data);toast('Skopiowane! Wklej to np. do notatek.')}catch{toast('Nie udało się skopiować')}
+$('#backup').onclick=()=>{
+  const data=JSON.stringify({categories:cats,questions:qs,penalties:pens},null,1),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='zjebany-quiz-kopia-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Kopia pobrana do Pobranych');
 };
+let pens=null;const PEN_DEF=['Pijesz kolejkę','Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz z ruskim akcentem','10 pajacyków, już!','Opowiedz najgorszy suchar, jaki znasz','Pijesz z łokcia','Komplement dla osoby po lewej','Przez rundę mówisz o sobie w trzeciej osobie'];
+$('#penBtn').onclick=()=>{$('#penTx').value=(pens&&pens.length?pens:PEN_DEF).join('\n');$('#pSheet').hidden=false};
+$('#pCancel').onclick=()=>$('#pSheet').hidden=true;
+$('#pForm').onsubmit=async e=>{e.preventDefault();const list=$('#penTx').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  try{await db.doc('settings/penalties').set({list});pens=list;$('#pSheet').hidden=true;toast('Kary zapisane: '+list.length)}catch(err){console.error(err);toast('Nie udało się zapisać')}};
 
 /* data */
 const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">Nie mogę jeszcze dosięgnąć zapisanych pytań. Sprawdź internet.</p>'},10000);
@@ -489,11 +509,12 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
   if(!db){clearTimeout(timer);$('#view').innerHTML='<p class="status">Zaloguj się w Claude, żeby zapisywać pytania.</p>';return}
   const err=e=>{console.error(e);clearTimeout(timer);$('#view').innerHTML='<p class="status">Coś poszło nie tak z wczytaniem. Odśwież stronę za chwilę.</p>'};
+  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null},e=>console.error(e));
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){loadedC=true;clearTimeout(timer)}else if(cats.length)loadedC=true;render()},err);
   db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));loadedQ=true;render();usageSoon()},err);
 })();
 }
 </script>
-<script src="game.js?v=1.009"></script>
+<script src="game.js?v=1.010"></script>
 </body>
 </html>
