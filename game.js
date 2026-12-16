@@ -560,11 +560,11 @@ function showFx(f){
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   requestAnimationFrame(()=>document.body.append(v));setTimeout(()=>v.remove(),f.type==='bad'?6000:3000);
   if(fly){const n=+f.d,ch=document.createElement('div');ch.className='pFly '+(n<0?'neg':'pos');ch.textContent=(n>0?'+':'−')+Math.abs(n);
-    setTimeout(()=>{document.body.append(ch);sfx.whoosh?.()},f.type==='bad'?5300:2100);
+    setTimeout(()=>{document.body.append(ch);sfx.whoosh?.()},f.type==='bad'?1300:900);
     setTimeout(()=>{const t=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(!t){ch.remove();return}
       const a=ch.getBoundingClientRect(),z=t.getBoundingClientRect();
       ch.style.transform=`translate(${z.left+z.width/2-(a.left+a.width/2)}px,${z.top+z.height/2-(a.top+a.height/2)}px) scale(.35)`;ch.classList.add('go');
-      setTimeout(()=>{ch.remove();const b=t.querySelector('b');if(b&&b.dataset.n!=null){b.textContent=b.dataset.n;delete b.dataset.n}bump();sfx.tick?.()},900)},f.type==='bad'?6000:2800)}
+      setTimeout(()=>{ch.remove();const b=t.querySelector('b');if(b&&b.dataset.n!=null){b.textContent=b.dataset.n;delete b.dataset.n}bump();sfx.tick?.()},900)},f.type==='bad'?1900:1500)}
   else bump();
 }
 let fxBootDone=false;
