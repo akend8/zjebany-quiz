@@ -280,8 +280,9 @@ function wheelSVG(players){
   const segs=players.map((p,i)=>{const s=(i*a-90)*Math.PI/180,e=((i+1)*a-90)*Math.PI/180,m=((i+.5)*a-90);
     const x1=50+R*Math.cos(s),y1=50+R*Math.sin(s),x2=50+R*Math.cos(e),y2=50+R*Math.sin(e);
     const fs=Math.max(2.4,Math.min(5,40/Math.max(4,p.name.length)));
-    return `<path d="M50 50 L${x1} ${y1} A${R} ${R} 0 ${a>180?1:0} 1 ${x2} ${y2}Z" fill="${esc(p.color)}" stroke="#0d2b30" stroke-width=".6"/><text x="${50+R*.62}" y="50" transform="rotate(${m} 50 50)" text-anchor="middle" dominant-baseline="middle" font-family="Baloo 2" font-weight="800" font-size="${fs}" fill="#14080c">${esc(p.name)}</text>`}).join('');
-  return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)">${segs}<circle cx="50" cy="50" r="7" fill="#fff" stroke="#0d2b30" stroke-width="1.2"/></svg>`;
+    return `<path d="M50 50 L${x1} ${y1} A${R} ${R} 0 ${a>180?1:0} 1 ${x2} ${y2}Z" fill="${esc(p.color)}" stroke="rgba(255,255,255,.55)" stroke-width=".5"/><text x="${50+R*.62}" y="50" transform="rotate(${m} 50 50)" text-anchor="middle" dominant-baseline="middle" font-family="Baloo 2" font-weight="800" font-size="${fs}" fill="#14080c">${esc(p.name)}</text>`}).join('');
+  const pegs=players.map((p,i)=>{const t=(i*a-90)*Math.PI/180;return `<circle cx="${50+47.5*Math.cos(t)}" cy="${50+47.5*Math.sin(t)}" r="1.6" fill="url(#wpeg)" stroke="#7a5a00" stroke-width=".3"/>`}).join('');
+  return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)"><defs><radialGradient id="wshade" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".92" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><radialGradient id="wpeg" cx="35%" cy="35%"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#c9971a"/></radialGradient><radialGradient id="whub" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6d0"/><stop offset=".6" stop-color="#f5c542"/><stop offset="1" stop-color="#8a6508"/></radialGradient></defs>${segs}<circle cx="50" cy="50" r="50" fill="url(#wshade)"/>${pegs}<circle cx="50" cy="50" r="8.5" fill="url(#whub)" stroke="#6b4e00" stroke-width=".6"/><circle cx="50" cy="50" r="3" fill="#0b1650" opacity=".5"/></svg>`;
 }
 function tvScore(){
   const el=$('#tvScore');if(!el)return;
@@ -314,7 +315,7 @@ function tvRender(){
       sfx.whoosh();
     }
     else if(ph==='wheel'){
-      st.innerHTML=`<div class="wheelBox"><h2>Koło fortuny zjebów</h2><div class="wheel"><div class="ptr"></div>${wheelSVG(S.players)}</div><div id="wres"></div></div>`;
+      st.innerHTML=`<div class="wheelBox"><h2>Koło fortuny zjebów</h2><div class="wheel w3d"><div class="wfloor"></div><div class="tilt"><i class="edge e1"></i><i class="edge e2"></i><i class="edge e3"></i><div class="rim"></div>${wheelSVG(S.players)}<div class="gloss"></div><div class="ptr"></div></div></div><div id="wres"></div></div>`;
       seenSpin=null;
     }
     else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${esc(p.name)}<small>${p.id===S.picker?'siebie = ryzyko x2':p.score+' pkt'}</small></div>`).join('')}</div></div>`;
