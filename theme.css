@@ -178,3 +178,10 @@ body.game .verdict .mockT span{display:inline-block;animation:wordIn .6s cubic-b
 @keyframes discWarp{0%{transform:rotate(0) scale(1)}60%{box-shadow:0 0 8vh var(--gold)}100%{transform:rotate(1800deg) scale(1.25);box-shadow:0 0 14vh #fff;opacity:.2}}
 .tv video.fromDisc{opacity:1!important;animation:discOpen .9s cubic-bezier(.2,.9,.3,1) both}
 @keyframes discOpen{from{clip-path:circle(0% at 50% 50%);transform:rotate(-25deg) scale(.6)}to{clip-path:circle(75% at 50% 50%);transform:none}}
+
+/* przy filmiku/teledysku baner jest mały, na dole, nie zasłania obrazu */
+body.game .verdict.low{background:none;align-content:end;padding-bottom:12vh;gap:1.4vh}
+body.game .verdict.low div{font-size:6.5vh;padding:1.2vh 5vh;box-shadow:0 0 0 .4vh rgba(255,255,255,.85),0 1vh 4vh rgba(0,0,0,.6)}
+body.game .verdict.low small{font-size:2.6vh}
+body.game .verdict.low .mockT{font-size:3.4vh;padding:1.2vh 3vh;max-width:70vw}
+.pFly.low{top:72%;left:72%;font-size:6vh}
