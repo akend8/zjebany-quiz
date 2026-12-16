@@ -529,7 +529,7 @@ function tvFx(){
   if(f.type==='plus'||f.type==='minus')return;
   const v=document.createElement('div');v.className='verdict'+(f.type==='bad'?' long':'');
   if(f.type==='ok'){v.innerHTML=`<div class="ok">${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
-  else if(f.type==='bad'){v.innerHTML=`<div class="bad">PUDŁO!<small>${esc(f.txt||'')}</small><small>${esc(p?.name)} ${f.d?f.d:'bez kary'}</small></div>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
+  else if(f.type==='bad'){v.innerHTML=`<div class="bad">CO ZA ZJEB!<small>${esc(f.txt||'')}</small><small>${esc(p?.name)} ${f.d?f.d:'bez kary'}</small></div>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   requestAnimationFrame(()=>document.body.append(v));setTimeout(()=>v.remove(),f.type==='bad'?6000:3000);
 }
