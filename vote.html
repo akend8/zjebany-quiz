@@ -32,9 +32,9 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 <h1>Zjeb-any Quiz</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.020"></script>
+<script src="config.js?v=1.021"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.020"></script>
+<script src="geo.js?v=1.021"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -50,6 +50,7 @@ ch.subscribe(st=>{if(st==='SUBSCRIBED')ch.send({type:'broadcast',event:'vhello',
 setTimeout(()=>{if(!S)app.innerHTML='<p class="msg">Nie widzę gry. Sprawdź, czy telewizor i telefon prowadzącego są włączone, i odśwież stronę.</p>'},8000);
 function shrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),Z=240,m=Math.min(im.width,im.height);c.width=c.height=Z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,Z,Z);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{busy=false;draw()};im.src=u}
 function draw(){
+  document.querySelector('h1').textContent=S.quiz?.name||'Zjeb-any Quiz';
   const P=S.players||[],q=S.view?.q,c=(S.view?.cats||[]).find(x=>x.id===q?.cat);
   if(!P.length){app.innerHTML='<p class="msg">Gra jeszcze się nie zaczęła.</p>';return}
   if(!me&&!(S.phase==='question'&&(c?.map||c?.vote))&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}

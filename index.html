@@ -70,6 +70,8 @@ main{max-width:900px;margin:auto;padding:0 16px}
 .panel{background:var(--bg2);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));animation:up .35s cubic-bezier(.2,1.3,.5,1) both}
 @keyframes up{from{transform:translateY(100%)}}
 .panel h3{font-size:30px;margin-bottom:12px}
+.panel>.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+.zq{background:rgba(255,255,255,.06);border-radius:14px;padding:12px;margin:0 0 12px}.zr{display:flex;gap:8px;margin-bottom:8px}.zr input{flex:1;min-width:0}.zc{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}.zc input{width:22px;height:22px}.zcs{padding-left:10px}
 label{display:block;font-weight:800;margin:14px 0 6px}
 label small{font-weight:600;color:var(--mute)}
 input[type=text],textarea,select{width:100%;font-size:16px;background:var(--bg);border:2px solid #2b6068;border-radius:14px;padding:12px;min-height:48px}
@@ -131,7 +133,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1.020">
+<link rel="stylesheet" href="game.css?v=1.021">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff4d6d">
 </head>
@@ -149,7 +151,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   <div class="cats" id="cats"></div>
   <div id="view"><p class="status">Wczytuję Twoje pytania…</p></div>
   <div class="usage" id="usage"><div class="ut"><b>Miejsce na pliki</b><span id="usageTxt">liczę…</span></div><div class="ubar"><i id="usageBar"></i></div><small>Darmowy limit to 1000 MB na wszystkie zdjęcia, piosenki i filmiki.</small></div>
-  <div class="foot"><span>Wszystko zapisuje się samo.</span><button id="penBtn" type="button">🎡 Koło kary</button><button id="backup" type="button">Pobierz kopię zapasową</button><button id="impBtn" type="button">Import z pliku</button><input type="file" id="impIn" accept=".json,application/json" hidden><button id="logout" type="button">Wyloguj</button></div>
+  <div class="foot"><span>Wszystko zapisuje się samo.</span><button id="qzBtn" type="button">🎮 Quizy</button><button id="penBtn" type="button">🎡 Koło kary</button><button id="backup" type="button">Pobierz kopię zapasową</button><button id="impBtn" type="button">Import z pliku</button><input type="file" id="impIn" accept=".json,application/json" hidden><button id="logout" type="button">Wyloguj</button></div>
 </main>
 <button class="fab" id="fab" type="button" hidden>+ Pytanie</button>
 <input type="file" id="bulkIn" accept="image/*" multiple>
@@ -242,11 +244,25 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
     </div>
   </form>
 </div>
+<div class="sheet" id="zSheet" hidden>
+  <form class="panel" id="zForm">
+    <h3>🎮 Quizy</h3>
+    <p class="hint">Jedna baza pytań, kilka quizów. Przy każdym quizie wybierz styl i kategorie. Na pilocie przed grą wybierasz, który quiz gracie.</p>
+    <div id="zList"></div>
+    <button type="button" id="zAdd">+ Dodaj quiz</button>
+    <div class="row">
+      <button type="button" id="zCancel">Anuluj</button>
+      <button type="submit" class="save">Zapisz</button>
+    </div>
+  </form>
+</div>
 <div class="sheet" id="pSheet" hidden>
   <form class="panel" id="pForm">
     <h3>🎡 Koło kary</h3>
     <label for="penTx">Kary na kole <small>(jedna kara w linijce; koło wypada po 2 złych odpowiedziach z rzędu)</small></label>
     <textarea id="penTx" rows="10"></textarea>
+    <label for="penFam">Kary w quizie rodzinnym <small>(bez picia i przekleństw)</small></label>
+    <textarea id="penFam" rows="8"></textarea>
     <div class="row">
       <button type="button" id="pCancel">Anuluj</button>
       <button type="submit" class="save">Zapisz</button>
@@ -254,9 +270,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1.020"></script>
+<script src="config.js?v=1.021"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.020"></script>
+<script src="store.js?v=1.021"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -505,21 +521,32 @@ $('#impIn').onchange=async e=>{
       if(imageData){const b=await (await fetch(imageData)).blob();const a=await assets.upload(b);d.imageId=a.id}
       await db.doc('questions/'+id).set(d);n++
     }
-    if(Array.isArray(J.penalties)&&J.penalties.length){await db.doc('settings/penalties').set({list:J.penalties})}
+    if(Array.isArray(J.penalties)&&J.penalties.length){await db.doc('settings/penalties').set({list:J.penalties,family:Array.isArray(J.penaltiesFamily)?J.penaltiesFamily:(pensFam||[])})}
+    if(Array.isArray(J.quizzes)&&J.quizzes.length){await db.doc('settings/quizzes').set({list:J.quizzes})}
     confetti(innerWidth/2,innerHeight*.5);toast(`Zaimportowane: ${n}`);
   }catch(err){console.error(err);toast('Import się nie udał')}
 };
 $('#logout').onclick=async()=>{await ZQ.sb.auth.signOut();location.reload()};
 $('#backup').onclick=()=>{
-  const data=JSON.stringify({categories:cats,questions:qs,penalties:pens},null,1),a=document.createElement('a');
+  const data=JSON.stringify({categories:cats,questions:qs,penalties:pens,penaltiesFamily:pensFam,quizzes},null,1),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='zjebany-quiz-kopia-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Kopia pobrana do Pobranych');
 };
-let pens=null;const PEN_DEF=['Pijesz kolejkę','Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz z ruskim akcentem','10 pajacyków, już!','Opowiedz najgorszy suchar, jaki znasz','Pijesz z łokcia','Komplement dla osoby po lewej','Przez rundę mówisz o sobie w trzeciej osobie'];
-$('#penBtn').onclick=()=>{$('#penTx').value=(pens&&pens.length?pens:PEN_DEF).join('\n');$('#pSheet').hidden=false};
+let pens=null,pensFam=null;const PEN_FAM=['Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz jak robot','10 pajacyków, już!','Opowiedz suchara','Komplement dla osoby po lewej','Zrób minę jak na zdjęciu do dowodu','Naśladuj zwierzę, reszta zgaduje jakie','Przez rundę mówisz o sobie w trzeciej osobie','Zatańcz 10 sekund','Powiedz łamaniec językowy 3 razy szybko'];const PEN_DEF=['Pijesz kolejkę','Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz z ruskim akcentem','10 pajacyków, już!','Opowiedz najgorszy suchar, jaki znasz','Pijesz z łokcia','Komplement dla osoby po lewej','Przez rundę mówisz o sobie w trzeciej osobie'];
+$('#penBtn').onclick=()=>{$('#penTx').value=(pens&&pens.length?pens:PEN_DEF).join('\n');$('#penFam').value=(pensFam&&pensFam.length?pensFam:PEN_FAM).join('\n');$('#pSheet').hidden=false};
+let quizzes=null,zDraft=[];
+const zRender=()=>{const tops=cats.filter(c=>!c.parent);$('#zList').innerHTML=zDraft.map((z,i)=>`<div class="zq" data-i="${i}"><div class="zr"><input type="text" data-zn="${i}" value="${esc(z.name)}" placeholder="Nazwa quizu"><select data-zs="${i}"><option value="zjeb"${z.style!=='family'?' selected':''}>🔞 Zjeb (wulgarny)</option><option value="family"${z.style==='family'?' selected':''}>👨‍👩‍👧 Rodzinny (grzeczny)</option></select>${zDraft.length>1?`<button type="button" data-zdel="${i}">Usuń</button>`:''}</div><label class="zc"><input type="checkbox" data-zall="${i}"${!z.cats?' checked':''}> <b>Wszystkie kategorie</b></label>${z.cats?`<div class="zcs">${tops.map(c=>`<label class="zc"><input type="checkbox" data-zc="${i}" value="${esc(c.id)}"${z.cats.includes(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}</div>`:''}</div>`).join('')};
+$('#qzBtn').onclick=()=>{zDraft=JSON.parse(JSON.stringify(quizzes&&quizzes.length?quizzes:[{id:'zjeb',name:'Zjeb-any Quiz',style:'zjeb',cats:null}]));zRender();$('#zSheet').hidden=false};
+$('#zCancel').onclick=()=>$('#zSheet').hidden=true;
+$('#zAdd').onclick=()=>{zDraft.push({id:Math.random().toString(36).slice(2,10),name:'Quiz rodzinny',style:'family',cats:[]});zRender()};
+$('#zList').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.zn)zDraft[+d.zn].name=t.value;if(d.zs)zDraft[+d.zs].style=t.value});
+$('#zList').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.zs)zDraft[+d.zs].style=t.value;if(d.zall){zDraft[+d.zall].cats=t.checked?null:[];zRender()}if(d.zc){const z=zDraft[+d.zc];z.cats=z.cats.filter(x=>x!==t.value);if(t.checked)z.cats.push(t.value)}});
+$('#zList').addEventListener('click',e=>{const d=e.target.dataset;if(d.zdel){zDraft.splice(+d.zdel,1);zRender()}});
+$('#zForm').onsubmit=async e=>{e.preventDefault();const list=zDraft.map(z=>({...z,name:(z.name||'').trim()||'Quiz'}));
+  try{await db.doc('settings/quizzes').set({list});quizzes=list;$('#zSheet').hidden=true;toast('Quizy zapisane: '+list.length)}catch(err){console.error(err);toast('Nie udało się zapisać')}};
 $('#pCancel').onclick=()=>$('#pSheet').hidden=true;
-$('#pForm').onsubmit=async e=>{e.preventDefault();const list=$('#penTx').value.split('\n').map(x=>x.trim()).filter(Boolean);
-  try{await db.doc('settings/penalties').set({list});pens=list;$('#pSheet').hidden=true;toast('Kary zapisane: '+list.length)}catch(err){console.error(err);toast('Nie udało się zapisać')}};
+$('#pForm').onsubmit=async e=>{e.preventDefault();const list=$('#penTx').value.split('\n').map(x=>x.trim()).filter(Boolean),family=$('#penFam').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  try{await db.doc('settings/penalties').set({list,family});pens=list;pensFam=family;$('#pSheet').hidden=true;toast('Kary zapisane: '+list.length)}catch(err){console.error(err);toast('Nie udało się zapisać')}};
 
 /* data */
 const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">Nie mogę jeszcze dosięgnąć zapisanych pytań. Sprawdź internet.</p>'},10000);
@@ -527,13 +554,13 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
   if(!db){clearTimeout(timer);$('#view').innerHTML='<p class="status">Zaloguj się w Claude, żeby zapisywać pytania.</p>';return}
   const err=e=>{console.error(e);clearTimeout(timer);$('#view').innerHTML='<p class="status">Coś poszło nie tak z wczytaniem. Odśwież stronę za chwilę.</p>'};
-  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null},e=>console.error(e));
+  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null},e=>console.error(e));
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){loadedC=true;clearTimeout(timer)}else if(cats.length)loadedC=true;render()},err);
   db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));loadedQ=true;render();usageSoon()},err);
 })();
 }
 </script>
-<script src="geo.js?v=1.020"></script>
-<script src="game.js?v=1.020"></script>
+<script src="geo.js?v=1.021"></script>
+<script src="game.js?v=1.021"></script>
 </body>
 </html>
