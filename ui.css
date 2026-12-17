@@ -39,3 +39,6 @@ body.game{background:#0b0c0f}
 .zr{flex-wrap:wrap}.zr input{flex:1 1 100%!important}.zr select{flex:1;width:auto}
 .act .alt{box-shadow:none}
 .dots i{opacity:.18}
+/* V1.037: mapa z odpowiedzią na pilocie */
+.pmap{margin-top:10px;background:#121317;border-radius:12px;padding:8px}
+.pmap svg{display:block;width:100%;height:auto;max-height:60vh}
