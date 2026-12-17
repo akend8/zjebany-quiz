@@ -178,7 +178,7 @@ const pkey=n=>String(n||'').trim().toLowerCase();
 const picOf=p=>p?PICS[pkey(p.name)]:null;
 function AV(p,cls=''){if(!p)return'';const u=picOf(p);return u?`<img class="av ${cls}" src="${esc(u)}" alt="">`:`<span class="av ini ${cls}" style="--c:${esc(p.color)}">${esc([...String(p.name||'?').trim()][0]||'?').toUpperCase()}</span>`}
 function savePic(name,img){if(typeof img!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img)||img.length>90000||!pkey(name))return false;PICS[pkey(name)]=img;try{localStorage.setItem('zq-pics',JSON.stringify(PICS))}catch{}return true}
-function shrinkPic(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),S2=240,m=Math.min(im.width,im.height);c.width=c.height=S2;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S2,S2);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.72))};im.src=u}
+function shrinkPic(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),W=240,H=300,sw=Math.min(im.width,im.height*.8),sh=sw/.8;c.width=W;c.height=H;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)*.4,sw,sh,0,0,W,H);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.74))};im.src=u}
 function picArrived(){if(mode==='tv'){tvScore();const b=$('#selfies');if(b)b.innerHTML=selfieChips();paradeSync();if(['pick','wheel'].includes(S?.phase)&&!(S.wheel&&S.wheel.done===false)){tvPhaseKey=''}tvRender()}else draw()}
 let SKIP={};try{SKIP=JSON.parse(localStorage.getItem('zq-skip')||'{}')||{}}catch{}
 const DU=(p,cls,extra,body)=>window.DUDE?window.DUDE(p,cls,extra,body,AV):AV(p,'vd');

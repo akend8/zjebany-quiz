@@ -406,3 +406,6 @@ body.game .verdict .dRow{--h:26vh}
 .dude::before{content:"";position:absolute;left:8%;right:8%;bottom:-4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0))}
 .dude .dHead::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.45),rgba(255,255,255,0) 32%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.38) 100%)}
 .dude .dHead .av{box-shadow:0 .8vh 1.4vh rgba(0,0,0,.55),inset 0 -.6vh 1vh rgba(0,0,0,.3)!important}
+/* V1.044: owalne głowy */
+.dude .dHead{left:25%;width:50%;aspect-ratio:4/5;top:-6%}
+.dude .dHead .av,.dude .dHead::after{border-radius:50% 50% 46% 46%/42% 42% 58% 58%!important}
