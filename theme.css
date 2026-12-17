@@ -296,3 +296,15 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 /* V1.027: stała wysokość górnego paska (płyta nie skacze) */
 .tv .qTop{flex-wrap:nowrap;max-width:100%;min-width:0}
 .tv .qTop .tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;font-variant-numeric:tabular-nums}
+/* V1.032: powitanie jako slajdy */
+.tv .slides{position:relative;width:min(62vw,110vh);height:46vh;margin:3vh auto 0}
+.tv .slide{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:1.4vh;background:linear-gradient(180deg,rgba(42,44,51,.85),rgba(14,15,19,.92));border:.3vh solid rgba(255,42,58,.55);border-radius:3vh;box-shadow:0 0 6vh rgba(255,42,58,.25);opacity:0;transform:translateX(8vw) scale(.94);transition:opacity .6s,transform .7s cubic-bezier(.2,.9,.3,1)}
+.tv .slide.on{opacity:1;transform:none}
+.tv .sIco{font-size:15vh;line-height:1;filter:drop-shadow(0 0 3vh rgba(255,42,58,.5));animation:icoB 1.6s ease-in-out infinite}
+@keyframes icoB{50%{transform:translateY(-1.2vh) scale(1.06)}}
+.tv .slide h2{margin:0;font:900 7vh Montserrat;color:#fff;text-shadow:0 0 3vh rgba(255,42,58,.6)}
+.tv .slide p{margin:0;font:700 3.6vh Montserrat;color:#d4d4d8;max-width:52vw}
+.tv .sDots{position:absolute;left:0;right:0;bottom:-4vh;display:flex;gap:1.2vh;justify-content:center}
+.tv .sDots i{width:1.4vh;height:1.4vh;border-radius:50%;background:rgba(255,255,255,.2);transition:.3s}
+.tv .sDots i.on{background:#ff2a3a;width:4vh;border-radius:1vh;box-shadow:0 0 1.5vh #ff2a3a}
+.tv #stage:has(.selfieBox) .slides{margin-left:4vw;margin-right:auto;width:min(52vw,96vh)}
