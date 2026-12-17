@@ -409,3 +409,16 @@ body.game .verdict .dRow{--h:26vh}
 /* V1.044: owalne głowy */
 .dude .dHead{left:25%;width:50%;aspect-ratio:4/5;top:-6%}
 .dude .dHead .av,.dude .dHead::after{border-radius:50% 50% 46% 46%/42% 42% 58% 58%!important}
+/* V1.045: odchudzenie pod Sticka (bez filtrów, mniej stałych animacji) */
+.tv::before,.tv::after{animation:none!important;will-change:auto}
+.tv .bg i{animation:none!important}
+.tv .hello,.tv .logo,.tv .wheel svg,.tv .wheel .ptr,.tv .w3d .ptr,.penPtr,.tv .mapq svg,.tv .qText::before,.tv .qText.vrd.ok::before,.tv .qText.vrd.bad::before,
+.tv .sIco,.tv .tile .tIco,.tv .wheel.neo .leds circle,.tv .wheel.neo svg#wsvg,.tv .wheel.neo .ptr{filter:none!important}
+.tv .logo{animation:none!important}
+.tv .wheel.neo .leds .la,.tv .wheel.neo .leds .lb{animation-duration:1s}
+.tv .av.hero{box-shadow:0 0 3vh rgba(255,42,58,.5)}
+/* ekran kategorii: mała głowa obok napisu, więcej miejsca na kafelki */
+.tv .catScr .catHd{display:flex;align-items:center;justify-content:center;gap:2.5vh;flex-wrap:wrap;margin-bottom:1vh}
+.tv .catScr .catHd .av.hero{width:12vh;height:12vh;font-size:6vh;margin:0;border-width:.5vh}
+.tv .catScr .catHd .big{margin:0}
+.tv .catScr .catHd .risk{margin:0}
