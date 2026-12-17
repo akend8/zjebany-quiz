@@ -255,3 +255,4 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 .tv .tile.on{border-color:#ff2a3a!important;box-shadow:0 0 4vh rgba(255,42,58,.6)!important}
 .tv .logo,.tv .hello span{background:linear-gradient(180deg,#ffffff,#ffb3b8 45%,#ff2a3a 75%,#8b0a14)!important;-webkit-background-clip:text!important;background-clip:text!important}
 .tv .rules li{border-left-color:#ff2a3a!important}
+.tv .logo{text-shadow:none!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 2.4vh rgba(255,42,58,.55))}
