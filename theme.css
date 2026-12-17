@@ -328,7 +328,7 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 .tv .qText.vrd.bad{color:#fff!important;text-shadow:0 .3vh 1vh rgba(0,0,0,.5)}
 /* V1.035: najpierw samo "Siema zjeby!", potem slajdy */
 .tv .slides.wait{display:none}
-.tv .slides.pop{animation:slPop .8s cubic-bezier(.2,1.2,.3,1) both}
-@keyframes slPop{from{opacity:0;transform:translateY(6vh) scale(.9)}}
+.tv .slides.pop{animation:slPop 1.8s cubic-bezier(.16,1,.3,1) both}
+@keyframes slPop{from{opacity:0;transform:translateY(10vh) scale(.94)}}
 .tv .hello{transition:font-size .8s ease}
 .tv .hello:not(.up):not(.small){font-size:19vh}

@@ -133,6 +133,7 @@ function tvConnect(forced){
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
   chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;take(payload)}});
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(v?.skip&&pkey(v.name)){SKIP[pkey(v.name)]=1;try{localStorage.setItem('zq-skip',JSON.stringify(SKIP))}catch{}picArrived();return}if(savePic(v?.name,v?.img)){delete SKIP[pkey(v.name)];picArrived()}});
+  chan.on('broadcast',{event:'slide'},({payload})=>{if(S?.phase==='intro')window.__slGo?.(payload?.d||1)});
   chan.on('broadcast',{event:'picsClear'},()=>{PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}tvPhaseKey='';tvRender()});
   chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>chan?.send({type:'broadcast',event:'state',payload:S}),300)});
   chan.on('broadcast',{event:'ping'},()=>{tvOnline=true;tvRender();chan.send({type:'broadcast',event:'hello',payload:{}})});
@@ -183,7 +184,7 @@ function pilRender(){
     <div class="act"><button type="button" class="alt" data-a="addp">+ Dodaj ${draftMode==='team'?'drużynę':'gracza'}</button><button type="button" data-a="go">Start gry!</button></div>`;
     if(S?.players&&S.phase&&S.phase!=='setup')h+='';
   }else if(ph==='intro'){
-    h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci powitanie i zasady. Jak wszyscy przeczytają:</p><div class="act"><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div>`;
+    h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci powitanie i zasady. Jak wszyscy przeczytają:</p><div class="lab">Slajdy na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzedni</button><button type="button" class="alt" data-a="slNext">Następny ▶</button></div><div class="act"><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div>`;
   }else if(ph==='wheel'){
     const spun=S.wheel&&S.wheel.done===false;
     h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><p class="lead">${S.wheel?.target&&!spun?'Wylosowane: <b>'+esc(pl(S.wheel.target)?.name)+'</b>. Wybiera kategorię i odpowiada.':'Losujemy, kto odpowiada.'}</p>
@@ -272,6 +273,7 @@ function pilClick(e){
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
   if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
+  if(a==='slPrev'||a==='slNext'){chan?.send({type:'broadcast',event:'slide',payload:{d:a==='slNext'?1:-1}});return}
   if(a==='clearPics'){PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}chan?.send({type:'broadcast',event:'picsClear',payload:{}});toast('Selfie wyczyszczone');return pilRender()}
   if(a==='go'){
     const names=draftPlayers.map(s=>s.trim()).filter(Boolean);
@@ -453,13 +455,23 @@ function tvRender(){
         ['👉','Dobrze? Ty wybierasz','Kto odpowiada dalej i z jakiej kategorii.'],
         ['🎲','Ryzyk-fizyk','Wybierz siebie, ale za błąd minus x2.'],
         ['💀','Zła odpowiedź','Minus punkty i publiczne wyśmianie.'],
+        ['🎯','Koło kary','Dwie złe odpowiedzi z rzędu? Kręcisz kołem kary i robisz, co wypadnie.'],
+        ['🥃','Pułapka!','W każdej kategorii czai się jedno pytanie-pułapka. Trafisz na nie? Pijesz.'],
         ['🏆','Do ostatniego pytania','Wygrywa największy mózg wśród zjebów.']
-      ]).map((r,i)=>`<div class="slide${i===0?' on':''}${r[3]?' big':''}"><div class="sIco">${r[0]}</div><h2>${r[1]}</h2><p>${r[2]}</p></div>`).join('')}<div class="sDots">${Array.from({length:8},(_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div></div></div><div class="selfieBox later" id="sBox"><div class="sqr" id="sqr"></div><div class="sTxt"><h2>📸 Czas na selfie!</h2><p>Zeskanujcie kod telefonem, kliknijcie swoje imię i zróbcie selfie. Buźki pojawią się w grze.</p><div class="schs" id="selfies">${selfieChips()}</div></div></div>`;
+      ]).map((r,i)=>`<div class="slide${i===0?' on':''}${r[3]?' big':''}"><div class="sIco">${r[0]}</div><h2>${r[1]}</h2><p>${r[2]}</p></div>`).join('')}<div class="sDots">${Array.from({length:fam()?8:10},(_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div></div></div><div class="selfieBox later" id="sBox"><div class="sqr" id="sqr"></div><div class="sTxt"><h2>📸 Czas na selfie!</h2><p>Zeskanujcie kod telefonem, kliknijcie swoje imię i zróbcie selfie. Buźki pojawią się w grze.</p><div class="schs" id="selfies">${selfieChips()}</div></div></div>`;
       {const qr=$('#sqr');if(qr&&window.qrcode){const Q=qrcode(0,'M');Q.addData(new URL('vote.html#'+chanCode,location.href).href);Q.make();qr.innerHTML=Q.createSvgTag({cellSize:4,margin:2,scalable:true})}}
       sfx.whoosh();
-      clearTimeout(window.__slT);{let si=0;const DUR=[9000,5000,7000,7000,7000,7000,7000,7000];const nx=()=>{const box=$('#slides');if(!box)return;const L=box.querySelectorAll('.slide'),D=box.querySelectorAll('.sDots i');
-        if(si===L.length-1){box.classList.add('gone');$('#sBox')?.classList.remove('later');$('#sBox')?.classList.add('big');document.querySelector('.hello')?.classList.add('small');sfx.ok();return}
-        si++;L.forEach((x,i)=>x.classList.toggle('on',i===si));D.forEach((x,i)=>x.classList.toggle('on',i===si));sfx.whoosh();window.__slT=setTimeout(nx,DUR[si]||7000)};window.__slT=setTimeout(()=>{const b=$('#slides');if(!b)return;b.classList.remove('wait');b.classList.add('pop');$('.tv .hello')?.classList.add('up');sfx.whoosh();window.__slT=setTimeout(nx,DUR[0])},3800)}
+      clearTimeout(window.__slT);{let si=0,started=false;const DUR=[9000,5000];
+        const els=()=>{const box=$('#slides');return box?[box,box.querySelectorAll('.slide'),box.querySelectorAll('.sDots i')]:null};
+        const start=()=>{const e=els();if(!e)return;started=true;e[0].classList.remove('wait');e[0].classList.add('pop');$('.tv .hello')?.classList.add('up');sfx.whoosh();clearTimeout(window.__slT);window.__slT=setTimeout(()=>show(1),DUR[0])};
+        const finish=()=>{const e=els();if(!e)return;si=e[1].length;e[0].classList.add('gone');$('#sBox')?.classList.remove('later');$('#sBox')?.classList.add('big');$('.tv .hello')?.classList.add('small');sfx.ok()};
+        const show=to=>{const e=els();if(!e)return;clearTimeout(window.__slT);const [box,L,D]=e;
+          if(to>=L.length){if(si<L.length)finish();return}
+          to=Math.max(0,to);
+          if(box.classList.contains('gone')){box.classList.remove('gone');$('#sBox')?.classList.add('later');$('#sBox')?.classList.remove('big');$('.tv .hello')?.classList.remove('small')}
+          si=to;L.forEach((x,i)=>x.classList.toggle('on',i===si));D.forEach((x,i)=>x.classList.toggle('on',i===si));sfx.whoosh();window.__slT=setTimeout(()=>show(si+1),DUR[si]||7000)};
+        window.__slGo=d=>{if(!started){if(d>0)start();return}show(si+d)};
+        window.__slT=setTimeout(start,3800)}
     }
     else if(ph==='wheel'){
       st.innerHTML=`<div class="wheelBox"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubTxt">ZQ</div><div class="ptr"></div></div><div id="wres"></div></div>`;
