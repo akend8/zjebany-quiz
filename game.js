@@ -89,6 +89,7 @@ function pilJoin(code){
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
   chan.on('broadcast',{event:'hello'},()=>{tvOnline=true;send();draw()});
   chan.on('broadcast',{event:'vhello'},()=>send());
+  chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!(isFinite(v.lat)&&isFinite(v.lon))||!cFlag(catOf(qOf(S.qId)?.cat),'map'))return;act(n=>{n.pins={...(n.pins||{}),[v.from]:{lat:+v.lat,lon:+v.lon}}})});
   chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.to)||!cFlag(catOf(qOf(S.qId)?.cat),'vote'))return;if(S.votes?.[v.from]===v.to)return;act(n=>{n.votes={...(n.votes||{}),[v.from]:v.to}})});
   chan.subscribe(st=>{if(st==='SUBSCRIBED'){chan.send({type:'broadcast',event:'ping',payload:{}});send()}draw()});
 }
@@ -100,8 +101,8 @@ function preIds(cur){
 }
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
-  if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
-  return{cats:cats.map(c=>({duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
+  if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
+  return{cats:cats.map(c=>({duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
 }
 function send(){
   if(!S)return;try{localStorage.setItem('zq-state',JSON.stringify(S))}catch{}
@@ -195,6 +196,10 @@ function pilRender(){
       h+=`<div class="box"><div class="lab">Twój głos (prowadzący)</div><div class="pick">${S.players.map(p=>`<button type="button" data-hvote="${esc(p.id)}" class="${V.host===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div></div>
       <div class="box"><div class="lab">Głosowanie: ${nv} z ${S.players.length+1} głosów</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i głosują telefonami. Kogo wybiorą, ten kręci kołem kary. Bez punktów.</p>
       <div class="act">${nv?`<button type="button" class="ok big" data-a="voteEnd">✓ Koniec głosowania, pokaż wyniki</button>`:''}<button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
+    }else if(ph==='question'&&cFlag(qc,'map')){
+      const np=Object.keys(S.pins||{}).length;
+      h+=`<div class="box"><div class="lab">Pinezki: ${np} z ${S.players.length}</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i stawiają pinezkę na mapie. Najbliżej = +${+q?.points||2} pkt.</p>${q?.geo?'':'<p class="hint" style="color:#ff4d6d">To pytanie nie ma zaznaczonego miejsca na mapie. Dodaj je w edytorze.</p>'}
+      <div class="act">${np&&q?.geo?`<button type="button" class="ok big" data-a="mapEnd">✓ Koniec, pokaż wyniki</button>`:''}<button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
     }else if(ph==='question'&&cFlag(qc,'num')){
       h+=`<div class="box"><div class="lab">Wszyscy podają liczbę na głos. Kto był najbliżej? (+${+q?.points||1})</div><div class="pick">${S.players.map(p=>`<button type="button" data-numwin="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>
       <div class="act"><button type="button" class="alt" data-numwin="-">Nikt (pokaż odpowiedź)</button><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
@@ -232,7 +237,7 @@ function pilClick(e){
   if(a==='folderUp')return act(n=>{n.catParent=null});
   if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
     if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=qs.filter(x=>x.cat===id&&!used.has(x.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
-      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
+      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
@@ -252,7 +257,7 @@ function pilClick(e){
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id));
     if(!L.length)return toast('Brak pytań w tej kategorii');
-    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
+    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
   }
   if(a==='duelOk')return act(n=>{const D=n.duel;D.n++;D.turn=D.turn===D.a?D.b:D.a;D.tid=uid();D.t0=Date.now()});
   if(a==='duelOut'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const D=n.duel,w=D.turn===D.a?D.b:D.a,p=n.players.find(x=>x.id===w);p.score+=v;n.current=w;n.last='ok';n.phase='answer';D.winner=w;rec(n,w,true);rec(n,D.turn,false);D.tid=null;n.fx={id:uid(),type:'ok',p:w,d:v,txt:'WYGRYWA POJEDYNEK'}})}
@@ -263,6 +268,8 @@ function pilClick(e){
   if(a==='aucPlus'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const A=n.auc;A.count=(A.count||0)+1;if(A.count>=A.bid){const p=n.players.find(x=>x.id===A.who);p.score+=v;n.current=A.who;n.last='ok';n.phase='answer';A.done='ok';rec(n,A.who,true);A.run=null;n.fx={id:uid(),type:'ok',p:A.who,d:v,txt:'DAŁ RADĘ!'}}})}
   if(a==='aucFail'){const q=qOf(S.qId),l=+q?.points||1;return act(n=>{const A=n.auc,p=n.players.find(x=>x.id===A.who);p.score-=l;n.current=A.who;n.last='bad';n.phase='answer';A.done='bad';rec(n,A.who,false);A.run=null;n.fx={id:uid(),type:'bad',p:A.who,d:-l,txt:rnd(MOCK)}})}
   if(a==='penSpin')return act(n=>{const L=penList(),pid=n.penDue;n.pen={id:uid(),p:pid,list:L,k:Math.floor(Math.random()*L.length)};n.penDue=null;const p=n.players.find(x=>x.id===pid);if(p?.st)p.st.brow=0});
+  if(a==='mapEnd'){const q=qOf(S.qId),v=+q?.points||2,G=window.ZQ_GEO;if(!q?.geo||!G)return;return act(n=>{const R=Object.entries(n.pins||{}).map(([p,ll])=>({p,km:Math.round(G.km(ll,q.geo))})).sort((a,b)=>a.km-b.km);n.mapRes=R;n.phase='answer';if(!R.length){n.last='none';return}
+    const w=R[0].p,p=n.players.find(x=>x.id===w);p.score+=v;n.current=w;n.last='ok';rec(n,w,true);n.fx={id:uid(),type:'ok',p:w,d:v,txt:'NAJBLIŻEJ! '+R[0].km+' km'}})}
   if(a==='voteEnd')return act(n=>{const c={};for(const t of Object.values(n.votes||{}))c[t]=(c[t]||0)+1;const mx=Math.max(0,...Object.values(c)),win=Object.keys(c).filter(k=>c[k]===mx);n.vwin=win;n.phase='answer';n.last='ok';
     if(win.length){const w=rnd(win);n.penDue=w;n.fx={id:uid(),type:'vote',p:w}}});
   if(a==='hintSec')return act(n=>{n.hints={...(n.hints||{}),sec:true};n.play={id:uid(),step:0}});
@@ -524,8 +531,8 @@ function tvPlay(){
 let tvT={k:null,t:0,len:0,last:-1};
 function tvGame(){
   const q=qOf(S?.qId),c=catOf(q?.cat);const duel=c?.duel,auc=c?.auc;
-  const vote=c?.vote;
-  if(!duel&&!auc&&!vote)return;
+  const vote=c?.vote,map=c?.map,G=window.ZQ_GEO;
+  if(!duel&&!auc&&!vote&&!(map&&G))return;
   const w=document.querySelector('.qWrap');if(!w)return;
   let g=$('#gbox');if(!g){g=document.createElement('div');g.id='gbox';g.className='gbox';w.insertBefore(g,w.children[1]);w.children[2]?.tagName==='DIV'&&!w.children[2].className&&!w.children[2].children.length&&w.children[2].remove();w.style.gridTemplateRows='auto minmax(0,1fr) auto';w.style.alignContent=''}
   let html='',tk=null,len=0;
@@ -534,6 +541,12 @@ function tvGame(){
     else{const A=pl(D.a),B=pl(D.b);const card=(p,on)=>`<div class="dcard${on?' on':''}${D.winner===p?.id?' win':''}" style="--c:${esc(p?.color)}"><b>${esc(p?.name)}</b></div>`;
       html=`<div class="duel">${card(A,D.turn===D.a&&!D.winner)}<div class="vs">VS<small>${D.n} podanych</small></div>${card(B,D.turn===D.b&&!D.winner)}</div>${D.winner?`<div class="gmsg">Wygrywa ${esc(pl(D.winner)?.name)}!</div>`:'<div class="timer" id="tvTimer"></div>'}`;
       if(!D.winner){tk=D.tid;len=DUEL_S}}
+  }else if(map){const np=Object.keys(S.pins||{}).length,url=new URL('vote.html#'+chanCode,location.href).href;
+    if(S.phase==='question')html=`<div class="vote"><div class="mapq">${G.svg()}</div><div class="vinfo"><div class="qr" id="vqr"></div><b>Postawcie pinezki!</b><span>Zeskanuj kod telefonem</span><div class="vcnt">${np} / ${S.players.length} pinezek</div></div></div>`;
+    else{const g=q?.geo,R=S.mapRes||[];if(g){const [gx,gy]=G.xy(g.lat,g.lon);
+      const pins=R.map((r,i)=>{const ll=S.pins[r.p],p=pl(r.p);if(!ll||!p)return'';const [x,y]=G.xy(ll.lat,ll.lon);return `<g class="pinA" style="animation-delay:${(.3+i*.35).toFixed(2)}s"><line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${gx.toFixed(0)}" y2="${gy.toFixed(0)}" stroke="${esc(p.color)}" stroke-width="4" stroke-dasharray="10 8" opacity=".8"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="16" fill="${esc(p.color)}" stroke="#fff" stroke-width="4"/><text x="${x.toFixed(0)}" y="${(y-26).toFixed(0)}" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="34" fill="#fff" stroke="#04071d" stroke-width="8" paint-order="stroke">${esc(p.name)}</text></g>`}).join('');
+      const star=`<g class="pinStar"><circle cx="${gx.toFixed(0)}" cy="${gy.toFixed(0)}" r="26" fill="#f5c542" stroke="#fff" stroke-width="6"/><text x="${gx.toFixed(0)}" y="${(gy+12).toFixed(0)}" text-anchor="middle" font-size="34">⭐</text></g>`;
+      html=`<div class="vote"><div class="mapq">${G.svg(pins+star)}</div><div class="vres mres">${R.map((r,i)=>`<div class="vrow${i===0?' win':''}" style="--c:${esc(pl(r.p)?.color)};animation-delay:${(.3+i*.35).toFixed(2)}s"><span>${esc(pl(r.p)?.name)}</span><b>${r.km} km</b></div>`).join('')}</div></div>`}}
   }else if(vote){const V=S.votes||{},nv=Object.keys(V).length,url=new URL('vote.html#'+chanCode,location.href).href;
     if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Głosujcie telefonami!</b><span>Zeskanuj kod albo wejdź na<br><em>${esc(url.replace(/^https?:\/\//,''))}</em></span><div class="vcnt">${nv} / ${S.players.length+1} głosów</div></div></div>`;
     else{const cnt={};for(const t of Object.values(V))cnt[t]=(cnt[t]||0)+1;const mx=Math.max(1,...Object.values(cnt));

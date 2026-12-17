@@ -131,7 +131,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1.013">
+<link rel="stylesheet" href="game.css?v=1.014">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff4d6d">
 </head>
@@ -161,6 +161,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
     <textarea id="qText" required placeholder="Np. Ile razy Bartek spóźnił się na własne urodziny?"></textarea>
     <label for="qAns">Odpowiedź <small>(widzisz ją tylko Ty)</small></label>
     <input type="text" id="qAns" placeholder="Np. Trzy razy, w tym raz o dzień">
+    <div id="geoBox" hidden><label>Gdzie to jest? <small>(dotknij mapy, żeby postawić prawidłową pinezkę)</small></label><div id="geoMap" style="background:#04071d;border-radius:14px;padding:8px;touch-action:manipulation"></div><b id="geoTxt" style="display:block;margin-top:6px;color:#ffd23f"></b></div>
     <div id="ptsBox"><label>Punkty</label>
     <div class="seg" id="qPts"><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="5">5</button></div></div>
     <label>Obrazek <small>(opcjonalnie)</small></label>
@@ -223,6 +224,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
     <label class="chk"><input type="checkbox" id="cDuel"> Pojedynek 1 na 1: na zmianę wymieniają, 10 s na odpowiedź (działa też dla podkategorii)</label>
     <label class="chk"><input type="checkbox" id="cAuc"> Licytacja: kto wymieni więcej, 60 s na wymienianie (działa też dla podkategorii)</label>
     <label class="chk"><input type="checkbox" id="cFaces"> Punkty za liczbę odgadniętych twarzy (4 → 3 pkt, 3 → 2, 2 → 1, 1 → 0)</label>
+    <label class="chk"><input type="checkbox" id="cMap"> Pinezka na mapie Polski: znajomi stawiają pinezki telefonami (QR na TV), najbliższy dostaje punkty</label>
     <label class="chk"><input type="checkbox" id="cVote"> Kto z nas…? Znajomi głosują telefonami (QR na TV), wybrany kręci kołem kary, bez punktów</label>
     <label class="chk"><input type="checkbox" id="cNum"> Zgadnij liczbę: wszyscy mówią liczbę, najbliższy dostaje punkty (w odpowiedzi wpisz liczbę i jednostkę, np. 237 m)</label>
     <label class="chk"><input type="checkbox" id="cLyr"> Zgadnij piosenkę z tekstu: 3 pkt, podpowiedzi 1 s utworu i słowna po −1 (działa też dla podkategorii)</label>
@@ -252,9 +254,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1.013"></script>
+<script src="config.js?v=1.014"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.013"></script>
+<script src="store.js?v=1.014"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -369,10 +371,17 @@ function openQ(q){
   zoom=q?(q.zoom||null):(catOf(sub||sel)?.zoom?{x:.5,y:.5}:null);setPts(+(q?.points)||1);pic=q?.imageId?{id:q.imageId}:null;$('#qFile').value='';showPic();apic=q?.answerImageId?{id:q.answerImageId}:null;$('#aFile').value='';showAPic();vid=q?.videoId?{id:q.videoId}:null;vidStart=+(q?.videoStart)||0;vidStop=+(q?.videoStop)||0;$('#vidFile').value='';$('#vidEl').pause();showVid();av=q?.ansVideoId?{id:q.ansVideoId}:null;avStart=+(q?.ansVideoStart)||0;$('#avFile').value='';$('#avEl').pause?.();showAv();$('#qYt').value=q?.ytId?'https://youtu.be/'+q.ytId:'';$('#qYtStart').value=q?.ytId&&q.ytStart?mmss(q.ytStart):'';aud=q?.audioId?{id:q.audioId}:null;audStart=+(q?.audioStart)||0;audVideo=!!q?.audioVideo;audAns=+(q?.audioAnsStart)||0;$('#audFile').value='';$('#audEl').pause?.();showAud();
   $('#qCat').innerHTML=tops().map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`+subsOf(c.id).map(x=>`<option value="${esc(x.id)}">\u00a0\u00a0\u21b3 ${esc(x.name)}</option>`).join('')).join('');$('#qCat').value=q?.cat||sub||sel;
   const d=$('#qDel');d.hidden=!q;d.classList.remove('sure');d.textContent='Usuń';
+  geo=q?.geo||null;showGeo();
   $('#qSheet').hidden=false;setTimeout(()=>$('#qText').focus(),300);
 }
+let geo=null;
+function isMapCat(id){const c=catOf(id);return !!(c&&(c.map||catOf(c.parent)?.map))}
+function showGeo(){const G=window.ZQ_GEO,on=!!G&&isMapCat($('#qCat').value);$('#geoBox').hidden=!on;if(!on)return;
+  let pin='';if(geo){const [x,y]=G.xy(geo.lat,geo.lon);pin=`<circle cx="${x}" cy="${y}" r="18" fill="#ffd23f" stroke="#fff" stroke-width="5"/>`}
+  $('#geoMap').innerHTML=G.svg(pin,'geoSvg');$('#geoSvg').style.width='100%';$('#geoSvg').onclick=e=>{geo=G.pt(e,$('#geoSvg'));showGeo()};
+  $('#geoTxt').textContent=geo?`Zaznaczone: ${geo.lat.toFixed(3)}, ${geo.lon.toFixed(3)}`:'Nie zaznaczono jeszcze miejsca'}
 $('#fab').onclick=()=>openQ(null);
-$('#qCat').onchange=()=>{if(editQ)return;const t=$('#qText').value.trim(),d=catOf($('#qCat').value)?.def;if(d&&(!t||cats.some(c=>c.def===t)))$('#qText').value=d};
+$('#qCat').onchange=()=>{showGeo();if(editQ)return;const t=$('#qText').value.trim(),d=catOf($('#qCat').value)?.def;if(d&&(!t||cats.some(c=>c.def===t)))$('#qText').value=d};
 $('#qPts').onclick=e=>{const b=e.target.closest('button');if(b)setPts(+b.dataset.p)};
 $('#qCancel').onclick=()=>$('#qSheet').hidden=true;
 $('#vidFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>50e6)return toast('Filmik za duży (max 50 MB). Przytnij go w galerii.');vid={blob:f,url:URL.createObjectURL(f)};vidStart=0;vidStop=0;showVid()};
@@ -430,7 +439,7 @@ $('#qForm').onsubmit=async e=>{
     let answerImageId=apic?.id||null;
     if(apic?.blob){const a=await assets.upload(apic.blob);answerImageId=a.id}
     if(pic?.blob){if(!assets)throw new Error('no assets');const a=await assets.upload(pic.blob);imageId=a.id}
-    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),hint:$('#qHint').value.trim(),points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioRev:!!audioId&&$('#audRev').checked,audioStart:audioId?audStart:0,audioVideo:!!audioId&&audVideo,audioAnsStart:audioId&&audVideo?audAns:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,ansVideoId,ansVideoStart:ansVideoId?avStart:0,ytId:ytParse().id,ytStart:ytParse().start,createdAt:editQ?.createdAt||Date.now()};
+    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),hint:$('#qHint').value.trim(),geo:isMapCat($('#qCat').value)?geo:null,points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioRev:!!audioId&&$('#audRev').checked,audioStart:audioId?audStart:0,audioVideo:!!audioId&&audVideo,audioAnsStart:audioId&&audVideo?audAns:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,ansVideoId,ansVideoStart:ansVideoId?avStart:0,ytId:ytParse().id,ytStart:ytParse().start,createdAt:editQ?.createdAt||Date.now()};
     await (editQ?db.doc('questions/'+editQ.id):db.collection('questions').doc()).set(data);
     const dc=catOf(data.cat);if(dc?.parent){sel=dc.parent;if(sub)sub=dc.id}else{sel=data.cat;sub=null}$('#qSheet').hidden=true;$('#audEl').pause();$('#vidEl').pause();
     const r=btn.getBoundingClientRect();confetti(innerWidth/2,innerHeight*.5);toast(editQ?'Poprawione!':'Pytanie dodane! Znajomi już się boją.');
@@ -449,7 +458,7 @@ $('#cColors').onclick=e=>{const b=e.target.closest('button');if(b)setColor(b.dat
 function openCat(c,parent){
   editC=c||null;const par=c?(c.parent||''):(parent||'');
   $('#cTitle').textContent=c?(par?'Edytuj podkategorię':'Edytuj kategorię'):(par?'Nowa podkategoria':'Nowa kategoria');
-  $('#cName').value=c?.name||'';$('#cDef').value=c?.def||'';$('#cDesc').value=c?.desc||'';$('#cZoom').checked=!!c?.zoom;$('#cQuote').checked=!!c?.quote;$('#cFaces').checked=!!c?.faces;$('#cDuel').checked=!!c?.duel;$('#cAuc').checked=!!c?.auc;$('#cLyr').checked=!!c?.lyrics;$('#cVote').checked=!!c?.vote;$('#cNum').checked=!!c?.num;$('#cRev').checked=!!c?.rev;$('#cName').placeholder=par?'Np. Mundiale':'Np. Piłka nożna';
+  $('#cName').value=c?.name||'';$('#cDef').value=c?.def||'';$('#cDesc').value=c?.desc||'';$('#cZoom').checked=!!c?.zoom;$('#cQuote').checked=!!c?.quote;$('#cFaces').checked=!!c?.faces;$('#cDuel').checked=!!c?.duel;$('#cAuc').checked=!!c?.auc;$('#cLyr').checked=!!c?.lyrics;$('#cVote').checked=!!c?.vote;$('#cMap').checked=!!c?.map;$('#cNum').checked=!!c?.num;$('#cRev').checked=!!c?.rev;$('#cName').placeholder=par?'Np. Mundiale':'Np. Piłka nożna';
   setColor(c?.color||(par?catOf(par)?.color:null)||COLORS[cats.length%COLORS.length]);
   $('#cPar').innerHTML='<option value="">Nic (kategoria główna)</option>'+tops().filter(t=>t.id!==c?.id).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
   $('#cPar').value=par;$('#parBox').hidden=!!(c&&subsOf(c.id).length);
@@ -460,7 +469,7 @@ $('#cCancel').onclick=()=>$('#cSheet').hidden=true;
 $('#cForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;const name=$('#cName').value.trim();if(!name)return;
   const parent=$('#parBox').hidden?'':$('#cPar').value;
-  try{const r=editC?db.doc('categories/'+editC.id):db.collection('categories').doc();await r.set({name,desc:$('#cDesc').value.trim(),def:$('#cDef').value.trim(),zoom:$('#cZoom').checked,quote:$('#cQuote').checked,faces:$('#cFaces').checked,duel:$('#cDuel').checked,auc:$('#cAuc').checked,lyrics:$('#cLyr').checked,vote:$('#cVote').checked,num:$('#cNum').checked,rev:$('#cRev').checked,color:cColor,parent,createdAt:editC?.createdAt||Date.now()});if(parent){sel=parent;sub=r.id}else{sel=r.id;sub=null}$('#cSheet').hidden=true;toast(editC?'Zapisane':parent?'Nowa podkategoria!':'Nowa kategoria!')}catch(err){fail(err)}
+  try{const r=editC?db.doc('categories/'+editC.id):db.collection('categories').doc();await r.set({name,desc:$('#cDesc').value.trim(),def:$('#cDef').value.trim(),zoom:$('#cZoom').checked,quote:$('#cQuote').checked,faces:$('#cFaces').checked,duel:$('#cDuel').checked,auc:$('#cAuc').checked,lyrics:$('#cLyr').checked,vote:$('#cVote').checked,map:$('#cMap').checked,num:$('#cNum').checked,rev:$('#cRev').checked,color:cColor,parent,createdAt:editC?.createdAt||Date.now()});if(parent){sel=parent;sub=r.id}else{sel=r.id;sub=null}$('#cSheet').hidden=true;toast(editC?'Zapisane':parent?'Nowa podkategoria!':'Nowa kategoria!')}catch(err){fail(err)}
 };
 $('#cDel').onclick=async()=>{
   const ids=[editC.id,...subsOf(editC.id).map(x=>x.id)],Q=qs.filter(q=>ids.includes(q.cat)),d=$('#cDel'),ns=ids.length-1;
@@ -524,6 +533,7 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
 })();
 }
 </script>
-<script src="game.js?v=1.013"></script>
+<script src="geo.js?v=1.014"></script>
+<script src="game.js?v=1.014"></script>
 </body>
 </html>
