@@ -417,8 +417,14 @@ body.game .verdict .dRow{--h:26vh}
 .tv .logo{animation:none!important}
 .tv .wheel.neo .leds .la,.tv .wheel.neo .leds .lb{animation-duration:1s}
 .tv .av.hero{box-shadow:0 0 3vh rgba(255,42,58,.5)}
-/* ekran kategorii: mała głowa obok napisu, więcej miejsca na kafelki */
-.tv .catScr .catHd{display:flex;align-items:center;justify-content:center;gap:2.5vh;flex-wrap:wrap;margin-bottom:1vh}
-.tv .catScr .catHd .av.hero{width:12vh;height:12vh;font-size:6vh;margin:0;border-width:.5vh}
-.tv .catScr .catHd .big{margin:0}
+/* ekran kategorii: duża głowa z lewej, kafelki z prawej */
+.tv .catScr{display:flex!important;align-items:center;gap:3vw;width:94vw;text-align:left!important}
+.tv .catScr .catHd{flex:0 0 24vw;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2vh}
+.tv .catScr .catHd .av.hero{width:28vh;height:28vh;font-size:14vh;margin:0}
+.tv .catScr .catHd .big{margin:0;font-size:4.6vh;line-height:1.25}
+.tv .catScr .catHd .big em{display:block;font-size:1.5em}
 .tv .catScr .catHd .risk{margin:0}
+.tv .catScr .catR{flex:1;min-width:0;text-align:center}
+.tv .catScr .board{margin:0!important;width:100%!important;max-width:100%!important}
+.tv .catScr .catHd .dot{display:none}
+.tv .catScr .catHd .big{display:flex;flex-direction:column;align-items:center}

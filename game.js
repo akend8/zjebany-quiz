@@ -511,12 +511,12 @@ function tvRender(){
     else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?'siebie = ryzyko x2':p.score+' pkt'}</small></div>`).join('')}</div></div>`;
     else if(ph==='category'){
       const P=playable();
-      st.innerHTML=`<div class="catScr" style="text-align:center"><div class="catHd">${AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?` · kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}</div>
-      ${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
+      st.innerHTML=`<div class="catScr" style="text-align:center"><div class="catHd">${AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}</div>
+      <div class="catR">${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
         const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkategorie':''}));
         const cols=L.length<=4?2:L.length<=6?3:L.length<=12?4:5;
         const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
-        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="grid-template-columns:repeat(${cols},1fr);--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms"><span class="tName">${x.c.icon?`<span class="tIco">${esc(x.c.icon)}</span>`:''}${esc(x.name)}</span>${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div>`;
+        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="grid-template-columns:repeat(${cols},1fr);--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms"><span class="tName">${x.c.icon?`<span class="tIco">${esc(x.c.icon)}</span>`:''}${esc(x.name)}</span>${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div></div>`;
       requestAnimationFrame(fitBoard);
     }
     else if(ph==='desc'){
