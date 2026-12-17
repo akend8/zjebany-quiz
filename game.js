@@ -436,7 +436,7 @@ function tvRender(){
     else if(ph==='intro'){
       const t=TX('Siema zjeby!','Witajcie!');
       st.innerHTML=`${bgDots()}<div><h1 class="hello">${[...t].map((ch,i)=>`<span style="animation-delay:${i*80}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</h1>
-      <div class="slides" id="slides">${(fam()?[
+      <div class="slides wait" id="slides">${(fam()?[
         ['🎉','Co to jest?','Rodzinny teleturniej przy stole. Pytania o was, muzykę, filmy i wszystko, co się da.','intro'],
         ['📜','A teraz zasady','Krótko i na temat, żeby nikt nie marudził.','intro'],
         ['🎙️','Odpowiadacie na głos','Prowadzący daje punkty. Bez ściągania!'],
@@ -459,7 +459,7 @@ function tvRender(){
       sfx.whoosh();
       clearTimeout(window.__slT);{let si=0;const DUR=[9000,5000,7000,7000,7000,7000,7000,7000];const nx=()=>{const box=$('#slides');if(!box)return;const L=box.querySelectorAll('.slide'),D=box.querySelectorAll('.sDots i');
         if(si===L.length-1){box.classList.add('gone');$('#sBox')?.classList.remove('later');$('#sBox')?.classList.add('big');document.querySelector('.hello')?.classList.add('small');sfx.ok();return}
-        si++;L.forEach((x,i)=>x.classList.toggle('on',i===si));D.forEach((x,i)=>x.classList.toggle('on',i===si));sfx.whoosh();window.__slT=setTimeout(nx,DUR[si]||7000)};window.__slT=setTimeout(nx,DUR[0])}
+        si++;L.forEach((x,i)=>x.classList.toggle('on',i===si));D.forEach((x,i)=>x.classList.toggle('on',i===si));sfx.whoosh();window.__slT=setTimeout(nx,DUR[si]||7000)};window.__slT=setTimeout(()=>{const b=$('#slides');if(!b)return;b.classList.remove('wait');b.classList.add('pop');$('.tv .hello')?.classList.add('up');sfx.whoosh();window.__slT=setTimeout(nx,DUR[0])},3800)}
     }
     else if(ph==='wheel'){
       st.innerHTML=`<div class="wheelBox"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubTxt">ZQ</div><div class="ptr"></div></div><div id="wres"></div></div>`;
@@ -487,7 +487,7 @@ function tvRender(){
       ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
       <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText">${esc(q?.text)}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div></div>`;
       au.pause();if(q?.videoId)tvVidInit(q);
-      if(q?.audioId){au.src=img(q.audioId);au.preload='auto';au.load();if(q.audioRev&&actx)revBuf(q.audioId).catch(e=>console.error(e))}
+      if(q?.audioId&&q.preAV!==q.audioId){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revBuf(q.audioId).catch(e=>console.error(e))}
       if(!q?.imageId&&!q?.audioId&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
       const im=$('#qimg');if(im){im.onload=()=>tvZoom();im.onerror=()=>{im.style.opacity=1};if(im.complete)tvZoom()}
     }
@@ -567,14 +567,22 @@ async function playRev(q,dur){
   v?.classList.add('spin','rev');src.start(0,from,dur);g.gain.setValueAtTime(1,actx.currentTime+Math.max(0,dur-.2));g.gain.linearRampToValueAtTime(0,actx.currentTime+dur);
   src.onended=()=>v?.classList.remove('spin','rev')}catch(e){console.error(e)}
 }
-function playClip(start,dur){
-  try{revSrc?.stop()}catch{}
-  clearTimeout(auTimer);const v=$('#qimg');
-  try{au.currentTime=start||0}catch{}
-  au.volume=1;
-  const stop=()=>{let k=0;const f=setInterval(()=>{au.volume=Math.max(0,1-(k+=.2));if(k>=1){clearInterval(f);au.pause();au.volume=1;v?.classList.remove('spin')}},40)};
-  au.onplaying=()=>{au.onplaying=null;v?.classList.add('spin');clearTimeout(auTimer);auTimer=setTimeout(stop,dur*1000)};
-  const p=au.play();if(p&&p.catch)p.catch(e=>console.error(e));
+let clipRaf=0;
+// mp4 jako piosenka: ten sam element gra fragment i potem teledysk (jedno pobieranie zamiast dwóch)
+function clipEl(){const q=qOf(S?.qId);return q?.preAV&&q.preAV===q.audioId&&preV&&preV.dataset.id===q.audioId?preV:au}
+function playClip(start,dur,el){
+  el=el||clipEl();try{revSrc?.stop()}catch{}
+  clearTimeout(auTimer);cancelAnimationFrame(clipRaf);const v=$('#qimg');
+  if(el!==au)au.pause();
+  const from=+start||0,end=from+dur;let fading=false,began=false;
+  const stop=()=>{if(fading)return;fading=true;cancelAnimationFrame(clipRaf);clearTimeout(auTimer);let k=0;const f=setInterval(()=>{el.volume=Math.max(0,1-(k+=.25));if(k>=1){clearInterval(f);el.pause();el.volume=1;v?.classList.remove('spin')}},30)};
+  const watch=()=>{if(el.currentTime>=end-.1){stop();return}clipRaf=requestAnimationFrame(watch)};
+  const playNow=()=>{if(began)return;began=true;
+    el.onplaying=()=>{el.onplaying=null;v?.classList.add('spin');clipRaf=requestAnimationFrame(watch);auTimer=setTimeout(stop,dur*1000+5000)};
+    const p=el.play();if(p&&p.catch)p.catch(e=>console.error(e))};
+  const go=()=>{el.muted=false;el.volume=1;
+    if(Math.abs(el.currentTime-from)>.05){el.addEventListener('seeked',playNow,{once:true});setTimeout(playNow,2500);try{el.currentTime=from}catch{playNow()}}else playNow()};
+  if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
 }
 let seenV=null,vRaf=0;
 function tvVidInit(q){
@@ -595,7 +603,7 @@ function tvPlay(){
   tvVidPlay();
   const q=qOf(S.qId);if(!q?.audioId||S.phase!=='question')return;
   const pl=S.play;if(!pl||pl.id===seenPlay)return;seenPlay=pl.id;
-  if(q.audioRev)playRev(q,MUS[Math.min(pl.step,MUSMAX)][0]);else playClip(q.audioStart,MUS[Math.min(pl.step,MUSMAX)][0]);
+  if(q.audioRev)playRev(q,MUS[Math.min(pl.step,MUSMAX)][0]);else{tvPreload();playClip(q.audioStart,MUS[Math.min(pl.step,MUSMAX)][0])}
 }
 let tvT={k:null,t:0,len:0,last:-1};
 function tvGame(){

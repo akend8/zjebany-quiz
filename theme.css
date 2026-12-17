@@ -319,3 +319,16 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 .tv .selfieBox.big .sch .av{width:9vh;height:9vh;font-size:4.5vh}
 .tv .selfieBox.big .sch em{font-size:1.8vh}
 .tv .slide.big p{font-size:4vh;max-width:56vw;line-height:1.35}
+/* V1.035: werdykt w pasku pytania czytelny w ciemnym motywie */
+.tv .qText.vrd.ok::after{background:linear-gradient(180deg,#86efac,#16a34a)!important}
+.tv .qText.vrd.bad::after{background:linear-gradient(180deg,#fb7185,#be123c)!important}
+.tv .qText.vrd.ok::before{background:#fff!important;filter:drop-shadow(0 0 2vh rgba(74,222,128,.8))}
+.tv .qText.vrd.bad::before{background:#fff!important;filter:drop-shadow(0 0 2vh rgba(251,113,133,.8))}
+.tv .qText.vrd.ok{color:#03240f!important;text-shadow:none}
+.tv .qText.vrd.bad{color:#fff!important;text-shadow:0 .3vh 1vh rgba(0,0,0,.5)}
+/* V1.035: najpierw samo "Siema zjeby!", potem slajdy */
+.tv .slides.wait{display:none}
+.tv .slides.pop{animation:slPop .8s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes slPop{from{opacity:0;transform:translateY(6vh) scale(.9)}}
+.tv .hello{transition:font-size .8s ease}
+.tv .hello:not(.up):not(.small){font-size:19vh}
