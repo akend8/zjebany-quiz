@@ -132,7 +132,7 @@ function tvConnect(forced){
   if(!ZQ.sb){return}
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
   chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;take(payload)}});
-  chan.on('broadcast',{event:'pic'},({payload:v})=>{if(savePic(v?.name,v?.img))picArrived()});
+  chan.on('broadcast',{event:'pic'},({payload:v})=>{if(v?.skip&&pkey(v.name)){SKIP[pkey(v.name)]=1;try{localStorage.setItem('zq-skip',JSON.stringify(SKIP))}catch{}picArrived();return}if(savePic(v?.name,v?.img)){delete SKIP[pkey(v.name)];picArrived()}});
   chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>chan?.send({type:'broadcast',event:'state',payload:S}),300)});
   chan.on('broadcast',{event:'ping'},()=>{tvOnline=true;tvRender();chan.send({type:'broadcast',event:'hello',payload:{}})});
   chan.subscribe(st=>{if(st==='SUBSCRIBED')chan.send({type:'broadcast',event:'hello',payload:{}})});
@@ -155,7 +155,8 @@ function AV(p,cls=''){if(!p)return'';const u=picOf(p);return u?`<img class="av $
 function savePic(name,img){if(typeof img!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img)||img.length>90000||!pkey(name))return false;PICS[pkey(name)]=img;try{localStorage.setItem('zq-pics',JSON.stringify(PICS))}catch{}return true}
 function shrinkPic(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),S2=240,m=Math.min(im.width,im.height);c.width=c.height=S2;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S2,S2);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.72))};im.src=u}
 function picArrived(){if(mode==='tv'){tvScore();const b=$('#selfies');if(b)b.innerHTML=selfieChips();if(['pick','wheel'].includes(S?.phase)&&!(S.wheel&&S.wheel.done===false)){tvPhaseKey=''}tvRender()}else draw()}
-function selfieChips(){return (S?.players||[]).map(p=>`<div class="sch${picOf(p)?' has':''}">${AV(p)}<span>${esc(p.name)}</span></div>`).join('')}
+let SKIP={};try{SKIP=JSON.parse(localStorage.getItem('zq-skip')||'{}')||{}}catch{}
+function selfieChips(){return (S?.players||[]).map(p=>{const h=!!picOf(p),k=!h&&SKIP[pkey(p.name)];return `<div class="sch${h?' has':k?' skip':''}">${AV(p)}<span>${esc(p.name)}</span><em>${h?'✓ jest':k?'bez selfie':'⏳ czeka'}</em></div>`}).join('')}
 let scoreOpen=false,ansOpen=null;
 const pTimerStart={};
 setInterval(()=>{const el=document.getElementById('pTimer');if(!el||mode!=='pilot')return;const k=el.dataset.from;if(!pTimerStart[k])pTimerStart[k]=Date.now();const left=Math.max(0,+el.dataset.len-(Date.now()-pTimerStart[k])/1000);el.textContent=left>0?Math.ceil(left)+' s':'CZAS!';el.classList.toggle('over',left<=0)},200);

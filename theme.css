@@ -289,3 +289,6 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 .tv .wheel.neo .ptr{top:-6.5vh;border-left:3vh solid transparent;border-right:3vh solid transparent;border-top:7vh solid #ff2a3a;filter:drop-shadow(0 0 1.6vh rgba(255,42,58,.9));z-index:3}
 .tv .wheel.neo{width:54vh;height:54vh;margin:2vh 0 3vh}
 .tv #stage:has(.selfieBox) .rules{max-width:58vw}
+.tv .sch em{font-style:normal;font-size:1.3vh;font-weight:800;color:#a1a1aa}
+.tv .sch.has em{color:#4ade80}.tv .sch.skip{opacity:.85}.tv .sch.skip em{color:#fbbf24}
+.tv .sch.skip .av{filter:grayscale(1)}
