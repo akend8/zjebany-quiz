@@ -32,9 +32,9 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 <h1>Zjeb-any Quiz</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.019"></script>
+<script src="config.js?v=1.020"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.019"></script>
+<script src="geo.js?v=1.020"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -56,7 +56,7 @@ function draw(){
   if(!me||!P.some(p=>p.id===me)){
     const act=S.phase==='question'&&(c?.map||c?.vote),done=new Set(act?[...Object.keys((c.map?S.pins:S.votes)||{}),...Object.keys(doneBy[S.qId]||{})]:[]);
     $('#sub').textContent=act?'Kto teraz odpowiada?':'Kim jesteś?';
-    app.innerHTML=`${act?`<div class="q">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}<div class="list">${P.map(p=>`<button data-me="${esc(p.id)}" class="${done.has(p.id)?'done':''}" style="--c:${esc(p.color)}">${esc(p.name)}${done.has(p.id)?' ✓':''}</button>`).join('')}</div>${act?'<p class="msg" style="margin-top:16px">Po odpowiedzi podaj telefon następnej osobie.</p>':''}`;flash='';return}
+    app.innerHTML=`${act?`<div class="q">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&P.every(p=>done.has(p.id))?'<p class="msg">Wszyscy odpowiedzieli ✓<br>Wyniki zaraz na telewizorze 📺</p>':`<div class="list">${P.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>${act?'<p class="msg" style="margin-top:16px">Po odpowiedzi podaj telefon następnej osobie.</p>':''}`}`;flash='';return}
   const my=P.find(p=>p.id===me);
   if((!selfDone||busy)&&!(S.phase==='question'&&(c?.map||c?.vote))){
     $('#sub').textContent='Cześć '+my.name+'!';
