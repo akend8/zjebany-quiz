@@ -335,3 +335,70 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 /* V1.040: ikonki kategorii i "grają wszyscy" */
 .tv .tile .tIco{display:inline-block;font-size:1.1em;line-height:1;margin:0 .35em 0 0;vertical-align:-.1em;filter:drop-shadow(0 .4vh 1vh rgba(0,0,0,.5))}
 .tv .tile .tAll{display:inline-block;justify-self:center;margin:.7vh auto 0;font:800 calc(1.9vh * max(var(--fz,1),.7)) Montserrat;letter-spacing:.04em;text-transform:uppercase;color:#111;background:linear-gradient(180deg,#fde68a,#f59e0b);border-radius:99px;padding:.4vh 1.4vh;white-space:nowrap}
+/* V1.041: ludziki z głową z selfie */
+.dude{display:inline-block;position:relative;vertical-align:bottom;height:var(--h,26vh);width:calc(var(--h,26vh) * .72);font-size:calc(var(--h,26vh) * .2)}
+.dude .dIn{position:absolute;inset:0;transform-origin:50% 100%;will-change:transform}
+.dude svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dude .dHead{position:absolute;left:21%;top:-3%;width:58%;aspect-ratio:1;display:block}
+.dude .dHead .av{display:grid!important;place-items:center;width:100%!important;height:100%!important;margin:0!important;border-radius:50%;border:max(3px,.5vh) solid #fff!important;box-shadow:0 .6vh 1.6vh rgba(0,0,0,.5)!important;object-fit:cover;font:900 1.6em Montserrat;filter:none!important;transform:none!important;animation:none!important}
+.dude .aL,.dude .aR{transform-box:fill-box}
+.dude .aL{transform-origin:100% 0}.dude .aR{transform-origin:0 0}
+.dude i{font-style:normal;position:absolute;line-height:1}
+.dude .curl{left:8%;right:8%;top:-14%;height:22%;display:flex;justify-content:space-between}
+.dude .curl b{width:26%;height:100%;border-radius:1em;background:#f472b6;border:2px solid #111}
+.dude .beer{right:-22%;top:20%;font-size:1.3em}
+.dude .crown{left:50%;top:-30%;transform:translateX(-50%) rotate(-8deg);font-size:1.6em}
+.dude .troph{left:-30%;top:38%;font-size:1.4em}
+.dude .glass{right:-18%;top:30%;font-size:1.3em;transform-origin:50% 100%}
+.dude .bottle{right:4%;top:30%;font-size:.95em;transform:rotate(-35deg)}
+.dude .cart{left:50%;bottom:-24%;transform:translateX(-50%);font-size:2.6em}
+.dude .boom{left:-30%;top:52%;font-size:1.6em;opacity:0}
+@keyframes dDance{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-7%) rotate(6deg)}}
+@keyframes aWaveL{to{transform:rotate(40deg)}}@keyframes aWaveR{to{transform:rotate(-40deg)}}
+.dude.dance .dIn,.dude.win .dIn{animation:dDance .55s ease-in-out infinite}
+.dude.dance .aL,.dude.win .aL{animation:aWaveL .28s ease-in-out infinite alternate}
+.dude.dance .aR,.dude.win .aR{animation:aWaveR .28s ease-in-out infinite alternate}
+@keyframes dFlip{0%{transform:none}15%{transform:scaleY(.85)}45%{transform:translateY(-45%) rotate(-200deg)}75%{transform:translateY(0) rotate(-360deg)}85%{transform:scaleY(.88) rotate(-360deg)}100%{transform:rotate(-360deg)}}
+.dude.flip .dIn{transform-origin:50% 60%;animation:dFlip 1.1s cubic-bezier(.3,.7,.4,1) both,dDance .55s 1.1s ease-in-out infinite}
+.dude.flip .aL{animation:aWaveL .28s 1.1s ease-in-out infinite alternate}.dude.flip .aR{animation:aWaveR .28s 1.1s ease-in-out infinite alternate}
+@keyframes dFall{0%{transform:none}15%{transform:rotate(10deg)}30%{transform:rotate(-8deg)}62%{transform:rotate(-86deg) translateX(-4%)}72%{transform:rotate(-78deg) translateX(-4%)}82%,100%{transform:rotate(-86deg) translateX(-4%)}}
+.dude.fall .dIn{animation:dFall 1.5s .2s cubic-bezier(.5,0,.6,1) both}
+.dude.fall .aL{animation:aWaveL .15s 6 alternate}.dude.fall .aR{animation:aWaveR .15s 6 alternate}
+@keyframes kIn{from{transform:translateX(-70vw)}}
+@keyframes kKick{0%,100%{transform:none}40%{transform:rotate(-22deg) translateX(10%)}}
+@keyframes kFly{0%{transform:none}100%{transform:translate(95vw,-75vh) rotate(760deg)}}
+@keyframes boom{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1.8)}}
+.dude.kicker{animation:kIn .8s cubic-bezier(.2,.8,.3,1) both}.dude.kicker .dIn{animation:kKick .35s .8s both}
+.dude.kicked .dIn{animation:kFly 1.3s 1s cubic-bezier(.25,.5,.4,1) forwards}
+.dude.kicked .boom{animation:boom .5s .95s both}
+.dude.kicked .aL{animation:aWaveL .12s 1s infinite alternate}.dude.kicked .aR{animation:aWaveR .12s 1s infinite alternate}
+@keyframes rIn{0%{transform:translateX(-90vw)}70%{transform:translateX(4vw)}85%{transform:translateX(-1vw)}100%{transform:none}}
+@keyframes bob{50%{transform:translateY(-4%)}}
+.dude.ride{animation:rIn 1.6s cubic-bezier(.2,.7,.3,1) both}.dude.ride .dIn{animation:bob .3s ease-in-out 6}
+@keyframes dDrink{0%,20%,100%{transform:none}45%,75%{transform:rotate(-12deg)}}
+@keyframes gDrink{0%,20%,100%{transform:none}45%,75%{transform:translate(-120%,-50%) rotate(-110deg)}}
+.dude.drink .dIn{animation:dDrink 2.2s ease-in-out infinite}.dude.drink .glass{animation:gDrink 2.2s ease-in-out infinite}
+.dude.baby .dIn{animation:bob 1.2s ease-in-out infinite}
+@keyframes runIn{from{transform:translateX(80vw)}}
+.dude.run{animation:runIn 1.3s cubic-bezier(.2,.7,.3,1) both}.dude.run .dIn{animation:bob .22s ease-in-out 6,bob 1.6s 1.4s ease-in-out infinite}
+.dude.run .aL{animation:aWaveL .22s 6 alternate}.dude.run .aR{animation:aWaveR .22s 6 alternate}
+/* gdzie stoją */
+body.game .verdict .dRow{display:flex;align-items:flex-end;justify-content:center;gap:2vh;--h:30vh;margin-bottom:-2vh;position:relative;z-index:2}
+.tv .wheelBox{position:relative}
+.tv .rider{position:absolute;left:4vw;bottom:8vh;--h:24vh;z-index:3}
+.penRes .dude{--h:22vh;margin:0 0 2vh}
+.tv .podium .dude{--h:20vh;display:block;margin:-17vh auto 1vh}
+.tv .podium div:nth-child(2) .dude{--h:24vh;margin-top:-21vh}
+.awards .dude{--h:12vh;margin:-6vh auto .5vh}
+.tv .parade{display:flex;flex-wrap:wrap;gap:1vh 2vh;justify-content:center;--h:15vh;margin-top:2.5vh;min-height:15vh}
+body.game .verdict .dRow{animation:vOut .5s 2.3s forwards}
+body.game .verdict.long .dRow{animation:vOut .5s 5.4s forwards}
+.awards .dude{font-size:2.4vh}.awards .dude span{font-size:inherit}
+.penRes{display:grid;justify-items:center}
+.tv .rider{left:5vw;bottom:24vh;--h:28vh}
+.tv .rider .cart{font-size:3.2em;bottom:-30%}
+.tv .podium .dude{--h:16vh;margin:-14vh auto 1vh}
+.tv .podium div:nth-child(2) .dude{--h:18vh;margin-top:-16vh}
+body.game .verdict .dRow{--h:26vh}
+.tv .rider{left:auto;right:calc(100% + 3vh);bottom:16vh}
+.tv .rider .cart{transform:translateX(-50%) scaleX(-1)}
