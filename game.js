@@ -133,6 +133,7 @@ function tvConnect(forced){
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
   chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;take(payload)}});
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(savePic(v?.name,v?.img))picArrived()});
+  chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>chan?.send({type:'broadcast',event:'state',payload:S}),300)});
   chan.on('broadcast',{event:'ping'},()=>{tvOnline=true;tvRender();chan.send({type:'broadcast',event:'hello',payload:{}})});
   chan.subscribe(st=>{if(st==='SUBSCRIBED')chan.send({type:'broadcast',event:'hello',payload:{}})});
 }
