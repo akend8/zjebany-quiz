@@ -182,7 +182,7 @@ function shrinkPic(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.
 function picArrived(){if(mode==='tv'){tvScore();const b=$('#selfies');if(b)b.innerHTML=selfieChips();paradeSync();if(['pick','wheel'].includes(S?.phase)&&!(S.wheel&&S.wheel.done===false)){tvPhaseKey=''}tvRender()}else draw()}
 let SKIP={};try{SKIP=JSON.parse(localStorage.getItem('zq-skip')||'{}')||{}}catch{}
 const DU=(p,cls,extra,body)=>window.DUDE?window.DUDE(p,cls,extra,body,AV):AV(p,'vd');
-function paradeSync(){const pr=document.getElementById('parade');if(!pr||!window.DUDE)return;for(const p of S?.players||[]){if(!picOf(p)||pr.querySelector(`[data-pp="${CSS.escape(p.id)}"]`))continue;pr.insertAdjacentHTML('beforeend',`<span data-pp="${esc(p.id)}">${DU(p,'run')}</span>`)}}
+function paradeSync(){const pr=document.getElementById('parade');if(!pr||!window.DUDE)return;for(const p of S?.players||[]){if(!picOf(p))continue;const ex=pr.querySelector(`[data-pp="${CSS.escape(p.id)}"]`);if(ex){const im=ex.querySelector('.dHead img');if(im&&im.getAttribute('src')!==picOf(p))im.src=picOf(p);else if(!im){const h=ex.querySelector('.dHead');if(h)h.innerHTML=AV(p,'dh')+(h.querySelector('.curl')?.outerHTML||'')}continue}pr.insertAdjacentHTML('beforeend',`<span data-pp="${esc(p.id)}">${DU(p,'run')}</span>`)}}
 function selfieChips(){return (S?.players||[]).map(p=>{const h=!!picOf(p),k=!h&&SKIP[pkey(p.name)];return `<div class="sch${h?' has':k?' skip':''}">${AV(p)}<span>${esc(p.name)}</span><em>${h?'✓ jest':k?'bez selfie':'⏳ czeka'}</em></div>`}).join('')}
 let scoreOpen=false,ansOpen=null;
 const pTimerStart={};

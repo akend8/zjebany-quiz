@@ -41,9 +41,9 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 <h1>Zjeb-any Quiz</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.041"></script>
+<script src="config.js?v=1.042"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.041"></script>
+<script src="geo.js?v=1.042"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -72,8 +72,8 @@ function draw(){
   const my=P.find(p=>p.id===me);
   if((!selfDone||busy)&&!(S.phase==='question'&&(c?.map||c?.vote))){
     $('#sub').textContent='Cześć '+my.name+'!';
-    app.innerHTML=`<div class="selfie" style="--c:${esc(my.color)}">${myPic?`<img src="${myPic}" alt="">`:'<div class="ph">🤳</div>'}<p class="msg" style="margin:0 0 18px">${busy?'Wysyłam…':'Zrób selfie, będzie na telewizorze przy Twoim imieniu.'}</p><label class="btn">📸 ${myPic?'Zrób jeszcze raz':'Zrób selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>${myPic?'<button class="send" id="selfOk">Gotowe ✓</button>':'<button class="skip" id="skip">Nie chcę selfie</button>'}</div>`;
-    $('#cam').onchange=e=>{const f=e.target.files?.[0];if(!f)return;busy=true;draw();shrink(f,img=>{myPic=img;try{localStorage.setItem(PK(),img)}catch{}ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img}});busy=false;navigator.vibrate?.(40);draw()})};
+    app.innerHTML=`<div class="selfie" style="--c:${esc(my.color)}">${myPic?`<img src="${myPic}" alt="">`:'<div class="ph">🤳</div>'}<p class="msg" style="margin:0 0 18px">${busy?'Chwilka…':myPic?'Podoba się? Kliknij Gotowe ✓, dopiero wtedy pokaże się na TV.':'Zrób selfie, będzie na telewizorze przy Twoim imieniu.'}</p><label class="btn">📸 ${myPic?'Zrób jeszcze raz':'Zrób selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>${myPic?'<button class="send" id="selfOk">Gotowe ✓</button>':'<button class="skip" id="skip">Nie chcę selfie</button>'}</div>`;
+    $('#cam').onchange=e=>{const f=e.target.files?.[0];if(!f)return;busy=true;draw();shrink(f,img=>{myPic=img;try{localStorage.setItem(PK(),img)}catch{}busy=false;navigator.vibrate?.(40);draw()})};
     return}
   $('#sub').textContent=(S.phase==='question'&&(c?.map||c?.vote))?'':'Grasz jako '+my.name;
   const bar=`<div class="whoBar" style="--c:${esc(my.color)}"><span>Odpowiadasz jako <b>${esc(my.name)}</b></span><button id="chg">To nie ja</button></div>`;
@@ -93,6 +93,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,#chg,#selfAgain');if(!b)return;
   if(b.id==='chg'){e.preventDefault();me=null;pin=null;sent={};mine={};selfDone=false;myPic='';localStorage.removeItem('zq-voter-'+code);return draw()}
   if(b.id==='selfAgain'){e.preventDefault();selfDone=false;return draw()}
+  if(b.id==='selfOk'){const my=(S?.players||[]).find(p=>p.id===me);if(my&&myPic)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img:myPic}})}
   if(b.id==='skip'||b.id==='selfOk'){if(b.id==='skip'){const my=(S?.players||[]).find(p=>p.id===me);if(my)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,skip:1}})}selfDone=true;localStorage.setItem(SK(),'1');return draw()}
   if(b.dataset.me){me=b.dataset.me;localStorage.setItem('zq-voter-'+code,me);loadMe();return draw()}
   if(b.id==='send'&&S&&pin){ch.send({type:'broadcast',event:'pin',payload:{from:me,lat:pin.lat,lon:pin.lon}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Pinezka wysłana ✓';me=null;pin=null;sent={};return draw()}
