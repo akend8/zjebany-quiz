@@ -346,7 +346,13 @@ document.addEventListener('change',e=>{const id=e.target?.dataset?.selfie;if(mod
 document.addEventListener('input',e=>{if(mode==='pilot'&&e.target.matches('.plist input')){draftPlayers[+e.target.dataset.i]=e.target.value;saveDraft()}});
 
 /* ---------------- TV ---------------- */
-let actx=null,tvPhaseKey='';
+let actx=null,tvPhaseKey='',lastTvPh=null;
+// po wyjściu z odpowiedzi muzyka/teledysk gra jeszcze chwilę w tle i powoli cichnie
+function fadeKill(el,rm){const v0=el.volume||1;let k=0;const f=setInterval(()=>{k+=1/35;el.volume=Math.max(0,v0*(1-k*k));if(k>=1){clearInterval(f);el.pause();el.volume=1;if(rm){try{el.removeAttribute('src');el.load()}catch{}el.remove()}}},100)}
+function tailMedia(){
+  const v=document.getElementById('avid');if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
+  if(!au.paused){clearTimeout(auTimer);cancelAnimationFrame(clipRaf);fadeKill(au,false)}
+}
 function tvInit(){
   root.innerHTML=`<div class="tv"><div class="stage" id="stage"></div><div class="score" id="tvScore"></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
   const ub=$('#unBtn');ub.focus();
@@ -441,10 +447,12 @@ function tvRender(){
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
+  const prevPh=lastTvPh;lastTvPh=ph;
   const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
   if(key!==tvPhaseKey){
+    if(prevPh==='answer'&&ph!=='answer')tailMedia();
     tvPhaseKey=key;st.classList.remove('sceneIn');void st.offsetWidth;st.classList.add('sceneIn');
     if(ph==='setup')st.innerHTML=`${bgDots()}<div style="text-align:center"><h1 class="logo">${esc(qName())}</h1><p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div>`;
     else if(ph==='intro'){
