@@ -215,3 +215,5 @@ body.game .verdict .trap{background:linear-gradient(180deg,#fde68a,#d97706);colo
 .awards{display:flex;justify-content:center;gap:2vh;flex-wrap:wrap;margin-top:3vh}
 .awards div{display:grid;justify-items:center;gap:.4vh;min-width:22vh;padding:1.6vh 2.4vh;border-radius:1.6vh;background:linear-gradient(180deg,rgba(30,58,138,.95),rgba(11,22,80,.95));border:.3vh solid #f5c542;border-top:.8vh solid var(--c);animation:pIn .6s cubic-bezier(.2,1.4,.4,1) both}
 .awards span{font-size:5vh}.awards b{font:800 2.2vh Montserrat;color:#f5c542;text-transform:uppercase;letter-spacing:.05em}.awards em{font:900 3.6vh Montserrat;font-style:normal;color:#fff}.awards small{font:700 1.8vh Montserrat;color:#c7d2fe}
+
+.tv .hintT{font:800 3.6vh Montserrat;color:#2a1e00;background:linear-gradient(180deg,#fde68a,#f59e0b);padding:1.2vh 4vh;border-radius:1.4vh;box-shadow:0 0 4vh rgba(245,158,11,.5);animation:vIn .5s cubic-bezier(.2,1.4,.4,1) both}

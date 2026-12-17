@@ -28,7 +28,8 @@ const img=id=>ZQ.imgUrl(id);
 const catLabel=c=>{const p=c&&c.parent&&catOf(c.parent);return p?p.name+' · '+c.name:(c?.name||'')};
 function playable(){if(V())return V().avail.map(a=>({c:catOf(a.id),n:a.n})).filter(x=>x.c);const used=new Set(S?.used||[]);return cats.map(c=>({c,n:qs.filter(q=>q.cat===c.id&&!used.has(q.id)).length})).filter(x=>x.n>0)}
 const MUS=[[1,3],[3,2],[5,1]];const MUSMAX=MUS.length-1;
-const qValue=q=>q?.audioId?MUS[Math.min(S.zoomStep||0,MUSMAX)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
+const nHints=()=>(S?.hints?.sec?1:0)+(S?.hints?.txt?1:0);
+const qValue=q=>cFlag(catOf(q?.cat),'lyrics')?3-nHints():q?.audioId?MUS[Math.min(S.zoomStep||0,MUSMAX)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
 const qLoss=q=>q?.zoom||q?.audioId?1:(+q?.points||1);
 
 /* ---------------- mount ---------------- */
@@ -97,8 +98,8 @@ function preIds(cur){
 }
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
-  if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!q.audioRev,audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
-  return{cats:cats.map(c=>({duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
+  if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
+  return{cats:cats.map(c=>({duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
 }
 function send(){
   if(!S)return;try{localStorage.setItem('zq-state',JSON.stringify(S))}catch{}
@@ -189,7 +190,8 @@ function pilRender(){
         <div class="act"><button type="button" class="ok big" data-a="aucPlus">+1 dobra</button><button type="button" class="alt" data-a="aucMinus">−1 (cofnij)</button><button type="button" class="bad" data-a="aucFail">✗ Nie dał rady</button></div></div>`}
     }else if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
-      h+=`<div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button>${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId?`<button type="button" data-a="play">▶ Zagraj ${MUS[Math.min(st,MUSMAX)][0]} s (za ${MUS[Math.min(st,MUSMAX)][1]} pkt)</button>${st<MUSMAX?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MUS[st+1][0]} s za ${MUS[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
+      if(cFlag(qc,'lyrics')){const H=S.hints||{};h+=`<div class="box"><div class="lab">Podpowiedzi (każda −1 pkt, teraz za ${val} pkt)</div><div class="act">${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (−1)'}</button>`:''}${q?.hint&&!H.txt?`<button type="button" data-a="hintTxt">💡 Podpowiedź słowna (−1)</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:''}</div>`}
+      h+=`<div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button>${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId&&!cFlag(qc,'lyrics')?`<button type="button" data-a="play">▶ Zagraj ${MUS[Math.min(st,MUSMAX)][0]} s (za ${MUS[Math.min(st,MUSMAX)][1]} pkt)</button>${st<MUSMAX?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MUS[st+1][0]} s za ${MUS[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
       ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}</div>`;
     }else{
       if(S.penDue&&!S.pen)h+=`<div class="box penBox"><div class="lab">${esc(pl(S.penDue)?.name)}: 2 złe odpowiedzi z rzędu</div><div class="act"><button type="button" class="bad big" data-a="penSpin">🎡 Kręć kołem kary</button></div></div>`;
@@ -217,7 +219,7 @@ function pilClick(e){
   if(a==='folderUp')return act(n=>{n.catParent=null});
   if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
     if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=qs.filter(x=>x.cat===id&&!used.has(x.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
-      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
+      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
@@ -237,7 +239,7 @@ function pilClick(e){
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id));
     if(!L.length)return toast('Brak pytań w tej kategorii');
-    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
+    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
   }
   if(a==='duelOk')return act(n=>{const D=n.duel;D.n++;D.turn=D.turn===D.a?D.b:D.a;D.tid=uid();D.t0=Date.now()});
   if(a==='duelOut'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const D=n.duel,w=D.turn===D.a?D.b:D.a,p=n.players.find(x=>x.id===w);p.score+=v;n.current=w;n.last='ok';n.phase='answer';D.winner=w;rec(n,w,true);rec(n,D.turn,false);D.tid=null;n.fx={id:uid(),type:'ok',p:w,d:v,txt:'WYGRYWA POJEDYNEK'}})}
@@ -248,6 +250,8 @@ function pilClick(e){
   if(a==='aucPlus'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const A=n.auc;A.count=(A.count||0)+1;if(A.count>=A.bid){const p=n.players.find(x=>x.id===A.who);p.score+=v;n.current=A.who;n.last='ok';n.phase='answer';A.done='ok';rec(n,A.who,true);A.run=null;n.fx={id:uid(),type:'ok',p:A.who,d:v,txt:'DAŁ RADĘ!'}}})}
   if(a==='aucFail'){const q=qOf(S.qId),l=+q?.points||1;return act(n=>{const A=n.auc,p=n.players.find(x=>x.id===A.who);p.score-=l;n.current=A.who;n.last='bad';n.phase='answer';A.done='bad';rec(n,A.who,false);A.run=null;n.fx={id:uid(),type:'bad',p:A.who,d:-l,txt:rnd(MOCK)}})}
   if(a==='penSpin')return act(n=>{const L=penList(),pid=n.penDue;n.pen={id:uid(),p:pid,list:L,k:Math.floor(Math.random()*L.length)};n.penDue=null;const p=n.players.find(x=>x.id===pid);if(p?.st)p.st.brow=0});
+  if(a==='hintSec')return act(n=>{n.hints={...(n.hints||{}),sec:true};n.play={id:uid(),step:0}});
+  if(a==='hintTxt')return act(n=>{n.hints={...(n.hints||{}),txt:true}});
   if(a==='vplay')return act(n=>{n.vplay=uid()});
   if(a==='play')return act(n=>{n.play={id:uid(),step:Math.min(n.zoomStep||0,3)}});
   if(a==='longer')return act(n=>{n.zoomStep=Math.min(MUSMAX,(n.zoomStep||0)+1);n.play={id:uid(),step:n.zoomStep}});
@@ -389,8 +393,8 @@ function tvRender(){
     else if(ph==='question'||ph==='answer'){
       const q=qOf(S.qId),c=catOf(q?.cat);
       st.innerHTML=`<div class="qWrap"><div class="qTop"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span>${c?.duel?'<span class="tag w">Pojedynek 1 na 1</span>':c?.auc?'<span class="tag w">Licytacja dla wszystkich</span>':`<span class="tag w">Odpowiada: ${esc(who?.name)}</span>${S.selfPick?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}`}<span class="tag y" id="qpts"></span></div>
-      ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
-      <div style="display:grid;gap:2vh;justify-items:center">${c?.quote?quoteHTML(q,c):`<div class="qText">${esc(q?.text)}</div>`}<div id="ansSlot"></div></div></div>`;
+      ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
+      <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText">${esc(q?.text)}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div></div>`;
       au.pause();if(q?.videoId)tvVidInit(q);
       if(q?.audioId){au.src=img(q.audioId);au.preload='auto';au.load();if(q.audioRev&&actx)revBuf(q.audioId).catch(e=>console.error(e))}
       if(!q?.imageId&&!q?.audioId&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
@@ -425,7 +429,7 @@ function autoDesc(c){
 function quoteHTML(q,c){
   const L=String(q?.text||'').split(/\n+/).map(x=>x.trim().replace(/^[„"“”«»]+|[„"“”«»]+$/g,'').trim()).filter(Boolean);
   const len=L.join(' ').length,fs=len>320?3.2:len>200?3.8:len>110?4.6:6;
-  return `<div class="qLead">${esc(c.def||'Kto to powiedział?')}</div><div class="quotes" style="--fs:${fs}vh">${L.map((l,i)=>`<blockquote style="animation-delay:${.3+i*.9}s">${esc(l)}</blockquote>`).join('')}</div>`;
+  return `<div class="qLead">${esc(c.def||(c.lyrics?'Co to za piosenka?':'Kto to powiedział?'))}</div><div class="quotes" style="--fs:${fs}vh">${L.map((l,i)=>`<blockquote style="animation-delay:${.3+i*.9}s">${esc(l)}</blockquote>`).join('')}</div>`;
 }
 function tvWheel(){
   const w=S.wheel,svg=$('#wsvg');if(!svg)return;
@@ -443,9 +447,11 @@ let tvLoadedOnce=true;
 function tvZoom(){
   const q=qOf(S.qId),im=$('#qimg'),z=$('#zpts'),pts=$('#qpts');
   const step=S.phase==='answer'?3:Math.min(S.zoomStep||0,3);
-  if(pts&&catOf(q?.cat)?.faces){pts.textContent='4 twarze = 3 pkt · 3 = 2 · 2 = 1';pts.hidden=S.phase==='answer'}
+  const hs=$('#hintSlot');if(hs){const h=S.phase==='question'&&q?.hint?q.hint:'';if(hs.dataset.h!==h){hs.dataset.h=h;hs.innerHTML=h?`<div class="hintT">💡 ${esc(h)}</div>`:'';if(h)sfx.whoosh()}}
+  if(pts&&catOf(q?.cat)?.lyrics){pts.textContent=`Za ${3-nHints()} pkt`;pts.hidden=S.phase==='answer'}
+  else if(pts&&catOf(q?.cat)?.faces){pts.textContent='4 twarze = 3 pkt · 3 = 2 · 2 = 1';pts.hidden=S.phase==='answer'}
   else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MUS[Math.min(step,MUSMAX)][0]} s · za ${MUS[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):`Za ${+q?.points||1} pkt`;
-  if(pts&&!catOf(q?.cat)?.faces)pts.hidden=!pts.textContent;
+  if(pts&&!catOf(q?.cat)?.faces&&!catOf(q?.cat)?.lyrics)pts.hidden=!pts.textContent;
   if(!im||!q)return;
   if(!im.naturalWidth)return;
   if(!q.zoom){im.style.transform='';im.style.opacity=1;return}
