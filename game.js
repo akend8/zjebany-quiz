@@ -437,6 +437,8 @@ function tvRender(){
       const t=TX('Siema zjeby!','Witajcie!');
       st.innerHTML=`${bgDots()}<div><h1 class="hello">${[...t].map((ch,i)=>`<span style="animation-delay:${i*80}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</h1>
       <div class="slides" id="slides">${(fam()?[
+        ['🎉','Co to jest?','Rodzinny teleturniej przy stole. Pytania o was, muzykę, filmy i wszystko, co się da.','intro'],
+        ['📜','A teraz zasady','Krótko i na temat, żeby nikt nie marudził.','intro'],
         ['🎙️','Odpowiadacie na głos','Prowadzący daje punkty. Bez ściągania!'],
         ['🎡','Koło fortuny','Losuje, kto zaczyna. Ten ktoś wybiera kategorię.'],
         ['👉','Dobrze? Ty wybierasz','Kto odpowiada dalej i z jakiej kategorii.'],
@@ -444,16 +446,20 @@ function tvRender(){
         ['😅','Pudło?','Minus punkty. Dwa razy z rzędu? Koło zadań!'],
         ['🏆','Do ostatniego pytania','Wygrywa najmądrzejsza głowa przy stole.']
       ]:[
+        ['🤡','Co to za gówno?','Teleturniej dla największych zjebów w okolicy. Pytania o was, piłkę, muzykę i inne głupoty. Mózg opcjonalny.','intro'],
+        ['📜','A teraz poznacie zasady','Skupcie się choć raz w życiu.','intro'],
         ['🎙️','Odpowiadacie na głos','Prowadzący daje punkty. Bez googlowania, zjeby!'],
         ['🎡','Koło fortuny zjebów','Losuje, kto zaczyna. Ten ktoś wybiera kategorię.'],
         ['👉','Dobrze? Ty wybierasz','Kto odpowiada dalej i z jakiej kategorii.'],
         ['🎲','Ryzyk-fizyk','Wybierz siebie, ale za błąd minus x2.'],
         ['💀','Zła odpowiedź','Minus punkty i publiczne wyśmianie.'],
         ['🏆','Do ostatniego pytania','Wygrywa największy mózg wśród zjebów.']
-      ]).map((r,i)=>`<div class="slide${i===0?' on':''}"><div class="sIco">${r[0]}</div><h2>${r[1]}</h2><p>${r[2]}</p></div>`).join('')}<div class="sDots">${Array.from({length:6},(_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div></div></div><div class="selfieBox later" id="sBox"><div class="sqr" id="sqr"></div><div class="sTxt"><h2>📸 Czas na selfie!</h2><p>Zeskanujcie kod telefonem, kliknijcie swoje imię i zróbcie selfie. Buźki pojawią się w grze.</p><div class="schs" id="selfies">${selfieChips()}</div></div></div>`;
+      ]).map((r,i)=>`<div class="slide${i===0?' on':''}${r[3]?' big':''}"><div class="sIco">${r[0]}</div><h2>${r[1]}</h2><p>${r[2]}</p></div>`).join('')}<div class="sDots">${Array.from({length:8},(_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div></div></div><div class="selfieBox later" id="sBox"><div class="sqr" id="sqr"></div><div class="sTxt"><h2>📸 Czas na selfie!</h2><p>Zeskanujcie kod telefonem, kliknijcie swoje imię i zróbcie selfie. Buźki pojawią się w grze.</p><div class="schs" id="selfies">${selfieChips()}</div></div></div>`;
       {const qr=$('#sqr');if(qr&&window.qrcode){const Q=qrcode(0,'M');Q.addData(new URL('vote.html#'+chanCode,location.href).href);Q.make();qr.innerHTML=Q.createSvgTag({cellSize:4,margin:2,scalable:true})}}
       sfx.whoosh();
-      clearInterval(window.__slT);let si=0;window.__slT=setInterval(()=>{const box=$('#slides');if(!box){clearInterval(window.__slT);return}const L=box.querySelectorAll('.slide'),D=box.querySelectorAll('.sDots i');if(si===L.length-1){clearInterval(window.__slT);box.classList.add('gone');$('#sBox')?.classList.remove('later');$('#sBox')?.classList.add('big');document.querySelector('.hello')?.classList.add('small');sfx.ok();return}si=si+1;L.forEach((x,i)=>x.classList.toggle('on',i===si));D.forEach((x,i)=>x.classList.toggle('on',i===si));sfx.whoosh()},4500);
+      clearTimeout(window.__slT);{let si=0;const DUR=[9000,5000,7000,7000,7000,7000,7000,7000];const nx=()=>{const box=$('#slides');if(!box)return;const L=box.querySelectorAll('.slide'),D=box.querySelectorAll('.sDots i');
+        if(si===L.length-1){box.classList.add('gone');$('#sBox')?.classList.remove('later');$('#sBox')?.classList.add('big');document.querySelector('.hello')?.classList.add('small');sfx.ok();return}
+        si++;L.forEach((x,i)=>x.classList.toggle('on',i===si));D.forEach((x,i)=>x.classList.toggle('on',i===si));sfx.whoosh();window.__slT=setTimeout(nx,DUR[si]||7000)};window.__slT=setTimeout(nx,DUR[0])}
     }
     else if(ph==='wheel'){
       st.innerHTML=`<div class="wheelBox"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubTxt">ZQ</div><div class="ptr"></div></div><div id="wres"></div></div>`;

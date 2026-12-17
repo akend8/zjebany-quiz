@@ -318,3 +318,4 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 .tv .selfieBox.big .sch{width:12vh;font-size:2.2vh}.tv .selfieBox.big .sch span{max-width:12vh}
 .tv .selfieBox.big .sch .av{width:9vh;height:9vh;font-size:4.5vh}
 .tv .selfieBox.big .sch em{font-size:1.8vh}
+.tv .slide.big p{font-size:4vh;max-width:56vw;line-height:1.35}
