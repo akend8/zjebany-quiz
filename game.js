@@ -88,6 +88,8 @@ function pilJoin(code){
   chanCode=code;tvOnline=false;localStorage.setItem('zq-code',code);
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
   chan.on('broadcast',{event:'hello'},()=>{tvOnline=true;send();draw()});
+  chan.on('broadcast',{event:'vhello'},()=>send());
+  chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.to)||!cFlag(catOf(qOf(S.qId)?.cat),'vote'))return;if(S.votes?.[v.from]===v.to)return;act(n=>{n.votes={...(n.votes||{}),[v.from]:v.to}})});
   chan.subscribe(st=>{if(st==='SUBSCRIBED'){chan.send({type:'broadcast',event:'ping',payload:{}});send()}draw()});
 }
 function preIds(cur){
@@ -99,7 +101,7 @@ function preIds(cur){
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
   if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null}}
-  return{cats:cats.map(c=>({duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
+  return{cats:cats.map(c=>({duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
 }
 function send(){
   if(!S)return;try{localStorage.setItem('zq-state',JSON.stringify(S))}catch{}
@@ -172,7 +174,7 @@ function pilRender(){
     const q=qOf(S.qId),val=qValue(q),loss=(S.selfPick?2:1)*qLoss(q),firstTry=!S.picker;
     h=`<p class="lead">Odpowiada <b>${esc(who?.name)}</b>${S.selfPick?' · ryzyko x2':''}</p>${(S.traps||[]).includes(S.qId)?`<div class="box trapBox">🥃 PUŁAPKA! ${esc(who?.name)} pije</div>`:''}
     <div class="box"><div class="lab">Pytanie</div><div class="val">${esc(q?.text)}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>
-    ${ph==='answer'?`<div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`:`<details class="ansd"${ansOpen===S.qId?' open':''}><summary>👁 Pokaż odpowiedź (tylko dla Ciebie)</summary><div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div></details>`}`;
+    ${ph==='answer'?`<div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc')||cFlag(catOf(q?.cat),'vote'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`:`<details class="ansd"${ansOpen===S.qId?' open':''}><summary>👁 Pokaż odpowiedź (tylko dla Ciebie)</summary><div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc')||cFlag(catOf(q?.cat),'vote'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div></details>`}`;
     const qc=catOf(q?.cat);
     if(ph==='question'&&cFlag(qc,'duel')){
       const D=S.duel;
@@ -188,6 +190,13 @@ function pilRender(){
         <div class="act">${A.who&&A.bid?`<button type="button" class="ok big" data-a="aucStart">▶ Start ${AUC_S} s: ${esc(pl(A.who)?.name)} wymienia ${A.bid}</button>`:''}<button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`}
       else{h+=`<div class="box duelP"><div class="lab">${esc(pl(A.who)?.name)} wymienia: ${A.count} / ${A.bid}</div><div class="val"><span class="ptimer" id="pTimer" data-from="${esc(A.run)}" data-len="${AUC_S}"></span></div>
         <div class="act"><button type="button" class="ok big" data-a="aucPlus">+1 dobra</button><button type="button" class="alt" data-a="aucMinus">−1 (cofnij)</button><button type="button" class="bad" data-a="aucFail">✗ Nie dał rady</button></div></div>`}
+    }else if(ph==='question'&&cFlag(qc,'vote')){
+      const V=S.votes||{},nv=Object.keys(V).length;
+      h+=`<div class="box"><div class="lab">Głosowanie: ${nv} z ${S.players.length} głosów</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i głosują telefonami. Kogo wybiorą, ten kręci kołem kary. Bez punktów.</p>
+      <div class="act">${nv?`<button type="button" class="ok big" data-a="voteEnd">✓ Koniec głosowania, pokaż wyniki</button>`:''}<button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
+    }else if(ph==='question'&&cFlag(qc,'num')){
+      h+=`<div class="box"><div class="lab">Wszyscy podają liczbę na głos. Kto był najbliżej? (+${+q?.points||1})</div><div class="pick">${S.players.map(p=>`<button type="button" data-numwin="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>
+      <div class="act"><button type="button" class="alt" data-numwin="-">Nikt (pokaż odpowiedź)</button><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
     }else if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
       if(cFlag(qc,'lyrics')){const H=S.hints||{};h+=`<div class="box"><div class="lab">Podpowiedzi (każda −1 pkt, teraz za ${val} pkt)</div><div class="act">${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (−1)'}</button>`:''}${q?.hint&&!H.txt?`<button type="button" data-a="hintTxt">💡 Podpowiedź słowna (−1)</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:''}</div>`}
@@ -215,11 +224,13 @@ function pilClick(e){
   if(b.dataset.who){const id=b.dataset.who;return act(n=>{if(id===n.picker){const p=n.players.find(x=>x.id===id);if(p)(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).self++}n.current=id;n.catParent=null;n.selfPick=id===n.picker;n.phase='category'})}
   if(b.dataset.duel){const id=b.dataset.duel;return act(n=>{n.duel={a:n.current,b:id,turn:n.current,tid:uid(),n:0,t0:Date.now()}})}
   if(b.dataset.aucwho){const id=b.dataset.aucwho;return act(n=>{n.auc={...(n.auc||{bid:0}),who:id}})}
+  if(b.dataset.vtip){const id=b.dataset.vtip;return act(n=>{n.vtip=id})}
+  if(b.dataset.numwin){const id=b.dataset.numwin,q=qOf(S.qId),v=+q?.points||1;return act(n=>{n.phase='answer';if(id==='-'){n.last='none';n.fx=null;return}const p=n.players.find(x=>x.id===id);p.score+=v;n.current=id;n.last='ok';rec(n,id,true);n.fx={id:uid(),type:'ok',p:id,d:v,txt:'NAJBLIŻEJ!'}})}
   if(b.dataset.folder){const id=b.dataset.folder;return act(n=>{n.catParent=id})}
   if(a==='folderUp')return act(n=>{n.catParent=null});
   if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
     if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=qs.filter(x=>x.cat===id&&!used.has(x.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
-      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
+      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
@@ -239,7 +250,7 @@ function pilClick(e){
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id));
     if(!L.length)return toast('Brak pytań w tej kategorii');
-    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
+    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
   }
   if(a==='duelOk')return act(n=>{const D=n.duel;D.n++;D.turn=D.turn===D.a?D.b:D.a;D.tid=uid();D.t0=Date.now()});
   if(a==='duelOut'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const D=n.duel,w=D.turn===D.a?D.b:D.a,p=n.players.find(x=>x.id===w);p.score+=v;n.current=w;n.last='ok';n.phase='answer';D.winner=w;rec(n,w,true);rec(n,D.turn,false);D.tid=null;n.fx={id:uid(),type:'ok',p:w,d:v,txt:'WYGRYWA POJEDYNEK'}})}
@@ -250,6 +261,8 @@ function pilClick(e){
   if(a==='aucPlus'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const A=n.auc;A.count=(A.count||0)+1;if(A.count>=A.bid){const p=n.players.find(x=>x.id===A.who);p.score+=v;n.current=A.who;n.last='ok';n.phase='answer';A.done='ok';rec(n,A.who,true);A.run=null;n.fx={id:uid(),type:'ok',p:A.who,d:v,txt:'DAŁ RADĘ!'}}})}
   if(a==='aucFail'){const q=qOf(S.qId),l=+q?.points||1;return act(n=>{const A=n.auc,p=n.players.find(x=>x.id===A.who);p.score-=l;n.current=A.who;n.last='bad';n.phase='answer';A.done='bad';rec(n,A.who,false);A.run=null;n.fx={id:uid(),type:'bad',p:A.who,d:-l,txt:rnd(MOCK)}})}
   if(a==='penSpin')return act(n=>{const L=penList(),pid=n.penDue;n.pen={id:uid(),p:pid,list:L,k:Math.floor(Math.random()*L.length)};n.penDue=null;const p=n.players.find(x=>x.id===pid);if(p?.st)p.st.brow=0});
+  if(a==='voteEnd')return act(n=>{const c={};for(const t of Object.values(n.votes||{}))c[t]=(c[t]||0)+1;const mx=Math.max(0,...Object.values(c)),win=Object.keys(c).filter(k=>c[k]===mx);n.vwin=win;n.phase='answer';n.last='ok';
+    if(win.length){const w=rnd(win);n.penDue=w;n.fx={id:uid(),type:'vote',p:w}}});
   if(a==='hintSec')return act(n=>{n.hints={...(n.hints||{}),sec:true};n.play={id:uid(),step:0}});
   if(a==='hintTxt')return act(n=>{n.hints={...(n.hints||{}),txt:true}});
   if(a==='vplay')return act(n=>{n.vplay=uid()});
@@ -452,6 +465,7 @@ function tvZoom(){
   else if(pts&&catOf(q?.cat)?.faces){pts.textContent='4 twarze = 3 pkt · 3 = 2 · 2 = 1';pts.hidden=S.phase==='answer'}
   else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MUS[Math.min(step,MUSMAX)][0]} s · za ${MUS[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):`Za ${+q?.points||1} pkt`;
   if(pts&&!catOf(q?.cat)?.faces&&!catOf(q?.cat)?.lyrics)pts.hidden=!pts.textContent;
+  if(pts&&catOf(q?.cat)?.vote)pts.hidden=true;
   if(!im||!q)return;
   if(!im.naturalWidth)return;
   if(!q.zoom){im.style.transform='';im.style.opacity=1;return}
@@ -508,7 +522,8 @@ function tvPlay(){
 let tvT={k:null,t:0,len:0,last:-1};
 function tvGame(){
   const q=qOf(S?.qId),c=catOf(q?.cat);const duel=c?.duel,auc=c?.auc;
-  if(!duel&&!auc)return;
+  const vote=c?.vote;
+  if(!duel&&!auc&&!vote)return;
   const w=document.querySelector('.qWrap');if(!w)return;
   let g=$('#gbox');if(!g){g=document.createElement('div');g.id='gbox';g.className='gbox';w.insertBefore(g,w.children[1]);w.children[2]?.tagName==='DIV'&&!w.children[2].className&&!w.children[2].children.length&&w.children[2].remove();w.style.gridTemplateRows='auto minmax(0,1fr) auto';w.style.alignContent=''}
   let html='',tk=null,len=0;
@@ -517,11 +532,15 @@ function tvGame(){
     else{const A=pl(D.a),B=pl(D.b);const card=(p,on)=>`<div class="dcard${on?' on':''}${D.winner===p?.id?' win':''}" style="--c:${esc(p?.color)}"><b>${esc(p?.name)}</b></div>`;
       html=`<div class="duel">${card(A,D.turn===D.a&&!D.winner)}<div class="vs">VS<small>${D.n} podanych</small></div>${card(B,D.turn===D.b&&!D.winner)}</div>${D.winner?`<div class="gmsg">Wygrywa ${esc(pl(D.winner)?.name)}!</div>`:'<div class="timer" id="tvTimer"></div>'}`;
       if(!D.winner){tk=D.tid;len=DUEL_S}}
+  }else if(vote){const V=S.votes||{},nv=Object.keys(V).length,url=new URL('vote.html#'+chanCode,location.href).href;
+    if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Głosujcie telefonami!</b><span>Zeskanuj kod albo wejdź na<br><em>${esc(url.replace(/^https?:\/\//,''))}</em></span><div class="vcnt">${nv} / ${S.players.length} głosów</div></div></div>`;
+    else{const cnt={};for(const t of Object.values(V))cnt[t]=(cnt[t]||0)+1;const mx=Math.max(1,...Object.values(cnt));
+      html=`<div class="vres">${[...S.players].sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)).map((p,i)=>`<div class="vrow${(S.vwin||[]).includes(p.id)?' win':''}" style="--c:${esc(p.color)};--w:${((cnt[p.id]||0)/mx*100).toFixed(0)}%;animation-delay:${(i*.25).toFixed(2)}s"><span>${esc(p.name)}</span><i></i><b>${cnt[p.id]||0}</b></div>`).join('')}</div>`}
   }else{const A=S.auc||{};
     if(!A.run&&!A.done)html=`<div class="gmsg">Licytacja!${A.who&&A.bid?`<br><b style="color:${esc(pl(A.who)?.color)}">${esc(pl(A.who)?.name)}</b> wymieni <b>${A.bid}</b>`:A.bid?`<br>Stawka: <b>${A.bid}</b>`:'<br>Kto wymieni więcej?'}</div>`;
     else{html=`<div class="auc"><div class="acount"><b>${A.count||0}</b><span>/ ${A.bid}</span></div><div class="gmsg small">${esc(pl(A.who)?.name)} wymienia</div>${A.done?'':'<div class="timer" id="tvTimer"></div>'}</div>`;if(!A.done){tk=A.run;len=AUC_S}}
   }
-  const key=html+'|'+tk;if(g.dataset.k!==key){g.dataset.k=key;g.innerHTML=html}
+  const key=html+'|'+tk;if(g.dataset.k!==key){g.dataset.k=key;g.innerHTML=html;const qr=$('#vqr');if(qr&&window.qrcode){const Q=qrcode(0,'M');Q.addData(new URL('vote.html#'+chanCode,location.href).href);Q.make();qr.innerHTML=Q.createSvgTag({cellSize:6,margin:2,scalable:true})}}
   if(tk&&tvT.k!==tk){tvT={k:tk,t:Date.now(),len,last:-1}}
   if(!tk)tvT.k=null;
   tvTick();
@@ -554,7 +573,10 @@ function tvAnswer(){
   slot.dataset.q=S.qId;const q=qOf(S.qId);
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   setTimeout(()=>{if(S?.qId!==q?.id||S.phase!=='answer')return;
-  const gc=catOf(q?.cat);const aDel=q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0;slot.innerHTML=(gc?.duel||gc?.auc)&&!q?.answer?'':`<div class="ans" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
+  const gc=catOf(q?.cat);const aDel=q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0;slot.innerHTML=(gc?.duel||gc?.auc||gc?.vote)&&!q?.answer?'':`<div class="ans" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
+  if(gc?.num){const m=String(q?.answer||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/),val=m?parseFloat(m[0].replace(',','.')):null,unit=String(q?.answer||'').replace(/[-\d\s.,]+/,'').trim(),dec=m&&/[.,]/.test(m[0])?m[0].split(/[.,]/)[1].length:0;
+    if(val!=null){slot.innerHTML=`<div class="ans numc"><small>Prawidłowa liczba</small><b id="numv">0</b> ${esc(unit)}</div>`;const el=$('#numv'),t0=performance.now(),D=2600;
+      const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);if(el){el.textContent=(val*e).toLocaleString('pl-PL',{minimumFractionDigits:dec,maximumFractionDigits:dec});if(k<1)requestAnimationFrame(step);else{sfx.ok();confetti(50)}}};requestAnimationFrame(step);sfx.whoosh()}}
   if(q?.ytId||q?.ansVideoId){
     const disc=q.ansVideoId&&!q.answerImageId?document.querySelector('#qimg.vinyl'):null;
     if(disc){disc.classList.remove('spin');disc.classList.add('warp');sfx.whoosh?.();setTimeout(()=>au.pause(),900)}else
@@ -594,7 +616,7 @@ function tvFx(){
   if(!S)return;const f=S.fx;
   if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
   if(!f||f.id===seenFx)return;seenFx=f.id;
-  const W=(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(qOf(S.qId)?.answerImageId?3600:2800):0;
+  const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(qOf(S.qId)?.answerImageId?3600:2800):0;
   setTimeout(()=>showFx(f),W);
 }
 function showFx(f){
@@ -609,6 +631,7 @@ function showFx(f){
   const v=document.createElement('div');v.className='verdict'+(f.type==='bad'?' long':'')+(low?' low':'');
   if(f.type==='ok'){v.innerHTML=`<div class="ok">${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
   else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);v.innerHTML=`<div class="bad">CO ZA ZJEB!<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
+  else if(f.type==='vote'){v.innerHTML=`<div class="trap">🏆 ${esc(p?.name)}!<small>Ekipa zdecydowała. Koło kary czeka</small></div>`;v.classList.add('long');sfx.ok();setTimeout(()=>sfx.mock(),600);confetti(60)}
   else if(f.type==='trap'){v.innerHTML=`<div class="trap">🥃 PUŁAPKA!<small>${esc(p?.name)} pije!</small></div>`;v.classList.add('long');sfx.bad();setTimeout(()=>sfx.ok(),500);confetti(80)}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   const qt=low&&(f.type==='ok'||f.type==='bad')?document.querySelector('.tv .qText'):null;

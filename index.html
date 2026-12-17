@@ -131,7 +131,7 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1.011">
+<link rel="stylesheet" href="game.css?v=1.012">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff4d6d">
 </head>
@@ -223,6 +223,8 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
     <label class="chk"><input type="checkbox" id="cDuel"> Pojedynek 1 na 1: na zmianę wymieniają, 10 s na odpowiedź (działa też dla podkategorii)</label>
     <label class="chk"><input type="checkbox" id="cAuc"> Licytacja: kto wymieni więcej, 60 s na wymienianie (działa też dla podkategorii)</label>
     <label class="chk"><input type="checkbox" id="cFaces"> Punkty za liczbę odgadniętych twarzy (4 → 3 pkt, 3 → 2, 2 → 1, 1 → 0)</label>
+    <label class="chk"><input type="checkbox" id="cVote"> Kto z nas…? Znajomi głosują telefonami (QR na TV), wybrany kręci kołem kary, bez punktów</label>
+    <label class="chk"><input type="checkbox" id="cNum"> Zgadnij liczbę: wszyscy mówią liczbę, najbliższy dostaje punkty (w odpowiedzi wpisz liczbę i jednostkę, np. 237 m)</label>
     <label class="chk"><input type="checkbox" id="cLyr"> Zgadnij piosenkę z tekstu: 3 pkt, podpowiedzi 1 s utworu i słowna po −1 (działa też dla podkategorii)</label>
     <label class="chk"><input type="checkbox" id="cRev"> Wszystkie piosenki od tyłu (działa też dla podkategorii)</label>
     <label class="chk"><input type="checkbox" id="cQuote"> Pokazuj pytania na TV jako cytaty (każda linijka osobno)</label>
@@ -250,9 +252,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1.011"></script>
+<script src="config.js?v=1.012"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.011"></script>
+<script src="store.js?v=1.012"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -447,7 +449,7 @@ $('#cColors').onclick=e=>{const b=e.target.closest('button');if(b)setColor(b.dat
 function openCat(c,parent){
   editC=c||null;const par=c?(c.parent||''):(parent||'');
   $('#cTitle').textContent=c?(par?'Edytuj podkategorię':'Edytuj kategorię'):(par?'Nowa podkategoria':'Nowa kategoria');
-  $('#cName').value=c?.name||'';$('#cDef').value=c?.def||'';$('#cDesc').value=c?.desc||'';$('#cZoom').checked=!!c?.zoom;$('#cQuote').checked=!!c?.quote;$('#cFaces').checked=!!c?.faces;$('#cDuel').checked=!!c?.duel;$('#cAuc').checked=!!c?.auc;$('#cLyr').checked=!!c?.lyrics;$('#cRev').checked=!!c?.rev;$('#cName').placeholder=par?'Np. Mundiale':'Np. Piłka nożna';
+  $('#cName').value=c?.name||'';$('#cDef').value=c?.def||'';$('#cDesc').value=c?.desc||'';$('#cZoom').checked=!!c?.zoom;$('#cQuote').checked=!!c?.quote;$('#cFaces').checked=!!c?.faces;$('#cDuel').checked=!!c?.duel;$('#cAuc').checked=!!c?.auc;$('#cLyr').checked=!!c?.lyrics;$('#cVote').checked=!!c?.vote;$('#cNum').checked=!!c?.num;$('#cRev').checked=!!c?.rev;$('#cName').placeholder=par?'Np. Mundiale':'Np. Piłka nożna';
   setColor(c?.color||(par?catOf(par)?.color:null)||COLORS[cats.length%COLORS.length]);
   $('#cPar').innerHTML='<option value="">Nic (kategoria główna)</option>'+tops().filter(t=>t.id!==c?.id).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
   $('#cPar').value=par;$('#parBox').hidden=!!(c&&subsOf(c.id).length);
@@ -458,7 +460,7 @@ $('#cCancel').onclick=()=>$('#cSheet').hidden=true;
 $('#cForm').onsubmit=async e=>{
   e.preventDefault();if(!db)return;const name=$('#cName').value.trim();if(!name)return;
   const parent=$('#parBox').hidden?'':$('#cPar').value;
-  try{const r=editC?db.doc('categories/'+editC.id):db.collection('categories').doc();await r.set({name,desc:$('#cDesc').value.trim(),def:$('#cDef').value.trim(),zoom:$('#cZoom').checked,quote:$('#cQuote').checked,faces:$('#cFaces').checked,duel:$('#cDuel').checked,auc:$('#cAuc').checked,lyrics:$('#cLyr').checked,rev:$('#cRev').checked,color:cColor,parent,createdAt:editC?.createdAt||Date.now()});if(parent){sel=parent;sub=r.id}else{sel=r.id;sub=null}$('#cSheet').hidden=true;toast(editC?'Zapisane':parent?'Nowa podkategoria!':'Nowa kategoria!')}catch(err){fail(err)}
+  try{const r=editC?db.doc('categories/'+editC.id):db.collection('categories').doc();await r.set({name,desc:$('#cDesc').value.trim(),def:$('#cDef').value.trim(),zoom:$('#cZoom').checked,quote:$('#cQuote').checked,faces:$('#cFaces').checked,duel:$('#cDuel').checked,auc:$('#cAuc').checked,lyrics:$('#cLyr').checked,vote:$('#cVote').checked,num:$('#cNum').checked,rev:$('#cRev').checked,color:cColor,parent,createdAt:editC?.createdAt||Date.now()});if(parent){sel=parent;sub=r.id}else{sel=r.id;sub=null}$('#cSheet').hidden=true;toast(editC?'Zapisane':parent?'Nowa podkategoria!':'Nowa kategoria!')}catch(err){fail(err)}
 };
 $('#cDel').onclick=async()=>{
   const ids=[editC.id,...subsOf(editC.id).map(x=>x.id)],Q=qs.filter(q=>ids.includes(q.cat)),d=$('#cDel'),ns=ids.length-1;
@@ -522,6 +524,6 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
 })();
 }
 </script>
-<script src="game.js?v=1.011"></script>
+<script src="game.js?v=1.012"></script>
 </body>
 </html>
