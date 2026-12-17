@@ -648,7 +648,7 @@ function tvAnswer(){
       box.classList.remove('flipOut','flipIn');box.classList.add('ytBox');
       if(q.ansVideoId){
         let v2=preV&&preV.dataset.id===q.ansVideoId?preV:null;preV=null;
-        const go=()=>{if(disc){v2.style.transition='none';v2.classList.add('fromDisc')}v2.muted=false;const p=v2.play();if(p&&p.catch)p.catch(e=>console.error(e));requestAnimationFrame(()=>{v2.style.opacity=1})};
+        const go=()=>{v2.muted=false;let done=false;const start=()=>{if(done)return;done=true;if(disc){v2.style.transition='none';v2.classList.add('fromDisc')}requestAnimationFrame(()=>{v2.style.opacity=1})};const p=v2.play();setTimeout(start,700);if(p&&p.then)p.then(()=>{v2.requestVideoFrameCallback?v2.requestVideoFrameCallback(()=>start()):start()}).catch(e=>{console.error(e);start()});else start()};
         if(v2){v2.id='avid';box.append(v2);if(v2.readyState>=1){if(Math.abs(v2.currentTime-(+q.ansVideoStart||0))>1)try{v2.currentTime=+q.ansVideoStart||0}catch{};go()}else v2.addEventListener('loadedmetadata',()=>{try{v2.currentTime=+q.ansVideoStart||0}catch{};go()},{once:true})}
         else{box.insertAdjacentHTML('beforeend',`<video id="avid" playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .5s"></video>`);v2=$('#avid');v2.addEventListener('loadedmetadata',()=>{try{v2.currentTime=+q.ansVideoStart||0}catch{};go()},{once:true});v2.src=img(q.ansVideoId)}
         setTimeout(()=>{for(const c of [...box.children])if(c!==v2)c.remove()},600);

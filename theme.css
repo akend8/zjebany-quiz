@@ -174,10 +174,10 @@ body.game .verdict .mockT span{display:inline-block;animation:wordIn .6s cubic-b
 .tv .board .tile.fold{padding-left:5vh;padding-right:5vh}
 
 /* muzyka: płyta się rozkręca i z jej środka wyłania się teledysk */
-.tv .vinyl.warp{animation:discWarp 1.3s cubic-bezier(.5,0,.8,.4) forwards}
-@keyframes discWarp{0%{transform:rotate(0) scale(1)}60%{box-shadow:0 0 8vh var(--gold)}100%{transform:rotate(1800deg) scale(1.25);box-shadow:0 0 14vh #fff;opacity:.2}}
-.tv video.fromDisc{opacity:1!important;animation:discOpen .9s cubic-bezier(.2,.9,.3,1) both}
-@keyframes discOpen{from{clip-path:circle(0% at 50% 50%);transform:rotate(-25deg) scale(.6)}to{clip-path:circle(75% at 50% 50%);transform:none}}
+.tv .vinyl.warp{animation:discWarp 1s cubic-bezier(.5,0,.8,.4) forwards;will-change:transform,opacity}
+@keyframes discWarp{0%{transform:rotate(0) scale(1);opacity:1}100%{transform:rotate(1440deg) scale(1.2);opacity:0}}
+.tv video.fromDisc{opacity:1!important;animation:discOpen .7s cubic-bezier(.2,.9,.3,1) both;will-change:transform,opacity}
+@keyframes discOpen{from{opacity:0;transform:scale(.4) rotate(-15deg)}to{opacity:1;transform:none}}
 
 /* przy filmiku/teledysku baner jest mały, na dole, nie zasłania obrazu */
 body.game .verdict.low{background:none;align-content:end;padding-bottom:12vh;gap:1.4vh}
@@ -292,3 +292,7 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 .tv .sch em{font-style:normal;font-size:1.3vh;font-weight:800;color:#a1a1aa}
 .tv .sch.has em{color:#4ade80}.tv .sch.skip{opacity:.85}.tv .sch.skip em{color:#fbbf24}
 .tv .sch.skip .av{filter:grayscale(1)}
+
+/* V1.027: stała wysokość górnego paska (płyta nie skacze) */
+.tv .qTop{flex-wrap:nowrap;max-width:100%;min-width:0}
+.tv .qTop .tag{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;font-variant-numeric:tabular-nums}
