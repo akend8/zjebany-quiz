@@ -192,7 +192,8 @@ function pilRender(){
         <div class="act"><button type="button" class="ok big" data-a="aucPlus">+1 dobra</button><button type="button" class="alt" data-a="aucMinus">−1 (cofnij)</button><button type="button" class="bad" data-a="aucFail">✗ Nie dał rady</button></div></div>`}
     }else if(ph==='question'&&cFlag(qc,'vote')){
       const V=S.votes||{},nv=Object.keys(V).length;
-      h+=`<div class="box"><div class="lab">Głosowanie: ${nv} z ${S.players.length} głosów</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i głosują telefonami. Kogo wybiorą, ten kręci kołem kary. Bez punktów.</p>
+      h+=`<div class="box"><div class="lab">Twój głos (prowadzący)</div><div class="pick">${S.players.map(p=>`<button type="button" data-hvote="${esc(p.id)}" class="${V.host===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div></div>
+      <div class="box"><div class="lab">Głosowanie: ${nv} z ${S.players.length+1} głosów</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i głosują telefonami. Kogo wybiorą, ten kręci kołem kary. Bez punktów.</p>
       <div class="act">${nv?`<button type="button" class="ok big" data-a="voteEnd">✓ Koniec głosowania, pokaż wyniki</button>`:''}<button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
     }else if(ph==='question'&&cFlag(qc,'num')){
       h+=`<div class="box"><div class="lab">Wszyscy podają liczbę na głos. Kto był najbliżej? (+${+q?.points||1})</div><div class="pick">${S.players.map(p=>`<button type="button" data-numwin="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>
@@ -224,6 +225,7 @@ function pilClick(e){
   if(b.dataset.who){const id=b.dataset.who;return act(n=>{if(id===n.picker){const p=n.players.find(x=>x.id===id);if(p)(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).self++}n.current=id;n.catParent=null;n.selfPick=id===n.picker;n.phase='category'})}
   if(b.dataset.duel){const id=b.dataset.duel;return act(n=>{n.duel={a:n.current,b:id,turn:n.current,tid:uid(),n:0,t0:Date.now()}})}
   if(b.dataset.aucwho){const id=b.dataset.aucwho;return act(n=>{n.auc={...(n.auc||{bid:0}),who:id}})}
+  if(b.dataset.hvote){const id=b.dataset.hvote;return act(n=>{n.votes={...(n.votes||{}),host:id}})}
   if(b.dataset.vtip){const id=b.dataset.vtip;return act(n=>{n.vtip=id})}
   if(b.dataset.numwin){const id=b.dataset.numwin,q=qOf(S.qId),v=+q?.points||1;return act(n=>{n.phase='answer';if(id==='-'){n.last='none';n.fx=null;return}const p=n.players.find(x=>x.id===id);p.score+=v;n.current=id;n.last='ok';rec(n,id,true);n.fx={id:uid(),type:'ok',p:id,d:v,txt:'NAJBLIŻEJ!'}})}
   if(b.dataset.folder){const id=b.dataset.folder;return act(n=>{n.catParent=id})}
@@ -533,7 +535,7 @@ function tvGame(){
       html=`<div class="duel">${card(A,D.turn===D.a&&!D.winner)}<div class="vs">VS<small>${D.n} podanych</small></div>${card(B,D.turn===D.b&&!D.winner)}</div>${D.winner?`<div class="gmsg">Wygrywa ${esc(pl(D.winner)?.name)}!</div>`:'<div class="timer" id="tvTimer"></div>'}`;
       if(!D.winner){tk=D.tid;len=DUEL_S}}
   }else if(vote){const V=S.votes||{},nv=Object.keys(V).length,url=new URL('vote.html#'+chanCode,location.href).href;
-    if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Głosujcie telefonami!</b><span>Zeskanuj kod albo wejdź na<br><em>${esc(url.replace(/^https?:\/\//,''))}</em></span><div class="vcnt">${nv} / ${S.players.length} głosów</div></div></div>`;
+    if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Głosujcie telefonami!</b><span>Zeskanuj kod albo wejdź na<br><em>${esc(url.replace(/^https?:\/\//,''))}</em></span><div class="vcnt">${nv} / ${S.players.length+1} głosów</div></div></div>`;
     else{const cnt={};for(const t of Object.values(V))cnt[t]=(cnt[t]||0)+1;const mx=Math.max(1,...Object.values(cnt));
       html=`<div class="vres">${[...S.players].sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)).map((p,i)=>`<div class="vrow${(S.vwin||[]).includes(p.id)?' win':''}" style="--c:${esc(p.color)};--w:${((cnt[p.id]||0)/mx*100).toFixed(0)}%;animation-delay:${(i*.25).toFixed(2)}s"><span>${esc(p.name)}</span><i></i><b>${cnt[p.id]||0}</b></div>`).join('')}</div>`}
   }else{const A=S.auc||{};
