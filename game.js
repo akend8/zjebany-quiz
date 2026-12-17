@@ -148,6 +148,8 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ---------------- PILOT ---------------- */
 let draftPlayers=null,draftMode='solo';
+try{const D=JSON.parse(localStorage.getItem('zq-draft')||'null');if(D){if(Array.isArray(D.p)&&D.p.length)draftPlayers=D.p;if(D.m)draftMode=D.m;if(D.q)draftQuiz=D.q}}catch{}
+const saveDraft=()=>{try{localStorage.setItem('zq-draft',JSON.stringify({p:draftPlayers,m:draftMode,q:draftQuiz}))}catch{}};
 let PICS={};try{PICS=JSON.parse(localStorage.getItem('zq-pics')||'{}')||{}}catch{PICS={}}
 const pkey=n=>String(n||'').trim().toLowerCase();
 const picOf=p=>p?PICS[pkey(p.name)]:null;
@@ -172,7 +174,7 @@ function pilRender(){
   const top=`<div class="bar"><a href="#">← Edytor</a><span class="note">${chan?(tvOnline?'TV ✓':'TV …'):'TV ✗'}</span>${ph!=='setup'?'<button type="button" data-a="menu">Menu</button>':''}</div>`;
   let h='';
   if(ph==='setup'){
-    if(!draftPlayers)draftPlayers=(S?.players?.map(p=>p.name))||['',''];
+    if(!draftPlayers)draftPlayers=(S?.players?.map(p=>p.name))||['',''];saveDraft();
     h=`<h2>Nowa gra</h2><p class="lead">Na telewizorze otwórz adres <b>${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv.html</b>. Pokaże się 4-cyfrowy kod.</p>${codeBox()}
     ${quizList().length>1?`<label>Który quiz gramy?</label><div class="seg">${quizList().map(z=>`<button type="button" data-qz="${esc(z.id)}" class="${(draftQuiz||quizList()[0].id)===z.id?'on':''}">${z.style==='family'?'👨‍👩‍👧 ':'🔞 '}${esc(z.name)}</button>`).join('')}</div>`:''}<div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
     <label>${draftMode==='team'?'Drużyny':'Gracze'}</label>
@@ -324,7 +326,7 @@ function pilClick(e){
 }
 document.addEventListener('click',pilClick);
 document.addEventListener('change',e=>{const id=e.target?.dataset?.selfie;if(mode!=='pilot'||!id||!e.target.files?.[0])return;const p=pl(id);shrinkPic(e.target.files[0],img=>{if(p&&savePic(p.name,img)){chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img}});toast('Selfie '+p.name+' zapisane');draw()}})});
-document.addEventListener('input',e=>{if(mode==='pilot'&&e.target.matches('.plist input'))draftPlayers[+e.target.dataset.i]=e.target.value});
+document.addEventListener('input',e=>{if(mode==='pilot'&&e.target.matches('.plist input')){draftPlayers[+e.target.dataset.i]=e.target.value;saveDraft()}});
 
 /* ---------------- TV ---------------- */
 let actx=null,tvPhaseKey='';
