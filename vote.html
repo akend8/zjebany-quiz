@@ -6,30 +6,34 @@
 <title>Zjeb-any Quiz – głosowanie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#0b1650">
+<meta name="theme-color" content="#121318">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#1e3a8a,#04071d 70%);color:#fff;font-family:Montserrat,sans-serif;padding:24px 18px 40px}
-h1{margin:0 0 6px;font:900 26px Montserrat;color:#f5c542;text-align:center}
-.sub{text-align:center;color:#c7d2fe;font-weight:700;margin:0 0 22px}
-.q{font:900 24px/1.25 Montserrat;text-align:center;background:linear-gradient(180deg,#1e3a8a,#0b1650);border:3px solid #f5c542;border-radius:16px;padding:18px;margin:0 0 20px}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#26282f,#0b0c0f 70%);color:#fff;font-family:Montserrat,sans-serif;padding:24px 18px 40px}
+h1{margin:0 0 6px;font:900 26px Montserrat;color:#ff2a3a;text-align:center}
+.sub{text-align:center;color:#d4d4d8;font-weight:700;margin:0 0 22px}
+.q{font:900 24px/1.25 Montserrat;text-align:center;background:linear-gradient(180deg,#26282f,#121318);border:3px solid #ff2a3a;border-radius:16px;padding:18px;margin:0 0 20px}
 .list{display:grid;gap:12px}
-button{font:800 20px Montserrat;color:#fff;border:0;border-radius:14px;padding:18px;min-height:60px;background:#1e3a8a;border-left:10px solid var(--c,#f5c542);text-align:left;cursor:pointer}
-button.on{background:#f5c542;color:#2a1e00}
-.msg{text-align:center;font-weight:800;color:#c7d2fe;font-size:18px;line-height:1.5;margin-top:30px}
-.me{text-align:center;margin-top:26px;font-size:14px;color:#94a3b8}.me a{color:#c7d2fe}
-.map{background:#04071d;border-radius:16px;padding:6px;margin-bottom:14px;touch-action:manipulation}.map svg{width:100%;display:block}
+button{font:800 20px Montserrat;color:#fff;border:0;border-radius:14px;padding:18px;min-height:60px;background:#26282f;border-left:10px solid var(--c,#ff2a3a);text-align:left;cursor:pointer}
+button.on{background:#ff2a3a;color:#fff}
+.msg{text-align:center;font-weight:800;color:#d4d4d8;font-size:18px;line-height:1.5;margin-top:30px}
+.me{text-align:center;margin-top:26px;font-size:14px;color:#94a3b8}.me a{color:#d4d4d8}
+.map{background:#0b0c0f;border-radius:16px;padding:6px;margin-bottom:14px;touch-action:manipulation}.map svg{width:100%;display:block}
 button.send{width:100%;text-align:center;background:#16a34a;border-left:0;font-size:22px}
 .ok{text-align:center;color:#86efac;font-weight:900;font-size:20px;margin-top:18px}
+.selfie{text-align:center}.selfie img,.selfie .ph{width:200px;height:200px;border-radius:50%;object-fit:cover;border:5px solid var(--c,#ff2a3a);display:block;margin:0 auto 18px;background:#111}
+.selfie .ph{display:grid;place-items:center;font-size:70px}
+label.btn{display:block;font:800 22px Montserrat;color:#fff;border-radius:14px;padding:18px;background:#ff2a3a;text-align:center;cursor:pointer;margin-bottom:12px}
+button.skip{width:100%;text-align:center;background:transparent;border:2px solid #555;font-size:18px}
 </style>
 </head>
 <body>
 <h1>Zjeb-any Quiz</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.014"></script>
+<script src="config.js?v=1.017"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.014"></script>
+<script src="geo.js?v=1.017"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -38,10 +42,12 @@ const code=(location.hash||'').replace(/\D/g,'').slice(0,4);
 if(code.length!==4){app.innerHTML='<p class="msg">Zeskanuj kod QR z telewizora jeszcze raz.</p>';return}
 const cfg=window.ZQ_CONFIG,sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false}});
 let S=null,me=localStorage.getItem('zq-voter-'+code),mine={},pin=null,sent={};const G=window.ZQ_GEO;
+let selfDone=localStorage.getItem('zq-selfie-'+code)==='1',myPic=localStorage.getItem('zq-mypic-'+code)||'',busy=false;
 const ch=sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
 ch.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){if(S&&S.qId!==payload.qId){mine={};pin=null}S=payload;draw()}});
 ch.subscribe(st=>{if(st==='SUBSCRIBED')ch.send({type:'broadcast',event:'vhello',payload:{}})});
 setTimeout(()=>{if(!S)app.innerHTML='<p class="msg">Nie widzę gry. Sprawdź, czy telewizor i telefon prowadzącego są włączone, i odśwież stronę.</p>'},8000);
+function shrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),Z=240,m=Math.min(im.width,im.height);c.width=c.height=Z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,Z,Z);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{busy=false;draw()};im.src=u}
 function draw(){
   const P=S.players||[],q=S.view?.q,c=(S.view?.cats||[]).find(x=>x.id===q?.cat);
   if(!P.length){app.innerHTML='<p class="msg">Gra jeszcze się nie zaczęła.</p>';return}
@@ -49,8 +55,13 @@ function draw(){
     $('#sub').textContent='Kim jesteś?';
     app.innerHTML=`<div class="list">${P.map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>`;return}
   const my=P.find(p=>p.id===me);
+  if(!selfDone||busy){
+    $('#sub').textContent='Cześć '+my.name+'!';
+    app.innerHTML=`<div class="selfie" style="--c:${esc(my.color)}">${myPic?`<img src="${myPic}" alt="">`:'<div class="ph">🤳</div>'}<p class="msg" style="margin:0 0 18px">${busy?'Wysyłam…':'Zrób selfie, będzie na telewizorze przy Twoim imieniu.'}</p><label class="btn">📸 ${myPic?'Zrób jeszcze raz':'Zrób selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>${myPic?'<button class="send" id="selfOk">Gotowe ✓</button>':'<button class="skip" id="skip">Pomiń</button>'}</div>`;
+    $('#cam').onchange=e=>{const f=e.target.files?.[0];if(!f)return;busy=true;draw();shrink(f,img=>{myPic=img;try{localStorage.setItem('zq-mypic-'+code,img)}catch{}ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img}});busy=false;navigator.vibrate?.(40);draw()})};
+    return}
   $('#sub').textContent='Grasz jako '+my.name;
-  const foot=`<p class="me"><a href="#" id="chg">To nie ja, zmień</a></p>`;
+  const foot=`<p class="me"><a href="#" id="selfAgain">📸 Zmień selfie</a> · <a href="#" id="chg">To nie ja, zmień</a></p>`;
   if(S.phase==='question'&&c?.map&&G){
     let p='';if(pin){const [x,y]=G.xy(pin.lat,pin.lon);p=`<circle cx="${x}" cy="${y}" r="22" fill="${esc(my.color)}" stroke="#fff" stroke-width="6"/>`}
     app.innerHTML=`<div class="q">${esc(q.text)}</div><div class="map">${G.svg(p,'msvg')}</div>${pin?`<button class="send" id="send">📍 ${sent[S.qId]?'Zmień pinezkę':'Wyślij pinezkę'}</button>`:'<p class="msg" style="margin-top:6px">Dotknij mapy, żeby postawić pinezkę</p>'}${sent[S.qId]?'<p class="ok">Pinezka wysłana ✓ Możesz ją jeszcze przestawić</p>':''}${foot}`;
@@ -60,11 +71,13 @@ function draw(){
     const v=(S.votes||{})[me]||mine[S.qId];
     app.innerHTML=`<div class="q">${esc(q.text)}</div><div class="list">${P.map(p=>`<button data-to="${esc(p.id)}" class="${v===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>${v?'<p class="ok">Głos oddany ✓ Możesz go jeszcze zmienić</p>':''}${foot}`;
   }else if(S.phase==='answer'&&c?.vote){app.innerHTML=`<p class="msg">Wyniki są na telewizorze 📺</p>${foot}`}
-  else app.innerHTML=`<p class="msg">Czekaj na pytanie z głosowaniem albo mapą<br>Ten ekran sam się zmieni.</p>${foot}`;
+  else app.innerHTML=`<p class="msg">Czekaj na pytanie z głosowaniem albo mapą.<br>Ten ekran sam się zmieni.</p>${foot}`;
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button,#chg');if(!b)return;
-  if(b.id==='chg'){e.preventDefault();me=null;localStorage.removeItem('zq-voter-'+code);return draw()}
+  const b=e.target.closest('button,#chg,#selfAgain');if(!b)return;
+  if(b.id==='chg'){e.preventDefault();me=null;selfDone=false;myPic='';localStorage.removeItem('zq-voter-'+code);localStorage.removeItem('zq-selfie-'+code);localStorage.removeItem('zq-mypic-'+code);return draw()}
+  if(b.id==='selfAgain'){e.preventDefault();selfDone=false;return draw()}
+  if(b.id==='skip'||b.id==='selfOk'){selfDone=true;localStorage.setItem('zq-selfie-'+code,'1');return draw()}
   if(b.dataset.me){me=b.dataset.me;localStorage.setItem('zq-voter-'+code,me);return draw()}
   if(b.id==='send'&&S&&pin){sent[S.qId]=1;ch.send({type:'broadcast',event:'pin',payload:{from:me,lat:pin.lat,lon:pin.lon}});navigator.vibrate?.(40);return draw()}
   if(b.dataset.to&&S){mine[S.qId]=b.dataset.to;ch.send({type:'broadcast',event:'vote',payload:{from:me,to:b.dataset.to}});navigator.vibrate?.(40);draw()}

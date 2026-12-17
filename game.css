@@ -184,3 +184,7 @@ button.big{min-height:64px;font-size:20px}
 .ansd .box{margin:4px 0 10px}
 .trapBox{background:linear-gradient(180deg,#fde68a,#d97706);color:#2a1300;font:800 20px "Baloo 2";text-align:center}
 .penBox .val{color:#ffd23f}
+/* selfie / avatary */
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--c,#ff2a3a);background:#111;font:900 16px Montserrat,sans-serif;color:var(--c,#fff)}
+.sc div{grid-template-columns:auto minmax(0,1fr) auto auto auto auto}
+.selfBtn{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.1);cursor:pointer;font-size:20px}

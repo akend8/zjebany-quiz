@@ -87,7 +87,8 @@ function pilJoin(code){
   if(chan){ZQ.sb.removeChannel(chan);chan=null}
   chanCode=code;tvOnline=false;localStorage.setItem('zq-code',code);
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
-  chan.on('broadcast',{event:'hello'},()=>{tvOnline=true;send();draw()});
+  chan.on('broadcast',{event:'hello'},()=>{tvOnline=true;send();sendPics();draw()});
+  chan.on('broadcast',{event:'pic'},({payload:v})=>{if(savePic(v?.name,v?.img))draw()});
   chan.on('broadcast',{event:'vhello'},()=>send());
   chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!(isFinite(v.lat)&&isFinite(v.lon))||!cFlag(catOf(qOf(S.qId)?.cat),'map'))return;act(n=>{n.pins={...(n.pins||{}),[v.from]:{lat:+v.lat,lon:+v.lon}}})});
   chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.to)||!cFlag(catOf(qOf(S.qId)?.cat),'vote'))return;if(S.votes?.[v.from]===v.to)return;act(n=>{n.votes={...(n.votes||{}),[v.from]:v.to}})});
@@ -104,6 +105,7 @@ function viewFor(){
   if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
   return{cats:cats.map(c=>({duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
 }
+function sendPics(){if(!chan||!S?.players)return;S.players.forEach((p,i)=>{const u=picOf(p);if(u)setTimeout(()=>chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img:u}}),150*i)})}
 function send(){
   if(!S)return;try{localStorage.setItem('zq-state',JSON.stringify(S))}catch{}
   if(!chan)return;
@@ -117,6 +119,7 @@ function tvConnect(forced){
   if(!ZQ.sb){return}
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
   chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;take(payload)}});
+  chan.on('broadcast',{event:'pic'},({payload:v})=>{if(savePic(v?.name,v?.img))picArrived()});
   chan.on('broadcast',{event:'ping'},()=>{tvOnline=true;tvRender();chan.send({type:'broadcast',event:'hello',payload:{}})});
   chan.subscribe(st=>{if(st==='SUBSCRIBED')chan.send({type:'broadcast',event:'hello',payload:{}})});
 }
@@ -131,12 +134,20 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ---------------- PILOT ---------------- */
 let draftPlayers=null,draftMode='solo';
+let PICS={};try{PICS=JSON.parse(localStorage.getItem('zq-pics')||'{}')||{}}catch{PICS={}}
+const pkey=n=>String(n||'').trim().toLowerCase();
+const picOf=p=>p?PICS[pkey(p.name)]:null;
+function AV(p,cls=''){if(!p)return'';const u=picOf(p);return u?`<img class="av ${cls}" src="${esc(u)}" alt="">`:`<span class="av ini ${cls}" style="--c:${esc(p.color)}">${esc([...String(p.name||'?').trim()][0]||'?').toUpperCase()}</span>`}
+function savePic(name,img){if(typeof img!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img)||img.length>90000||!pkey(name))return false;PICS[pkey(name)]=img;try{localStorage.setItem('zq-pics',JSON.stringify(PICS))}catch{}return true}
+function shrinkPic(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),S2=240,m=Math.min(im.width,im.height);c.width=c.height=S2;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S2,S2);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.72))};im.src=u}
+function picArrived(){if(mode==='tv'){tvScore();const b=$('#selfies');if(b)b.innerHTML=selfieChips();if(['pick','wheel'].includes(S?.phase)&&!(S.wheel&&S.wheel.done===false)){tvPhaseKey=''}tvRender()}else draw()}
+function selfieChips(){return (S?.players||[]).map(p=>`<div class="sch${picOf(p)?' has':''}">${AV(p)}<span>${esc(p.name)}</span></div>`).join('')}
 let scoreOpen=false,ansOpen=null;
 const pTimerStart={};
 setInterval(()=>{const el=document.getElementById('pTimer');if(!el||mode!=='pilot')return;const k=el.dataset.from;if(!pTimerStart[k])pTimerStart[k]=Date.now();const left=Math.max(0,+el.dataset.len-(Date.now()-pTimerStart[k])/1000);el.textContent=left>0?Math.ceil(left)+' s':'CZAS!';el.classList.toggle('over',left<=0)},200);
 function scoreHTML(){
   if(!S?.players)return'';
-  return `<div class="sc">${S.players.map(p=>`<div class="${p.id===S.current?'cur':''}" style="--c:${esc(p.color)}"><i></i><span>${esc(p.name)}</span><b>${p.score}</b><button type="button" data-adj="-1" data-p="${esc(p.id)}">−1</button><button type="button" data-adj="1" data-p="${esc(p.id)}">+1</button></div>`).join('')}</div><p class="note">Plusy i minusy tutaj to ręczna poprawka punktów, gdyby coś poszło nie tak.</p>`;
+  return `<div class="sc">${S.players.map(p=>`<div class="${p.id===S.current?'cur':''}" style="--c:${esc(p.color)}">${AV(p,'s')}<span>${esc(p.name)}</span><b>${p.score}</b><label class="selfBtn" title="Selfie">📸<input type="file" accept="image/*" capture="user" data-selfie="${esc(p.id)}" hidden></label><button type="button" data-adj="-1" data-p="${esc(p.id)}">−1</button><button type="button" data-adj="1" data-p="${esc(p.id)}">+1</button></div>`).join('')}</div><p class="note">Plusy i minusy tutaj to ręczna poprawka punktów. 📸 robi selfie za gracza bez telefonu.</p>`;
 }
 function codeBox(){return `${castReady?'<div class="box castBox"><div class="lab">Przesyłanie na TV (to samo Wi-Fi)</div><div class="castRow"><google-cast-launcher></google-cast-launcher><span>Kliknij ikonkę i wybierz telewizor</span></div></div>':''}<div class="box"><div class="lab">Kod z telewizora</div><div class="two"><input type="text" inputmode="numeric" maxlength="4" id="tvCode" value="${esc(chanCode||'')}" placeholder="np. 4821" style="font-size:22px;text-align:center"><button type="button" data-a="join">Połącz</button></div><div class="note">${chan?(tvOnline?'✓ Telewizor połączony':'Czekam na telewizor z kodem '+esc(chanCode)+'…'):'Nie połączono'}</div></div>`}
 function pilRender(){
@@ -295,6 +306,7 @@ function pilClick(e){
   if(a==='newgame'){draftPlayers=S?.players?.map(p=>p.name)||null;draftMode=S?.mode||'solo';S={g:uid(),v:0};return act(n=>{n.phase='setup'})}
 }
 document.addEventListener('click',pilClick);
+document.addEventListener('change',e=>{const id=e.target?.dataset?.selfie;if(mode!=='pilot'||!id||!e.target.files?.[0])return;const p=pl(id);shrinkPic(e.target.files[0],img=>{if(p&&savePic(p.name,img)){chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img}});toast('Selfie '+p.name+' zapisane');draw()}})});
 document.addEventListener('input',e=>{if(mode==='pilot'&&e.target.matches('.plist input'))draftPlayers[+e.target.dataset.i]=e.target.value});
 
 /* ---------------- TV ---------------- */
@@ -323,14 +335,23 @@ const sfx={
 };
 function confetti(n=36){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fr=document.createDocumentFragment(),all=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');fr.append(b);all.push(b)}document.body.append(fr);setTimeout(()=>all.forEach(b=>b.remove()),1700)}
 function bgDots(){return `<div class="bg">${Array.from({length:8},(_,i)=>`<i style="width:${10+i*4}vh;height:${10+i*4}vh;left:${(i*23)%95}%;top:${(i*41)%85}%;background:${PCOL[i]};animation-delay:${-i*1.1}s"></i>`).join('')}</div>`}
+function ledRing(){let h='';for(let i=0;i<32;i++){const t=i/32*Math.PI*2;h+=`<circle cx="${(50+47*Math.cos(t)).toFixed(2)}" cy="${(50+47*Math.sin(t)).toFixed(2)}" r="1.15" class="${i%2?'la':'lb'}"/>`}return `<svg class="leds" viewBox="0 0 100 100">${h}</svg>`}
 function wheelSVG(players){
-  const n=players.length,a=360/n,R=50;
-  const segs=players.map((p,i)=>{const s=(i*a-90)*Math.PI/180,e=((i+1)*a-90)*Math.PI/180,m=((i+.5)*a-90);
-    const x1=50+R*Math.cos(s),y1=50+R*Math.sin(s),x2=50+R*Math.cos(e),y2=50+R*Math.sin(e);
-    const fs=Math.max(2.4,Math.min(5,40/Math.max(4,p.name.length)));
-    return `<path d="M50 50 L${x1} ${y1} A${R} ${R} 0 ${a>180?1:0} 1 ${x2} ${y2}Z" fill="${esc(p.color)}" stroke="rgba(255,255,255,.55)" stroke-width=".5"/><text x="${50+R*.62}" y="50" transform="rotate(${m} 50 50)" text-anchor="middle" dominant-baseline="middle" font-family="Baloo 2" font-weight="800" font-size="${fs}" fill="#14080c">${esc(p.name)}</text>`}).join('');
-  const pegs=players.map((p,i)=>{const t=(i*a-90)*Math.PI/180;return `<circle cx="${50+47.5*Math.cos(t)}" cy="${50+47.5*Math.sin(t)}" r="1.6" fill="url(#wpeg)" stroke="#7a5a00" stroke-width=".3"/>`}).join('');
-  return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)"><defs><radialGradient id="wshade" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".92" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient><radialGradient id="wpeg" cx="35%" cy="35%"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#c9971a"/></radialGradient><radialGradient id="whub" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6d0"/><stop offset=".6" stop-color="#f5c542"/><stop offset="1" stop-color="#8a6508"/></radialGradient></defs>${segs}<circle cx="50" cy="50" r="50" fill="url(#wshade)"/>${pegs}<circle cx="50" cy="50" r="8.5" fill="url(#whub)" stroke="#6b4e00" stroke-width=".6"/><circle cx="50" cy="50" r="3" fill="#0b1650" opacity=".5"/></svg>`;
+  const n=players.length,a=360/n,R=50,shade=['#1c1e24','#26282f','#202228'];
+  const ar=Math.max(3.2,Math.min(7.5,36*Math.sin(Math.PI/n)*.78));
+  let defs='';
+  const segs=players.map((p,i)=>{const s=(i*a-90)*Math.PI/180,e=((i+1)*a-90)*Math.PI/180,m=((i+.5)*a-90),mr=m*Math.PI/180;
+    const pt=(r,t)=>`${(50+r*Math.cos(t)).toFixed(3)} ${(50+r*Math.sin(t)).toFixed(3)}`;
+    const big=a>180?1:0,fs=Math.max(2.2,Math.min(4.2,30/Math.max(4,p.name.length)));
+    const ax=50+35*Math.cos(mr),ay=50+35*Math.sin(mr),u=picOf(p);
+    defs+=`<clipPath id="wc${i}"><circle cx="${ax.toFixed(2)}" cy="${ay.toFixed(2)}" r="${ar.toFixed(2)}"/></clipPath>`;
+    const avatar=u?`<image href="${esc(u)}" x="${(ax-ar).toFixed(2)}" y="${(ay-ar).toFixed(2)}" width="${(2*ar).toFixed(2)}" height="${(2*ar).toFixed(2)}" clip-path="url(#wc${i})" preserveAspectRatio="xMidYMid slice" transform="rotate(${m+90} ${ax.toFixed(2)} ${ay.toFixed(2)})"/>`:`<text x="${ax.toFixed(2)}" y="${ay.toFixed(2)}" transform="rotate(${m+90} ${ax.toFixed(2)} ${ay.toFixed(2)})" text-anchor="middle" dominant-baseline="central" font-family="Montserrat" font-weight="900" font-size="${(ar*1.1).toFixed(2)}" fill="${esc(p.color)}">${esc(([...String(p.name).trim()][0]||'?').toUpperCase())}</text>`;
+    return `<path d="M50 50 L${pt(R,s)} A${R} ${R} 0 ${big} 1 ${pt(R,e)}Z" fill="${shade[i%(n%2&&n>1?3:2)]}"/>`+
+      `<path d="M${pt(R,s)} A${R} ${R} 0 ${big} 1 ${pt(R,e)} L${pt(44,e)} A44 44 0 ${big} 0 ${pt(44,s)}Z" fill="${esc(p.color)}"/>`+
+      `<circle cx="${ax.toFixed(2)}" cy="${ay.toFixed(2)}" r="${(ar+.7).toFixed(2)}" fill="#0d0e12" stroke="${esc(p.color)}" stroke-width=".7"/>${avatar}`+
+      `<text x="${(50+20*Math.cos(mr)).toFixed(2)}" y="${(50+20*Math.sin(mr)).toFixed(2)}" transform="rotate(${m} ${(50+20*Math.cos(mr)).toFixed(2)} ${(50+20*Math.sin(mr)).toFixed(2)})" text-anchor="middle" dominant-baseline="central" font-family="Montserrat" font-weight="800" font-size="${fs}" fill="#f4f4f6">${esc(p.name)}</text>`+
+      `<line x1="50" y1="50" x2="${pt(R,s).replace(' ','" y2="')}" stroke="#ff2a3a" stroke-width=".55" opacity=".9"/>`}).join('');
+  return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)"><defs>${defs}<radialGradient id="wshade" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>${segs}<circle cx="50" cy="50" r="50" fill="url(#wshade)"/><circle cx="50" cy="50" r="10" fill="#0d0e12" stroke="#ff2a3a" stroke-width="1.2"/></svg>`;
 }
 function fitBoard(){
   const b=document.querySelector('.tv .board');if(!b)return;
@@ -366,7 +387,7 @@ function tvScore(){
   const el=$('#tvScore');if(!el)return;
   const show=S?.players&&!['setup','intro','end'].includes(S.phase);
   el.hidden=!show;if(!show)return;
-  el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}"><i></i>${esc(p.name)}<b>${p.score}</b></div>`).join('');
+  el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}${esc(p.name)}<b>${p.score}</b></div>`).join('');
 }
 function tvRender(){
   if(mode!=='tv'||!root)return;
@@ -389,17 +410,18 @@ function tvRender(){
         'Możesz wybrać siebie, ale za błąd tracisz <b>podwójnie</b>. Ryzyk-fizyk.',
         'Zła odpowiedź zabiera punkty i zawsze kończy się <b>publicznym wyśmianiem</b>.',
         'Gra trwa, aż skończą się pytania. Wygrywa największy mózg wśród zjebów.'
-      ].map((r,i)=>`<li style="animation-delay:${2+i*2.5}s">${r}</li>`).join('')}</ul></div>`;
+      ].map((r,i)=>`<li style="animation-delay:${2+i*2.5}s">${r}</li>`).join('')}</ul></div><div class="selfieBox"><div class="sqr" id="sqr"></div><p>📸 Zeskanujcie i zróbcie selfie!</p><div class="schs" id="selfies">${selfieChips()}</div></div>`;
+      {const qr=$('#sqr');if(qr&&window.qrcode){const Q=qrcode(0,'M');Q.addData(new URL('vote.html#'+chanCode,location.href).href);Q.make();qr.innerHTML=Q.createSvgTag({cellSize:4,margin:2,scalable:true})}}
       sfx.whoosh();
     }
     else if(ph==='wheel'){
-      st.innerHTML=`<div class="wheelBox"><h2>Koło fortuny zjebów</h2><div class="wheel w3d"><div class="wfloor"></div><div class="tilt"><i class="edge e1"></i><i class="edge e2"></i><i class="edge e3"></i><div class="rim"></div>${wheelSVG(S.players)}<div class="gloss"></div><div class="ptr"></div></div></div><div id="wres"></div></div>`;
+      st.innerHTML=`<div class="wheelBox"><h2>Koło fortuny zjebów</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubTxt">ZQ</div><div class="ptr"></div></div><div id="wres"></div></div>`;
       seenSpin=null;
     }
-    else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${esc(p.name)}<small>${p.id===S.picker?'siebie = ryzyko x2':p.score+' pkt'}</small></div>`).join('')}</div></div>`;
+    else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?'siebie = ryzyko x2':p.score+' pkt'}</small></div>`).join('')}</div></div>`;
     else if(ph==='category'){
       const P=playable();
-      st.innerHTML=`<div style="text-align:center"><p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?` · kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}
+      st.innerHTML=`<div style="text-align:center">${AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?` · kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}
       ${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
         const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkategorie':''}));
         const cols=L.length<=4?2:L.length<=6?3:L.length<=12?4:5;
@@ -425,7 +447,7 @@ function tvRender(){
     else if(ph==='end'){
       const R=[...S.players].sort((a,b)=>b.score-a.score),top=[R[1],R[0],R[2]].filter(Boolean),H={0:'48vh',1:'36vh',2:'26vh'};
       st.innerHTML=`<div style="text-align:center;width:100%"><h1 class="logo" style="font-size:9vh">Mistrz zjebów: ${esc(R[0]?.name)}</h1>
-      <div class="podium">${top.map(p=>{const r=R.indexOf(p);return `<div style="--c:${esc(p.color)};height:${H[r]};animation-delay:${(2-r)*.5}s">${r+1}. ${esc(p.name)}<b>${p.score}</b></div>`}).join('')}</div>
+      <div class="podium">${top.map(p=>{const r=R.indexOf(p);return `<div style="--c:${esc(p.color)};height:${H[r]};animation-delay:${(2-r)*.5}s">${AV(p,'pod')}${r+1}. ${esc(p.name)}<b>${p.score}</b></div>`}).join('')}</div>
       ${R.length>3?`<p class="rest">${R.slice(3).map((p,i)=>`${i+4}. ${esc(p.name)} (${p.score})`).join(' · ')}</p>`:''}${awardsHTML()}</div>`;
       setTimeout(()=>{confetti(140);sfx.win()},1200);
     }
@@ -538,7 +560,7 @@ function tvGame(){
   let html='',tk=null,len=0;
   if(duel){const D=S.duel;
     if(!D?.b)html=`<div class="gmsg">${esc(pl(S.current)?.name)} wybiera rywala…</div>`;
-    else{const A=pl(D.a),B=pl(D.b);const card=(p,on)=>`<div class="dcard${on?' on':''}${D.winner===p?.id?' win':''}" style="--c:${esc(p?.color)}"><b>${esc(p?.name)}</b></div>`;
+    else{const A=pl(D.a),B=pl(D.b);const card=(p,on)=>`<div class="dcard${on?' on':''}${D.winner===p?.id?' win':''}" style="--c:${esc(p?.color)}">${AV(p,'c')}<b>${esc(p?.name)}</b></div>`;
       html=`<div class="duel">${card(A,D.turn===D.a&&!D.winner)}<div class="vs">VS<small>${D.n} podanych</small></div>${card(B,D.turn===D.b&&!D.winner)}</div>${D.winner?`<div class="gmsg">Wygrywa ${esc(pl(D.winner)?.name)}!</div>`:'<div class="timer" id="tvTimer"></div>'}`;
       if(!D.winner){tk=D.tid;len=DUEL_S}}
   }else if(map){const np=Object.keys(S.pins||{}).length,url=new URL('vote.html#'+chanCode,location.href).href;
@@ -546,11 +568,11 @@ function tvGame(){
     else{const g=q?.geo,R=S.mapRes||[];if(g){const [gx,gy]=G.xy(g.lat,g.lon);
       const pins=R.map((r,i)=>{const ll=S.pins[r.p],p=pl(r.p);if(!ll||!p)return'';const [x,y]=G.xy(ll.lat,ll.lon);return `<g class="pinA" style="animation-delay:${(.3+i*.35).toFixed(2)}s"><line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${gx.toFixed(0)}" y2="${gy.toFixed(0)}" stroke="${esc(p.color)}" stroke-width="4" stroke-dasharray="10 8" opacity=".8"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="16" fill="${esc(p.color)}" stroke="#fff" stroke-width="4"/><text x="${x.toFixed(0)}" y="${(y-26).toFixed(0)}" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="34" fill="#fff" stroke="#04071d" stroke-width="8" paint-order="stroke">${esc(p.name)}</text></g>`}).join('');
       const star=`<g class="pinStar"><circle cx="${gx.toFixed(0)}" cy="${gy.toFixed(0)}" r="26" fill="#f5c542" stroke="#fff" stroke-width="6"/><text x="${gx.toFixed(0)}" y="${(gy+12).toFixed(0)}" text-anchor="middle" font-size="34">⭐</text></g>`;
-      html=`<div class="vote"><div class="mapq">${G.svg(pins+star)}</div><div class="vres mres">${R.map((r,i)=>`<div class="vrow${i===0?' win':''}" style="--c:${esc(pl(r.p)?.color)};animation-delay:${(.3+i*.35).toFixed(2)}s"><span>${esc(pl(r.p)?.name)}</span><b>${r.km} km</b></div>`).join('')}</div></div>`}}
+      html=`<div class="vote"><div class="mapq">${G.svg(pins+star)}</div><div class="vres mres">${R.map((r,i)=>`<div class="vrow${i===0?' win':''}" style="--c:${esc(pl(r.p)?.color)};animation-delay:${(.3+i*.35).toFixed(2)}s">${AV(pl(r.p),'s')}<span>${esc(pl(r.p)?.name)}</span><b>${r.km} km</b></div>`).join('')}</div></div>`}}
   }else if(vote){const V=S.votes||{},nv=Object.keys(V).length,url=new URL('vote.html#'+chanCode,location.href).href;
     if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Głosujcie telefonami!</b><span>Zeskanuj kod albo wejdź na<br><em>${esc(url.replace(/^https?:\/\//,''))}</em></span><div class="vcnt">${nv} / ${S.players.length+1} głosów</div></div></div>`;
     else{const cnt={};for(const t of Object.values(V))cnt[t]=(cnt[t]||0)+1;const mx=Math.max(1,...Object.values(cnt));
-      html=`<div class="vres">${[...S.players].sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)).map((p,i)=>`<div class="vrow${(S.vwin||[]).includes(p.id)?' win':''}" style="--c:${esc(p.color)};--w:${((cnt[p.id]||0)/mx*100).toFixed(0)}%;animation-delay:${(i*.25).toFixed(2)}s"><span>${esc(p.name)}</span><i></i><b>${cnt[p.id]||0}</b></div>`).join('')}</div>`}
+      html=`<div class="vres">${[...S.players].sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)).map((p,i)=>`<div class="vrow${(S.vwin||[]).includes(p.id)?' win':''}" style="--c:${esc(p.color)};--w:${((cnt[p.id]||0)/mx*100).toFixed(0)}%;animation-delay:${(i*.25).toFixed(2)}s">${AV(p,'s')}<span>${esc(p.name)}</span><i></i><b>${cnt[p.id]||0}</b></div>`).join('')}</div>`}
   }else{const A=S.auc||{};
     if(!A.run&&!A.done)html=`<div class="gmsg">Licytacja!${A.who&&A.bid?`<br><b style="color:${esc(pl(A.who)?.color)}">${esc(pl(A.who)?.name)}</b> wymieni <b>${A.bid}</b>`:A.bid?`<br>Stawka: <b>${A.bid}</b>`:'<br>Kto wymieni więcej?'}</div>`;
     else{html=`<div class="auc"><div class="acount"><b>${A.count||0}</b><span>/ ${A.bid}</span></div><div class="gmsg small">${esc(pl(A.who)?.name)} wymienia</div>${A.done?'':'<div class="timer" id="tvTimer"></div>'}</div>`;if(!A.done){tk=A.run;len=AUC_S}}
@@ -644,8 +666,8 @@ function showFx(f){
   if(fly){const b=el.querySelector('b');if(b){b.dataset.n=b.textContent;b.textContent=(+b.textContent||0)-(+f.d||0)}}
   const cq=S.phase==='answer'?qOf(S.qId):null,low=!!(cq&&(cq.ansVideoId||cq.ytId||cq.videoId||(cq.audioVideo&&cq.audioId)));
   const v=document.createElement('div');v.className='verdict'+(f.type==='bad'?' long':'')+(low?' low':'');
-  if(f.type==='ok'){v.innerHTML=`<div class="ok">${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
-  else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);v.innerHTML=`<div class="bad">CO ZA ZJEB!<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
+  if(f.type==='ok'){v.innerHTML=`<div class="ok">${picOf(p)?AV(p,'vd'):''}${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
+  else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);v.innerHTML=`<div class="bad">${picOf(p)?AV(p,'vd sad'):''}CO ZA ZJEB!<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='vote'){v.innerHTML=`<div class="trap">🏆 ${esc(p?.name)}!<small>Ekipa zdecydowała. Koło kary czeka</small></div>`;v.classList.add('long');sfx.ok();setTimeout(()=>sfx.mock(),600);confetti(60)}
   else if(f.type==='trap'){v.innerHTML=`<div class="trap">🥃 PUŁAPKA!<small>${esc(p?.name)} pije!</small></div>`;v.classList.add('long');sfx.bad();setTimeout(()=>sfx.ok(),500);confetti(80)}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}

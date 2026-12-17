@@ -256,3 +256,36 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 .tv .logo,.tv .hello span{background:linear-gradient(180deg,#ffffff,#ffb3b8 45%,#ff2a3a 75%,#8b0a14)!important;-webkit-background-clip:text!important;background-clip:text!important}
 .tv .rules li{border-left-color:#ff2a3a!important}
 .tv .logo{text-shadow:none!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 0 2.4vh rgba(255,42,58,.55))}
+/* ===== selfie / avatary (V1.017) ===== */
+.tv .av{width:4.4vh;height:4.4vh;border-width:.3vh;font-size:2.4vh;box-shadow:0 0 1.2vh rgba(255,42,58,.35)}
+.tv .score div .av{width:4vh;height:4vh;margin:-.6vh 0 -.6vh -1.2vh}
+.tv .av.c{display:grid;width:11vh;height:11vh;font-size:6vh;margin:0 auto 1.2vh;border-width:.5vh}
+.tv .card{text-align:center}
+.tv .av.hero{display:grid;width:26vh;height:26vh;font-size:13vh;margin:0 auto 2vh;border-width:.8vh;box-shadow:0 0 6vh rgba(255,42,58,.6);animation:zoomIn .6s cubic-bezier(.2,1.4,.4,1) both}
+.tv .av.pod{display:grid;width:12vh;height:12vh;font-size:6vh;margin:-9vh auto 1vh;border:.6vh solid #fff;box-shadow:0 0 4vh rgba(0,0,0,.6)}
+.tv .podium div{overflow:visible}
+.tv .av.vd{display:block;width:16vh;height:16vh;margin:0 auto 1.4vh;border:.6vh solid #fff;box-shadow:0 0 4vh rgba(0,0,0,.5)}
+.tv .av.vd.sad{filter:grayscale(1) contrast(1.2);transform:rotate(-8deg)}
+.tv .vrow{grid-template-columns:5vh 22vh 1fr 7vh}
+.tv .mres .vrow{grid-template-columns:5vh 1fr auto}
+.tv .dcard .av.c{width:16vh;height:16vh}
+.tv .selfieBox{position:absolute;right:3vw;bottom:4vh;width:30vh;text-align:center;background:linear-gradient(180deg,rgba(42,44,51,.85),rgba(12,13,16,.92));border:.3vh solid rgba(255,42,58,.6);border-radius:2vh;padding:2vh;box-shadow:0 0 4vh rgba(255,42,58,.25);animation:zoomIn .6s 1s both}
+.tv .selfieBox p{margin:1.2vh 0;font:800 2.2vh Montserrat;color:#fff}
+.tv .sqr{background:#fff;border-radius:1vh;padding:.6vh}.tv .sqr svg{display:block;width:100%;height:auto}
+.tv .schs{display:flex;flex-wrap:wrap;gap:.8vh;justify-content:center}
+.tv .sch{display:grid;justify-items:center;gap:.3vh;font:700 1.5vh Montserrat;color:var(--mute);width:7vh;opacity:.55;transition:opacity .4s}
+.tv .sch span{max-width:7vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv .sch.has{opacity:1;color:#fff}.tv .sch.has .av{animation:zoomIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.tv .sch .av{width:5.4vh;height:5.4vh}
+/* nowe koło: neonowa ruletka */
+.tv .wheel.neo{width:66vh;height:66vh}
+.tv .wheel.neo .rim{position:absolute;inset:-3.4vh;border-radius:50%;background:radial-gradient(circle,#0b0c0f 62%,#17181d 63%,#0b0c0f 100%);border:.5vh solid #ff2a3a;box-shadow:0 0 5vh rgba(255,42,58,.55),inset 0 0 3vh rgba(255,42,58,.35)}
+.tv .wheel.neo .leds{position:absolute;inset:-3.4vh;width:calc(100% + 6.8vh);height:calc(100% + 6.8vh)}
+.tv .wheel.neo .leds circle{fill:#ff2a3a;filter:drop-shadow(0 0 .8px #ff2a3a)}
+.tv .wheel.neo .leds .la{animation:ledA .5s steps(1) infinite}.tv .wheel.neo .leds .lb{animation:ledA .5s .25s steps(1) infinite}
+@keyframes ledA{0%{fill:#ff2a3a;opacity:1}50%{fill:#ffd0d4;opacity:.35}}
+.tv .wheel.neo svg#wsvg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 0 2vh rgba(0,0,0,.8))}
+.tv .wheel.neo .hubTxt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 4.6vh Montserrat;color:#ff2a3a;text-shadow:0 0 2vh rgba(255,42,58,.9);pointer-events:none;z-index:2}
+.tv .wheel.neo .ptr{top:-6.5vh;border-left:3vh solid transparent;border-right:3vh solid transparent;border-top:7vh solid #ff2a3a;filter:drop-shadow(0 0 1.6vh rgba(255,42,58,.9));z-index:3}
+.tv .wheel.neo{width:54vh;height:54vh;margin:2vh 0 3vh}
+.tv #stage:has(.selfieBox) .rules{max-width:58vw}

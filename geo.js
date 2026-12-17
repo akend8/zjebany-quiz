@@ -4,6 +4,6 @@ const k=Math.cos(52*Math.PI/180);
 G.xy=(lat,lon)=>[(lon-G.L0)/(G.L1-G.L0)*G.W,(G.B1-lat)/(G.B1-G.B0)*G.H];
 G.ll=(x,y)=>({lat:+(G.B1-y/G.H*(G.B1-G.B0)).toFixed(4),lon:+(G.L0+x/G.W*(G.L1-G.L0)).toFixed(4)});
 G.km=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-G.svg=(inner='',id='')=>'<svg class="plmap"'+(id?' id="'+id+'"':'')+' viewBox="-10 -10 '+(G.W+20)+' '+(G.H+20)+'" preserveAspectRatio="xMidYMid meet"><path d="'+G.d+'" fill="#1e3a8a" stroke="#f5c542" stroke-width="4" stroke-linejoin="round"/>'+inner+'</svg>';
+G.svg=(inner='',id='')=>'<svg class="plmap"'+(id?' id="'+id+'"':'')+' viewBox="-10 -10 '+(G.W+20)+' '+(G.H+20)+'" preserveAspectRatio="xMidYMid meet"><path d="'+G.d+'" fill="#2a2c33" stroke="#ff2a3a" stroke-width="4" stroke-linejoin="round"/>'+inner+'</svg>';
 G.pt=(ev,svg)=>{const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return G.ll(q.x,q.y)};
 return G})();
