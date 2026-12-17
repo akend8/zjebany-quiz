@@ -15,6 +15,7 @@ h1{margin:0 0 6px;font:900 26px Montserrat;color:#ff2a3a;text-align:center}
 .q{font:900 24px/1.25 Montserrat;text-align:center;background:linear-gradient(180deg,#26282f,#121318);border:3px solid #ff2a3a;border-radius:16px;padding:18px;margin:0 0 20px}
 .list{display:grid;gap:12px}
 button{font:800 20px Montserrat;color:#fff;border:0;border-radius:14px;padding:18px;min-height:60px;background:#26282f;border-left:10px solid var(--c,#ff2a3a);text-align:left;cursor:pointer}
+button.done{opacity:.55}
 button.on{background:#ff2a3a;color:#fff}
 .msg{text-align:center;font-weight:800;color:#d4d4d8;font-size:18px;line-height:1.5;margin-top:30px}
 .me{text-align:center;margin-top:26px;font-size:14px;color:#94a3b8}.me a{color:#d4d4d8}
@@ -31,9 +32,9 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 <h1>Zjeb-any Quiz</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.018"></script>
+<script src="config.js?v=1.019"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.018"></script>
+<script src="geo.js?v=1.019"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -41,7 +42,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const code=(location.hash||'').replace(/\D/g,'').slice(0,4);
 if(code.length!==4){app.innerHTML='<p class="msg">Zeskanuj kod QR z telewizora jeszcze raz.</p>';return}
 const cfg=window.ZQ_CONFIG,sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false}});
-let S=null,me=localStorage.getItem('zq-voter-'+code),mine={},pin=null,sent={};const G=window.ZQ_GEO;
+let doneBy={},flash='',S=null,me=localStorage.getItem('zq-voter-'+code),mine={},pin=null,sent={};const G=window.ZQ_GEO;
 const SK=()=>'zq-selfie-'+code+'-'+me,PK=()=>'zq-mypic-'+code+'-'+me;let selfDone=false,myPic='',busy=false;const loadMe=()=>{selfDone=!!me&&localStorage.getItem(SK())==='1';myPic=me&&localStorage.getItem(PK())||''};loadMe();
 const ch=sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
 ch.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){if(S&&S.qId!==payload.qId){mine={};pin=null}S=payload;draw()}});
@@ -51,9 +52,11 @@ function shrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onl
 function draw(){
   const P=S.players||[],q=S.view?.q,c=(S.view?.cats||[]).find(x=>x.id===q?.cat);
   if(!P.length){app.innerHTML='<p class="msg">Gra jeszcze się nie zaczęła.</p>';return}
+  if(!me&&!(S.phase==='question'&&(c?.map||c?.vote))&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}
   if(!me||!P.some(p=>p.id===me)){
-    $('#sub').textContent='Kim jesteś?';
-    app.innerHTML=`<div class="list">${P.map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>`;return}
+    const act=S.phase==='question'&&(c?.map||c?.vote),done=new Set(act?[...Object.keys((c.map?S.pins:S.votes)||{}),...Object.keys(doneBy[S.qId]||{})]:[]);
+    $('#sub').textContent=act?'Kto teraz odpowiada?':'Kim jesteś?';
+    app.innerHTML=`${act?`<div class="q">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}<div class="list">${P.map(p=>`<button data-me="${esc(p.id)}" class="${done.has(p.id)?'done':''}" style="--c:${esc(p.color)}">${esc(p.name)}${done.has(p.id)?' ✓':''}</button>`).join('')}</div>${act?'<p class="msg" style="margin-top:16px">Po odpowiedzi podaj telefon następnej osobie.</p>':''}`;flash='';return}
   const my=P.find(p=>p.id===me);
   if((!selfDone||busy)&&!(S.phase==='question'&&(c?.map||c?.vote))){
     $('#sub').textContent='Cześć '+my.name+'!';
@@ -79,8 +82,8 @@ document.addEventListener('click',e=>{
   if(b.id==='selfAgain'){e.preventDefault();selfDone=false;return draw()}
   if(b.id==='skip'||b.id==='selfOk'){selfDone=true;localStorage.setItem(SK(),'1');return draw()}
   if(b.dataset.me){me=b.dataset.me;localStorage.setItem('zq-voter-'+code,me);loadMe();return draw()}
-  if(b.id==='send'&&S&&pin){sent[S.qId]=1;ch.send({type:'broadcast',event:'pin',payload:{from:me,lat:pin.lat,lon:pin.lon}});navigator.vibrate?.(40);return draw()}
-  if(b.dataset.to&&S){mine[S.qId]=b.dataset.to;ch.send({type:'broadcast',event:'vote',payload:{from:me,to:b.dataset.to}});navigator.vibrate?.(40);draw()}
+  if(b.id==='send'&&S&&pin){ch.send({type:'broadcast',event:'pin',payload:{from:me,lat:pin.lat,lon:pin.lon}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Pinezka wysłana ✓';me=null;pin=null;sent={};return draw()}
+  if(b.dataset.to&&S){ch.send({type:'broadcast',event:'vote',payload:{from:me,to:b.dataset.to}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Głos oddany ✓';me=null;mine={};return draw()}
 });
 })();
 </script>
