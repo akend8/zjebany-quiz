@@ -180,7 +180,7 @@ function pilRender(){
     ${quizList().length>1?`<label>Który quiz gramy?</label><div class="seg">${quizList().map(z=>`<button type="button" data-qz="${esc(z.id)}" class="${(draftQuiz||quizList()[0].id)===z.id?'on':''}">${z.style==='family'?'👨‍👩‍👧 ':'🔞 '}${esc(z.name)}</button>`).join('')}</div>`:''}<div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
     <label>${draftMode==='team'?'Drużyny':'Gracze'}</label>
     <div class="plist">${draftPlayers.map((n,i)=>`<div><input type="text" data-i="${i}" value="${esc(n)}" placeholder="${draftMode==='team'?'Nazwa drużyny':'Imię'} ${i+1}"><button type="button" data-rm="${i}">Usuń</button></div>`).join('')}</div>
-    ${Object.keys(PICS).length?`<p class="note">Selfie z poprzednich gier są zapamiętane po imionach (${Object.keys(PICS).length}). <button type="button" class="ghost" data-a="clearPics">🗑 Wyczyść selfie</button></p>`:''}<div class="act"><button type="button" class="alt" data-a="addp">+ Dodaj ${draftMode==='team'?'drużynę':'gracza'}</button><button type="button" data-a="go">Start gry!</button></div>`;
+    <div class="act"><button type="button" class="alt" data-a="addp">+ Dodaj ${draftMode==='team'?'drużynę':'gracza'}</button><button type="button" data-a="go">Start gry!</button></div>`;
     if(S?.players&&S.phase&&S.phase!=='setup')h+='';
   }else if(ph==='intro'){
     h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci powitanie i zasady. Jak wszyscy przeczytają:</p><div class="act"><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div>`;
@@ -276,6 +276,7 @@ function pilClick(e){
   if(a==='go'){
     const names=draftPlayers.map(s=>s.trim()).filter(Boolean);
     if(names.length<2)return toast('Potrzeba minimum 2 graczy');
+    PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}chan?.send({type:'broadcast',event:'picsClear',payload:{}});
     const QZ=quizList().find(x=>x.id===draftQuiz)||quizList()[0];
     S={g:uid(),v:0};
     return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length]}));n.phase='intro';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);n.traps=n.quiz.style==='family'?[]:Object.values(by).map(rnd)})
