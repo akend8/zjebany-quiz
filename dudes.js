@@ -1,9 +1,9 @@
 // Śmieszne ludziki z głową z selfie (V1.041)
 (function(){
 const SK='#f2c29b',K='#111';
-const LN=(d,c,w)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="${w+4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const SH=(d,c)=>`<path d="${d}" fill="${c}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`;
-const EL=(cx,cy,rx,ry,c)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}" stroke="${K}" stroke-width="2.5"/>`;
+const LN=(d,c,w)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="${w+4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="${w*.45}" stroke-linecap="round" transform="translate(${w*.22} ${w*.12})"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="${Math.max(1.2,w*.22)}" stroke-linecap="round" transform="translate(${-w*.22} ${-w*.1})"/>`;
+const SH=(d,c)=>`<path d="${d}" fill="${c}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><path d="${d}" fill="url(#zqShade)"/><path d="${d}" fill="url(#zqGloss)"/>`;
+const EL=(cx,cy,rx,ry,c)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}" stroke="${K}" stroke-width="2.5"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#zqShade)"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#zqGloss)"/>`;
 const ARMS=(l,r,c,w,extra='')=>`<g class="aL">${LN(l,c,w)}</g><g class="aR">${LN(r,c,w)}${extra}</g>`;
 const B=[
  {n:'sumo',svg:LN('M38 110 L35 132',SK,13)+LN('M62 110 L65 132',SK,13)+ARMS('M25 70 Q8 84 15 100','M75 70 Q92 84 85 100',SK,11)+EL(50,86,32,30,SK)+'<circle cx="50" cy="88" r="1.8" fill="#111"/>'+SH('M19 98 Q50 110 81 98 L80 110 Q50 124 20 110Z','#1e3a8a')+SH('M44 112 L56 112 L55 128 L45 128Z','#1e3a8a')},
@@ -17,8 +17,9 @@ const B=[
 ];
 window.ZQ_BODIES=B.length;
 // h = wysokość ludzika, cls = animacja, extra = dodatki (korona, puchar...), body = wymuszone ciało
+const DEFS='<svg id="zqDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="zqShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><radialGradient id="zqGloss" cx=".32" cy=".24" r=".32"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs></svg>';
 window.DUDE=function(p,cls,extra,body,avFn){
-  if(!p)return'';const n=B.length;let b=Number.isInteger(body)?body:Number.isInteger(p.body)?p.body:[...String(p.id||p.name)].reduce((a,c)=>a+c.charCodeAt(0),0)%n;const D=B[b%n];
+  if(!p)return'';if(!document.getElementById('zqDefs')&&document.body)document.body.insertAdjacentHTML('afterbegin',DEFS);const n=B.length;let b=Number.isInteger(body)?body:Number.isInteger(p.body)?p.body:[...String(p.id||p.name)].reduce((a,c)=>a+c.charCodeAt(0),0)%n;const D=B[b%n];
   return `<span class="dude b-${D.n} ${cls||''}" style="--c:${p.color||'#ff2a3a'}"><span class="dIn"><svg viewBox="0 0 100 140">${D.svg}</svg>${D.x&&!D.head?D.x:''}<span class="dHead">${avFn(p,'dh')}${D.x&&D.head?D.x:''}</span>${extra||''}</span></span>`;
 };
 })();

@@ -402,3 +402,7 @@ body.game .verdict.long .dRow{animation:vOut .5s 5.4s forwards}
 body.game .verdict .dRow{--h:26vh}
 .tv .rider{left:auto;right:calc(100% + 3vh);bottom:16vh}
 .tv .rider .cart{transform:translateX(-50%) scaleX(-1)}
+/* V1.043: ludziki "jak 3D" */
+.dude::before{content:"";position:absolute;left:8%;right:8%;bottom:-4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0))}
+.dude .dHead::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.45),rgba(255,255,255,0) 32%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,.38) 100%)}
+.dude .dHead .av{box-shadow:0 .8vh 1.4vh rgba(0,0,0,.55),inset 0 -.6vh 1vh rgba(0,0,0,.3)!important}
