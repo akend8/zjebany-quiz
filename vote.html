@@ -31,9 +31,9 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 <h1>Zjeb-any Quiz</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.017"></script>
+<script src="config.js?v=1.018"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.017"></script>
+<script src="geo.js?v=1.018"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -42,7 +42,7 @@ const code=(location.hash||'').replace(/\D/g,'').slice(0,4);
 if(code.length!==4){app.innerHTML='<p class="msg">Zeskanuj kod QR z telewizora jeszcze raz.</p>';return}
 const cfg=window.ZQ_CONFIG,sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false}});
 let S=null,me=localStorage.getItem('zq-voter-'+code),mine={},pin=null,sent={};const G=window.ZQ_GEO;
-let selfDone=localStorage.getItem('zq-selfie-'+code)==='1',myPic=localStorage.getItem('zq-mypic-'+code)||'',busy=false;
+const SK=()=>'zq-selfie-'+code+'-'+me,PK=()=>'zq-mypic-'+code+'-'+me;let selfDone=false,myPic='',busy=false;const loadMe=()=>{selfDone=!!me&&localStorage.getItem(SK())==='1';myPic=me&&localStorage.getItem(PK())||''};loadMe();
 const ch=sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
 ch.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){if(S&&S.qId!==payload.qId){mine={};pin=null}S=payload;draw()}});
 ch.subscribe(st=>{if(st==='SUBSCRIBED')ch.send({type:'broadcast',event:'vhello',payload:{}})});
@@ -55,10 +55,10 @@ function draw(){
     $('#sub').textContent='Kim jesteś?';
     app.innerHTML=`<div class="list">${P.map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>`;return}
   const my=P.find(p=>p.id===me);
-  if(!selfDone||busy){
+  if((!selfDone||busy)&&!(S.phase==='question'&&(c?.map||c?.vote))){
     $('#sub').textContent='Cześć '+my.name+'!';
     app.innerHTML=`<div class="selfie" style="--c:${esc(my.color)}">${myPic?`<img src="${myPic}" alt="">`:'<div class="ph">🤳</div>'}<p class="msg" style="margin:0 0 18px">${busy?'Wysyłam…':'Zrób selfie, będzie na telewizorze przy Twoim imieniu.'}</p><label class="btn">📸 ${myPic?'Zrób jeszcze raz':'Zrób selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>${myPic?'<button class="send" id="selfOk">Gotowe ✓</button>':'<button class="skip" id="skip">Pomiń</button>'}</div>`;
-    $('#cam').onchange=e=>{const f=e.target.files?.[0];if(!f)return;busy=true;draw();shrink(f,img=>{myPic=img;try{localStorage.setItem('zq-mypic-'+code,img)}catch{}ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img}});busy=false;navigator.vibrate?.(40);draw()})};
+    $('#cam').onchange=e=>{const f=e.target.files?.[0];if(!f)return;busy=true;draw();shrink(f,img=>{myPic=img;try{localStorage.setItem(PK(),img)}catch{}ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img}});busy=false;navigator.vibrate?.(40);draw()})};
     return}
   $('#sub').textContent='Grasz jako '+my.name;
   const foot=`<p class="me"><a href="#" id="selfAgain">📸 Zmień selfie</a> · <a href="#" id="chg">To nie ja, zmień</a></p>`;
@@ -75,10 +75,10 @@ function draw(){
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,#chg,#selfAgain');if(!b)return;
-  if(b.id==='chg'){e.preventDefault();me=null;selfDone=false;myPic='';localStorage.removeItem('zq-voter-'+code);localStorage.removeItem('zq-selfie-'+code);localStorage.removeItem('zq-mypic-'+code);return draw()}
+  if(b.id==='chg'){e.preventDefault();me=null;pin=null;sent={};mine={};selfDone=false;myPic='';localStorage.removeItem('zq-voter-'+code);return draw()}
   if(b.id==='selfAgain'){e.preventDefault();selfDone=false;return draw()}
-  if(b.id==='skip'||b.id==='selfOk'){selfDone=true;localStorage.setItem('zq-selfie-'+code,'1');return draw()}
-  if(b.dataset.me){me=b.dataset.me;localStorage.setItem('zq-voter-'+code,me);return draw()}
+  if(b.id==='skip'||b.id==='selfOk'){selfDone=true;localStorage.setItem(SK(),'1');return draw()}
+  if(b.dataset.me){me=b.dataset.me;localStorage.setItem('zq-voter-'+code,me);loadMe();return draw()}
   if(b.id==='send'&&S&&pin){sent[S.qId]=1;ch.send({type:'broadcast',event:'pin',payload:{from:me,lat:pin.lat,lon:pin.lon}});navigator.vibrate?.(40);return draw()}
   if(b.dataset.to&&S){mine[S.qId]=b.dataset.to;ch.send({type:'broadcast',event:'vote',payload:{from:me,to:b.dataset.to}});navigator.vibrate?.(40);draw()}
 });
