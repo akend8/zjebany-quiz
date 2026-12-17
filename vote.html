@@ -26,15 +26,24 @@ button.send{width:100%;text-align:center;background:#16a34a;border-left:0;font-s
 .selfie .ph{display:grid;place-items:center;font-size:70px}
 label.btn{display:block;font:800 22px Montserrat;color:#fff;border-radius:14px;padding:18px;background:#ff2a3a;text-align:center;cursor:pointer;margin-bottom:12px}
 button.skip{width:100%;text-align:center;background:transparent;border:2px solid #555;font-size:18px}
+/* V1.038: krok 1 (kim jesteś) i krok 2 (głos) wyglądają inaczej */
+.step{display:flex;align-items:center;gap:10px;justify-content:center;font:900 22px Montserrat;margin:0 0 14px;color:#fff}
+.step i{font-style:normal;font:900 13px Montserrat;background:#ff2a3a;border-radius:99px;padding:5px 10px;letter-spacing:.04em;white-space:nowrap;flex:none}
+.qs{font:800 17px/1.3 Montserrat;text-align:center;color:#a1a1aa;margin:0 0 18px}
+.list.who button{background:#1b1c21;border:3px solid var(--c);border-left-width:3px;display:flex;align-items:center;gap:14px}
+.list.who button b{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;color:#111;font-size:20px;flex:none}
+.whoBar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--c);color:#111;border-radius:14px;padding:12px 14px;margin:0 0 16px;font:800 17px Montserrat}
+.whoBar button{white-space:nowrap;flex:none;min-height:0;padding:10px 14px;font-size:15px;background:#111;color:#fff;border:0;border-radius:10px;text-align:center}
+.list.cast button{text-align:center;border-left:0;background:linear-gradient(180deg,#2e3038,#1c1d22);box-shadow:inset 0 -4px 0 var(--c)}
 </style>
 </head>
 <body>
 <h1>Zjeb-any Quiz</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.037"></script>
+<script src="config.js?v=1.038"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.037"></script>
+<script src="geo.js?v=1.038"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -49,31 +58,34 @@ ch.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){if(S&&pay
 ch.subscribe(st=>{if(st==='SUBSCRIBED')ch.send({type:'broadcast',event:'vhello',payload:{}})});
 let tries=0;const hi=setInterval(()=>{if(S){clearInterval(hi);return}tries++;ch.send({type:'broadcast',event:'vhello',payload:{}});if(tries===4)app.innerHTML='<p class="msg">Łączę z grą…<br><small>Sprawdź, czy telewizor jest włączony i pokazuje grę. Strona sama spróbuje dalej.</small></p>'},2500);
 function shrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),Z=240,m=Math.min(im.width,im.height);c.width=c.height=Z;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,Z,Z);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{busy=false;draw()};im.src=u}
+let askedQ=null;
 function draw(){
   document.querySelector('h1').textContent=S.quiz?.name||'Zjeb-any Quiz';
   const P=S.players||[],q=S.view?.q,c=(S.view?.cats||[]).find(x=>x.id===q?.cat);
   if(!P.length){app.innerHTML='<p class="msg">Gra jeszcze się nie zaczęła.</p>';return}
   if(!me&&!(S.phase==='question'&&(c?.map||c?.vote))&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}
+  if(S.phase==='question'&&(c?.map||c?.vote)&&askedQ!==S.qId){askedQ=S.qId;me=null;pin=null}
   if(!me||!P.some(p=>p.id===me)){
     const act=S.phase==='question'&&(c?.map||c?.vote),done=new Set(act?[...Object.keys((c.map?S.pins:S.votes)||{}),...Object.keys(doneBy[S.qId]||{})]:[]);
-    $('#sub').textContent=act?'Kto teraz odpowiada?':'Kim jesteś?';
-    app.innerHTML=`${act?`<div class="q">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&P.every(p=>done.has(p.id))?'<p class="msg">Wszyscy odpowiedzieli ✓<br>Wyniki zaraz na telewizorze 📺</p>':`<div class="list">${P.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>${act?'<p class="msg" style="margin-top:16px">Po odpowiedzi podaj telefon następnej osobie.</p>':''}`}`;flash='';return}
+    $('#sub').textContent='';
+    app.innerHTML=`<div class="step">${act?'<i>KROK 1 Z 2</i>':''}👤 Kim jesteś?</div>${act?`<div class="qs">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&P.every(p=>done.has(p.id))?'<p class="msg">Wszyscy odpowiedzieli ✓<br>Wyniki zaraz na telewizorze 📺</p>':`<div class="list who">${P.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div>${act?'<p class="msg" style="margin-top:16px">Po odpowiedzi podaj telefon następnej osobie.</p>':''}`}`;flash='';return}
   const my=P.find(p=>p.id===me);
   if((!selfDone||busy)&&!(S.phase==='question'&&(c?.map||c?.vote))){
     $('#sub').textContent='Cześć '+my.name+'!';
     app.innerHTML=`<div class="selfie" style="--c:${esc(my.color)}">${myPic?`<img src="${myPic}" alt="">`:'<div class="ph">🤳</div>'}<p class="msg" style="margin:0 0 18px">${busy?'Wysyłam…':'Zrób selfie, będzie na telewizorze przy Twoim imieniu.'}</p><label class="btn">📸 ${myPic?'Zrób jeszcze raz':'Zrób selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>${myPic?'<button class="send" id="selfOk">Gotowe ✓</button>':'<button class="skip" id="skip">Nie chcę selfie</button>'}</div>`;
     $('#cam').onchange=e=>{const f=e.target.files?.[0];if(!f)return;busy=true;draw();shrink(f,img=>{myPic=img;try{localStorage.setItem(PK(),img)}catch{}ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img}});busy=false;navigator.vibrate?.(40);draw()})};
     return}
-  $('#sub').textContent='Grasz jako '+my.name;
+  $('#sub').textContent=(S.phase==='question'&&(c?.map||c?.vote))?'':'Grasz jako '+my.name;
+  const bar=`<div class="whoBar" style="--c:${esc(my.color)}"><span>Odpowiadasz jako <b>${esc(my.name)}</b></span><button id="chg">To nie ja</button></div>`;
   const foot=`<p class="me"><a href="#" id="selfAgain">📸 Zmień selfie</a> · <a href="#" id="chg">To nie ja, zmień</a></p>`;
   if(S.phase==='question'&&c?.map&&G){
     let p='';if(pin){const [x,y]=G.xy(pin.lat,pin.lon);p=`<circle cx="${x}" cy="${y}" r="22" fill="${esc(my.color)}" stroke="#fff" stroke-width="6"/>`}
-    app.innerHTML=`<div class="q">${esc(q.text)}</div><div class="map">${G.svg(p,'msvg')}</div>${pin?`<button class="send" id="send">📍 ${sent[S.qId]?'Zmień pinezkę':'Wyślij pinezkę'}</button>`:'<p class="msg" style="margin-top:6px">Dotknij mapy, żeby postawić pinezkę</p>'}${sent[S.qId]?'<p class="ok">Pinezka wysłana ✓ Możesz ją jeszcze przestawić</p>':''}${foot}`;
+    app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>📍 Postaw pinezkę</div><div class="q">${esc(q.text)}</div><div class="map">${G.svg(p,'msvg')}</div>${pin?`<button class="send" id="send">📍 ${sent[S.qId]?'Zmień pinezkę':'Wyślij pinezkę'}</button>`:'<p class="msg" style="margin-top:6px">Dotknij mapy, żeby postawić pinezkę</p>'}${sent[S.qId]?'<p class="ok">Pinezka wysłana ✓ Możesz ją jeszcze przestawić</p>':''}`;
     $('#msvg').onclick=e=>{pin=G.pt(e,$('#msvg'));draw()};
   }else if(S.phase==='answer'&&c?.map){app.innerHTML=`<p class="msg">Wyniki są na telewizorze 📺</p>${foot}`}
   else if(S.phase==='question'&&c?.vote){
     const v=(S.votes||{})[me]||mine[S.qId];
-    app.innerHTML=`<div class="q">${esc(q.text)}</div><div class="list">${P.map(p=>`<button data-to="${esc(p.id)}" class="${v===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>${v?'<p class="ok">Głos oddany ✓ Możesz go jeszcze zmienić</p>':''}${foot}`;
+    app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>🗳️ Na kogo głosujesz?</div><div class="q">${esc(q.text)}</div><div class="list cast">${P.map(p=>`<button data-to="${esc(p.id)}" class="${v===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>${v?'<p class="ok">Głos oddany ✓ Możesz go jeszcze zmienić</p>':''}`;
   }else if(S.phase==='answer'&&c?.vote){app.innerHTML=`<p class="msg">Wyniki są na telewizorze 📺</p>${foot}`}
   else app.innerHTML=`<p class="msg">Czekaj na pytanie z głosowaniem albo mapą.<br>Ten ekran sam się zmieni.</p>${foot}`;
 }
