@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.066';
+const VER='1.067';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -273,7 +273,7 @@ function drawQuizzes(){const Z=quizList(),T=cats.filter(c=>!c.parent||!catOf(c.p
 function drawPens(){
   $('#app').innerHTML=`<div class="pens"><div class="col"><h3>🔞 Koło kary (wulgarny quiz)</h3><div class="sum">Jedna kara w linijce.</div><textarea class="in" id="penA">${esc((pens||[]).join('\n'))}</textarea></div>
   <div class="col"><h3>👨‍👩‍👧 Koło kary (rodzinny quiz)</h3><div class="sum">Jedna kara w linijce.</div><textarea class="in" id="penB">${esc((pensFam||[]).join('\n'))}</textarea><button type="button" class="btn red" id="penSave">Zapisz oba</button></div>
-  <div class="col"><h3>🎶 Muzyka w tle</h3><div class="sum">Leci cicho na TV przy powitaniu, wyborze gracza i kategorii oraz na koniec. Utwory grają po kolei, w kółko. Przy pytaniach cichnie.</div>
+  <div class="col"><h3>🎶 Muzyka w tle</h3><div class="sum">Leci cicho na TV przez całą grę, utwory po kolei w kółko. Cichnie tylko przy pytaniach z muzyką, filmikiem, karaoke, bombą i przy kołach.</div>
   ${ML().map((t,i,a)=>`<div class="f"><div class="tl"><b style="flex:1">${i+1}. ${esc(t.name||'Utwór')}</b><button type="button" class="btn sm" data-bgmv="${i}:-1" ${i?'':'disabled'}>▲</button><button type="button" class="btn sm" data-bgmv="${i}:1" ${i<a.length-1?'':'disabled'}>▼</button><button type="button" class="btn sm danger" data-bgrm="${i}">✕</button></div><audio controls preload="none" src="${esc(ZQ.imgUrl(t.id))}" style="width:100%"></audio></div>`).join('')}
   <label class="btn ${ML().length?'':'red'}">🎵 Dodaj utwory (mp3)<input type="file" id="bgIn" accept="audio/*" multiple hidden></label>
   ${ML().length?`<div class="f" style="margin-top:10px"><label for="bgVol">Głośność na TV: <b id="bgVolT">${Math.round((bgm.vol??.3)*100)}%</b></label><input type="range" id="bgVol" min="5" max="80" step="5" value="${Math.round((bgm.vol??.3)*100)}" style="width:100%"></div>`:'<div class="sum" style="margin-top:8px">Najlepiej utwory bez śpiewu, 2–3 minuty.</div>'}
