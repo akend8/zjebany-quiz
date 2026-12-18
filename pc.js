@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.063';
+const VER='1.064';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -72,6 +72,7 @@ const ptsTxt=q=>{const ty=typeOf(q);if(ty==='zoom'||ty==='music'||ty==='rev')ret
 (async()=>{
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
   db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;render()});
+  window.ZQfix?.();
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.c=1;render()},fail);
   db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.q=1;render()},fail);
 })();

@@ -758,7 +758,7 @@ function tvAnswer(){
   slot.dataset.q=S.qId;const q=qOf(S.qId);
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   setTimeout(()=>{if(S?.qId!==q?.id||S.phase!=='answer')return;
-  const gc=catOf(q?.cat);const aDel=q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0;slot.innerHTML=(gc?.duel||gc?.auc||gc?.vote||gc?.bomb)&&!q?.answer?'':`<div class="ans" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
+  const gc=catOf(q?.cat);const aDel=q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0;slot.innerHTML=(gc?.duel||gc?.auc||gc?.vote||gc?.bomb)&&!q?.answer?'':`<div class="ans" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
   if(gc?.num){const m=String(q?.answer||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/),val=m?parseFloat(m[0].replace(',','.')):null,unit=String(q?.answer||'').replace(/[-\d\s.,]+/,'').trim(),dec=m&&/[.,]/.test(m[0])?m[0].split(/[.,]/)[1].length:0;
     if(val!=null){slot.innerHTML=`<div class="ans numc"><small>Prawidłowa liczba</small><b id="numv">0</b> ${esc(unit)}</div>`;const el=$('#numv'),t0=performance.now(),D=2600;
       const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);if(el){el.textContent=(val*e).toLocaleString('pl-PL',{minimumFractionDigits:dec,maximumFractionDigits:dec});if(k<1)requestAnimationFrame(step);else{sfx.ok();confetti(50)}}};requestAnimationFrame(step);sfx.whoosh()}}

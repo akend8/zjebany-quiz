@@ -136,8 +136,8 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1.063">
-<link rel="stylesheet" href="ui.css?v=1.063">
+<link rel="stylesheet" href="game.css?v=1.064">
+<link rel="stylesheet" href="ui.css?v=1.064">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0c0f">
 </head>
@@ -287,9 +287,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1.063"></script>
+<script src="config.js?v=1.064"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.063"></script>
+<script src="store.js?v=1.064"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -588,12 +588,14 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
   if(!db){clearTimeout(timer);$('#view').innerHTML='<p class="status">Zaloguj się w Claude, żeby zapisywać pytania.</p>';return}
   const err=e=>{console.error(e);clearTimeout(timer);$('#view').innerHTML='<p class="status">Coś poszło nie tak z wczytaniem. Odśwież stronę za chwilę.</p>'};
   db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;render()},e=>console.error(e));
+  window.ZQfix?.();
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){loadedC=true;clearTimeout(timer)}else if(cats.length)loadedC=true;render()},err);
   db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));loadedQ=true;render();usageSoon()},err);
 })();
 }
 </script>
-<script src="geo.js?v=1.063"></script>
-<script src="game.js?v=1.063"></script>
+<script src="geo.js?v=1.064"></script>
+<script src="fixes.js?v=1.064"></script>
+<script src="game.js?v=1.064"></script>
 </body>
 </html>
