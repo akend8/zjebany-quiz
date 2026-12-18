@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.062';
+const VER='1.063';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -341,8 +341,6 @@ document.addEventListener('dragover',e=>{const d=e.target.closest?.('[data-drop]
 document.addEventListener('dragleave',e=>{const d=e.target.closest?.('[data-drop]');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest?.('[data-drop]');if(d&&e.dataTransfer.files.length){e.preventDefault();d.classList.remove('over');putFile(d.dataset.drop,e.dataTransfer.files[0])}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.ov')&&ed&&!e.target.matches('input,textarea')){ed=null;selQ=null;rightMode=null;render()}});
-}
-
 let revCtx=null,revNode=null;const revCache=new Map();
 async function revPlay(){const id=ed?.d?.audioId;if(!id)return;try{revNode?.stop()}catch{}
   revCtx=revCtx||new (window.AudioContext||window.webkitAudioContext)();await revCtx.resume();
@@ -350,3 +348,4 @@ async function revPlay(){const id=ed?.d?.audioId;if(!id)return;try{revNode?.stop
   try{let b=revCache.get(id);if(!b){const ab=await (await fetch(ZQ.imgUrl(id))).arrayBuffer();b=await revCtx.decodeAudioData(ab);for(let c=0;c<b.numberOfChannels;c++)b.getChannelData(c).reverse();revCache.set(id,b)}
     const from=Math.max(0,b.duration-(+ed.d.audioStart||0)-10),src=revCtx.createBufferSource();src.buffer=b;src.connect(revCtx.destination);revNode=src;src.start(0,from,10);toast('🔄 Gra od tyłu 10 s')}
   catch(e){console.error(e);toast('Nie udało się odtworzyć od tyłu')}}
+}
