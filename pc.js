@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.058';
+const VER='1.059';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -212,6 +212,7 @@ function drawCatForm(R){const d=edC.d,mode=catMode(d),hasKids=edC.id&&kids(edC.i
   <div class="row2"><div class="f"><label for="cIcon">Ikonka na TV</label><input class="in" id="cIcon" value="${esc(d.icon||'')}" placeholder="⚽ (puste = sama dobiorę)"></div>
   <div class="f"><label for="cPar">Należy do</label><select class="in" id="cPar"${hasKids?' disabled title="Ma podkategorie"':''}><option value="">Nic (kategoria główna)</option>${cats.filter(t=>!t.parent&&t.id!==edC.id).map(t=>`<option value="${esc(t.id)}"${t.id===d.parent?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div></div>
   <div class="f"><label for="cMode">Tryb kategorii <small>(jak się w nią gra)</small></label><select class="in" id="cMode">${CMODES.map(([k,n])=>`<option value="${k}"${k===mode?' selected':''}>${n}</option>`).join('')}</select>${d.parent&&catMode(catOf(d.parent))?`<div class="sum" style="margin-top:4px">Dziedziczy też tryb kategorii nadrzędnej.</div>`:''}</div>
+  <div class="f"><div class="l">Kolejność pytań</div><label class="chk"><input type="checkbox" id="cRand"${d.random?' checked':''}> 🔀 Losowo (odznacz = po kolei, jak ustawione)</label>${d.parent&&catOf(d.parent)?.random?`<div class="sum" style="margin-top:4px">Kategoria nadrzędna jest losowa, więc ta też.</div>`:''}</div>
   <div class="f"><label for="cDesc">Opis na TV <small>(zasady, pokażą się przed pytaniami)</small></label><textarea class="in" id="cDesc">${esc(d.desc||'')}</textarea></div>
   <div class="f"><label for="cDef">Stałe pytanie <small>(wpisze się samo w nowe pytania)</small></label><input class="in" id="cDef" value="${esc(d.def||'')}" placeholder="Np. Co to za drużyna?"></div>
   <div class="f"><div class="l">Kolor</div><div class="colors" id="cCol">${COLORS.map(x=>`<button type="button" style="--c:${x}" data-col="${x}" class="${x===d.color?'on':''}" aria-label="${x}"></button>`).join('')}</div></div>
@@ -219,7 +220,7 @@ function drawCatForm(R){const d=edC.d,mode=catMode(d),hasKids=edC.id&&kids(edC.i
   <div class="foot">${edC.id?`<button type="button" class="btn danger" id="cDel">🗑 Usuń kategorię</button>`:''}<button type="button" class="btn" id="cCancel">Anuluj</button><button type="button" class="btn red" id="cSave">Zapisz</button></div>`}
 async function saveCat(){const d=edC.d;d.name=$('#cName').value.trim();if(!d.name)return toast('Wpisz nazwę');
   d.icon=$('#cIcon').value.trim();d.desc=$('#cDesc').value.trim();d.def=$('#cDef').value.trim();d.famName=$('#cFamName').value.trim();d.famDesc=$('#cFamDesc').value.trim();if(!$('#cPar').disabled)d.parent=$('#cPar').value;
-  const m=$('#cMode').value;for(const f of CFLAGS)d[f]=f===m;
+  const m=$('#cMode').value;for(const f of CFLAGS)d[f]=f===m;d.random=$('#cRand').checked;
   try{const isNew=!edC.id,r=isNew?db.collection('categories').doc():db.doc('categories/'+edC.id);await r.set(d);
     if(isNew&&!d.parent){const z=quizList().find(x=>x.id===curQz);if(z?.cats&&quizzes){z.cats.push(r.id);await db.doc('settings/quizzes').set({list:quizzes})}}
     sel=r.id;edC=null;rightMode=null;toast(isNew?'Nowa kategoria!':'Zapisane');render()}catch(e){fail(e)}}

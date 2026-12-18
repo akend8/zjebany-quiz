@@ -28,6 +28,7 @@ function catGroups(){
 const qOK=(q,qz)=>{qz=qz===undefined?S?.quiz:qz;return !q.quizzes||!qz?.id||q.quizzes.includes(qz.id)};
 const cFlag=(c,k)=>!!(c&&(c[k]||catOf(c.parent)?.[k]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const pickQ=(L,cid)=>L.length?(cFlag(catOf(cid),'random')?rnd(L):[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0]):undefined;
 let db=null,chan=null,chanCode=null,tvOnline=false,cats=[],qs=[],S=null,mode=null,root=null,lastV='',saving=false,dirty=false,wheelRot=0,seenFx=null,seenSpin=null,zoomTimer=null;
 
 const V=()=>mode==='tv'?(S?.view||{cats:[],q:null,avail:[]}):null;
@@ -119,7 +120,7 @@ function pilJoin(code){
 function preIds(cur){
   const used=new Set(S?.used||[]),ids=[];
   if(cur?.answerImageId)ids.push(cur.answerImageId);
-  for(const c of cats){const nx=qs.filter(q=>q.cat===c.id&&!used.has(q.id)&&qOK(q)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];if(nx?.imageId)ids.push(nx.imageId)}
+  for(const c of cats){if(cFlag(c,'random'))continue;const nx=qs.filter(q=>q.cat===c.id&&!used.has(q.id)&&qOK(q)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];if(nx?.imageId)ids.push(nx.imageId)}
   return ids.slice(0,40);
 }
 const CR=(p,to)=>[new RegExp('(?<![\\p{L}])'+p+'(?![\\p{L}])','giu'),to],L='\\p{L}*';
@@ -311,7 +312,7 @@ function pilClick(e){
   if(b.dataset.folder){const id=b.dataset.folder;return act(n=>{n.catParent=id})}
   if(a==='folderUp')return act(n=>{n.catParent=null});
   if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
-    if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=qs.filter(x=>x.cat===id&&!used.has(x.id)&&qOK(x)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
+    if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=pickQ(qs.filter(x=>x.cat===id&&!used.has(x.id)&&qOK(x)),id);
       if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
@@ -336,7 +337,7 @@ function pilClick(e){
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id)&&qOK(q));
     if(!L.length)return toast('Brak pytań w tej kategorii');
-    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
+    const q=pickQ(L,S.catId);return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
   }
   if(a==='duelOk')return act(n=>{const D=n.duel;D.n++;D.turn=D.turn===D.a?D.b:D.a;D.tid=uid();D.t0=Date.now()});
   if(a==='duelOut'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const D=n.duel,w=D.turn===D.a?D.b:D.a,p=n.players.find(x=>x.id===w);p.score+=v;n.current=w;n.last='ok';n.phase='answer';D.winner=w;rec(n,w,true);rec(n,D.turn,false);D.tid=null;n.fx={id:uid(),type:'ok',p:w,d:v,txt:'WYGRYWA POJEDYNEK'}})}
