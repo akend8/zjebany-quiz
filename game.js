@@ -140,7 +140,7 @@ function viewFor(){
   if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
   if(fam()&&vq)for(const k of ['text','answer','note','hint'])if(vq[k])vq[k]=clean(vq[k]);
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
-  return{cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?.id||null,bgv:bgMus?.vol??.3};
+  return{cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgv:bgMus?.vol??.3,wh:bgMus?.wheel?.id||null};
 }
 function sendPics(){if(!chan||!S?.players)return;S.players.forEach((p,i)=>{const u=picOf(p);if(u)setTimeout(()=>chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img:u}}),150*i)})}
 function send(){
@@ -387,7 +387,9 @@ document.addEventListener('input',e=>{if(mode==='pilot'&&e.target.matches('.plis
 let actx=null,tvPhaseKey='',lastTvPh=null;
 // po wyjściu z odpowiedzi muzyka/teledysk gra jeszcze chwilę w tle i powoli cichnie
 function fadeKill(el,rm){const v0=el.volume||1;let k=0;const f=setInterval(()=>{k+=1/35;el.volume=Math.max(0,v0*(1-k*k));if(k>=1){clearInterval(f);el.pause();el.volume=1;if(rm){try{el.removeAttribute('src');el.load()}catch{}el.remove()}}},100)}
+let tailUntil=0;
 function tailMedia(){
+  tailUntil=Date.now()+3700;
   const v=document.getElementById('avid');if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
   if(!au.paused){clearTimeout(auTimer);cancelAnimationFrame(clipRaf);fadeKill(au,false)}
 }
@@ -466,7 +468,7 @@ function tvPen(){
   document.body.append(o);
   const svg=$('#psvg');penRot=Math.ceil(penRot/360)*360+360*6+(360-(P.k+.5)*a)+(Math.random()-.5)*a*.5;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{svg.style.transform=`rotate(${penRot}deg)`}));
-  sfx.spin(5);const tk=null;
+  wheelSnd(5);const tk=null;
   setTimeout(()=>{clearInterval(tk);const r=$('#penRes');if(r)r.innerHTML=`${window.DUDE?DU(pl(P.p),'drink','<i class="glass">'+(fam()?'🥤':'🥃')+'</i>'):''}<div>${esc(L[P.k]||'')}</div>`;o.classList.add('done');sfx.bad();setTimeout(()=>sfx.mock(),600)},5300);
 }
 function awardsHTML(){
@@ -483,7 +485,7 @@ function tvScore(){
 }
 function tvRender(){
   if(mode!=='tv'||!root)return;
-  tvBg();
+  setTimeout(tvBg,0);
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
@@ -578,11 +580,19 @@ function tvRender(){
   tvPen();
   tvFx();
 }
-const bgA=new Audio();bgA.loop=true;bgA.volume=0;let bgT=null,bgCur=null;
-function tvBg(){const v=V(),id=v?.bg||null,ph=S?.phase||'setup',on=!!id&&!$('#unlock')&&['setup','intro','pick','category','desc','end'].includes(ph)&&!S?.pen,tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3))):0;
-  if(id&&id!==bgCur){bgCur=id;bgA.src=img(id);}
+const bgA=new Audio();bgA.volume=0;let bgT=null,bgKey='',bgI=0,bgL=[],bgW=null;
+bgA.addEventListener('ended',()=>{if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgA.src=img(bgL[bgI]);bgA.play().catch(()=>{})}});
+function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.phase||'setup';
+  let on=!!L.length&&!$('#unlock')&&['setup','intro','pick','category','desc','end'].includes(ph)&&!S?.pen;
+  if(on&&Date.now()<tailUntil){clearTimeout(bgW);bgW=setTimeout(tvBg,tailUntil-Date.now()+50);on=false}
+  const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3))):0,k=L.join(',');
+  if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgA.loop=L.length===1;bgA.src=img(L[0])}
   clearInterval(bgT);if(on&&bgA.paused)bgA.play().catch(()=>{});
   bgT=setInterval(()=>{const d=tgt-bgA.volume,st=on?.02:.015;if(Math.abs(d)<=st){bgA.volume=tgt;clearInterval(bgT);if(!on)bgA.pause();return}bgA.volume=Math.max(0,Math.min(1,bgA.volume+Math.sign(d)*st))},60)}
+const whA=new Audio();let whT=null;
+function wheelSnd(d){const id=V()?.wh;if(!id){sfx.spin(d);return}
+  clearInterval(whT);try{whA.pause()}catch{};if(!whA.src.endsWith(id))whA.src=img(id);whA.currentTime=0;whA.volume=1;whA.play().catch(()=>{});
+  const t0=Date.now();whT=setInterval(()=>{const el=(Date.now()-t0)/1000;if(el>=d){whA.pause();clearInterval(whT);return}if(el>d-.8)whA.volume=Math.max(0,(d-el)/.8)},50)}
 function autoDesc(c){
   if(!c)return'';
   if(c.duel)return'POJEDYNEK 1 na 1! Wybierasz rywala i na zmianę wymieniacie rzeczy z tematu.\nNa każdą odpowiedź 10 sekund. Kto się zatnie, powtórzy albo nie zdąży, odpada. Zwycięzca bierze punkty.';
@@ -611,7 +621,7 @@ function tvWheel(){
   wheelRot=target;
   const res=$('#wres');res.innerHTML='';
   svg.style.transform=`rotate(${wheelRot}deg)`;
-  sfx.spin(5.4);const tick=null;
+  wheelSnd(5.4);const tick=null;
   setTimeout(()=>{clearInterval(tick);res.innerHTML=`<div class="win">Zaczyna: <em>${esc(pl(w.target)?.name)}</em>!</div>`;{const wb=document.querySelector('.wheelBox');wb?.querySelector('.rider')?.remove();if(wb&&window.DUDE)wb.insertAdjacentHTML('beforeend',`<span class="rider">${DU(pl(w.target),'ride','<i class="cart">'+(Math.random()<.5?'🛒':'🐎')+'</i>')}</span>`)}confetti();sfx.win()},5600);
 }
 let tvLoadedOnce=true;

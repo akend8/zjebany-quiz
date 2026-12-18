@@ -129,3 +129,4 @@ textarea.in{resize:vertical;min-height:70px;line-height:1.45}
 .qzc.on{opacity:1;filter:none;border-color:#2f6b4c;background:rgba(61,220,151,.1)}
 .qzs.big .qzc{font-size:13px;font-weight:800;padding:7px 10px;color:#fff}
 .center>*,.side>*,.col>*{flex:none}
+.pens .col{overflow:auto;min-height:0}

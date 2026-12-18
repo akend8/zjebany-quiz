@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.065';
+const VER='1.066';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -273,7 +273,12 @@ function drawQuizzes(){const Z=quizList(),T=cats.filter(c=>!c.parent||!catOf(c.p
 function drawPens(){
   $('#app').innerHTML=`<div class="pens"><div class="col"><h3>🔞 Koło kary (wulgarny quiz)</h3><div class="sum">Jedna kara w linijce.</div><textarea class="in" id="penA">${esc((pens||[]).join('\n'))}</textarea></div>
   <div class="col"><h3>👨‍👩‍👧 Koło kary (rodzinny quiz)</h3><div class="sum">Jedna kara w linijce.</div><textarea class="in" id="penB">${esc((pensFam||[]).join('\n'))}</textarea><button type="button" class="btn red" id="penSave">Zapisz oba</button></div>
-  <div class="col"><h3>🎶 Muzyka w tle</h3><div class="sum">Leci cicho w pętli na TV przy powitaniu, wyborze gracza i kategorii oraz na koniec. Przy pytaniach cichnie.</div>${bgm?.id?`<div class="f"><div class="l">${esc(bgm.name||'Muzyka')}</div><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.id))}" style="width:100%"></audio></div><div class="f"><label for="bgVol">Głośność na TV: <b id="bgVolT">${Math.round((bgm.vol??.3)*100)}%</b></label><input type="range" id="bgVol" min="5" max="80" step="5" value="${Math.round((bgm.vol??.3)*100)}" style="width:100%"></div><div class="tl"><label class="btn sm">🔁 Zmień plik<input type="file" id="bgIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="bgDel">🗑 Wyłącz muzykę</button></div>`:`<label class="btn red">🎵 Wgraj mp3<input type="file" id="bgIn" accept="audio/*" hidden></label><div class="sum" style="margin-top:8px">Najlepiej utwór bez śpiewu, 2–3 minuty.</div>`}</div></div>`}
+  <div class="col"><h3>🎶 Muzyka w tle</h3><div class="sum">Leci cicho na TV przy powitaniu, wyborze gracza i kategorii oraz na koniec. Utwory grają po kolei, w kółko. Przy pytaniach cichnie.</div>
+  ${ML().map((t,i,a)=>`<div class="f"><div class="tl"><b style="flex:1">${i+1}. ${esc(t.name||'Utwór')}</b><button type="button" class="btn sm" data-bgmv="${i}:-1" ${i?'':'disabled'}>▲</button><button type="button" class="btn sm" data-bgmv="${i}:1" ${i<a.length-1?'':'disabled'}>▼</button><button type="button" class="btn sm danger" data-bgrm="${i}">✕</button></div><audio controls preload="none" src="${esc(ZQ.imgUrl(t.id))}" style="width:100%"></audio></div>`).join('')}
+  <label class="btn ${ML().length?'':'red'}">🎵 Dodaj utwory (mp3)<input type="file" id="bgIn" accept="audio/*" multiple hidden></label>
+  ${ML().length?`<div class="f" style="margin-top:10px"><label for="bgVol">Głośność na TV: <b id="bgVolT">${Math.round((bgm.vol??.3)*100)}%</b></label><input type="range" id="bgVol" min="5" max="80" step="5" value="${Math.round((bgm.vol??.3)*100)}" style="width:100%"></div>`:'<div class="sum" style="margin-top:8px">Najlepiej utwory bez śpiewu, 2–3 minuty.</div>'}
+  <h3 style="margin-top:22px">🎡 Dźwięk koła fortuny</h3><div class="sum">Gra przez czas kręcenia kołem (ok. 5 s) i cichnie na końcu. Bez pliku zostaje standardowe tykanie.</div>
+  ${bgm?.wheel?.id?`<div class="f"><b>${esc(bgm.wheel.name||'Dźwięk')}</b><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.wheel.id))}" style="width:100%"></audio></div><div class="tl"><label class="btn sm">🔁 Zmień<input type="file" id="whIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="whDel">✕ Wróć do tykania</button></div>`:`<label class="btn">🎵 Wgraj dźwięk koła<input type="file" id="whIn" accept="audio/*" hidden></label>`}</div></div></div>`}
 
 /* ---------- kliknięcia ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-q],[data-cat],[data-memb],label.drop');
@@ -343,11 +348,18 @@ document.addEventListener('dragover',e=>{const d=e.target.closest?.('[data-drop]
 document.addEventListener('dragleave',e=>{const d=e.target.closest?.('[data-drop]');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest?.('[data-drop]');if(d&&e.dataTransfer.files.length){e.preventDefault();d.classList.remove('over');putFile(d.dataset.drop,e.dataTransfer.files[0])}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.ov')&&ed&&!e.target.matches('input,textarea')){ed=null;selQ=null;rightMode=null;render()}});
+const ML=()=>bgm?.list||(bgm?.id?[{id:bgm.id,name:bgm.name}]:[]);
+async function saveBg(o){bgm={list:ML(),vol:bgm?.vol??.3,wheel:bgm?.wheel||null,...o};try{await db.doc('settings/music').set(bgm);render()}catch(err){console.error(err);toast('Nie udało się zapisać')}}
+const nm=f=>f.name.replace(/\.[^.]+$/,'');
 document.addEventListener('change',async e=>{const t=e.target;
-  if(t.id==='bgIn'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>50e6)return toast('Plik za duży (max 50 MB)');toast('Wgrywam muzykę…');try{const a=await assets.upload(f);bgm={id:a.id,name:f.name.replace(/\.[^.]+$/,''),vol:bgm?.vol??.3};await db.doc('settings/music').set(bgm);render();toast('Muzyka w tle gotowa')}catch(err){console.error(err);toast('Nie udało się wgrać')}}
-  if(t.id==='bgVol'&&bgm){bgm={...bgm,vol:+t.value/100};try{await db.doc('settings/music').set(bgm);toast('Głośność zapisana')}catch(err){console.error(err)}}});
+  if(t.id==='bgIn'&&t.files.length){const fs=[...t.files];t.value='';const add=[];for(const [i,f] of fs.entries()){if(f.size>50e6){toast(f.name+': za duży (max 50 MB)');continue}toast(`Wgrywam ${i+1} z ${fs.length}…`);try{add.push({id:(await assets.upload(f)).id,name:nm(f)})}catch(err){console.error(err);toast('Nie udało się wgrać '+f.name)}}if(add.length){await saveBg({list:[...ML(),...add]});toast('Dodane utwory: '+add.length)}}
+  if(t.id==='whIn'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>50e6)return toast('Plik za duży (max 50 MB)');toast('Wgrywam dźwięk…');try{await saveBg({wheel:{id:(await assets.upload(f)).id,name:nm(f)}});toast('Dźwięk koła gotowy')}catch(err){console.error(err);toast('Nie udało się wgrać')}}
+  if(t.id==='bgVol'&&bgm){await saveBg({vol:+t.value/100});toast('Głośność zapisana')}});
 document.addEventListener('input',e=>{if(e.target.id==='bgVol')$('#bgVolT').textContent=e.target.value+'%'});
-document.addEventListener('click',async e=>{if(e.target.closest('#bgDel')){if(!confirm('Wyłączyć muzykę w tle?'))return;try{bgm={id:null};await db.doc('settings/music').set(bgm);render();toast('Muzyka wyłączona')}catch(err){console.error(err)}}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bgmv],[data-bgrm],#whDel');if(!b)return;
+  if(b.dataset.bgmv){const [i,d]=b.dataset.bgmv.split(':').map(Number),L=[...ML()];[L[i],L[i+d]]=[L[i+d],L[i]];return saveBg({list:L})}
+  if(b.dataset.bgrm){const i=+b.dataset.bgrm,L=[...ML()];if(!confirm('Usunąć „'+(L[i]?.name||'utwór')+'” z muzyki w tle?'))return;L.splice(i,1);return saveBg({list:L})}
+  if(b.id==='whDel')return saveBg({wheel:null})});
 let revCtx=null,revNode=null;const revCache=new Map();
 async function revPlay(){const id=ed?.d?.audioId;if(!id)return;try{revNode?.stop()}catch{}
   revCtx=revCtx||new (window.AudioContext||window.webkitAudioContext)();await revCtx.resume();
