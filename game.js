@@ -213,6 +213,8 @@ function pilRender(){
     <div class="plist">${draftPlayers.map((n,i)=>`<div><input type="text" data-i="${i}" value="${esc(n)}" placeholder="${draftMode==='team'?'Nazwa drużyny':'Imię'} ${i+1}"><button type="button" data-rm="${i}">Usuń</button></div>`).join('')}</div>
     <div class="act"><button type="button" class="alt" data-a="addp">+ Dodaj ${draftMode==='team'?'drużynę':'gracza'}</button><button type="button" data-a="go">Start gry!</button></div>`;
     if(S?.players&&S.phase&&S.phase!=='setup')h+='';
+  }else if(ph==='ready'){
+    h=`<h2>Gotowi?</h2><p class="lead">Na TV wisi ekran ${esc(APP)}. Jak wszyscy siedzą, odpal show: ruszy powitanie, zasady i muzyka.</p><div class="act"><button type="button" class="ok" data-a="startShow" style="font-size:1.4em;padding:22px">▶ Start</button></div>`;
   }else if(ph==='intro'){
     h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci powitanie i zasady. Jak wszyscy przeczytają:</p><div class="lab">Slajdy na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzedni</button><button type="button" class="alt" data-a="slNext">Następny ▶</button></div><div class="act"><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div>`;
   }else if(ph==='wheel'){
@@ -326,8 +328,9 @@ function pilClick(e){
     PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}chan?.send({type:'broadcast',event:'picsClear',payload:{}});
     const QZ=quizList().find(x=>x.id===draftQuiz)||quizList()[0];
     S={g:uid(),v:0};
-    return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='intro';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);n.traps=n.quiz.style==='family'?[]:Object.values(by).map(rnd)})
+    return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='ready';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);n.traps=n.quiz.style==='family'?[]:Object.values(by).map(rnd)})
   }
+  if(a==='startShow')return act(n=>{n.phase='intro'});
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
   if(a==='wheelGo')return act(n=>{n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
@@ -479,7 +482,7 @@ function awardsHTML(){
 }
 function tvScore(){
   const el=$('#tvScore');if(!el)return;
-  const show=S?.players&&!['setup','intro','end'].includes(S.phase);
+  const show=S?.players&&!['setup','ready','intro','end'].includes(S.phase);
   el.hidden=!show;if(!show)return;
   el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}${esc(p.name)}<b>${p.score}</b></div>`).join('');
 }
@@ -496,7 +499,8 @@ function tvRender(){
   if(key!==tvPhaseKey){
     if(prevPh==='answer'&&ph!=='answer')tailMedia();
     tvPhaseKey=key;st.classList.remove('sceneIn');void st.offsetWidth;st.classList.add('sceneIn');
-    if(ph==='setup')st.innerHTML=`${bgDots()}<div style="text-align:center"><h1 class="logo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div>`;
+    if(ph==='ready')st.innerHTML=`${bgDots()}<div style="text-align:center"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">Zaraz zaczynamy…</p><div class="readyP">${(S.players||[]).map((p,i)=>`<span style="--c:${esc(p.color)};animation-delay:${.4+i*.12}s">${esc(p.name)}</span>`).join('')}</div></div>`;
+    else if(ph==='setup')st.innerHTML=`${bgDots()}<div style="text-align:center"><h1 class="logo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div>`;
     else if(ph==='intro'){
       const t=TX('Siema zjeby!','Witajcie!');
       st.innerHTML=`${bgDots()}<div><h1 class="hello">${[...t].map((ch,i)=>`<span style="animation-delay:${i*80}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</h1>
@@ -584,7 +588,7 @@ const bgA=new Audio();bgA.volume=0;let bgT=null,bgKey='',bgI=0,bgL=[],bgW=null;
 bgA.addEventListener('ended',()=>{if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgA.src=img(bgL[bgI]);bgA.play().catch(()=>{})}});
 function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.phase||'setup';
   const q=v?.q,qc=q&&catOf(q.cat),loud=!!(q&&(q.audioId||q.videoId||q.preAV||q.ytId||qc?.bomb||qc?.lyrics));
-  let on=!!L.length&&!$('#unlock')&&(['setup','intro','pick','category','desc','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
+  let on=!!L.length&&!$('#unlock')&&(['intro','pick','category','desc','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
   if(on&&Date.now()<tailUntil){clearTimeout(bgW);bgW=setTimeout(tvBg,tailUntil-Date.now()+50);on=false}
   const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3))):0,k=L.join(',');
   if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgA.loop=L.length===1;bgA.src=img(L[0])}

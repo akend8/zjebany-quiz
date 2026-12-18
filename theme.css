@@ -451,3 +451,9 @@ body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:
 .tv .catScr .board .tile{flex:0 0 calc((100% - (var(--cols,3) - 1) * 2vh * var(--fz,1)) / var(--cols,3));min-width:0;box-sizing:border-box;hyphens:manual}
 .tv .catScr .catR{display:flex;flex-direction:column;justify-content:center}
 .tv .catScr .catHd .av.hero{width:24vh;height:30vh;border-radius:50% 50% 46% 46%/42% 42% 58% 58%;font-size:13vh;object-fit:cover}
+
+/* V1.068: ekran oczekiwania przed startem */
+.tv .readyLogo{animation:readyPulse 3.2s ease-in-out infinite}
+@keyframes readyPulse{0%,100%{transform:scale(1);text-shadow:0 0 2vh rgba(255,42,58,.35)}50%{transform:scale(1.04);text-shadow:0 0 6vh rgba(255,42,58,.75)}}
+.tv .readyP{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6vh;margin-top:5vh}
+.tv .readyP span{font:800 3.2vh Montserrat;color:#fff;padding:1vh 2.6vh;border-radius:99px;border:.3vh solid var(--c);background:rgba(0,0,0,.35);animation:zoomIn .5s cubic-bezier(.2,1.4,.4,1) both}
