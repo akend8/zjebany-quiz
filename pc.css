@@ -123,3 +123,8 @@ textarea.in{resize:vertical;min-height:70px;line-height:1.45}
 .narrow{display:none}
 @media (max-width:1100px){.main{grid-template-columns:240px minmax(0,1fr) 360px}#search{width:200px}}
 .right>*{flex:none}.tvp{width:100%}
+.tbl.mq .th,.tbl.mq .tr{grid-template-columns:24px 20px 34px 60px minmax(0,1.3fr) minmax(0,1fr) 54px 130px 84px}
+.qzs{display:flex;gap:4px;flex-wrap:wrap}
+.qzc{border:1px solid var(--b);background:var(--p2);border-radius:8px;padding:3px 6px;font-size:14px;opacity:.35;filter:grayscale(1)}
+.qzc.on{opacity:1;filter:none;border-color:#2f6b4c;background:rgba(61,220,151,.1)}
+.qzs.big .qzc{font-size:13px;font-weight:800;padding:7px 10px;color:#fff}

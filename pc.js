@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.056';
+const VER='1.057';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -21,6 +21,12 @@ const quizList=()=>quizzes&&quizzes.length?quizzes:[{id:'zjeb',name:'Zjeb-any Qu
 const cF=(c,k)=>!!(c&&(c[k]||catOf(c.parent)?.[k]));
 const qIn=id=>{const ids=new Set([id,...kids(id).map(x=>x.id)]);return qs.filter(q=>ids.has(q.cat))};
 const byT=(a,b)=>(a.createdAt||0)-(b.createdAt||0);
+const curZ=()=>quizList().find(x=>x.id===curQz)||null;
+const inQz=(q,z)=>!z||!q.quizzes||q.quizzes.includes(z.id);
+const multiQ=()=>quizList().length>1;
+const qzIco=z=>z.style==='family'?'👨‍👩‍👧':'🔞';
+async function setQz(ids,fn){const all=quizList().map(z=>z.id);for(const id of ids){const q=qs.find(x=>x.id===id);if(!q)continue;let L=fn(q.quizzes?q.quizzes.filter(x=>all.includes(x)):all.slice());L=all.filter(x=>L.includes(x));const v=L.length===all.length?null:L;if(JSON.stringify(v)===JSON.stringify(q.quizzes??null))continue;const {id:_,...d}=q;d.quizzes=v;await db.doc('questions/'+id).set(d);if(ed?.id===id)ed.d.quizzes=v}}
+const qzChips=(q,attr)=>quizList().map(z=>{const on=inQz(q,z);return `<button type="button" class="qzc${on?' on':''}" ${attr}="${esc(z.id)}" title="${esc(z.name)}: ${on?'jest, kliknij żeby wyłączyć':'nie ma, kliknij żeby dodać'}">${qzIco(z)}</button>`}).join('');
 
 /* ---------- rodzaje pytań ---------- */
 const TYPES=[
@@ -85,7 +91,7 @@ function draw(){
 }
 function drawSide(T){
   const Z=quizList(),z=Z.find(x=>x.id===curQz);
-  const row=(c,sub)=>{const n=qIn(c.id).length;return `<div class="cat${sub?' sub':''}${c.id===sel&&!search?' on':''}" draggable="true" data-cat="${esc(c.id)}"><span class="h">⋮⋮</span><span class="ic">${esc(catIcon(c))}</span><span class="nm">${esc(c.name)}</span>${sub?'':catBadge(c)}<span class="n">${n}</span></div>`};
+  const row=(c,sub)=>{const n=qIn(c.id).filter(q=>inQz(q,z)).length;return `<div class="cat${sub?' sub':''}${c.id===sel&&!search?' on':''}" draggable="true" data-cat="${esc(c.id)}"><span class="h">⋮⋮</span><span class="ic">${esc(catIcon(c))}</span><span class="nm">${esc(c.name)}</span>${sub?'':catBadge(c)}<span class="n">${n}</span></div>`};
   $('#side').innerHTML=`<div class="lab">Quiz</div><select class="in" id="qzSel" style="margin:0 0 10px"><option value="">📚 Wszystkie pytania</option>${Z.map(x=>`<option value="${esc(x.id)}"${x.id===curQz?' selected':''}>${x.style==='family'?'👨‍👩‍👧':'🔞'} ${esc(x.name)}</option>`).join('')}</select>
    <div class="lab">Kategorie <span class="sum" style="margin-left:auto;letter-spacing:0;text-transform:none">przeciągaj ⋮⋮</span></div>
    ${T.map(c=>row(c,false)+kids(c.id).map(k=>row(k,true)).join('')).join('')||'<p class="sum" style="padding:8px">Brak kategorii w tym quizie.</p>'}
@@ -94,7 +100,7 @@ function drawSide(T){
 }
 function visibleQs(){
   if(search){const s=search.toLowerCase();return qs.filter(q=>(q.text||'').toLowerCase().includes(s)||(q.answer||'').toLowerCase().includes(s)||(q.note||'').toLowerCase().includes(s))}
-  if(!sel)return[];const c=catOf(sel);return c?.parent?qs.filter(q=>q.cat===sel):qIn(sel)}
+  if(!sel)return[];const c=catOf(sel),z=curZ();return (c?.parent?qs.filter(q=>q.cat===sel):qIn(sel)).filter(q=>inQz(q,z))}
 function drawCenter(){
   const c=catOf(sel),L=visibleQs(),Z=quizList();
   for(const id of [...checked])if(!qs.some(q=>q.id===id))checked.delete(id);
@@ -106,10 +112,10 @@ function drawCenter(){
     ${c.desc?`<div class="desc"><b>Opis na TV</b>${esc(c.desc)}</div>`:''}`}
   else h+=`<div class="empty"><b>?!</b>Dodaj pierwszą kategorię po lewej.</div>`;
   if(checked.size)h+=`<div class="bulk"><b>Zaznaczone: ${checked.size}</b><select id="bMoveSel"><option value="">↪ Przenieś do…</option>${cats.filter(x=>!x.parent||!catOf(x.parent)).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`+kids(t.id).map(k=>`<option value="${esc(k.id)}">   › ${esc(k.name)}</option>`).join('')).join('')}</select>
-    <select id="bPtsSel"><option value="">🎯 Ustaw punkty…</option>${[1,2,3,5].map(p=>`<option>${p}</option>`).join('')}</select><button type="button" class="btn sm" id="bDup">⧉ Duplikuj</button><button type="button" class="btn sm danger" id="bDel">🗑 Usuń</button><span class="sp" style="flex:1"></span><button type="button" class="btn sm" id="bNone">Odznacz</button></div>`;
+    <select id="bPtsSel"><option value="">🎯 Ustaw punkty…</option>${[1,2,3,5].map(p=>`<option>${p}</option>`).join('')}</select>${multiQ()?`<select id="bQzSel"><option value="">🎮 W quizach…</option><option value="*">We wszystkich quizach</option>${quizList().map(z=>`<option value="only:${esc(z.id)}">Tylko: ${qzIco(z)} ${esc(z.name)}</option>`).join('')}${quizList().map(z=>`<option value="add:${esc(z.id)}">+ Dodaj do: ${esc(z.name)}</option><option value="rm:${esc(z.id)}">− Usuń z: ${esc(z.name)}</option>`).join('')}</select>`:''}<button type="button" class="btn sm" id="bDup">⧉ Duplikuj</button><button type="button" class="btn sm danger" id="bDel">🗑 Usuń</button><span class="sp" style="flex:1"></span><button type="button" class="btn sm" id="bNone">Odznacz</button></div>`;
   if(c||search){
-    h+=L.length?`<div class="tbl"><div class="th"><input type="checkbox" id="chkAll"${L.length&&L.every(q=>checked.has(q.id))?' checked':''} title="Zaznacz wszystkie"><span></span><span>#</span><span>Obraz</span><span>Pytanie</span><span>Odpowiedź</span><span>Pkt</span><span>Typ</span></div>
-    ${L.map((q,i)=>`<div class="tr${q.id===selQ?' on':''}" draggable="${search?'false':'true'}" data-q="${esc(q.id)}"><input type="checkbox" data-chk="${esc(q.id)}"${checked.has(q.id)?' checked':''}><span class="h">${search?'':'⋮⋮'}</span><span class="no">${i+1}</span><span class="thumb">${q.imageId?`<img src="${esc(ZQ.imgUrl(q.imageId))}" alt="" loading="lazy">`:esc(TY(typeOf(q)).i)}</span><span class="qt">${esc(q.text)}</span><span class="qa${q.answer?'':' miss'}">${q.answer?esc(q.answer):'brak odpowiedzi'}</span><span class="pts">${ptsTxt(q)}</span><span class="tg">${qTags(q)}</span></div>`).join('')}</div>
+    h+=L.length?`<div class="tbl${multiQ()?' mq':''}"><div class="th"><input type="checkbox" id="chkAll"${L.length&&L.every(q=>checked.has(q.id))?' checked':''} title="Zaznacz wszystkie"><span></span><span>#</span><span>Obraz</span><span>Pytanie</span><span>Odpowiedź</span><span>Pkt</span><span>Typ</span>${multiQ()?'<span>Quizy</span>':''}</div>
+    ${L.map((q,i)=>`<div class="tr${q.id===selQ?' on':''}" draggable="${search?'false':'true'}" data-q="${esc(q.id)}"><input type="checkbox" data-chk="${esc(q.id)}"${checked.has(q.id)?' checked':''}><span class="h">${search?'':'⋮⋮'}</span><span class="no">${i+1}</span><span class="thumb">${q.imageId?`<img src="${esc(ZQ.imgUrl(q.imageId))}" alt="" loading="lazy">`:esc(TY(typeOf(q)).i)}</span><span class="qt">${esc(q.text)}</span><span class="qa${q.answer?'':' miss'}">${q.answer?esc(q.answer):'brak odpowiedzi'}</span><span class="pts">${ptsTxt(q)}</span><span class="tg">${qTags(q)}</span>${multiQ()?`<span class="qzs">${qzChips(q,'data-qtog')}</span>`:''}</div>`).join('')}</div>
     ${search?'':'<p class="sum">Przeciągnij ⋮⋮, żeby zmienić kolejność (w grze pytania lecą po kolei). Przeciągnij pytanie na kategorię po lewej, żeby je przenieść.</p>'}`
     :`<div class="empty"><b>0</b>${search?'Nic nie znalazłem.':'Brak pytań. Kliknij „+ Pytanie”.'}</div>`}
   $('#center').innerHTML=h;
@@ -125,9 +131,9 @@ function drawRight(){
   R.innerHTML=`<div class="empty" style="margin:auto"><b>👈</b>Kliknij pytanie, żeby je edytować${c?`,<br>albo dodaj nowe do „${esc(c.name)}”.<br><br><button type="button" class="btn red" id="addQ2">+ Pytanie</button>`:'.'}</div>`;
 }
 function newQ(type,cat){const c=catOf(cat),def=c?.def||'';
-  const d={cat,text:type==='music'||type==='rev'?(def||'Jaka to melodia?'):type==='video'?(def||'Co się stanie?'):def,answer:'',note:'',hint:'',points:type==='draw'?2:1,geo:null,zoom:type==='zoom'?{x:.5,y:.5}:null,imageId:null,answerImageId:null,audioId:null,audioRev:type==='rev',audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,createdAt:Date.now()};
+  const d={cat,text:type==='music'||type==='rev'?(def||'Jaka to melodia?'):type==='video'?(def||'Co się stanie?'):def,answer:'',note:'',hint:'',points:type==='draw'?2:1,geo:null,zoom:type==='zoom'?{x:.5,y:.5}:null,imageId:null,answerImageId:null,audioId:null,audioRev:type==='rev',audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,quizzes:curZ()&&multiQ()?[curZ().id]:null,createdAt:Date.now()};
   ed={id:null,type,d,saved:''};selQ=null;rightMode='q';render();drawRight();setTimeout(()=>$('#fText')?.focus(),50)}
-const QDEF={text:'',answer:'',note:'',hint:'',points:1,geo:null,zoom:null,imageId:null,answerImageId:null,audioId:null,audioRev:false,audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0};
+const QDEF={text:'',answer:'',note:'',hint:'',points:1,geo:null,zoom:null,imageId:null,answerImageId:null,audioId:null,audioRev:false,audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,quizzes:null};
 function openQ(id){const q=qs.find(x=>x.id===id);if(!q)return;const {id:_,...d}=q;ed={id,type:typeOf(q),d:{...QDEF,...JSON.parse(JSON.stringify(d))},saved:'ok'};selQ=id;rightMode='q';render();drawRight()}
 function pickType(cat,cb){const rec=suggestType(cat);const o=document.createElement('div');o.className='ov';
   o.innerHTML=`<div class="pk"><h2>Jakie pytanie dodajesz?</h2><p>Formularz pokaże tylko to, co potrzebne. Podpowiadam rodzaj pasujący do kategorii „${esc(catOf(cat)?.name||'')}”.</p><div class="types">${TYPES.map(t=>`<button type="button" class="ty${t.k===rec?' rec':''}" data-ty="${t.k}">${t.k===rec?'<span class="tag">PODPOWIEDŹ</span>':''}<b>${t.i}</b><h4>${esc(t.n)}</h4><span>${esc(t.d)}</span></button>`).join('')}</div><div style="text-align:right;margin-top:14px"><button type="button" class="btn" data-ty="">Anuluj</button></div></div>`;
@@ -163,6 +169,7 @@ function drawQForm(R){
   else if(ty==='duel')h+=F.text('Temat do wymieniania','<small>(np. Wymieniajcie kluby Ekstraklasy)</small>')+F.ans('Przykładowe odpowiedzi','<small>(dla Ciebie)</small>')+F.pts()+F.note();
   else if(ty==='bomb')h+=F.text('Temat','<small>(np. Marki samochodów)</small>')+`<div class="sum">Bez punktów. Na kim wybuchnie, ten kręci kołem kary.</div>`+F.note();
   else if(ty==='draw')h+=F.text('Hasło do narysowania')+`<div class="sum">Zgadujący dostaje 2 pkt, rysujący 1 pkt.</div>`+F.note();
+  if(multiQ())h+=`<div class="f"><div class="l">W których quizach <small>(kliknij, żeby włączyć albo wyłączyć)</small></div><div class="qzs big">${quizList().map(z=>{const on=inQz(d,z);return `<button type="button" class="qzc${on?' on':''}" data-edqz="${esc(z.id)}">${qzIco(z)} ${esc(z.name)} ${on?'✓':'✗'}</button>`}).join('')}</div></div>`;
   h+=`<div class="f"><label for="fCat">Kategoria</label><select class="in" id="fCat">${cats.filter(x=>!x.parent||!catOf(x.parent)).map(t=>`<option value="${esc(t.id)}"${t.id===d.cat?' selected':''}>${esc(t.name)}</option>`+kids(t.id).map(k=>`<option value="${esc(k.id)}"${k.id===d.cat?' selected':''}>   › ${esc(k.name)}</option>`).join('')).join('')}</select></div>
   <div class="foot">${ed.id?`<button type="button" class="btn" id="qDup">⧉ Duplikuj</button><button type="button" class="btn danger" id="qDel">🗑 Usuń</button>`:''}<button type="button" class="btn" id="qClose">Zamknij</button></div>`;
   R.innerHTML=h;tvPrev();
@@ -252,13 +259,13 @@ document.addEventListener('drop',async e=>{const z=zoneFor(e);dzClear();if(!z||!
 /* ---------- quizy ---------- */
 async function saveQuizzes(Z){try{await db.doc('settings/quizzes').set({list:Z});quizzes=Z;render()}catch(e){fail(e)}}
 function drawQuizzes(){const Z=quizList(),T=cats.filter(c=>!c.parent||!catOf(c.parent)),n=id=>qIn(id).length;
-  const qcount=z=>(z.cats?T.filter(c=>z.cats.includes(c.id)):T).reduce((a,c)=>a+n(c.id),0);
+  const qcount=z=>(z.cats?T.filter(c=>z.cats.includes(c.id)):T).reduce((a,c)=>a+qIn(c.id).filter(q=>inQz(q,z)).length,0),nz=(id,z)=>{const a=qIn(id),b=a.filter(q=>inQz(q,z)).length;return b===a.length?b:`${b} z ${a.length}`};
   $('#app').innerHTML=`<div class="qz">
   <div class="col"><h3>📚 Wszystkie kategorie<small>${T.length}</small></h3><div class="sum">Przeciągnij kategorię do quizu obok.</div>${T.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n">${n(c.id)}</span></div>`).join('')}</div>
   ${Z.map((z,i)=>{const L=z.cats?z.cats.map(catOf).filter(Boolean):null;return `<div class="col" data-zcol="${esc(z.id)}"><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"><div class="sum">${L?L.length:T.length} kat. · ${qcount(z)} pyt.</div>
     <div class="seg"><button type="button" data-zstyle="${i}:zjeb" class="${z.style!=='family'?'on':''}">🔞 Wulgarny</button><button type="button" data-zstyle="${i}:family" class="${z.style==='family'?'on':''}">👨‍👩‍👧 Rodzinny</button></div>
     <label class="sum" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-zall="${i}"${!L?' checked':''}> Wszystkie kategorie (też te dodane później)</label>
-    ${L?L.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}" data-zfrom="${esc(z.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n">${n(c.id)}</span><button type="button" class="x" data-zrm="${i}:${esc(c.id)}" title="Usuń z quizu">✕</button></div>`).join('')+'<div class="zone">Upuść tutaj, żeby dodać</div>':'<div class="sum">Gra ze wszystkich kategorii. Odznacz, żeby wybrać ręcznie.</div>'}
+    ${L?L.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}" data-zfrom="${esc(z.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n" title="pytań w tym quizie">${nz(c.id,z)}</span><button type="button" class="x" data-zrm="${i}:${esc(c.id)}" title="Usuń z quizu">✕</button></div>`).join('')+'<div class="zone">Upuść tutaj, żeby dodać</div>':'<div class="sum">Gra ze wszystkich kategorii. Odznacz, żeby wybrać ręcznie.</div>'}
     ${Z.length>1?`<button type="button" class="btn sm danger" data-zdel="${i}" style="margin-top:auto">🗑 Usuń quiz</button>`:''}</div>`}).join('')}
   <button type="button" class="newq" id="zNew"><b>+</b><span style="font:900 16px Montserrat;color:#cfd1d8">Nowy quiz</span><span class="sum">np. „Wigilia u babci” albo „Kawalerski Piotrka”</span></button></div>`}
 function drawPens(){
@@ -286,6 +293,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(b.id==='bDel'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Na pewno usunąć '+checked.size+'?';return}for(const id of checked)await db.doc('questions/'+id).delete();toast('Usunięte: '+checked.size);if(ed&&checked.has(ed.id)){ed=null;rightMode=null}checked.clear();return render()}
   /* panel pytania */
   if(b.id==='chType'){return pickType(ed.d.cat,t=>{ed.type=t;if((t==='music'||t==='rev')&&!ed.d.text)ed.d.text='Jaka to melodia?';save();drawRight()})}
+  if(b.dataset.qtog){const qid=b.closest('.tr').dataset.q,zid=b.dataset.qtog;await setQz([qid],L=>L.includes(zid)?L.filter(x=>x!==zid):L.concat(zid));return render()}
+  if(b.dataset.edqz){const zid=b.dataset.edqz,all=quizList().map(z=>z.id);let L=ed.d.quizzes?ed.d.quizzes.slice():all.slice();L=L.includes(zid)?L.filter(x=>x!==zid):L.concat(zid);if(!L.length)return toast('Pytanie musi być w co najmniej jednym quizie');ed.d.quizzes=L.length===all.length?null:all.filter(x=>L.includes(x));save(true);return drawRight()}
   if(b.dataset.p){ed.d.points=+b.dataset.p;save();return drawRight()}
   if(b.dataset.rm){const k=b.dataset.rm;ed.d[k]=null;if(k==='imageId')ed.d.zoom=ed.type==='zoom'?{x:.5,y:.5}:null;if(k==='audioId')ed.d.audioVideo=false;save(true);return drawRight()}
   if(b.dataset.mark){const k=b.dataset.mark,v=$(k.startsWith('audio')?'#v_audioId':k.startsWith('ansVideo')?'#v_ansVideoId':'#v_videoId');if(!v)return;const t=Math.round(v.currentTime*10)/10;if(k==='videoStop'&&t<=ed.d.videoStart)return toast('Stop musi być po starcie');ed.d[k]=t;save(true);toast('Ustawione: '+mmss(t));const keep=v.currentTime;drawRight();const nv=$('#'+v.id);if(nv)nv.currentTime=keep;return}
@@ -315,6 +324,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.chk){t.checked?checked.add(t.dataset.chk):checked.delete(t.dataset.chk);return drawCenter()}
   if(t.id==='chkAll'){const L=visibleQs();if(t.checked)L.forEach(q=>checked.add(q.id));else checked.clear();return drawCenter()}
   if(t.id==='bMoveSel'&&t.value){const cid=t.value;for(const id of checked){const q=qs.find(x=>x.id===id);if(q){const {id:_,...d}=q;d.cat=cid;await db.doc('questions/'+id).set(d)}}toast('Przeniesione: '+checked.size);checked.clear();return render()}
+  if(t.id==='bQzSel'&&t.value){const v=t.value,[op,zid]=v.split(':'),all=quizList().map(z=>z.id);await setQz([...checked],L=>v==='*'?all:op==='only'?[zid]:op==='add'?L.concat(zid):L.filter(x=>x!==zid));toast('Zmienione: '+checked.size);checked.clear();return render()}
   if(t.id==='bPtsSel'&&t.value){const p=+t.value;for(const id of checked){const q=qs.find(x=>x.id===id);if(q){const {id:_,...d}=q;d.points=p;await db.doc('questions/'+id).set(d)}}toast('Punkty ustawione: '+checked.size);checked.clear();return render()}
   if(t.id==='fCat'&&ed){ed.d.cat=t.value;save(true);return drawRight()}
   if(t.dataset.file){putFile(t.dataset.file,t.files[0]);return}

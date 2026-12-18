@@ -25,6 +25,7 @@ function catGroups(){
   for(const x of P){const top=x.c.parent||x.c.id;if(!G.has(top))G.set(top,{c:catOf(top)||x.c,n:0,kids:[]});const g=G.get(top);g.n+=x.n;g.kids.push(x)}
   return [...G.values()].map(g=>({...g,folder:g.kids.some(k=>k.c.id!==g.c.id)}));
 }
+const qOK=(q,qz)=>{qz=qz===undefined?S?.quiz:qz;return !q.quizzes||!qz?.id||q.quizzes.includes(qz.id)};
 const cFlag=(c,k)=>!!(c&&(c[k]||catOf(c.parent)?.[k]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 let db=null,chan=null,chanCode=null,tvOnline=false,cats=[],qs=[],S=null,mode=null,root=null,lastV='',saving=false,dirty=false,wheelRot=0,seenFx=null,seenSpin=null,zoomTimer=null;
@@ -35,7 +36,7 @@ const qOf=id=>V()?(V().q?.id===id?V().q:null):qs.find(q=>q.id===id);
 const pl=id=>S?.players?.find(p=>p.id===id);
 const img=id=>ZQ.imgUrl(id);
 const catLabel=c=>{const p=c&&c.parent&&catOf(c.parent);return p?p.name+' · '+c.name:(c?.name||'')};
-function playable(){if(V())return V().avail.map(a=>({c:catOf(a.id),n:a.n})).filter(x=>x.c);const used=new Set(S?.used||[]);return cats.filter(c=>inQuiz(c)).map(c=>({c,n:qs.filter(q=>q.cat===c.id&&!used.has(q.id)).length})).filter(x=>x.n>0)}
+function playable(){if(V())return V().avail.map(a=>({c:catOf(a.id),n:a.n})).filter(x=>x.c);const used=new Set(S?.used||[]);return cats.filter(c=>inQuiz(c)).map(c=>({c,n:qs.filter(q=>q.cat===c.id&&!used.has(q.id)&&qOK(q)).length})).filter(x=>x.n>0)}
 const MUS=[[1,3],[3,2],[5,1]];const MUSMAX=MUS.length-1;
 const nHints=()=>(S?.hints?.sec?1:0)+(S?.hints?.txt?1:0);
 const qValue=q=>cFlag(catOf(q?.cat),'lyrics')?3-nHints():q?.audioId?MUS[Math.min(S.zoomStep||0,MUSMAX)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
@@ -118,7 +119,7 @@ function pilJoin(code){
 function preIds(cur){
   const used=new Set(S?.used||[]),ids=[];
   if(cur?.answerImageId)ids.push(cur.answerImageId);
-  for(const c of cats){const nx=qs.filter(q=>q.cat===c.id&&!used.has(q.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];if(nx?.imageId)ids.push(nx.imageId)}
+  for(const c of cats){const nx=qs.filter(q=>q.cat===c.id&&!used.has(q.id)&&qOK(q)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];if(nx?.imageId)ids.push(nx.imageId)}
   return ids.slice(0,40);
 }
 const CR=(p,to)=>[new RegExp('(?<![\\p{L}])'+p+'(?![\\p{L}])','giu'),to],L='\\p{L}*';
@@ -310,7 +311,7 @@ function pilClick(e){
   if(b.dataset.folder){const id=b.dataset.folder;return act(n=>{n.catParent=id})}
   if(a==='folderUp')return act(n=>{n.catParent=null});
   if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
-    if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=qs.filter(x=>x.cat===id&&!used.has(x.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
+    if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=qs.filter(x=>x.cat===id&&!used.has(x.id)&&qOK(x)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
       if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
@@ -324,7 +325,7 @@ function pilClick(e){
     PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}chan?.send({type:'broadcast',event:'picsClear',payload:{}});
     const QZ=quizList().find(x=>x.id===draftQuiz)||quizList()[0];
     S={g:uid(),v:0};
-    return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='intro';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);n.traps=n.quiz.style==='family'?[]:Object.values(by).map(rnd)})
+    return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='intro';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);n.traps=n.quiz.style==='family'?[]:Object.values(by).map(rnd)})
   }
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
@@ -333,7 +334,7 @@ function pilClick(e){
   if(a==='undoQ')return act(n=>{n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.used=(n.used||[]).filter(x=>x!==n.qId);n.qId=null;n.play=null;n.vplay=null;n.phase='category'});
   if(a==='backPick')return act(n=>{n.phase='pick';n.current=null;n.selfPick=false});
   if(a==='draw'){
-    const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id));
+    const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id)&&qOK(q));
     if(!L.length)return toast('Brak pytań w tej kategorii');
     const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
   }

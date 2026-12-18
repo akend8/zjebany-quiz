@@ -136,8 +136,8 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1.056">
-<link rel="stylesheet" href="ui.css?v=1.056">
+<link rel="stylesheet" href="game.css?v=1.057">
+<link rel="stylesheet" href="ui.css?v=1.057">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0c0f">
 </head>
@@ -286,9 +286,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1.056"></script>
+<script src="config.js?v=1.057"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.056"></script>
+<script src="store.js?v=1.057"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -485,7 +485,7 @@ $('#qForm').onsubmit=async e=>{
     let answerImageId=apic?.id||null;
     if(apic?.blob){const a=await assets.upload(apic.blob);answerImageId=a.id}
     if(pic?.blob){if(!assets)throw new Error('no assets');const a=await assets.upload(pic.blob);imageId=a.id}
-    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),hint:$('#qHint').value.trim(),geo:isMapCat($('#qCat').value)?geo:null,points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioRev:!!audioId&&$('#audRev').checked,audioStart:audioId?audStart:0,audioVideo:!!audioId&&audVideo,audioAnsStart:audioId&&audVideo?audAns:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,ansVideoId,ansVideoStart:ansVideoId?avStart:0,ytId:ytParse().id,ytStart:ytParse().start,createdAt:editQ?.createdAt||Date.now()};
+    const data={cat:$('#qCat').value,text,answer:$('#qAns').value.trim(),note:$('#qNote').value.trim(),hint:$('#qHint').value.trim(),geo:isMapCat($('#qCat').value)?geo:null,points:(zoom&&imageId)||aud?3:pts,zoom:zoom&&imageId?zoom:null,imageId,answerImageId,audioId,audioRev:!!audioId&&$('#audRev').checked,audioStart:audioId?audStart:0,audioVideo:!!audioId&&audVideo,audioAnsStart:audioId&&audVideo?audAns:0,videoId,videoStart:videoId?vidStart:0,videoStop:videoId?vidStop:0,ansVideoId,ansVideoStart:ansVideoId?avStart:0,ytId:ytParse().id,ytStart:ytParse().start,quizzes:editQ?.quizzes??null,createdAt:editQ?.createdAt||Date.now()};
     await (editQ?db.doc('questions/'+editQ.id):db.collection('questions').doc()).set(data);
     const dc=catOf(data.cat);if(dc?.parent){sel=dc.parent;if(sub)sub=dc.id}else{sel=data.cat;sub=null}$('#qSheet').hidden=true;$('#audEl').pause();$('#vidEl').pause();
     const r=btn.getBoundingClientRect();confetti(innerWidth/2,innerHeight*.5);toast(editQ?'Poprawione!':'Pytanie dodane! Znajomi już się boją.');
@@ -591,7 +591,7 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
 })();
 }
 </script>
-<script src="geo.js?v=1.056"></script>
-<script src="game.js?v=1.056"></script>
+<script src="geo.js?v=1.057"></script>
+<script src="game.js?v=1.057"></script>
 </body>
 </html>
