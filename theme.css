@@ -429,3 +429,13 @@ body.game .verdict .dRow{--h:26vh}
 .tv .catScr .catHd .dot{display:none}
 .tv .catScr .catHd .big{display:flex;flex-direction:column;align-items:center}
 .tv .appSub{margin:-1vh 0 2vh;font:800 4.4vh "Baloo 2",sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#ff4d5a}
+/* Bomba */
+.tv .bombBox{display:flex;flex-direction:column;align-items:center;gap:2vh}
+.tv .bomb{font-size:26vh;line-height:1}
+.tv .bomb.tick{animation:bombShake .35s ease-in-out infinite}
+.tv .bomb.dead{animation:bombBoom .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes bombShake{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.06)}}
+@keyframes bombBoom{from{transform:scale(.3)}to{transform:scale(1)}}
+.tv .bombBox.fin .bomb{font-size:16vh}
+body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:99;pointer-events:none;animation:bFlash .7s ease-out both}
+@keyframes bFlash{from{opacity:.95}to{opacity:0}}
