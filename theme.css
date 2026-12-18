@@ -428,3 +428,4 @@ body.game .verdict .dRow{--h:26vh}
 .tv .catScr .board{margin:0!important;width:100%!important;max-width:100%!important}
 .tv .catScr .catHd .dot{display:none}
 .tv .catScr .catHd .big{display:flex;flex-direction:column;align-items:center}
+.tv .appSub{margin:-1vh 0 2vh;font:800 4.4vh "Baloo 2",sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#ff4d5a}

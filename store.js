@@ -48,7 +48,7 @@ window.ZQ.requireLogin=function(){
     const {data}=await sb.auth.getSession();
     if(data.session)return resolve(data.session);
     const d=document.createElement('div');d.className='login';
-    d.innerHTML=`<form class="lbox"><h2>Zjeb-any Quiz</h2><p>Zaloguj się, żeby edytować pytania i prowadzić grę. Telewizor nie potrzebuje logowania.</p>
+    d.innerHTML=`<form class="lbox"><h2>Mocny Wieczór</h2><p>Zaloguj się, żeby edytować pytania i prowadzić grę. Telewizor nie potrzebuje logowania.</p>
       <label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="email" required>
       <label for="lPass">Hasło</label><input id="lPass" type="password" autocomplete="current-password" required minlength="6">
       <p class="lerr" id="lErr"></p>

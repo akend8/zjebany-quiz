@@ -12,6 +12,7 @@ const PEN_FAM=['Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz ja
 let pens=null,pensFam=null,quizzes=null,draftQuiz=null;
 const fam=()=>S?.quiz?.style==='family';
 const TX=(z,f)=>fam()?f:z;
+const APP='Mocny Wieczór';
 const qName=()=>S?.quiz?.name||'Zjeb-any Quiz';
 const penList=()=>fam()?(pensFam&&pensFam.length?pensFam:PEN_FAM):(pens&&pens.length?pens:PEN_DEF);
 const quizList=()=>quizzes&&quizzes.length?quizzes:[{id:'zjeb',name:'Zjeb-any Quiz',style:'zjeb',cats:null}];
@@ -465,7 +466,7 @@ function tvRender(){
   if(key!==tvPhaseKey){
     if(prevPh==='answer'&&ph!=='answer')tailMedia();
     tvPhaseKey=key;st.classList.remove('sceneIn');void st.offsetWidth;st.classList.add('sceneIn');
-    if(ph==='setup')st.innerHTML=`${bgDots()}<div style="text-align:center"><h1 class="logo">${esc(qName())}</h1><p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div>`;
+    if(ph==='setup')st.innerHTML=`${bgDots()}<div style="text-align:center"><h1 class="logo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div>`;
     else if(ph==='intro'){
       const t=TX('Siema zjeby!','Witajcie!');
       st.innerHTML=`${bgDots()}<div><h1 class="hello">${[...t].map((ch,i)=>`<span style="animation-delay:${i*80}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</h1>
