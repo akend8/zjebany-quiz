@@ -200,7 +200,7 @@ function pilRender(){
   let h='';
   if(ph==='setup'){
     if(!draftPlayers)draftPlayers=(S?.players?.map(p=>p.name))||['',''];saveDraft();
-    h=`<h2>Nowa gra</h2><p class="lead">Na telewizorze otwórz adres <b>${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv.html</b>. Pokaże się 4-cyfrowy kod.</p>${codeBox()}
+    h=`<h2>Nowa gra</h2><p class="lead">Na telewizorze otwórz adres <b>${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv</b>. Pokaże się 4-cyfrowy kod.</p>${codeBox()}
     ${quizList().length>1?`<label>Który quiz gramy?</label><div class="seg">${quizList().map(z=>`<button type="button" data-qz="${esc(z.id)}" class="${(draftQuiz||quizList()[0].id)===z.id?'on':''}">${z.style==='family'?'👨‍👩‍👧 ':'🔞 '}${esc(z.name)}</button>`).join('')}</div>`:''}<div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
     <label>${draftMode==='team'?'Drużyny':'Gracze'}</label>
     <div class="plist">${draftPlayers.map((n,i)=>`<div><input type="text" data-i="${i}" value="${esc(n)}" placeholder="${draftMode==='team'?'Nazwa drużyny':'Imię'} ${i+1}"><button type="button" data-rm="${i}">Usuń</button></div>`).join('')}</div>
