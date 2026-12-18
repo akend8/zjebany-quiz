@@ -439,3 +439,8 @@ body.game .verdict .dRow{--h:26vh}
 .tv .bombBox.fin .bomb{font-size:16vh}
 body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:99;pointer-events:none;animation:bFlash .7s ease-out both}
 @keyframes bFlash{from{opacity:.95}to{opacity:0}}
+/* Kalambury */
+.tv .drawBox{display:flex;gap:3vw;align-items:center;justify-content:center}
+.tv .drawBox canvas{height:52vh;aspect-ratio:16/9;background:#fff;border-radius:2vh;box-shadow:0 0 0 .6vh #ff2a3a}
+.tv .drawBox .dside{display:flex;flex-direction:column;align-items:center;gap:1.5vh;font:700 2.4vh Montserrat,sans-serif;color:#cfd3da}
+.tv .drawBox .qr{width:20vh;height:20vh}
