@@ -128,3 +128,4 @@ textarea.in{resize:vertical;min-height:70px;line-height:1.45}
 .qzc{border:1px solid var(--b);background:var(--p2);border-radius:8px;padding:3px 6px;font-size:14px;opacity:.35;filter:grayscale(1)}
 .qzc.on{opacity:1;filter:none;border-color:#2f6b4c;background:rgba(61,220,151,.1)}
 .qzs.big .qzc{font-size:13px;font-weight:800;padding:7px 10px;color:#fff}
+.center>*,.side>*,.col>*{flex:none}
