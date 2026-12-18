@@ -136,8 +136,8 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1.061">
-<link rel="stylesheet" href="ui.css?v=1.061">
+<link rel="stylesheet" href="game.css?v=1.062">
+<link rel="stylesheet" href="ui.css?v=1.062">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0c0f">
 </head>
@@ -287,9 +287,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1.061"></script>
+<script src="config.js?v=1.062"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.061"></script>
+<script src="store.js?v=1.062"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -546,7 +546,8 @@ $('#impIn').onchange=async e=>{
     const Q=J.questions||[];
     for(const [i,q] of Q.entries()){
       toast(`Importuję ${i+1} z ${Q.length}…`);
-      const {id,imageData,answerImageData,...d}=q;
+      const {id,imageData,answerImageData,quizStyle,...d}=q;
+      if(quizStyle){const L=(quizzes||[]).filter(z=>(z.style||'zjeb')===quizStyle).map(z=>z.id);d.quizzes=L.length?L:null}
       if(d.audioData){const b=await (await fetch(d.audioData)).blob();d.audioId=(await assets.upload(b)).id;delete d.audioData}
       if(answerImageData){const b=await (await fetch(answerImageData)).blob();d.answerImageId=(await assets.upload(b)).id}
       if(imageData){const b=await (await fetch(imageData)).blob();const a=await assets.upload(b);d.imageId=a.id}
@@ -592,7 +593,7 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
 })();
 }
 </script>
-<script src="geo.js?v=1.061"></script>
-<script src="game.js?v=1.061"></script>
+<script src="geo.js?v=1.062"></script>
+<script src="game.js?v=1.062"></script>
 </body>
 </html>
