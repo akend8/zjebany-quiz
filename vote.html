@@ -36,15 +36,16 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 .whoBar button{white-space:nowrap;flex:none;min-height:0;padding:10px 14px;font-size:15px;background:#111;color:#fff;border:0;border-radius:10px;text-align:center}
 .list.cast button{text-align:center;border-left:0;background:linear-gradient(180deg,#2e3038,#1c1d22);box-shadow:inset 0 -4px 0 var(--c)}
 .selfie img,.selfie .ph{width:200px;height:250px;border-radius:50% 50% 46% 46%/42% 42% 58% 58%}
+.numIn{width:100%;box-sizing:border-box;font:800 34px system-ui,sans-serif;text-align:center;padding:16px;border-radius:14px;border:2px solid #ff2a3a;background:#111317;color:#fff;margin:6px 0 12px}
 </style>
 </head>
 <body>
 <h1>Mocny Wieczór</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.049"></script>
+<script src="config.js?v=1.050"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.049"></script>
+<script src="geo.js?v=1.050"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -64,31 +65,36 @@ function draw(){
   document.querySelector('h1').textContent=S.quiz?.name||'Mocny Wieczór';
   const P=S.players||[],q=S.view?.q,c=(S.view?.cats||[]).find(x=>x.id===q?.cat);
   if(!P.length){app.innerHTML='<p class="msg">Gra jeszcze się nie zaczęła.</p>';return}
-  if(!me&&!(S.phase==='question'&&(c?.map||c?.vote))&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}
-  if(S.phase==='question'&&(c?.map||c?.vote)&&askedQ!==S.qId){askedQ=S.qId;me=null;pin=null}
+  if(!me&&!(S.phase==='question'&&(c?.map||c?.vote||c?.num))&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}
+  if(S.phase==='question'&&(c?.map||c?.vote||c?.num)&&askedQ!==S.qId){askedQ=S.qId;me=null;pin=null}
   if(!me||!P.some(p=>p.id===me)){
-    const act=S.phase==='question'&&(c?.map||c?.vote),done=new Set(act?[...Object.keys((c.map?S.pins:S.votes)||{}),...Object.keys(doneBy[S.qId]||{})]:[]);
+    const act=S.phase==='question'&&(c?.map||c?.vote||c?.num),done=new Set(act?[...Object.keys((c.map?S.pins:c.num?S.guesses:S.votes)||{}),...Object.keys(doneBy[S.qId]||{})]:[]);
     $('#sub').textContent='';
     app.innerHTML=`<div class="step">${act?'<i>KROK 1 Z 2</i>':''}👤 Kim jesteś?</div>${act?`<div class="qs">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&P.every(p=>done.has(p.id))?'<p class="msg">Wszyscy odpowiedzieli ✓<br>Wyniki zaraz na telewizorze 📺</p>':`<div class="list who">${P.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div>${act?'<p class="msg" style="margin-top:16px">Po odpowiedzi podaj telefon następnej osobie.</p>':''}`}`;flash='';return}
   const my=P.find(p=>p.id===me);
-  if((!selfDone||busy)&&!(S.phase==='question'&&(c?.map||c?.vote))){
+  if((!selfDone||busy)&&!(S.phase==='question'&&(c?.map||c?.vote||c?.num))){
     $('#sub').textContent='Cześć '+my.name+'!';
     app.innerHTML=`<div class="selfie" style="--c:${esc(my.color)}">${myPic?`<img src="${myPic}" alt="">`:'<div class="ph">🤳</div>'}<p class="msg" style="margin:0 0 18px">${busy?'Chwilka…':myPic?'Podoba się? Kliknij Gotowe ✓, dopiero wtedy pokaże się na TV.':'Zrób selfie z bliska, twarz na środku. Będzie na telewizorze jako głowa Twojej postaci.'}</p><label class="btn">📸 ${myPic?'Zrób jeszcze raz':'Zrób selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>${myPic?'<button class="send" id="selfOk">Gotowe ✓</button>':'<button class="skip" id="skip">Nie chcę selfie</button>'}</div>`;
     $('#cam').onchange=e=>{const f=e.target.files?.[0];if(!f)return;busy=true;draw();shrink(f,img=>{myPic=img;try{localStorage.setItem(PK(),img)}catch{}busy=false;navigator.vibrate?.(40);draw()})};
     return}
-  $('#sub').textContent=(S.phase==='question'&&(c?.map||c?.vote))?'':'Grasz jako '+my.name;
+  $('#sub').textContent=(S.phase==='question'&&(c?.map||c?.vote||c?.num))?'':'Grasz jako '+my.name;
   const bar=`<div class="whoBar" style="--c:${esc(my.color)}"><span>Odpowiadasz jako <b>${esc(my.name)}</b></span><button id="chg">To nie ja</button></div>`;
   const foot=`<p class="me"><a href="#" id="selfAgain">📸 Zmień selfie</a> · <a href="#" id="chg">To nie ja, zmień</a></p>`;
   if(S.phase==='question'&&c?.map&&G){
     let p='';if(pin){const [x,y]=G.xy(pin.lat,pin.lon);p=`<circle cx="${x}" cy="${y}" r="22" fill="${esc(my.color)}" stroke="#fff" stroke-width="6"/>`}
     app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>📍 Postaw pinezkę</div><div class="q">${esc(q.text)}</div><div class="map">${G.svg(p,'msvg')}</div>${pin?`<button class="send" id="send">📍 ${sent[S.qId]?'Zmień pinezkę':'Wyślij pinezkę'}</button>`:'<p class="msg" style="margin-top:6px">Dotknij mapy, żeby postawić pinezkę</p>'}${sent[S.qId]?'<p class="ok">Pinezka wysłana ✓ Możesz ją jeszcze przestawić</p>':''}`;
     $('#msvg').onclick=e=>{pin=G.pt(e,$('#msvg'));draw()};
-  }else if(S.phase==='answer'&&c?.map){app.innerHTML=`<p class="msg">Wyniki są na telewizorze 📺</p>${foot}`}
+  }else if(S.phase==='question'&&c?.num){
+    const nk='n'+S.qId+me;if(app.dataset.k===nk&&$('#numIn'))return;app.dataset.k=nk;
+    app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>🔢 Wpisz liczbę</div><div class="q">${esc(q.text)}</div><input id="numIn" class="numIn" type="text" inputmode="decimal" autocomplete="off" placeholder="Twoja odpowiedź"><button class="send" id="sendNum">🔢 Wyślij odpowiedź</button><p class="msg" style="margin-top:6px;font-size:14px">Nikt nie zobaczy Twojej liczby przed wynikami.</p>`;
+    setTimeout(()=>$('#numIn')?.focus(),50);
+  }else if(S.phase==='answer'&&c?.num){app.innerHTML=`<p class="msg">Wyniki są na telewizorze 📺</p>${foot}`}
+  else if(S.phase==='answer'&&c?.map){app.innerHTML=`<p class="msg">Wyniki są na telewizorze 📺</p>${foot}`}
   else if(S.phase==='question'&&c?.vote){
     const v=(S.votes||{})[me]||mine[S.qId];
     app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>🗳️ Na kogo głosujesz?</div><div class="q">${esc(q.text)}</div><div class="list cast">${P.map(p=>`<button data-to="${esc(p.id)}" class="${v===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>${v?'<p class="ok">Głos oddany ✓ Możesz go jeszcze zmienić</p>':''}`;
   }else if(S.phase==='answer'&&c?.vote){app.innerHTML=`<p class="msg">Wyniki są na telewizorze 📺</p>${foot}`}
-  else app.innerHTML=`<p class="msg">Czekaj na pytanie z głosowaniem albo mapą.<br>Ten ekran sam się zmieni.</p>${foot}`;
+  else app.innerHTML=`<p class="msg">Czekaj na pytanie z głosowaniem, mapą albo liczbą.<br>Ten ekran sam się zmieni.</p>${foot}`;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,#chg,#selfAgain');if(!b)return;
@@ -97,6 +103,7 @@ document.addEventListener('click',e=>{
   if(b.id==='selfOk'){const my=(S?.players||[]).find(p=>p.id===me);if(my&&myPic)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img:myPic}})}
   if(b.id==='skip'||b.id==='selfOk'){if(b.id==='skip'){const my=(S?.players||[]).find(p=>p.id===me);if(my)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,skip:1}})}selfDone=true;localStorage.setItem(SK(),'1');return draw()}
   if(b.dataset.me){me=b.dataset.me;localStorage.setItem('zq-voter-'+code,me);loadMe();return draw()}
+  if(b.id==='sendNum'&&S){const v=parseFloat(String($('#numIn')?.value||'').replace(/\s/g,'').replace(',','.'));if(!isFinite(v)){$('#numIn').focus();return}ch.send({type:'broadcast',event:'guess',payload:{from:me,v}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Odpowiedź wysłana ✓';me=null;return draw()}
   if(b.id==='send'&&S&&pin){ch.send({type:'broadcast',event:'pin',payload:{from:me,lat:pin.lat,lon:pin.lon}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Pinezka wysłana ✓';me=null;pin=null;sent={};return draw()}
   if(b.dataset.to&&S){ch.send({type:'broadcast',event:'vote',payload:{from:me,to:b.dataset.to}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Głos oddany ✓';me=null;mine={};return draw()}
 });

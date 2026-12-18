@@ -94,11 +94,12 @@ function pilMap(q){const G=window.ZQ_GEO;if(!G||!q?.geo||!cFlag(catOf(q.cat),'ma
   const pins=Object.entries(S?.pins||{}).map(([id,ll])=>{const p=pl(id);if(!p)return'';const [x,y]=G.xy(ll.lat,ll.lon);return `<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${gx.toFixed(0)}" y2="${gy.toFixed(0)}" stroke="${esc(p.color)}" stroke-width="4" stroke-dasharray="10 8"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="24" fill="${esc(p.color)}" stroke="#fff" stroke-width="5"/>`}).join('');
   return `<div class="pmap">${G.svg(pins+`<circle cx="${gx.toFixed(0)}" cy="${gy.toFixed(0)}" r="38" fill="#f5c542" stroke="#fff" stroke-width="7"/><text x="${gx.toFixed(0)}" y="${(gy+16).toFixed(0)}" text-anchor="middle" font-size="46">⭐</text>`)}</div>`}
 /* --- łączenie telefon <-> TV (kanał z kodem) --- */
-let tvBuf={q:null,pin:{},vote:{}};
+let tvBuf={q:null,pin:{},vote:{},guess:{}};
+const numVal=a=>{const m=String(a||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(',','.')):null};
 // TV pamięta pinezki i głosy z telefonów i wysyła je ponownie, dopóki pilot ich nie ma (np. pilot był chwilę w tle)
 function tvFlush(){if(mode!=='tv'||!chan||!S||S.phase!=='question'||tvBuf.q!==S.qId)return;
   for(const v of Object.values(tvBuf.pin)){const h=S.pins?.[v.from];if(!h||Math.abs(h.lat-v.lat)>1e-6||Math.abs(h.lon-v.lon)>1e-6)chan.send({type:'broadcast',event:'pin',payload:v})}
-  for(const v of Object.values(tvBuf.vote)){if(S.votes?.[v.from]!==v.to)chan.send({type:'broadcast',event:'vote',payload:v})}}
+  for(const v of Object.values(tvBuf.vote)){if(S.votes?.[v.from]!==v.to)chan.send({type:'broadcast',event:'vote',payload:v})}for(const v of Object.values(tvBuf.guess||{})){if(S.guesses?.[v.from]!==v.v)chan.send({type:'broadcast',event:'guess',payload:v})}}
 setInterval(tvFlush,2500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden||mode==='tv'||!chanCode||!ZQ.sb)return;if(!chan||chan.state!=='joined')pilJoin(chanCode);else send()});
 function pilJoin(code){
@@ -110,6 +111,7 @@ function pilJoin(code){
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(savePic(v?.name,v?.img))draw()});
   chan.on('broadcast',{event:'vhello'},()=>send());
   chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!(isFinite(v.lat)&&isFinite(v.lon))||!cFlag(catOf(qOf(S.qId)?.cat),'map'))return;act(n=>{n.pins={...(n.pins||{}),[v.from]:{lat:+v.lat,lon:+v.lon}}})});
+  chan.on('broadcast',{event:'guess'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!isFinite(v.v)||!cFlag(catOf(qOf(S.qId)?.cat),'num'))return;if(S.guesses?.[v.from]===v.v)return;act(n=>{n.guesses={...(n.guesses||{}),[v.from]:+v.v}})});
   chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.to)||!cFlag(catOf(qOf(S.qId)?.cat),'vote'))return;if(S.votes?.[v.from]===v.to)return;act(n=>{n.votes={...(n.votes||{}),[v.from]:v.to}})});
   chan.subscribe(st=>{if(st==='SUBSCRIBED'){chan.send({type:'broadcast',event:'ping',payload:{}});send()}draw()});
 }
@@ -153,8 +155,9 @@ function tvConnect(forced){
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
   chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;take(payload)}});
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(v?.skip&&pkey(v.name)){SKIP[pkey(v.name)]=1;try{localStorage.setItem('zq-skip',JSON.stringify(SKIP))}catch{}picArrived();return}if(savePic(v?.name,v?.img)){delete SKIP[pkey(v.name)];picArrived()}});
-  chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{}};tvBuf.pin[v.from]=v});
-  chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{}};tvBuf.vote[v.from]=v});
+  chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.pin[v.from]=v});
+  chan.on('broadcast',{event:'guess'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.guess[v.from]=v});
+  chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.vote[v.from]=v});
   chan.on('broadcast',{event:'slide'},({payload})=>{if(S?.phase==='intro')window.__slGo?.(payload?.d||1)});
   chan.on('broadcast',{event:'picsClear'},()=>{PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}tvPhaseKey='';tvRender()});
   chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>chan?.send({type:'broadcast',event:'state',payload:S}),300)});
@@ -255,8 +258,11 @@ function pilRender(){
       h+=`<div class="box"><div class="lab">Pinezki: ${np} z ${S.players.length}</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i stawiają pinezkę na mapie. Najbliżej = +${+q?.points||2} pkt.</p>${q?.geo?'':'<p class="hint" style="color:#ff4d6d">To pytanie nie ma zaznaczonego miejsca na mapie. Dodaj je w edytorze.</p>'}
       <div class="act">${np&&q?.geo?`<button type="button" class="ok big" data-a="mapEnd">✓ Koniec, pokaż wyniki</button>`:''}<button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
     }else if(ph==='question'&&cFlag(qc,'num')){
-      h+=`<div class="box"><div class="lab">Wszyscy podają liczbę na głos. Kto był najbliżej? (+${+q?.points||1})</div><div class="pick">${S.players.map(p=>`<button type="button" data-numwin="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>
-      <div class="act"><button type="button" class="alt" data-numwin="-">Nikt (pokaż odpowiedź)</button><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
+      const ng=Object.keys(S.guesses||{}).length;
+      h+=`<div class="box"><div class="lab">Odpowiedzi: ${ng} z ${S.players.length}</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i wpisują liczbę na telefonie. Nikt nie widzi cudzych odpowiedzi. Najbliżej = +${+q?.points||1} pkt.</p>${numVal(q?.answer)==null?'<p class="hint" style="color:#ff4d6d">Odpowiedź w tym pytaniu nie zawiera liczby. Popraw ją w edytorze.</p>':''}
+      <div class="act">${ng&&numVal(q?.answer)!=null?`<button type="button" class="ok big" data-a="numEnd">✓ Koniec, pokaż wyniki</button>`:''}</div></div>
+      <details class="box"><summary class="lab">Albo wybierz zwycięzcę ręcznie</summary><div class="lab">Kto był najbliżej? (+${+q?.points||1})</div><div class="pick">${S.players.map(p=>`<button type="button" data-numwin="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>
+      <div class="act"><button type="button" class="alt" data-numwin="-">Nikt (pokaż odpowiedź)</button></div></details><div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div>`;
     }else if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
       if(cFlag(qc,'lyrics')){const H=S.hints||{};h+=`<div class="box"><div class="lab">Podpowiedzi (każda −1 pkt, teraz za ${val} pkt)</div><div class="act">${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (−1)'}</button>`:''}${q?.hint&&!H.txt?`<button type="button" data-a="hintTxt">💡 Podpowiedź słowna (−1)</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:''}</div>`}
@@ -292,7 +298,7 @@ function pilClick(e){
   if(a==='folderUp')return act(n=>{n.catParent=null});
   if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
     if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=qs.filter(x=>x.cat===id&&!used.has(x.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
-      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
+      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
@@ -316,7 +322,7 @@ function pilClick(e){
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id));
     if(!L.length)return toast('Brak pytań w tej kategorii');
-    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
+    const q=[...L].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
   }
   if(a==='duelOk')return act(n=>{const D=n.duel;D.n++;D.turn=D.turn===D.a?D.b:D.a;D.tid=uid();D.t0=Date.now()});
   if(a==='duelOut'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const D=n.duel,w=D.turn===D.a?D.b:D.a,p=n.players.find(x=>x.id===w);p.score+=v;n.current=w;n.last='ok';n.phase='answer';D.winner=w;rec(n,w,true);rec(n,D.turn,false);D.tid=null;n.fx={id:uid(),type:'ok',p:w,d:v,txt:'WYGRYWA POJEDYNEK'}})}
@@ -327,6 +333,8 @@ function pilClick(e){
   if(a==='aucPlus'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const A=n.auc;A.count=(A.count||0)+1;if(A.count>=A.bid){const p=n.players.find(x=>x.id===A.who);p.score+=v;n.current=A.who;n.last='ok';n.phase='answer';A.done='ok';rec(n,A.who,true);A.run=null;n.fx={id:uid(),type:'ok',p:A.who,d:v,txt:'DAŁ RADĘ!'}}})}
   if(a==='aucFail'){const q=qOf(S.qId),l=+q?.points||1;return act(n=>{const A=n.auc,p=n.players.find(x=>x.id===A.who);p.score-=l;n.current=A.who;n.last='bad';n.phase='answer';A.done='bad';rec(n,A.who,false);A.run=null;n.fx={id:uid(),type:'bad',p:A.who,d:-l,txt:rnd(fam()?MOCK_FAM:MOCK)}})}
   if(a==='penSpin')return act(n=>{const L=penList(),pid=n.penDue;n.pen={id:uid(),p:pid,list:L,k:Math.floor(Math.random()*L.length)};n.penDue=null;const p=n.players.find(x=>x.id===pid);if(p?.st)p.st.brow=0});
+  if(a==='numEnd'){const q=qOf(S.qId),v=+q?.points||1,val=numVal(q?.answer);if(val==null)return;return act(n=>{const R=Object.entries(n.guesses||{}).map(([p,g])=>({p,g,d:Math.abs(g-val)})).sort((a,b)=>a.d-b.d);n.numRes=R;n.phase='answer';if(!R.length){n.last='none';n.fx=null;return}
+    const win=R.filter(r=>r.d===R[0].d).map(r=>r.p);for(const w of win){const p=n.players.find(x=>x.id===w);if(p)p.score+=v}n.current=win[0];n.last='ok';rec(n,win[0],true);n.fx={id:uid(),type:'ok',p:win[0],d:v,txt:R[0].d===0?'IDEALNIE!':'NAJBLIŻEJ!'}})}
   if(a==='mapEnd'){const q=qOf(S.qId),v=+q?.points||2,G=window.ZQ_GEO;if(!q?.geo||!G)return;return act(n=>{const R=Object.entries(n.pins||{}).map(([p,ll])=>({p,km:Math.round(G.km(ll,q.geo))})).sort((a,b)=>a.km-b.km);n.mapRes=R;n.phase='answer';if(!R.length){n.last='none';return}
     const w=R[0].p,p=n.players.find(x=>x.id===w);p.score+=v;n.current=w;n.last='ok';rec(n,w,true);n.fx={id:uid(),type:'ok',p:w,d:v,txt:'NAJBLIŻEJ! '+R[0].km+' km'}})}
   if(a==='voteEnd')return act(n=>{const c={};for(const t of Object.values(n.votes||{}))c[t]=(c[t]||0)+1;const mx=Math.max(0,...Object.values(c)),win=Object.keys(c).filter(k=>c[k]===mx);n.vwin=win;n.phase='answer';n.last='ok';
@@ -652,8 +660,9 @@ function tvPlay(){
 let tvT={k:null,t:0,len:0,last:-1};
 function tvGame(){
   const q=qOf(S?.qId),c=catOf(q?.cat);const duel=c?.duel,auc=c?.auc;
-  const vote=c?.vote,map=c?.map,G=window.ZQ_GEO;
-  if(!duel&&!auc&&!vote&&!(map&&G))return;
+  const vote=c?.vote,map=c?.map,G=window.ZQ_GEO,num=c?.num;
+  if(!duel&&!auc&&!vote&&!num&&!(map&&G))return;
+  if(num&&S.phase!=='question'&&!(S.numRes||[]).length)return;
   const w=document.querySelector('.qWrap');if(!w)return;
   let g=$('#gbox');if(!g){g=document.createElement('div');g.id='gbox';g.className='gbox';w.insertBefore(g,w.children[1]);w.children[2]?.tagName==='DIV'&&!w.children[2].className&&!w.children[2].children.length&&w.children[2].remove();w.style.gridTemplateRows='auto minmax(0,1fr) auto';w.style.alignContent=''}
   let html='',tk=null,len=0;
@@ -668,6 +677,9 @@ function tvGame(){
       const pins=R.map((r,i)=>{const ll=S.pins[r.p],p=pl(r.p);if(!ll||!p)return'';const [x,y]=G.xy(ll.lat,ll.lon);return `<g class="pinA" style="animation-delay:${(.3+i*.35).toFixed(2)}s"><line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${gx.toFixed(0)}" y2="${gy.toFixed(0)}" stroke="${esc(p.color)}" stroke-width="4" stroke-dasharray="10 8" opacity=".8"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="16" fill="${esc(p.color)}" stroke="#fff" stroke-width="4"/><text x="${x.toFixed(0)}" y="${(y-26).toFixed(0)}" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="34" fill="#fff" stroke="#04071d" stroke-width="8" paint-order="stroke">${esc(p.name)}</text></g>`}).join('');
       const star=`<g class="pinStar"><circle cx="${gx.toFixed(0)}" cy="${gy.toFixed(0)}" r="26" fill="#f5c542" stroke="#fff" stroke-width="6"/><text x="${gx.toFixed(0)}" y="${(gy+12).toFixed(0)}" text-anchor="middle" font-size="34">⭐</text></g>`;
       html=`<div class="vote"><div class="mapq">${G.svg(pins+star)}</div><div class="vres mres">${R.map((r,i)=>`<div class="vrow${i===0?' win':''}" style="--c:${esc(pl(r.p)?.color)};animation-delay:${(.3+i*.35).toFixed(2)}s">${AV(pl(r.p),'s')}<span>${esc(pl(r.p)?.name)}</span><b>${r.km} km</b></div>`).join('')}</div></div>`}}
+  }else if(num){const ng=Object.keys(S.guesses||{}).length,R=S.numRes||[],fmt=x=>(+x).toLocaleString('pl-PL');
+    if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Wpiszcie liczbę na telefonach!</b><span>Zeskanuj kod telefonem.<br>Nikt nie widzi cudzych odpowiedzi.</span><div class="vcnt">${ng} / ${S.players.length} odpowiedzi</div></div></div>`;
+    else html=`<div class="vres mres">${R.map((r,i)=>`<div class="vrow${r.d===R[0].d?' win':''}" style="--c:${esc(pl(r.p)?.color)};animation-delay:${(2.9+i*.3).toFixed(2)}s">${AV(pl(r.p),'s')}<span>${esc(pl(r.p)?.name)}</span><b>${fmt(r.g)}</b></div>`).join('')}</div>`;
   }else if(vote){const V=S.votes||{},nv=Object.keys(V).length,url=new URL('vote.html#'+chanCode,location.href).href;
     if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Głosujcie telefonami!</b><span>Zeskanuj kod albo wejdź na<br><em>${esc(url.replace(/^https?:\/\//,''))}</em></span><div class="vcnt">${nv} / ${S.players.length+1} głosów</div></div></div>`;
     else{const cnt={};for(const t of Object.values(V))cnt[t]=(cnt[t]||0)+1;const mx=Math.max(1,...Object.values(cnt));
