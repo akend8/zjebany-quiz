@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mocny Wieczór – edytor na komputer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pc.css?v=1.056">
+</head>
+<body>
+<div class="top">
+  <a class="logo" href="pc.html"><b>Mocny</b> Wieczór<small>edytor</small></a>
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="q" class="on">✏️ Pytania</button>
+    <button type="button" data-tab="z">🎮 Quizy</button>
+    <button type="button" data-tab="p">🎡 Koło kary</button>
+  </nav>
+  <input id="search" type="search" placeholder="🔍 Szukaj pytania lub odpowiedzi…" autocomplete="off">
+  <div class="more"><button type="button" id="moreBtn" class="btn">⋯ Więcej</button>
+    <div class="menu" id="menu" hidden>
+      <button type="button" id="mBackup">💾 Pobierz kopię zapasową</button>
+      <a href="index.html">📱 Edytor na telefon (import z pliku, selfie)</a>
+      <button type="button" id="mLogout">🚪 Wyloguj</button>
+    </div></div>
+  <a class="btn" href="tv.html" target="_blank">📺 Ekran TV</a>
+  <a class="btn red" href="index.html#pilot" target="_blank">▶ Prowadź grę</a>
+</div>
+<div id="app"><p class="status">Wczytuję…</p></div>
+<input type="file" id="bulkIn" accept="image/*" multiple hidden>
+<span class="ver" id="ver"></span>
+<script src="config.js?v=1.056"></script>
+<script src="vendor/supabase.js"></script>
+<script src="store.js?v=1.056"></script>
+<script src="geo.js?v=1.056"></script>
+<script src="pc.js?v=1.056"></script>
+</body>
+</html>
