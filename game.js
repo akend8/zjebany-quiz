@@ -9,7 +9,7 @@ const DUEL_S=10,AUC_S=60;
 const PEN_DEF=['Pijesz kolejkę','Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz z ruskim akcentem','10 pajacyków, już!','Opowiedz najgorszy suchar, jaki znasz','Pijesz z łokcia','Komplement dla osoby po lewej','Przez rundę mówisz o sobie w trzeciej osobie'];
 const MOCK_FAM=['Ojej, nie tym razem!','Było blisko… a w sumie to nie','Następnym razem pójdzie lepiej!','Pudło jak stąd do Zakopanego','Mózg poszedł na herbatkę','Nawet kot by wiedział','Hmm, odważna teoria','Ale za to ładnie się uśmiechasz','Szkoda, punktów nie będzie','Spokojnie, nikt nie widział. Wszyscy widzieli'];
 const PEN_FAM=['Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz jak robot','10 pajacyków, już!','Opowiedz suchara','Komplement dla osoby po lewej','Zrób minę jak na zdjęciu do dowodu','Naśladuj zwierzę, reszta zgaduje jakie','Przez rundę mówisz o sobie w trzeciej osobie','Zatańcz 10 sekund','Powiedz łamaniec językowy 3 razy szybko'];
-let pens=null,pensFam=null,quizzes=null,draftQuiz=null;
+let pens=null,pensFam=null,quizzes=null,draftQuiz=null,bgMus=null;
 const fam=()=>S?.quiz?.style==='family';
 const TX=(z,f)=>fam()?f:z;
 const APP='Mocny Wieczór';
@@ -64,7 +64,7 @@ async function start(){
   try{const L=JSON.parse(localStorage.getItem('zq-state')||'null');if(L&&L.g)S=L}catch{}
   db.collection('categories').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
   db.collection('questions').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
-  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;draw()},e=>console.error(e));
+  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const m=s.docs.find(x=>x.id==='music');bgMus=m?m.data():null;draw();try{send()}catch{}},e=>console.error(e));
   const code=localStorage.getItem('zq-code');if(code)pilJoin(code);
   castInit();
   draw();
@@ -140,7 +140,7 @@ function viewFor(){
   if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
   if(fam()&&vq)for(const k of ['text','answer','note','hint'])if(vq[k])vq[k]=clean(vq[k]);
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
-  return{cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
+  return{cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?.id||null,bgv:bgMus?.vol??.3};
 }
 function sendPics(){if(!chan||!S?.players)return;S.players.forEach((p,i)=>{const u=picOf(p);if(u)setTimeout(()=>chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img:u}}),150*i)})}
 function send(){
@@ -394,7 +394,7 @@ function tailMedia(){
 function tvInit(){
   root.innerHTML=`<div class="tv"><div class="stage" id="stage"></div><div class="score" id="tvScore"></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
   const ub=$('#unBtn');ub.focus();
-  const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove();removeEventListener('keydown',unlock,true)};
+  const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove();removeEventListener('keydown',unlock,true);try{tvBg()}catch{}};
   $('#unlock').onclick=unlock;addEventListener('keydown',unlock,true);
   tvPhaseKey='';tvRender();
   if(window.ZQ_CAST&&window.cast?.framework){
@@ -483,6 +483,7 @@ function tvScore(){
 }
 function tvRender(){
   if(mode!=='tv'||!root)return;
+  tvBg();
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
@@ -542,9 +543,9 @@ function tvRender(){
       st.innerHTML=`<div class="catScr" style="text-align:center"><div class="catHd">${AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}</div>
       <div class="catR">${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
         const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkategorie':''}));
-        const cols=L.length<=4?2:L.length<=6?3:L.length<=12?4:5;
+        const cols=L.length<=3?L.length:L.length<=4?2:L.length<=6?3:L.length<=12?4:5;
         const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
-        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="grid-template-columns:repeat(${cols},1fr);--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms"><span class="tName">${x.c.icon?`<span class="tIco">${esc(x.c.icon)}</span>`:''}${esc(x.name)}</span>${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div></div>`;
+        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="--cols:${cols};--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms"><span class="tName">${x.c.icon?`<span class="tIco">${esc(x.c.icon)}</span>`:''}${esc(x.name)}</span>${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div></div>`;
       requestAnimationFrame(fitBoard);
     }
     else if(ph==='desc'){
@@ -577,6 +578,11 @@ function tvRender(){
   tvPen();
   tvFx();
 }
+const bgA=new Audio();bgA.loop=true;bgA.volume=0;let bgT=null,bgCur=null;
+function tvBg(){const v=V(),id=v?.bg||null,ph=S?.phase||'setup',on=!!id&&!$('#unlock')&&['setup','intro','pick','category','desc','end'].includes(ph)&&!S?.pen,tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3))):0;
+  if(id&&id!==bgCur){bgCur=id;bgA.src=img(id);}
+  clearInterval(bgT);if(on&&bgA.paused)bgA.play().catch(()=>{});
+  bgT=setInterval(()=>{const d=tgt-bgA.volume,st=on?.02:.015;if(Math.abs(d)<=st){bgA.volume=tgt;clearInterval(bgT);if(!on)bgA.pause();return}bgA.volume=Math.max(0,Math.min(1,bgA.volume+Math.sign(d)*st))},60)}
 function autoDesc(c){
   if(!c)return'';
   if(c.duel)return'POJEDYNEK 1 na 1! Wybierasz rywala i na zmianę wymieniacie rzeczy z tematu.\nNa każdą odpowiedź 10 sekund. Kto się zatnie, powtórzy albo nie zdąży, odpada. Zwycięzca bierze punkty.';

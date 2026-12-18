@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.064';
+const VER='1.065';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -9,7 +9,7 @@ function toast(t){$$('.toast').forEach(x=>x.remove());const d=document.createEle
 const fail=e=>{console.error(e);toast('Nie udało się zapisać. Sprawdź internet.')};
 $('#ver').textContent='V'+VER;
 
-let db=null,assets=null,cats=[],qs=[],quizzes=null,pens=null,pensFam=null,ready={c:0,q:0};
+let bgm=null;let db=null,assets=null,cats=[],qs=[],quizzes=null,pens=null,pensFam=null,ready={c:0,q:0};
 let tab='q',curQz=localStorage.getItem('zq-edit-quiz')||'',sel=null,selQ=null,checked=new Set(),search='',rightMode=null,drag=null;
 let ed=null; // edytowane pytanie {id,type,d}
 let edC=null; // edytowana kategoria {id|null,d}
@@ -71,7 +71,7 @@ const ptsTxt=q=>{const ty=typeOf(q);if(ty==='zoom'||ty==='music'||ty==='rev')ret
 /* ---------- start ---------- */
 (async()=>{
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
-  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;render()});
+  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
   window.ZQfix?.();
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.c=1;render()},fail);
   db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.q=1;render()},fail);
@@ -272,7 +272,8 @@ function drawQuizzes(){const Z=quizList(),T=cats.filter(c=>!c.parent||!catOf(c.p
   <button type="button" class="newq" id="zNew"><b>+</b><span style="font:900 16px Montserrat;color:#cfd1d8">Nowy quiz</span><span class="sum">np. „Wigilia u babci” albo „Kawalerski Piotrka”</span></button></div>`}
 function drawPens(){
   $('#app').innerHTML=`<div class="pens"><div class="col"><h3>🔞 Koło kary (wulgarny quiz)</h3><div class="sum">Jedna kara w linijce.</div><textarea class="in" id="penA">${esc((pens||[]).join('\n'))}</textarea></div>
-  <div class="col"><h3>👨‍👩‍👧 Koło kary (rodzinny quiz)</h3><div class="sum">Jedna kara w linijce.</div><textarea class="in" id="penB">${esc((pensFam||[]).join('\n'))}</textarea><button type="button" class="btn red" id="penSave">Zapisz oba</button></div></div>`}
+  <div class="col"><h3>👨‍👩‍👧 Koło kary (rodzinny quiz)</h3><div class="sum">Jedna kara w linijce.</div><textarea class="in" id="penB">${esc((pensFam||[]).join('\n'))}</textarea><button type="button" class="btn red" id="penSave">Zapisz oba</button></div>
+  <div class="col"><h3>🎶 Muzyka w tle</h3><div class="sum">Leci cicho w pętli na TV przy powitaniu, wyborze gracza i kategorii oraz na koniec. Przy pytaniach cichnie.</div>${bgm?.id?`<div class="f"><div class="l">${esc(bgm.name||'Muzyka')}</div><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.id))}" style="width:100%"></audio></div><div class="f"><label for="bgVol">Głośność na TV: <b id="bgVolT">${Math.round((bgm.vol??.3)*100)}%</b></label><input type="range" id="bgVol" min="5" max="80" step="5" value="${Math.round((bgm.vol??.3)*100)}" style="width:100%"></div><div class="tl"><label class="btn sm">🔁 Zmień plik<input type="file" id="bgIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="bgDel">🗑 Wyłącz muzykę</button></div>`:`<label class="btn red">🎵 Wgraj mp3<input type="file" id="bgIn" accept="audio/*" hidden></label><div class="sum" style="margin-top:8px">Najlepiej utwór bez śpiewu, 2–3 minuty.</div>`}</div></div>`}
 
 /* ---------- kliknięcia ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-q],[data-cat],[data-memb],label.drop');
@@ -342,6 +343,11 @@ document.addEventListener('dragover',e=>{const d=e.target.closest?.('[data-drop]
 document.addEventListener('dragleave',e=>{const d=e.target.closest?.('[data-drop]');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest?.('[data-drop]');if(d&&e.dataTransfer.files.length){e.preventDefault();d.classList.remove('over');putFile(d.dataset.drop,e.dataTransfer.files[0])}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.ov')&&ed&&!e.target.matches('input,textarea')){ed=null;selQ=null;rightMode=null;render()}});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='bgIn'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>50e6)return toast('Plik za duży (max 50 MB)');toast('Wgrywam muzykę…');try{const a=await assets.upload(f);bgm={id:a.id,name:f.name.replace(/\.[^.]+$/,''),vol:bgm?.vol??.3};await db.doc('settings/music').set(bgm);render();toast('Muzyka w tle gotowa')}catch(err){console.error(err);toast('Nie udało się wgrać')}}
+  if(t.id==='bgVol'&&bgm){bgm={...bgm,vol:+t.value/100};try{await db.doc('settings/music').set(bgm);toast('Głośność zapisana')}catch(err){console.error(err)}}});
+document.addEventListener('input',e=>{if(e.target.id==='bgVol')$('#bgVolT').textContent=e.target.value+'%'});
+document.addEventListener('click',async e=>{if(e.target.closest('#bgDel')){if(!confirm('Wyłączyć muzykę w tle?'))return;try{bgm={id:null};await db.doc('settings/music').set(bgm);render();toast('Muzyka wyłączona')}catch(err){console.error(err)}}});
 let revCtx=null,revNode=null;const revCache=new Map();
 async function revPlay(){const id=ed?.d?.audioId;if(!id)return;try{revNode?.stop()}catch{}
   revCtx=revCtx||new (window.AudioContext||window.webkitAudioContext)();await revCtx.resume();
