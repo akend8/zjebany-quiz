@@ -9,7 +9,7 @@ const DUEL_S=10,AUC_S=60;
 const PEN_DEF=['Pijesz kolejkę','Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz z ruskim akcentem','10 pajacyków, już!','Opowiedz najgorszy suchar, jaki znasz','Pijesz z łokcia','Komplement dla osoby po lewej','Przez rundę mówisz o sobie w trzeciej osobie'];
 const MOCK_FAM=['Ojej, nie tym razem!','Było blisko… a w sumie to nie','Następnym razem pójdzie lepiej!','Pudło jak stąd do Zakopanego','Mózg poszedł na herbatkę','Nawet kot by wiedział','Hmm, odważna teoria','Ale za to ładnie się uśmiechasz','Szkoda, punktów nie będzie','Spokojnie, nikt nie widział. Wszyscy widzieli'];
 const PEN_FAM=['Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz jak robot','10 pajacyków, już!','Opowiedz suchara','Komplement dla osoby po lewej','Zrób minę jak na zdjęciu do dowodu','Naśladuj zwierzę, reszta zgaduje jakie','Przez rundę mówisz o sobie w trzeciej osobie','Zatańcz 10 sekund','Powiedz łamaniec językowy 3 razy szybko'];
-let pens=null,pensFam=null,quizzes=null,draftQuiz=null;
+let pens=null,pensFam=null,quizzes=null,draftQuiz=null,groups=null;
 const fam=()=>S?.quiz?.style==='family';
 const TX=(z,f)=>fam()?f:z;
 const APP='Mocny Wieczór';
@@ -25,6 +25,13 @@ function catGroups(){
   for(const x of P){const top=x.c.parent||x.c.id;if(!G.has(top))G.set(top,{c:catOf(top)||x.c,n:0,kids:[]});const g=G.get(top);g.n+=x.n;g.kids.push(x)}
   return [...G.values()].map(g=>({...g,folder:g.kids.some(k=>k.c.id!==g.c.id)}));
 }
+// grupy na TV (półki): settings/groups {list:[{id,name,icon,cats:[topIds]}]}
+const gList=()=>V()?(V().groups||[]):(groups||[]);
+function shelves(){const G=catGroups(),L=gList();if(!L.length)return null;const out=[],seen=new Set();
+  for(const s of L){const M=G.filter(g=>(s.cats||[]).includes(g.c.id)&&!seen.has(g.c.id));if(!M.length)continue;M.forEach(g=>seen.add(g.c.id));
+    const leaves=[];for(const g of M){if(g.folder)g.kids.forEach(k=>leaves.push({c:k.c,n:k.n,name:k.c.id===g.c.id?(M.length>1?g.c.name:'Ogólne'):k.c.name,sub:M.length>1&&k.c.id!==g.c.id?g.c.name:''}));else leaves.push({c:g.c,n:g.n,name:g.c.name,sub:''})}
+    out.push({id:s.id,name:s.name,icon:s.icon||'',n:M.reduce((a,g)=>a+g.n,0),leaves,all:leaves.every(l=>ALLPLAY(l.c))})}
+  for(const g of G)if(!seen.has(g.c.id))out.push({g,id:g.c.id,name:g.c.name,icon:g.c.icon,n:g.n});return out}
 const cFlag=(c,k)=>!!(c&&(c[k]||catOf(c.parent)?.[k]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 let db=null,chan=null,chanCode=null,tvOnline=false,cats=[],qs=[],S=null,mode=null,root=null,lastV='',saving=false,dirty=false,wheelRot=0,seenFx=null,seenSpin=null,zoomTimer=null;
@@ -62,7 +69,7 @@ async function start(){
   try{const L=JSON.parse(localStorage.getItem('zq-state')||'null');if(L&&L.g)S=L}catch{}
   db.collection('categories').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
   db.collection('questions').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
-  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;draw()},e=>console.error(e));
+  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const gr=s.docs.find(x=>x.id==='groups');groups=gr?(gr.data().list||[]):null;draw()},e=>console.error(e));
   const code=localStorage.getItem('zq-code');if(code)pilJoin(code);
   castInit();
   draw();
@@ -138,7 +145,7 @@ function viewFor(){
   if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
   if(fam()&&vq)for(const k of ['text','answer','note','hint'])if(vq[k])vq[k]=clean(vq[k]);
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
-  return{cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
+  return{groups:(groups||[]).map(g=>({...g,name:fam()?clean(g.name):g.name})),cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q)};
 }
 function sendPics(){if(!chan||!S?.players)return;S.players.forEach((p,i)=>{const u=picOf(p);if(u)setTimeout(()=>chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img:u}}),150*i)})}
 function send(){
@@ -225,6 +232,9 @@ function pilRender(){
     h=`<h2>Kategoria</h2><p class="lead">Wybiera ${esc((pk||who)?.name)}, odpowiada ${esc(who?.name)}${S.selfPick?' (ryzyko x2)':''}.</p>${pk?'<button class="ghost" data-a="backPick">← Zmień gracza</button>':''}
     ${P.length?(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
       if(F)return `<div class="box"><div class="lab">${esc(F.c.name)}: wybierz podkategorię</div><div class="pick">${F.kids.map(({c,n})=>`<button type="button" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}">${c.id===F.c.id?'Ogólne':esc(c.name)} <small>${n} pyt.</small></button>`).join('')}</div><div class="act"><button type="button" class="alt" data-a="folderUp">← Wróć do kategorii</button></div></div>`;
+      const SH=shelves(),CS=S.catShelf&&SH?.find(x=>x.id===S.catShelf&&x.leaves);
+      if(CS)return `<div class="box"><div class="lab">${esc(CS.icon)} ${esc(CS.name)}: wybierz kategorię</div><div class="pick">${CS.leaves.map(l=>`<button type="button" data-cat="${esc(l.c.id)}" style="--c:${esc(l.c.color)}">${esc(l.name)}${l.sub?` <small>(${esc(l.sub)})</small>`:''} <small>${l.n} pyt.</small></button>`).join('')}</div><div class="act"><button type="button" class="alt" data-a="folderUp">← Wróć do grup</button></div></div>`;
+      if(SH)return `<div class="pick">${SH.map(x=>x.g?(x.g.folder?`<button type="button" data-folder="${esc(x.id)}" style="--c:${esc(x.g.c.color)}">${esc(x.name)} › <small>${x.g.kids.length} podkat. · ${x.n} pyt.</small></button>`:`<button type="button" data-cat="${esc(x.id)}" style="--c:${esc(x.g.c.color)}">${esc(x.name)} <small>${x.n} pyt.</small></button>`):x.leaves.length===1?`<button type="button" data-cat="${esc(x.leaves[0].c.id)}">${esc(x.icon)} ${esc(x.name)} <small>${x.n} pyt.</small></button>`:`<button type="button" data-shelf="${esc(x.id)}">${esc(x.icon)} ${esc(x.name)} › <small>${x.leaves.length} kat. · ${x.n} pyt.</small></button>`).join('')}</div>`;
       return `<div class="pick">${G.map(g=>g.folder?`<button type="button" data-folder="${esc(g.c.id)}" style="--c:${esc(g.c.color)}">${esc(g.c.name)} › <small>${g.kids.length} podkat. · ${g.n} pyt.</small></button>`:`<button type="button" data-cat="${esc(g.c.id)}" style="--c:${esc(g.c.color)}">${esc(g.c.name)} <small>${g.n} pyt.</small></button>`).join('')}</div>`})():'<p class="lead">Nie ma już pytań.</p><div class="act"><button type="button" data-a="end">Koniec gry</button></div>'}`;
   }else if(ph==='desc'){
     const c=catOf(S.catId);
@@ -299,7 +309,7 @@ function pilClick(e){
   if(b.dataset.m){draftMode=b.dataset.m;return pilRender()}
   if(b.dataset.rm){draftPlayers.splice(+b.dataset.rm,1);return pilRender()}
   if(b.dataset.adj){const d=+b.dataset.adj,id=b.dataset.p;return act(n=>{const p=n.players.find(x=>x.id===id);p.score+=d;n.fx={id:uid(),type:d>0?'plus':'minus',p:id,d}})}
-  if(b.dataset.who){const id=b.dataset.who;return act(n=>{if(id===n.picker){const p=n.players.find(x=>x.id===id);if(p)(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).self++}n.current=id;n.catParent=null;n.selfPick=id===n.picker;n.phase='category'})}
+  if(b.dataset.who){const id=b.dataset.who;return act(n=>{if(id===n.picker){const p=n.players.find(x=>x.id===id);if(p)(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).self++}n.current=id;n.catParent=null;n.catShelf=null;n.selfPick=id===n.picker;n.phase='category'})}
   if(b.dataset.duel){const id=b.dataset.duel;return act(n=>{n.duel={a:n.current,b:id,turn:n.current,tid:uid(),n:0,t0:Date.now()}})}
   if(b.dataset.aucwho){const id=b.dataset.aucwho;return act(n=>{n.auc={...(n.auc||{bid:0}),who:id}})}
   if(b.dataset.hvote){const id=b.dataset.hvote;return act(n=>{n.votes={...(n.votes||{}),host:id}})}
@@ -307,12 +317,13 @@ function pilClick(e){
   if(b.dataset.drawwin){const id=b.dataset.drawwin;return act(n=>{n.phase='answer';n.drawT=null;if(id==='-'){n.last='none';n.fx=null;return}const g=n.players.find(x=>x.id===id),d=n.players.find(x=>x.id===n.current);if(g)g.score+=2;if(d)d.score+=1;rec(n,id,true);n.current=id;n.last='ok';n.fx={id:uid(),type:'ok',p:id,d:2,txt:'ZGADŁ! +1 dla rysującego'}})}
   if(b.dataset.bombp){const id=b.dataset.bombp;return act(n=>{n.phase='answer';n.last='ok';n.penDue=id;n.bombP=id;n.fx=null})}
   if(b.dataset.numwin){const id=b.dataset.numwin,q=qOf(S.qId),v=+q?.points||1;return act(n=>{n.phase='answer';if(id==='-'){n.last='none';n.fx=null;return}const p=n.players.find(x=>x.id===id);p.score+=v;n.current=id;n.last='ok';rec(n,id,true);n.fx={id:uid(),type:'ok',p:id,d:v,txt:'NAJBLIŻEJ!'}})}
-  if(b.dataset.folder){const id=b.dataset.folder;return act(n=>{n.catParent=id})}
-  if(a==='folderUp')return act(n=>{n.catParent=null});
+  if(b.dataset.shelf){const id=b.dataset.shelf;return act(n=>{n.catShelf=id;n.catParent=null})}
+  if(b.dataset.folder){const id=b.dataset.folder;return act(n=>{n.catParent=id;n.catShelf=null})}
+  if(a==='folderUp')return act(n=>{n.catParent=null;n.catShelf=null});
   if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
     if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=qs.filter(x=>x.cat===id&&!used.has(x.id)).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))[0];
-      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
-    return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
+      if(q)return act(n=>{n.catId=id;n.catParent=null;n.catShelf=null;n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
+    return act(n=>{n.catId=id;n.catParent=null;n.catShelf=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
   if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
@@ -328,7 +339,7 @@ function pilClick(e){
   }
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
-  if(a==='wheelGo')return act(n=>{n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
+  if(a==='wheelGo')return act(n=>{n.catParent=null;n.catShelf=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
   if(a==='backCat')return act(n=>{n.phase='category'});
   if(a==='undoQ')return act(n=>{n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.used=(n.used||[]).filter(x=>x!==n.qId);n.qId=null;n.play=null;n.vplay=null;n.phase='category'});
   if(a==='backPick')return act(n=>{n.phase='pick';n.current=null;n.selfPick=false});
@@ -485,7 +496,7 @@ function tvRender(){
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
   const prevPh=lastTvPh;lastTvPh=ph;
-  const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:''].join('|');
+  const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||'')+'/'+(S.catShelf||''):'',ph==='pick'?S.players.length:''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
   if(key!==tvPhaseKey){
@@ -539,10 +550,11 @@ function tvRender(){
       const P=playable();
       st.innerHTML=`<div class="catScr" style="text-align:center"><div class="catHd">${AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}</div>
       <div class="catR">${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
-        const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkategorie':''}));
+        const SH=!F&&shelves(),CS=SH&&S.catShelf&&SH.find(x=>x.id===S.catShelf&&x.leaves);
+        const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):CS?CS.leaves.map(l=>({c:l.c,n:l.n,name:l.name,sub:l.sub,leaf:1})):SH?SH.map(x=>x.g?{c:x.g.c,n:x.n,name:x.name,sub:x.g.folder?x.g.kids.length+' podkategorie':''}:{c:{icon:x.icon,all:x.all,color:''},n:x.n,name:x.name,sub:x.leaves.length>1?x.leaves.length+(x.leaves.length<5?' kategorie':' kategorii'):''}):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkategorie':''}));
         const cols=L.length<=4?2:L.length<=6?3:L.length<=12?4:5;
         const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
-        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="grid-template-columns:repeat(${cols},1fr);--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms"><span class="tName">${x.c.icon?`<span class="tIco">${esc(x.c.icon)}</span>`:''}${esc(x.name)}</span>${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div></div>`;
+        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:CS?`<p class="folderT">${esc(CS.icon)} ${esc(CS.name)}</p>`:''}<div class="board" style="grid-template-columns:repeat(${cols},1fr);--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F||x.leaf?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms"><span class="tName">${x.c.icon?`<span class="tIco">${esc(x.c.icon)}</span>`:''}${esc(x.name)}</span>${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?esc(x.sub)+' · ':''}${x.n} pyt.</small></div>`).join('')}</div>`})()}</div></div>`;
       requestAnimationFrame(fitBoard);
     }
     else if(ph==='desc'){
