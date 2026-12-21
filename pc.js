@@ -314,7 +314,7 @@ async function lekPlay(){if(lekA||$('#lekBtn')?.textContent.includes('Stop'))ret
   const lines=String($('#fText')?.value||'').split(/\n+/).map(x=>x.trim().replace(/^[„"“”«»]+|[„"“”«»]+$/g,'').trim()).filter(Boolean);
   if(!lines.length)return alert('Najpierw wpisz tekst.');
   const id=++lekRun;$('#lekBtn').textContent='⏹ Stop';
-  for(const l of lines)for(const c of lekChunks(l)){if(id!==lekRun)return;await lekSay(c,id);if(id!==lekRun)return;await new Promise(r=>setTimeout(r,350))}
+  for(const l of lines)for(const c of lekChunks(l)){if(id!==lekRun)return;await lekSay(c,id);if(id!==lekRun)return;await new Promise(r=>setTimeout(r,700))}
   if(id===lekRun){lekA=null;const b=$('#lekBtn');if(b)b.textContent='🎙️ Odsłuchaj lektora'}}
 document.addEventListener('click',async e=>{if(e.target.closest('[data-lek]')){e.preventDefault();return lekPlay()}
   const b=e.target.closest('button,[data-q],[data-cat],[data-memb],label.drop');
