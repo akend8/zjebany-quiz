@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.087';
+const VER='1.088';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -274,7 +274,7 @@ function drawPens(){
   $('#app').innerHTML=`<div class="pens"><div class="col"><h3>🔞 Koło kary (wulgarny quiz)</h3><div class="sum">Jedna kara w linijce.</div><textarea class="in" id="penA">${esc((pens||[]).join('\n'))}</textarea></div>
   <div class="col"><h3>👨‍👩‍👧 Koło kary (rodzinny quiz)</h3><div class="sum">Jedna kara w linijce.</div><textarea class="in" id="penB">${esc((pensFam||[]).join('\n'))}</textarea><button type="button" class="btn red" id="penSave">Zapisz oba</button></div>
   <div class="col"><h3>🎶 Muzyka w tle</h3><div class="sum">Leci cicho na TV przez całą grę, utwory po kolei w kółko. Cichnie tylko przy pytaniach z muzyką, filmikiem, karaoke, bombą i przy kołach.</div>
-  ${ML().map((t,i,a)=>`<div class="f"><div class="tl"><b>${i+1}.</b><input data-bgnm="${i}" value="${esc(t.name||'Utwór')}" title="Nazwa widoczna na TV" style="flex:1;min-width:0"><button type="button" class="btn sm" data-bgmv="${i}:-1" ${i?'':'disabled'}>▲</button><button type="button" class="btn sm" data-bgmv="${i}:1" ${i<a.length-1?'':'disabled'}>▼</button><button type="button" class="btn sm danger" data-bgrm="${i}">✕</button></div><audio controls preload="none" src="${esc(ZQ.imgUrl(t.id))}" style="width:100%"></audio></div>`).join('')}
+  ${ML().map((t,i,a)=>`<div class="f bgRow" data-bgi="${i}"><div class="tl"><span class="bgH" title="Przeciągnij, żeby zmienić kolejność" style="cursor:grab;padding:0 6px;font-size:1.3em;opacity:.7;user-select:none">⠿</span><b>${i+1}.</b><input data-bgnm="${i}" value="${esc(t.name||'Utwór')}" title="Nazwa widoczna na TV" style="flex:1;min-width:0"><button type="button" class="btn sm" data-bgmv="${i}:-1" ${i?'':'disabled'}>▲</button><button type="button" class="btn sm" data-bgmv="${i}:1" ${i<a.length-1?'':'disabled'}>▼</button><button type="button" class="btn sm danger" data-bgrm="${i}">✕</button></div><audio controls preload="none" src="${esc(ZQ.imgUrl(t.id))}" style="width:100%"></audio></div>`).join('')}
   <label class="btn ${ML().length?'':'red'}">🎵 Dodaj utwory (mp3)<input type="file" id="bgIn" accept="audio/*" multiple hidden></label>
   ${ML().length?`<div class="f" style="margin-top:10px"><label for="bgVol">Głośność na TV: <b id="bgVolT">${Math.round((bgm.vol??.3)*100)}%</b></label><input type="range" id="bgVol" min="5" max="80" step="5" value="${Math.round((bgm.vol??.3)*100)}" style="width:100%"></div>`:'<div class="sum" style="margin-top:8px">Najlepiej utwory bez śpiewu, 2–3 minuty.</div>'}
   <h3 style="margin-top:22px">🎡 Dźwięk koła fortuny</h3><div class="sum">Gra przez czas kręcenia kołem (ok. 5 s) i cichnie na końcu. Bez pliku zostaje standardowe tykanie.</div>
@@ -370,4 +370,12 @@ async function revPlay(){const id=ed?.d?.audioId;if(!id)return;try{revNode?.stop
   try{let b=revCache.get(id);if(!b){const ab=await (await fetch(ZQ.imgUrl(id))).arrayBuffer();b=await revCtx.decodeAudioData(ab);for(let c=0;c<b.numberOfChannels;c++)b.getChannelData(c).reverse();revCache.set(id,b)}
     const from=Math.max(0,b.duration-(+ed.d.audioStart||0)-10),src=revCtx.createBufferSource();src.buffer=b;src.connect(revCtx.destination);revNode=src;src.start(0,from,10);toast('🔄 Gra od tyłu 10 s')}
   catch(e){console.error(e);toast('Nie udało się odtworzyć od tyłu')}}
+// V1.088 przeciąganie utworów w tle
+document.addEventListener('mousedown',e=>{const h=e.target.closest('.bgH');if(h)h.closest('.bgRow').draggable=true});
+document.addEventListener('dragstart',e=>{const r=e.target.closest?.('.bgRow');if(!r)return;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/bgi',r.dataset.bgi);r.style.opacity='.4'});
+document.addEventListener('dragend',e=>{const r=e.target.closest?.('.bgRow');if(r){r.draggable=false;r.style.opacity=''}document.querySelectorAll('.bgRow').forEach(x=>x.style.boxShadow='')});
+document.addEventListener('dragover',e=>{const r=e.target.closest('.bgRow');if(!r||![...e.dataTransfer.types].includes('text/bgi'))return;e.preventDefault();const up=e.clientY<r.getBoundingClientRect().top+r.offsetHeight/2;document.querySelectorAll('.bgRow').forEach(x=>x.style.boxShadow='');r.style.boxShadow=up?'0 -3px 0 #ff2a3a':'0 3px 0 #ff2a3a';r.dataset.up=up?'1':''});
+document.addEventListener('drop',e=>{const r=e.target.closest('.bgRow');if(!r)return;const f=e.dataTransfer.getData('text/bgi');if(f==='')return;e.preventDefault();
+  const from=+f;let to=+r.dataset.bgi+(r.dataset.up?0:1);const L=ML();if(from<to)to--;if(to===from)return;const [x]=L.splice(from,1);L.splice(to,0,x);saveBg({list:L});toast('Kolejność zapisana')});
 }
+
