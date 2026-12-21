@@ -471,3 +471,11 @@ body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:
 
 /* V1.075 pułapka najpierw, pytanie potem */
 .tv .trapHold>*{visibility:hidden}
+
+/* V1.080 mały „teraz gra” w rogu */
+.tv .nowP{position:fixed;left:1.6vw;top:1.6vh;z-index:5;display:flex;align-items:center;gap:1vh;max-width:24vw;padding:.6vh 1.4vh .6vh .6vh;border-radius:99px;background:rgba(10,11,14,.7);border:.2vh solid rgba(255,255,255,.12);font:700 1.7vh Montserrat;color:#d1d5db;opacity:0;transform:translateY(-1vh);transition:opacity .6s,transform .6s;pointer-events:none}
+.tv .nowP.on{opacity:.9;transform:none}
+.tv .nowP span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv .nowP .vinyl{flex:none;width:3.2vh;height:3.2vh;border-radius:50%;background:radial-gradient(circle,#ff2a3a 0 18%,#111 19% 24%,#2a2a2e 25% 30%,#111 31% 38%,#2a2a2e 39% 44%,#111 45%);box-shadow:0 0 0 .15vh rgba(255,255,255,.15)}
+.tv .nowP.on .vinyl{animation:vinylSpin 3s linear infinite}
+@keyframes vinylSpin{to{transform:rotate(360deg)}}
