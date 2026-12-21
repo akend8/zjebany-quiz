@@ -40,7 +40,7 @@ const catLabel=c=>{const p=c&&c.parent&&catOf(c.parent);return p?p.name+' · '+c
 function playable(){if(V())return V().avail.map(a=>({c:catOf(a.id),n:a.n})).filter(x=>x.c);const used=new Set(S?.used||[]);return cats.filter(c=>inQuiz(c)).map(c=>({c,n:qs.filter(q=>q.cat===c.id&&!used.has(q.id)&&qOK(q)).length})).filter(x=>x.n>0)}
 const MUS=[[1,3],[3,2],[5,1]],MUSR=[[3,3],[5,2],[10,1]];const MZ=q=>(q?.audioRev||cFlag(catOf(q?.cat),'rev'))?MUSR:MUS;const MUSMAX=MUS.length-1;
 const nHints=()=>(S?.hints?.sec?1:0)+(S?.hints?.txt?1:0);
-const qValue=q=>cFlag(catOf(q?.cat),'lyrics')?(nHints()?1:3):q?.audioId?MZ(q)[Math.min(S.zoomStep||0,MUSMAX)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
+const qValue=q=>cFlag(catOf(q?.cat),'lyrics')?Math.max(1,3-nHints()):q?.audioId?MZ(q)[Math.min(S.zoomStep||0,MUSMAX)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
 const qLoss=q=>q?.zoom||q?.audioId||cFlag(catOf(q?.cat),'lyrics')?Math.max(1,qValue(q)):(+q?.points||1);
 
 /* ---------------- mount ---------------- */
@@ -285,7 +285,7 @@ function pilRender(){
       <div class="act"><button type="button" class="alt" data-numwin="-">Nikt (pokaż odpowiedź)</button></div></details><div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div>`;
     }else if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
-      if(cFlag(qc,'lyrics')){const H=S.hints||{},hd=H.sec||H.txt;h+=`<div class="box"><div class="lab">🎙️ Lektor · teraz za ${val} pkt${hd?'':' (pudło = −3)'}</div><div class="act">${S.lek?.q===S.qId?'<button type="button" class="alt" data-a="lekAgain">🔁 Przeczytaj jeszcze raz</button>':'<button type="button" data-a="lekAgain">▶ Lektor: czytaj na TV</button>'}</div><div class="act">${!hd?`<button type="button" data-a="hintTxt">💡 Daję podpowiedź (za 1 pkt)</button>`:''}${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (za 1 pkt)'}</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:H.txt?'<div class="val" style="color:#ffd23f">💡 Powiedz im swoją podpowiedź</div>':''}</div>`}
+      if(cFlag(qc,'lyrics')){const H=S.hints||{},hd=H.sec||H.txt;h+=`<div class="box"><div class="lab">🎙️ Lektor · teraz za ${val} pkt (pudło = −${val})</div><div class="act">${S.lek?.q===S.qId?'<button type="button" class="alt" data-a="lekAgain">🔁 Przeczytaj jeszcze raz</button>':'<button type="button" data-a="lekAgain">▶ Lektor: czytaj na TV</button>'}</div><div class="act">${!H.txt?`<button type="button" data-a="hintTxt">💡 Daję podpowiedź (−1 pkt)</button>`:''}${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (−1 pkt)'}</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:H.txt?'<div class="val" style="color:#ffd23f">💡 Powiedz im swoją podpowiedź</div>':''}</div>`}
       h+=`<div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button>${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId&&!cFlag(qc,'lyrics')?`<button type="button" data-a="play">▶ Zagraj ${MZ(q)[Math.min(st,MUSMAX)][0]} s (za ${MZ(q)[Math.min(st,MUSMAX)][1]} pkt)</button>${st<MUSMAX?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MZ(q)[st+1][0]} s za ${MZ(q)[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
       ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}</div>`;
     }else{
@@ -704,7 +704,7 @@ function autoDesc(c){
   if(c.auc)return'LICYTACJA dla wszystkich! Licytujecie, kto wymieni więcej rzeczy z tematu.\nKto da najwięcej, ma 60 sekund, żeby to wymienić. Uda się: punkty. Nie uda się: minus.';
   if(c.faces)return'Na zdjęciu kilka twarzy zlepionych w jedną krzywą mordę. Zgadnij, kto tam siedzi.\n4 twarze = 3 pkt · 3 twarze = 2 pkt · 2 twarze = 1 pkt';
   if(c.zoom)return'Pokażę zdjęcie w ogromnym zbliżeniu. Zgadniesz od razu: 3 pkt.\nKażde oddalenie to punkt mniej. Na całym zdjęciu już tylko 0.\nŹle? Tracisz tyle, ile było do zgarnięcia (minimum 1).';
-  if(c.lyrics)return TX('KARAOKE PO PIJAKU!','KARAOKE!')+' Lektor czyta tekst piosenki, a słowa pojawiają się na ekranie.\nZgadniesz od razu: 3 pkt (pudło = minus 3). Po podpowiedzi już tylko 1 pkt.';
+  if(c.lyrics)return TX('KARAOKE PO PIJAKU!','KARAOKE!')+' Lektor czyta tekst piosenki, a słowa pojawiają się na ekranie.\nZgadniesz od razu: 3 pkt. Każda podpowiedź to minus 1 pkt. Pudło = minus tyle, ile było do wzięcia.';
   if(c.kind==='music'&&c.rev)return'Puszczam piosenkę OD TYŁU. Zgadnij tytuł albo wykonawcę.\n3 sekundy = 3 pkt · 5 sekund = 2 pkt · 10 sekund = 1 pkt\nŹle? Tracisz tyle, ile było do zgarnięcia.';
   if(c.kind==='music')return'Puszczam kawałek piosenki. Zgadnij tytuł albo wykonawcę.\n1 sekunda = 3 pkt · 3 sekundy = 2 pkt · 5 sekund = 1 pkt\nŹle? Tracisz tyle, ile było do zgarnięcia.';
   if(c.kind==='video')return'Puszczam filmik i zatrzymuję go w najlepszym momencie.\nZgadnij, co się zaraz stanie!';
@@ -735,7 +735,7 @@ function tvZoom(){
   const q=qOf(S.qId),im=$('#qimg'),z=$('#zpts'),pts=$('#qpts');
   const step=S.phase==='answer'?3:Math.min(S.zoomStep||0,3);
   const hs=$('#hintSlot');if(hs){const h=S.phase==='question'&&q?.hint&&(!catOf(q?.cat)?.lyrics||S.hints?.txt)?q.hint:'';if(hs.dataset.h!==h){hs.dataset.h=h;hs.innerHTML=h?`<div class="hintT">💡 ${esc(h)}</div>`:'';if(h)sfx.whoosh()}}
-  if(pts&&catOf(q?.cat)?.lyrics){pts.textContent=`Za ${nHints()?1:3} pkt`;pts.hidden=S.phase==='answer'}
+  if(pts&&catOf(q?.cat)?.lyrics){pts.textContent=`Za ${Math.max(1,3-nHints())} pkt`;pts.hidden=S.phase==='answer'}
   if(catOf(q?.cat)?.lyrics)tvLektorSync(q);else if(lkKey){lkKey='';lkRun++;lkStop()}
   else if(pts&&catOf(q?.cat)?.faces){pts.textContent='4 twarze = 3 pkt · 3 = 2 · 2 = 1';pts.hidden=S.phase==='answer'}
   else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
