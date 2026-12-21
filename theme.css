@@ -578,3 +578,8 @@ body.game .verdict .dRow{animation:vOut .5s 3.4s forwards}
 .tv .sch.has .sQ{animation:zoomIn .5s cubic-bezier(.2,1.4,.4,1) both;box-shadow:0 0 2vh var(--c)}
 .tv .selfieBox.big .sch .sQ{width:9vh;height:9vh;font-size:4vh}
 .tv .selfieBox #parade{display:none}
+/* V1.110 karaoke: jeden cytat, słowa razem z lektorem */
+.tv .quotes blockquote.lyr{line-height:1.45;text-align:center;animation-delay:.3s}
+.tv .quotes .lyr .w{display:inline-block;transition:opacity .25s,transform .25s,color .4s}
+.tv .quotes .lyr.lyW .w{opacity:0;transform:translateY(.8vh)}
+.tv .quotes .lyr.lyW .w.on{opacity:1;transform:none;color:#fff}

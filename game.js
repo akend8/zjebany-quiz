@@ -285,7 +285,7 @@ function pilRender(){
       <div class="act"><button type="button" class="alt" data-numwin="-">Nikt (pokaż odpowiedź)</button></div></details><div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div>`;
     }else if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
-      if(cFlag(qc,'lyrics')){const H=S.hints||{},hd=H.sec||H.txt;h+=`<div class="box"><div class="lab">🎙️ Lektor czyta tekst na TV · teraz za ${val} pkt${hd?'':' (pudło = −3)'}</div><div class="act"><button type="button" class="alt" data-a="lekAgain">🔁 Przeczytaj jeszcze raz</button></div><div class="act">${!hd?`<button type="button" data-a="hintTxt">💡 Daję podpowiedź (za 1 pkt)</button>`:''}${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (za 1 pkt)'}</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:H.txt?'<div class="val" style="color:#ffd23f">💡 Powiedz im swoją podpowiedź</div>':''}</div>`}
+      if(cFlag(qc,'lyrics')){const H=S.hints||{},hd=H.sec||H.txt;h+=`<div class="box"><div class="lab">🎙️ Lektor · teraz za ${val} pkt${hd?'':' (pudło = −3)'}</div><div class="act">${S.lek?.q===S.qId?'<button type="button" class="alt" data-a="lekAgain">🔁 Przeczytaj jeszcze raz</button>':'<button type="button" data-a="lekAgain">▶ Lektor: czytaj na TV</button>'}</div><div class="act">${!hd?`<button type="button" data-a="hintTxt">💡 Daję podpowiedź (za 1 pkt)</button>`:''}${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (za 1 pkt)'}</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:H.txt?'<div class="val" style="color:#ffd23f">💡 Powiedz im swoją podpowiedź</div>':''}</div>`}
       h+=`<div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button>${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId&&!cFlag(qc,'lyrics')?`<button type="button" data-a="play">▶ Zagraj ${MZ(q)[Math.min(st,MUSMAX)][0]} s (za ${MZ(q)[Math.min(st,MUSMAX)][1]} pkt)</button>${st<MUSMAX?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MZ(q)[st+1][0]} s za ${MZ(q)[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
       ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}</div>`;
     }else{
@@ -371,7 +371,7 @@ function pilClick(e){
   if(a==='voteEnd')return act(n=>{const c={};for(const t of Object.values(n.votes||{}))c[t]=(c[t]||0)+1;const mx=Math.max(0,...Object.values(c)),win=Object.keys(c).filter(k=>c[k]===mx);n.vwin=win;n.phase='answer';n.last='ok';
     if(win.length){const w=rnd(win);n.penDue=w;n.fx={id:uid(),type:'vote',p:w}}});
   if(a==='hintSec')return act(n=>{n.hints={...(n.hints||{}),sec:true};n.play={id:uid(),step:0}});
-  if(a==='lekAgain')return act(n=>{n.lek={id:uid()}});
+  if(a==='lekAgain')return act(n=>{n.lek={id:uid(),q:n.qId}});
   if(a==='hintTxt')return act(n=>{n.hints={...(n.hints||{}),txt:true}});
   if(a==='vplay')return act(n=>{n.vplay=uid()});
   if(a==='play')return act(n=>{n.play={id:uid(),step:Math.min(n.zoomStep||0,3)}});
@@ -638,18 +638,26 @@ const trapDur=()=>(V()?.tpp||[]).length?25000:15000;
 // Lektor w Karaoke: TV czyta tekst (Google TTS, zapasowo głos przeglądarki), linijki pojawiają się po kolei
 let lkKey='',lkRun=0,lkAud=null;
 function lkStop(){try{lkAud?.pause()}catch(e){}lkAud=null;try{speechSynthesis?.cancel()}catch(e){}}
-function lkSay(t){return new Promise(res=>{let done=false;const ok=()=>{if(!done){done=true;clearTimeout(sf);res()}};const sf=setTimeout(ok,Math.max(5000,t.length*200+3000));
-  let syn=false;const synth=()=>{if(syn||done)return;syn=true;try{const vs=speechSynthesis.getVoices().filter(v=>/^pl/i.test(v.lang));if(!vs.length)throw 0;const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';u.voice=vs[0];u.rate=.8;u.onend=ok;u.onerror=()=>setTimeout(ok,t.length*60);speechSynthesis.speak(u)}catch(e){clearTimeout(sf);setTimeout(ok,t.length*65+700)}};
-  try{const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pl&ttsspeed=0.75&q='+encodeURIComponent(t));lkAud=a;a.volume=1;a.playbackRate=.9;a.preservesPitch=true;a.onended=ok;a.onerror=()=>{if(!done)synth()};a.play().catch(()=>{if(!done)synth()})}catch(e){synth()}})}
+function lkSay(t,prog){return new Promise(res=>{let done=false,t0=0,syn=false,bi=-1;const est=Math.max(1500,t.length*80);
+  const ok=()=>{if(!done){done=true;clearTimeout(sf);prog&&prog(1);res()}};const sf=setTimeout(ok,Math.max(6000,t.length*200+4000));
+  const tick=()=>{if(done)return;let f=0;if(lkAud&&!syn&&lkAud.duration>0)f=lkAud.currentTime/lkAud.duration;else if(t0)f=Math.max(bi>=0?bi/t.length:0,syn&&bi>=0?0:(performance.now()-t0)/est);prog&&prog(Math.min(.98,f));requestAnimationFrame(tick)};
+  const synth=()=>{if(syn||done)return;syn=true;lkAud=null;try{const vs=speechSynthesis.getVoices().filter(v=>/^pl/i.test(v.lang));if(!vs.length)throw 0;const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';u.voice=vs[0];u.rate=.8;u.onstart=()=>{t0=performance.now()};u.onboundary=e=>{bi=e.charIndex};u.onend=ok;u.onerror=()=>setTimeout(ok,est);speechSynthesis.speak(u);t0=performance.now()}catch(e){t0=performance.now();setTimeout(ok,est+700)}};
+  try{const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pl&ttsspeed=0.75&q='+encodeURIComponent(t));lkAud=a;a.volume=1;a.playbackRate=.9;a.preservesPitch=true;a.onended=ok;a.onerror=()=>{if(!done)synth()};a.play().then(()=>{t0=performance.now()}).catch(()=>{if(!done)synth()})}catch(e){synth()}
+  requestAnimationFrame(tick)})}
 function lkChunks(l){const out=[];let s=l;while(s.length>180){let k=s.lastIndexOf(',',180);if(k<60)k=s.lastIndexOf(' ',180);if(k<1)k=180;out.push(s.slice(0,k+1).trim());s=s.slice(k+1).trim()}if(s)out.push(s);return out}
-function tvLektorSync(q){const key=S.phase==='question'?q.id+'|'+(S.lek?.id||''):'';if(key===lkKey)return;lkKey=key;lkRun++;lkStop();
-  const bq=[...document.querySelectorAll('.tv .quotes blockquote')];
-  if(!key){bq.forEach(b=>{b.classList.remove('lkW');b.classList.add('lkOn')});return}
-  bq.forEach(b=>{b.classList.add('lkW');b.classList.remove('lkOn','lkNow')});
-  const run=lkRun,L=qLines(q);let i=0;
-  const next=async()=>{if(run!==lkRun)return;if(i>=L.length){bq.forEach(b=>b.classList.remove('lkNow'));return}const b=bq[i];bq.forEach(x=>x.classList.remove('lkNow'));if(b){b.classList.remove('lkW');b.classList.add('lkOn','lkNow')}
-    for(const c of lkChunks(L[i])){if(run!==lkRun)return;await lkSay(c)}i++;setTimeout(next,700)};
-  setTimeout(next,1200)}
+function tvLektorSync(q){const key=S.phase!=='question'?'':S.lek?.q===q.id?q.id+'|'+S.lek.id:'wait|'+q.id;if(key===lkKey)return;lkKey=key;lkRun++;lkStop();
+  const W=()=>[...document.querySelectorAll('.tv .quotes .lyr .w')],bq=document.querySelector('.tv .quotes .lyr');
+  if(!key){bq?.classList.remove('lyW');W().forEach(w=>w.classList.add('on'));return}
+  bq?.classList.add('lyW');W().forEach(w=>w.classList.remove('on'));if(key.startsWith('wait|'))return;
+  const run=lkRun,L=qLines(q),words=L.join(' ').split(/\s+/).filter(Boolean);
+  // tekst jako całość: linijki łączone przecinkiem, kawałki po ≤180 znaków, liczymy słowa w każdym kawałku
+  const full=L.map(l=>/[.,!?;:…]$/.test(l)?l:l+',').join(' ').replace(/,$/,'.'),ch=lkChunks(full);let base=0;
+  const go=async()=>{for(const c of ch){if(run!==lkRun)return;const cw=c.split(/\s+/).filter(Boolean),b0=base;let acc=0;const ends=cw.map(w=>(acc+=w.length+1));
+      await lkSay(c,f=>{if(run!==lkRun)return;const k=ends.filter(e=>e<=f*acc+cw[0].length).length;const ws=W();for(let i=0;i<b0+Math.max(1,k)&&i<ws.length;i++)ws[i].classList.add('on')});
+      base+=cw.length;W().slice(0,base).forEach(w=>w.classList.add('on'))}
+    if(run===lkRun)W().forEach(w=>w.classList.add('on'))};
+  const wait=()=>{if(run!==lkRun)return;if(document.querySelector('.tv .trapHold')||document.querySelector('.tv .verdict.trapV'))return setTimeout(wait,400);setTimeout(go,1200)};
+  setTimeout(wait,300)}
 const AND=4.8,anTotal=n=>(.4+n*AND)*1000+2900;
 function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);
   const TG=fam()?['Mistrz kanapy','Król pilota','Ekspert od pierogów','Zawsze ma rację','Spec od krzyżówek','Gwiazda wieczoru','Niepokonany w chińczyka','Pogromca sałatek','Legenda rodzinnych zdjęć','Mistrz drzemki']
@@ -696,7 +704,7 @@ function autoDesc(c){
   if(c.auc)return'LICYTACJA dla wszystkich! Licytujecie, kto wymieni więcej rzeczy z tematu.\nKto da najwięcej, ma 60 sekund, żeby to wymienić. Uda się: punkty. Nie uda się: minus.';
   if(c.faces)return'Na zdjęciu kilka twarzy zlepionych w jedną krzywą mordę. Zgadnij, kto tam siedzi.\n4 twarze = 3 pkt · 3 twarze = 2 pkt · 2 twarze = 1 pkt';
   if(c.zoom)return'Pokażę zdjęcie w ogromnym zbliżeniu. Zgadniesz od razu: 3 pkt.\nKażde oddalenie to punkt mniej. Na całym zdjęciu już tylko 0.\nŹle? Tracisz tyle, ile było do zgarnięcia (minimum 1).';
-  if(c.lyrics)return TX('KARAOKE PO PIJAKU!','KARAOKE!')+' Lektor czyta tekst piosenki, a linijki pojawiają się na ekranie.\nZgadniesz od razu: 3 pkt (pudło = minus 3). Po podpowiedzi już tylko 1 pkt.';
+  if(c.lyrics)return TX('KARAOKE PO PIJAKU!','KARAOKE!')+' Lektor czyta tekst piosenki, a słowa pojawiają się na ekranie.\nZgadniesz od razu: 3 pkt (pudło = minus 3). Po podpowiedzi już tylko 1 pkt.';
   if(c.kind==='music'&&c.rev)return'Puszczam piosenkę OD TYŁU. Zgadnij tytuł albo wykonawcę.\n3 sekundy = 3 pkt · 5 sekund = 2 pkt · 10 sekund = 1 pkt\nŹle? Tracisz tyle, ile było do zgarnięcia.';
   if(c.kind==='music')return'Puszczam kawałek piosenki. Zgadnij tytuł albo wykonawcę.\n1 sekunda = 3 pkt · 3 sekundy = 2 pkt · 5 sekund = 1 pkt\nŹle? Tracisz tyle, ile było do zgarnięcia.';
   if(c.kind==='video')return'Puszczam filmik i zatrzymuję go w najlepszym momencie.\nZgadnij, co się zaraz stanie!';
@@ -707,6 +715,7 @@ const qLines=q=>String(q?.text||'').split(/\n+/).map(x=>x.trim().replace(/^[„"
 function quoteHTML(q,c){
   const L=qLines(q);
   const len=L.join(' ').length,fs=len>320?3.2:len>200?3.8:len>110?4.6:6;
+  if(c.lyrics)return `<div class="qLead">${esc(c.def||'Co to za piosenka?')}</div><div class="quotes" style="--fs:${fs}vh"><blockquote class="lyr">${L.map(l=>l.split(/\s+/).filter(Boolean).map(w=>`<span class="w">${esc(w)}</span>`).join(' ')).join('<br>')}</blockquote></div>`;
   return `<div class="qLead">${esc(c.def||(c.lyrics?'Co to za piosenka?':'Kto to powiedział?'))}</div><div class="quotes" style="--fs:${fs}vh">${L.map((l,i)=>`<blockquote style="animation-delay:${.3+i*.9}s">${esc(l)}</blockquote>`).join('')}</div>`;
 }
 function tvWheel(){
