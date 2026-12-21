@@ -602,7 +602,11 @@ function tvRender(){
   tvFx();
 }
 const bgA=new Audio();bgA.volume=0;let bgT=null,bgKey='',bgI=0,bgL=[],bgW=null;
-let bgPos=0;bgA.addEventListener('timeupdate',()=>{if(!bgA.paused&&bgA.currentTime>0)bgPos=bgA.currentTime});
+let bgPos=0,npSeen='',npT=null;
+bgA.addEventListener('playing',()=>{const k=bgKey+'|'+bgI;if(k===npSeen)return;npSeen=k;const v=V(),np=$('#nowP');if(!np)return;
+  const nm=String((v?.bgn||[])[bgI]||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_]+/g,' ').trim();$('#nowPt').textContent=nm||'Muzyka';
+  np.classList.remove('on');void np.offsetWidth;np.classList.add('on');clearTimeout(npT);npT=setTimeout(()=>np.classList.remove('on'),10000)});
+bgA.addEventListener('timeupdate',()=>{if(!bgA.paused&&bgA.currentTime>0)bgPos=bgA.currentTime});
 window.__bgNext=()=>{if(bgL.length<2)return;bgPos=0;bgI=(bgI+1)%bgL.length;const pl=!bgA.paused;bgA.src=img(bgL[bgI]);if(pl)bgA.play().catch(()=>{});tvBg()};
 bgA.addEventListener('ended',()=>{bgPos=0;if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgA.src=img(bgL[bgI]);bgA.play().catch(()=>{});setTimeout(tvBg,0)}});
 let duckUntil=0;
@@ -610,7 +614,7 @@ function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.
   const q=v?.q,qc=q&&catOf(q.cat),loud=!!(q&&(q.audioId||q.videoId||q.preAV||q.ytId||qc?.bomb||qc?.lyrics));
   let on=!!L.length&&!$('#unlock')&&(['intro','wheel','pick','category','desc','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
   if(on&&Date.now()<tailUntil){clearTimeout(bgW);bgW=setTimeout(tvBg,tailUntil-Date.now()+50);on=false}
-  {const np=$('#nowP'),nm=String((v?.bgn||[])[bgI]||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_]+/g,' ').trim();if(np){$('#nowPt').textContent=nm||'Muzyka';np.classList.toggle('on',on&&!!L.length)}}
+  if(!on)$('#nowP')?.classList.remove('on');
   const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3)))*(Date.now()<duckUntil?.35:1):0,k=L.join(',');
   if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgPos=0;bgA.loop=L.length===1;bgA.src=img(L[0])}
   else if(k&&bgL[bgI]&&!bgA.src.endsWith(String(bgL[bgI]).split('/').pop()))bgA.src=img(bgL[bgI]);

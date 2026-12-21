@@ -488,3 +488,7 @@ body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:
 .tv .nowP .npL{font:800 1.1vh Montserrat;letter-spacing:.15em;text-transform:uppercase;color:#ff2a3a}
 .tv .nowP .npL::before{content:"♪ "}
 .tv .nowP b{font:700 1.7vh Montserrat;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:20vw}
+
+/* V1.084 plakietka tylko na 10 s przy nowym utworze */
+.tv .nowP{opacity:0;transform:translateX(-120%);transition:transform .7s cubic-bezier(.5,0,.75,0),opacity .7s}
+.tv .nowP.on{opacity:.95;transform:none;transition:transform .8s cubic-bezier(.2,1.4,.4,1),opacity .4s}
