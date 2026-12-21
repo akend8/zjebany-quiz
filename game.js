@@ -508,7 +508,7 @@ function tvScore(){
   el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}${esc(p.name)}<b>${p.score}</b></div>`).join('');
 }
 function tvRender(){
-  if(mode!=='tv'||!root)return;{const g=gfxOf();document.documentElement.classList.toggle('lite',g==='lite');document.documentElement.classList.toggle('prem',g==='prem');window.PREM?.sync(g==='prem')}
+  if(mode!=='tv'||!root)return;{const g=gfxOf();document.documentElement.classList.toggle('lite',g==='lite');document.documentElement.classList.toggle('prem',g==='prem');window.PREM?.sync(g==='prem');if(g==='prem')setTimeout(()=>window.PREM?.scene(S,{qOf,catOf,TX}),0)}
   setTimeout(tvBg,0);
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
