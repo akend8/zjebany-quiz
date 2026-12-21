@@ -479,3 +479,12 @@ body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:
 .tv .nowP .vinyl{flex:none;width:3.2vh;height:3.2vh;border-radius:50%;background:radial-gradient(circle,#ff2a3a 0 18%,#111 19% 24%,#2a2a2e 25% 30%,#111 31% 38%,#2a2a2e 39% 44%,#111 45%);box-shadow:0 0 0 .15vh rgba(255,255,255,.15)}
 .tv .nowP.on .vinyl{animation:vinylSpin 3s linear infinite}
 @keyframes vinylSpin{to{transform:rotate(360deg)}}
+/* V1.083 plakietka wyraźniej jako muzyka */
+.tv .nowP .vinyl{width:3.4vh;height:3.4vh;background:radial-gradient(circle,#111 0 7%,#ff2a3a 8% 26%,#0b0b0d 27% 33%,#3a3a40 34% 35%,#0b0b0d 36% 46%,#3a3a40 47% 48%,#0b0b0d 49% 60%,#3a3a40 61% 62%,#0b0b0d 63%)}
+.tv .nowP span::before{content:"♪ ";color:#ff2a3a;font-weight:900}
+.tv .nowP span{display:flex;flex-direction:column;line-height:1.15}
+.tv .nowP span::after{content:none}
+.tv .nowP span::before{content:none}
+.tv .nowP .npL{font:800 1.1vh Montserrat;letter-spacing:.15em;text-transform:uppercase;color:#ff2a3a}
+.tv .nowP .npL::before{content:"♪ "}
+.tv .nowP b{font:700 1.7vh Montserrat;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:20vw}
