@@ -335,7 +335,7 @@ function pilClick(e){
     PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}chan?.send({type:'broadcast',event:'picsClear',payload:{}});
     const QZ=quizList().find(x=>x.id===draftQuiz)||quizList()[0];
     S={g:uid(),v:0};
-    return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='ready';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz)){const tk=catOf(q.cat)?.parent||q.cat;(by[tk]=by[tk]||[]).push(q.id)}n.traps=Object.values(by).map(rnd)})
+    return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='ready';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);for(const k of Object.keys(by)){const par=catOf(k)?.parent;if(par&&by[k].length<5){(by[par]=by[par]||[]).push(...by[k]);delete by[k]}}n.traps=Object.values(by).map(rnd)})
   }
   if(a==='startShow')return act(n=>{n.phase='intro';n.introSelfie=false});
   if(a==='toSelfie'){chan?.send({type:'broadcast',event:'slide',payload:{d:'selfie'}});return act(n=>{n.introSelfie=true})}
