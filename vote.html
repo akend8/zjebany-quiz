@@ -36,6 +36,7 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 .whoBar button{white-space:nowrap;flex:none;min-height:0;padding:10px 14px;font-size:15px;background:#111;color:#fff;border:0;border-radius:10px;text-align:center}
 .list.cast button{text-align:center;border-left:0;background:linear-gradient(180deg,#2e3038,#1c1d22);box-shadow:inset 0 -4px 0 var(--c)}
 .selfie img,.selfie .ph{width:200px;height:250px;border-radius:50% 50% 46% 46%/42% 42% 58% 58%}
+.selfie img.cut{border:0;border-radius:0;background:transparent;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 .numIn{width:100%;box-sizing:border-box;font:800 34px system-ui,sans-serif;text-align:center;padding:16px;border-radius:14px;border:2px solid #ff2a3a;background:#111317;color:#fff;margin:6px 0 12px}
 .dword{font:900 30px system-ui,sans-serif;text-align:center;color:#fff;background:#e11d2e;border-radius:14px;padding:10px;margin:4px 0 10px}
 #pad{width:100%;aspect-ratio:16/9;background:#fff;border-radius:12px;touch-action:none;display:block}
@@ -46,9 +47,10 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 <h1>Mocny Wieczór</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.098"></script>
+<script src="config.js?v=1.099"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.098"></script>
+<script src="geo.js?v=1.099"></script>
+<script src="cut.js?v=1.099"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -92,8 +94,11 @@ function draw(){
   const my=P.find(p=>p.id===me);
   if((!selfDone||busy)&&!(S.phase==='question'&&(c?.map||c?.vote||c?.num))){
     $('#sub').textContent='Cześć '+my.name+'!';
-    app.innerHTML=`<div class="selfie" style="--c:${esc(my.color)}">${myPic?`<img src="${myPic}" alt="">`:'<div class="ph">🤳</div>'}<p class="msg" style="margin:0 0 18px">${busy?'Chwilka…':myPic?'Podoba się? Kliknij Gotowe ✓, dopiero wtedy pokaże się na TV.':'Zrób selfie z bliska, twarz na środku. Będzie na telewizorze jako głowa Twojej postaci.'}</p><label class="btn">📸 ${myPic?'Zrób jeszcze raz':'Zrób selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>${myPic?'<button class="send" id="selfOk">Gotowe ✓</button>':'<button class="skip" id="skip">Nie chcę selfie</button>'}</div>`;
-    $('#cam').onchange=e=>{const f=e.target.files?.[0];if(!f)return;busy=true;draw();shrink(f,img=>{myPic=img;try{localStorage.setItem(PK(),img)}catch{}busy=false;navigator.vibrate?.(40);draw()})};
+    app.innerHTML=`<div class="selfie" style="--c:${esc(my.color)}">${myPic?`<img src="${myPic}" alt=""${/^data:image\/(webp|png)/.test(myPic)?' class="cut"':''}>`:'<div class="ph">🤳</div>'}<p class="msg" style="margin:0 0 18px">${busy?'Chwilka…':myPic?'Podoba się? Kliknij Gotowe ✓, dopiero wtedy pokaże się na TV.':'Zrób selfie z bliska, twarz na środku. Będzie na telewizorze jako głowa Twojej postaci.'}</p><label class="btn">📸 ${myPic?'Zrób jeszcze raz':'Zrób selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>${myPic?'<button class="send" id="selfOk">Gotowe ✓</button>':'<button class="skip" id="skip">Nie chcę selfie</button>'}</div>`;
+    if(window.cutPrep)cutPrep().catch(()=>{});
+    $('#cam').onchange=e=>{const f=e.target.files?.[0];if(!f)return;busy=true;draw();const fin=img=>{myPic=img;try{localStorage.setItem(PK(),img)}catch{}busy=false;navigator.vibrate?.(40);draw()};
+      const plain=()=>shrink(f,fin);if(!window.cutFace)return plain();
+      Promise.race([cutFace(f),new Promise(r=>setTimeout(()=>r(null),25000))]).then(u=>u?fin(u):plain(),plain)};
     return}
   $('#sub').textContent=(S.phase==='question'&&(c?.map||c?.vote||c?.num))?'':'Grasz jako '+my.name;
   const bar=`<div class="whoBar" style="--c:${esc(my.color)}"><span>Odpowiadasz jako <b>${esc(my.name)}</b></span><button id="chg">To nie ja</button></div>`;

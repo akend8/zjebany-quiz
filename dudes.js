@@ -20,6 +20,6 @@ window.ZQ_BODIES=B.length;
 const DEFS='<svg id="zqDefs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="zqShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient><radialGradient id="zqGloss" cx=".32" cy=".24" r=".32"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs></svg>';
 window.DUDE=function(p,cls,extra,body,avFn){
   if(!p)return'';if(!document.getElementById('zqDefs')&&document.body)document.body.insertAdjacentHTML('afterbegin',DEFS);const n=B.length;let b=Number.isInteger(body)?body:Number.isInteger(p.body)?p.body:[...String(p.id||p.name)].reduce((a,c)=>a+c.charCodeAt(0),0)%n;const D=B[b%n];
-  return `<span class="dude b-${D.n} ${cls||''}" style="--c:${p.color||'#ff2a3a'}"><span class="dIn"><svg viewBox="0 0 100 140">${D.svg}</svg>${D.x&&!D.head?D.x:''}<span class="dHead">${avFn(p,'dh')}${D.x&&D.head?D.x:''}</span>${extra||''}</span></span>`;
+  return `<span class="dude b-${D.n} ${cls||''}" style="--c:${p.color||'#ff2a3a'}"><span class="dIn"><svg viewBox="0 0 100 140">${D.svg}</svg>${D.x&&!D.head?D.x:''}<span class="dHead${/\bcut\b/.test(avFn(p,'dh'))?' cut':''}">${avFn(p,'dh')}${D.x&&D.head?D.x:''}</span>${extra||''}</span></span>`;
 };
 })();

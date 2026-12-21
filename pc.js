@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.098';
+const VER='1.099';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -288,7 +288,9 @@ function drawPens(){
   <label class="btn sm">➕ Dodaj zdjęcia<input type="file" id="tpIn" accept="image/*" multiple hidden></label>
   ${tpSel&&(bgm?.trapPics||[]).includes(tpSel)?(()=>{const fc=bgm?.trapFocus?.[tpSel]||[50,35];return `<div class="f" style="margin-top:10px"><b>Kadr zdjęcia</b><p class="hint" style="margin:4px 0">Kliknij na zdjęciu w miejsce, które ma być na środku (np. twarze). Po prawej widać, jak wyjdzie na TV.</p>
   <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="position:relative;display:inline-block;cursor:crosshair" id="tpFull"><img src="${esc(ZQ.imgUrl(tpSel))}" alt="" style="display:block;max-width:240px;max-height:220px"><i style="position:absolute;left:${fc[0]}%;top:${fc[1]}%;width:16px;height:16px;margin:-8px;border:3px solid #ff2a3a;border-radius:50%;box-shadow:0 0 0 2px #fff;pointer-events:none"></i></div>
-  <div style="width:220px;aspect-ratio:1.9;border:4px solid #fff;border-bottom-width:10px;border-radius:4px;overflow:hidden;background:#000"><img src="${esc(ZQ.imgUrl(tpSel))}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${fc[0]}% ${fc[1]}%"></div></div>
+  <div style="width:220px;aspect-ratio:1.9;border:4px solid #fff;border-bottom-width:10px;border-radius:4px;overflow:hidden;background:#000"><img src="${esc(ZQ.imgUrl(tpSel))}" alt="" style="width:100%;height:100%;${bgm?.trapFit?.[tpSel]==='contain'?'object-fit:contain;object-position:50% 50%':`object-fit:cover;object-position:${fc[0]}% ${fc[1]}%`}"></div></div>
+  <div class="tl" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-tprot="1">↻ Obróć w prawo</button><button type="button" class="btn sm" data-tprot="3">↺ Obróć w lewo</button>
+  <button type="button" class="btn sm${bgm?.trapFit?.[tpSel]==='contain'?'':' on'}" data-tpfit="cover" title="Zdjęcie wypełnia całą ramkę, brzegi mogą się uciąć">⬛ Wypełnij ramkę</button><button type="button" class="btn sm${bgm?.trapFit?.[tpSel]==='contain'?' on':''}" data-tpfit="contain" title="Widać całe zdjęcie, wolne miejsce jest ciemne">🖼️ Całe zdjęcie</button></div>
   <button type="button" class="btn sm" data-tpsel="" style="margin-top:6px">Gotowe</button></div>`})():''}
   <div class="f" style="margin-top:10px"><b>Gotowe dźwięki pułapki</b></div>${TRB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.trap?.id==='sfx/'+f+'.mp3'?' on':''}" data-trb="${f}" data-trn="${esc(n)}">${bgm?.trap?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}</div></div></div>`
   document.querySelectorAll('.pens .col').forEach((c,i)=>{if(old[i])c.scrollTop=old[i]});
@@ -377,7 +379,15 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='bgVol'&&bgm){await saveBg({vol:+t.value/100});toast('Głośność zapisana')}});
 document.addEventListener('input',e=>{if(e.target.id==='bgVol')$('#bgVolT').textContent=e.target.value+'%'});
 document.addEventListener('click',async e=>{const ff=e.target.closest('#tpFull');if(ff&&tpSel){const R=ff.getBoundingClientRect(),x=Math.round(Math.max(0,Math.min(100,(e.clientX-R.left)/R.width*100))),y=Math.round(Math.max(0,Math.min(100,(e.clientY-R.top)/R.height*100)));return saveBg({trapFocus:{...(bgm?.trapFocus||{}),[tpSel]:[x,y]}})}
-  const b=e.target.closest('[data-bgmv],[data-bgrm],#whDel,[data-whb],#trDel,[data-trb],[data-tprm],[data-tpsel]');if(!b)return;
+  const b=e.target.closest('[data-bgmv],[data-bgrm],#whDel,[data-whb],#trDel,[data-trb],[data-tprm],[data-tpsel],[data-tpfit],[data-tprot]');if(!b)return;
+  if(b.dataset.tpfit&&tpSel){const F={...(bgm?.trapFit||{})};if(b.dataset.tpfit==='contain')F[tpSel]='contain';else delete F[tpSel];return saveBg({trapFit:F})}
+  if(b.dataset.tprot&&tpSel){if(b.disabled)return;b.disabled=true;toast('Obracam…');try{const old=tpSel,q=+b.dataset.tprot;
+      const im=new Image();im.crossOrigin='anonymous';await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=ZQ.imgUrl(old)});
+      const cv=document.createElement('canvas');cv.width=im.naturalHeight;cv.height=im.naturalWidth;const x=cv.getContext('2d');x.translate(cv.width/2,cv.height/2);x.rotate(q*Math.PI/2);x.drawImage(im,-im.naturalWidth/2,-im.naturalHeight/2);
+      const blob=await new Promise((ok,no)=>cv.toBlob(v=>v?ok(v):no(new Error('blob')),'image/jpeg',.88));const nid=(await assets.upload(blob)).id;
+      const L=[...(bgm?.trapPics||[])],i=L.indexOf(old);if(i<0)return;L[i]=nid;
+      const Fo={...(bgm?.trapFocus||{})},Ft={...(bgm?.trapFit||{})};if(Fo[old]){const [fx,fy]=Fo[old];Fo[nid]=q===1?[100-fy,fx]:[fy,100-fx];delete Fo[old]}if(Ft[old]){Ft[nid]=Ft[old];delete Ft[old]}
+      tpSel=nid;await saveBg({trapPics:L,trapFocus:Fo,trapFit:Ft});toast('Obrócone')}catch(err){console.error(err);toast('Nie udało się obrócić')}finally{b.disabled=false}return}
   if(b.dataset.tprm!=null){e.stopPropagation()}else if(b.dataset.tpsel!=null){tpSel=b.dataset.tpsel||null;return render()}
   if(b.dataset.tprm!=null){const L=[...(bgm?.trapPics||[])];L.splice(+b.dataset.tprm,1);return saveBg({trapPics:L})}
   if(b.id==='trDel')return saveBg({trap:null});
