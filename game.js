@@ -596,16 +596,17 @@ function tvRender(){
 }
 const bgA=new Audio();bgA.volume=0;let bgT=null,bgKey='',bgI=0,bgL=[],bgW=null;
 bgA.addEventListener('ended',()=>{if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgA.src=img(bgL[bgI]);bgA.play().catch(()=>{})}});
+let duckUntil=0;
 function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.phase||'setup';
   const q=v?.q,qc=q&&catOf(q.cat),loud=!!(q&&(q.audioId||q.videoId||q.preAV||q.ytId||qc?.bomb||qc?.lyrics));
-  let on=!!L.length&&!$('#unlock')&&(['intro','pick','category','desc','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
+  let on=!!L.length&&!$('#unlock')&&(['intro','wheel','pick','category','desc','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
   if(on&&Date.now()<tailUntil){clearTimeout(bgW);bgW=setTimeout(tvBg,tailUntil-Date.now()+50);on=false}
-  const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3))):0,k=L.join(',');
+  const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3)))*(Date.now()<duckUntil?.35:1):0,k=L.join(',');
   if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgA.loop=L.length===1;bgA.src=img(L[0])}
   clearInterval(bgT);if(on&&bgA.paused)bgA.play().catch(()=>{});
   bgT=setInterval(()=>{const d=tgt-bgA.volume,st=on?.02:.015;if(Math.abs(d)<=st){bgA.volume=tgt;clearInterval(bgT);if(!on)bgA.pause();return}bgA.volume=Math.max(0,Math.min(1,bgA.volume+Math.sign(d)*st))},60)}
 const whA=new Audio();let whT=null;
-function wheelSnd(d){const id=V()?.wh;if(!id){sfx.spin(d);return}
+function wheelSnd(d){duckUntil=Date.now()+d*1000;if(mode==='tv'){tvBg();setTimeout(tvBg,d*1000+60)}const id=V()?.wh;if(!id){sfx.spin(d);return}
   clearInterval(whT);try{whA.pause()}catch{};if(!whA.src.endsWith(id))whA.src=img(id);whA.currentTime=0;whA.volume=1;whA.play().catch(()=>{});
   const t0=Date.now();whT=setInterval(()=>{const el=(Date.now()-t0)/1000;if(el>=d){whA.pause();clearInterval(whT);return}if(el>d-.8)whA.volume=Math.max(0,(d-el)/.8)},50)}
 function autoDesc(c){
