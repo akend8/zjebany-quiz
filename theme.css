@@ -500,3 +500,10 @@ body.game .verdict.trapL .trapPic{animation:vIn .7s cubic-bezier(.2,1.3,.4,1) bo
 body.game .verdict.withPic{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2vh}
 body.game .verdict.withPic .trap{font-size:9vh;padding:1.4vh 6vh;margin-top:-6vh;position:relative}
 body.game .verdict.withPic{padding-bottom:10vh;box-sizing:border-box}
+
+/* V1.093 kilka zdjęć z popijaw jedno po drugim */
+body.game .verdict .trapPile{position:relative;width:86vw;height:58vh;display:grid;place-items:center}
+body.game .verdict .trapPile .trapPic{grid-area:1/1;max-width:60vw;max-height:56vh;transform:translate(var(--x),var(--y)) rotate(var(--r));animation:pileIn .6s cubic-bezier(.2,1.3,.4,1) var(--d,0s) both!important;border:1vh solid #fff;border-bottom-width:3vh;border-radius:.6vh}
+body.game .verdict .trapPile .trapPic:only-child{--x:0vw;--y:0vh;--r:0deg}
+@keyframes pileIn{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(calc(var(--r) * 3)) scale(1.8)}}
+body.game .verdict .trapPile{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;animation:none!important;font-size:inherit}

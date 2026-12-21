@@ -624,6 +624,10 @@ function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.
   bgT=setInterval(()=>{const d=tgt-bgA.volume,st=on?.02:.015;if(Math.abs(d)<=st){bgA.volume=tgt;clearInterval(bgT);if(!on)bgA.pause();return}bgA.volume=Math.max(0,Math.min(1,bgA.volume+Math.sign(d)*st))},60)}
 const whA=new Audio();let whT=null;
 const trA=new Audio();let trT=null;
+let trapUsed=[];
+function trapPick(L,n){const out=[];if(!L.length)return out;let pool=L.filter(x=>!trapUsed.includes(x));
+  while(out.length<n){if(!pool.length){trapUsed=trapUsed.filter(x=>out.includes(x));pool=L.filter(x=>!out.includes(x));if(!pool.length)pool=[...L]}
+    const x=pool.splice(Math.floor(Math.random()*pool.length),1)[0];out.push(x);trapUsed.push(x)}return out}
 function trapSnd(d){const id=V()?.trs;if(!id)return;duckUntil=Date.now()+d*1000;tvBg();setTimeout(tvBg,d*1000+60);
   clearInterval(trT);try{trA.pause()}catch{};trA.src=img(id);trA.currentTime=0;trA.volume=1;trA.play().catch(()=>{});
   const t0=Date.now();trT=setInterval(()=>{const el=(Date.now()-t0)/1000;if(el>=d){trA.pause();clearInterval(trT);return}if(el>d-.8)trA.volume=Math.max(0,(d-el)/.8)},50)}
@@ -873,7 +877,8 @@ function showFx(f){
   if(f.type==='ok'){v.innerHTML=`${!low&&p?`<span class="dRow">${DU(p,(+f.d>=3?'flip':'dance'))}</span>`:''}<div class="ok">${low&&picOf(p)?AV(p,'vd'):''}${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
   else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);const others=(S.players||[]).filter(x=>x.id!==p?.id),kk=!fam()&&others.length?others[Math.floor(Math.random()*others.length)]:null;v.innerHTML=`${!low&&p?`<span class="dRow">${kk?DU(kk,'kicker'):''}${DU(p,kk?'kicked':'fall','<i class="boom">💥</i>')}</span>`:''}<div class="bad">${low&&picOf(p)?AV(p,'vd sad'):''}${TX('CO ZA ZJEB!','PUDŁO!')}<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='vote'){v.innerHTML=`<div class="trap">🏆 ${esc(p?.name)}!<small>Ekipa zdecydowała. Koło kary czeka</small></div>`;v.classList.add('long');sfx.ok();setTimeout(()=>sfx.mock(),600);confetti(60)}
-  else if(f.type==='trap'){const TP=V()?.tpp||[],ph=TP.length?TP[Math.floor(Math.random()*TP.length)]:null;v.innerHTML=`${ph?`<img class="trapPic" src="${esc(img(ph))}" alt="">`:''}<div class="trap">🥃 PUŁAPKA!<small>${esc(p?.name)} pije!</small></div>`;v.classList.add('long');if(V()?.trs)v.classList.add('trapL');if(ph)v.classList.add('withPic');if(V()?.trs)trapSnd(15);else{sfx.bad();setTimeout(()=>sfx.ok(),500)}confetti(80);
+  else if(f.type==='trap'){const TP=V()?.tpp||[],pk=trapPick(TP,4),ph=pk.length?1:0,dur=V()?.trs?15000:3800,stp=dur/Math.max(1,pk.length);
+    v.innerHTML=`${ph?`<div class="trapPile">${pk.map((id,i)=>`<img class="trapPic" src="${esc(img(id))}" alt="" style="--r:${(Math.random()*16-8).toFixed(1)}deg;--x:${(Math.random()*16-8).toFixed(1)}vw;--y:${(Math.random()*6-3).toFixed(1)}vh;--d:${(i*stp/1000).toFixed(2)}s">`).join('')}</div>`:''}<div class="trap">🥃 PUŁAPKA!<small>${esc(p?.name)} pije!</small></div>`;v.classList.add('long');if(V()?.trs)v.classList.add('trapL');if(ph)v.classList.add('withPic');if(V()?.trs)trapSnd(15);else{sfx.bad();setTimeout(()=>sfx.ok(),500)}confetti(80);
     if(st){st.classList.add('trapHold');clearTimeout(window.__trapT);window.__trapT=setTimeout(()=>{st.classList.remove('trapHold','sceneIn');void st.offsetWidth;st.classList.add('sceneIn')},V()?.trs?15000:3800)}}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   const qt=low&&(f.type==='ok'||f.type==='bad')?document.querySelector('.tv .qText'):null;
