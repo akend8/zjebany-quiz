@@ -63,7 +63,7 @@
 
 /* werdykt */
 body.game .verdict{background:radial-gradient(circle,rgba(6,7,9,.35),transparent 70%)}
-body.game .verdict div{font:900 15vh Montserrat;border-radius:2vh;transform:none;box-shadow:0 0 0 .6vh rgba(255,255,255,.85),0 0 10vh currentColor;padding:2vh 8vh;text-align:center}
+body.game .verdict div{font:900 15vh Montserrat;border-radius:2vh;transform:none;box-shadow:0 0 0 .6vh rgba(255,255,255,.85),0 0 4vh currentColor;padding:2vh 8vh;text-align:center}
 body.game .verdict .ok{background:linear-gradient(180deg,#86efac,#16a34a);color:#03240f}
 body.game .verdict .bad{background:linear-gradient(180deg,#fb7185,#be123c);color:#fff}
 body.game .verdict small{font:800 4.4vh Montserrat;letter-spacing:.02em}
@@ -588,3 +588,8 @@ body.game .verdict .dRow{animation:vOut .5s 3.4s forwards}
 .lite .tv{background:linear-gradient(160deg,#1c1d22 0%,#0e0f12 55%,#050506 100%)!important}
 .lite .tv::before,.lite .tv::after{display:none!important}
 .lite .tv *,.lite .tv *::before,.lite .tv *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;box-shadow:none!important;filter:none!important;animation-iteration-count:1!important;will-change:auto!important}
+/* V1.120 wydajność: werdykt bez ciągłego przemalowywania */
+.dude .dHead img.av.cut{filter:none!important}
+.verdict .dude .dIn{animation-iteration-count:10!important}
+.verdict .dude .aL,.verdict .dude .aR{animation-iteration-count:20!important}
+body.game .verdict .mockT{text-shadow:none!important}

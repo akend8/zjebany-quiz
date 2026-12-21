@@ -471,12 +471,14 @@ function fitBoard(){
   const b=document.querySelector('.tv .board');if(!b)return;
   const sc=$('#tvScore'),lim=(sc&&!sc.hidden?sc.getBoundingClientRect().top:innerHeight)-innerHeight*.02;
   b.style.maxHeight='none';
-  const T=[...b.querySelectorAll('.tile')];
-  const eq=()=>{T.forEach(t=>{t.style.minHeight='';const n=t.querySelector('.tName');if(n)n.style.fontSize=''});
-    T.forEach(t=>{const n=t.querySelector('.tName');if(!n)return;let k=1;while(k>.55&&n.scrollWidth>n.clientWidth+1){k-=.06;n.style.fontSize=`calc(var(--tn) * ${k})`}});
+  const T=[...b.querySelectorAll('.tile')],N=T.map(t=>t.querySelector('.tName'));
+  // najpierw wszystkie odczyty, potem wszystkie zapisy (bez szarpania układu)
+  const eq=()=>{T.forEach((t,i)=>{t.style.minHeight='';if(N[i])N[i].style.fontSize=''});
+    const r=N.map(n=>n?[n.scrollWidth,n.clientWidth]:null);
+    N.forEach((n,i)=>{if(n&&r[i][0]>r[i][1]+1)n.style.fontSize=`calc(var(--tn) * ${Math.max(.55,r[i][1]/r[i][0]*.97).toFixed(3)})`});
     const m=Math.max(0,...T.map(t=>t.getBoundingClientRect().height));T.forEach(t=>t.style.minHeight=m+'px')};
   let f=1;b.style.setProperty('--fz',f);eq();
-  for(let i=0;i<14&&b.getBoundingClientRect().bottom>lim;i++){f*=.9;b.style.setProperty('--fz',f);eq()}
+  for(let i=0;i<4;i++){const R=b.getBoundingClientRect();if(R.bottom<=lim)break;f=Math.max(.3,f*Math.max(.5,Math.min(.95,(lim-R.top)/R.height)));b.style.setProperty('--fz',f);eq()}
 }
 addEventListener('resize',()=>{if(mode==='tv')fitBoard()});
 let seenPen=null,penRot=0;
