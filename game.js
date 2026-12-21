@@ -163,6 +163,7 @@ function tvConnect(forced){
   chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.vote[v.from]=v});
   chan.on('broadcast',{event:'bgNext'},({payload})=>window.__bgNext?.(payload?.d||1));
   chan.on('broadcast',{event:'slide'},({payload})=>{if(S?.phase==='intro')window.__slGo?.(payload?.d||1)});
+  chan.on('broadcast',{event:'announce'},()=>{if(mode==='tv')tvAnnounce()});
   chan.on('broadcast',{event:'picsClear'},()=>{PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}tvPhaseKey='';tvRender()});
   chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>chan?.send({type:'broadcast',event:'state',payload:S}),300)});
   chan.on('broadcast',{event:'ping'},()=>{tvOnline=true;tvRender();chan.send({type:'broadcast',event:'hello',payload:{}})});
@@ -220,7 +221,7 @@ function pilRender(){
   }else if(ph==='intro'){
     if(!S.introSelfie)h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci powitanie i zasady. Jak wszyscy przeczytają, przejdź do selfie.</p><div class="lab">Slajdy na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzedni</button><button type="button" class="alt" data-a="slNext">Następny ▶</button></div><div class="act"><button type="button" class="ok" data-a="toSelfie">Dalej: selfie 📸</button></div>`;
     else{const hv=S.players.filter(p=>picOf(p)).length;
-      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div>`}
+      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div><div class="act"><button type="button" class="alt" data-a="announce">🎤 Przedstaw graczy na TV</button></div>`}
   }else if(ph==='wheel'){
     const spun=S.wheel&&S.wheel.done===false;
     h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><p class="lead">${S.wheel?.target&&!spun?'Wylosowane: <b>'+esc(pl(S.wheel.target)?.name)+'</b>. Wybiera kategorię i odpowiada.':'Losujemy, kto odpowiada.'}</p>
@@ -339,6 +340,7 @@ function pilClick(e){
   if(a==='startShow')return act(n=>{n.phase='intro';n.introSelfie=false});
   if(a==='toSelfie'){chan?.send({type:'broadcast',event:'slide',payload:{d:'selfie'}});return act(n=>{n.introSelfie=true})}
   if(a==='toRules'){chan?.send({type:'broadcast',event:'slide',payload:{d:-1}});return act(n=>{n.introSelfie=false})}
+  if(a==='announce'){chan?.send({type:'broadcast',event:'announce',payload:{}});toast('Zapowiedź leci na TV');return}
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
   if(a==='wheelGo')return act(n=>{n.lastSelf=null;n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
@@ -428,6 +430,8 @@ function noise(t,d,{vol=.2,bp=2000,q=1,to=0}={}){const out=mix();if(!out)return;
 function bell(f,t,vol=.12,d=.9){osc(f,t,d,{vol});osc(f*2.01,t,d*.6,{vol:vol*.35});osc(f*3.02,t,d*.35,{vol:vol*.15})}
 const T0=()=>actx?actx.currentTime+.01:0;
 const sfx={
+  stamp(){const t=T0();if(!mix())return;noise(t,.12,{vol:.55,bp:180,q:.7});osc(90,t,.25,{type:'sine',vol:.35,slide:40})},
+  drum(d){const t=T0();if(!mix())return;let k=0;for(let x=0;x<d;x+=.055){const v=.05+.25*(x/d);noise(t+x,.05,{vol:v,bp:900+((k++)%2)*300,q:.9})}noise(t+d,.9,{vol:.5,bp:5000,q:.4});osc(98,t+d,.5,{vol:.35})},
   ok(){const t=T0();if(!mix())return;bell(1046.5,t,.14,.6);bell(1568,t+.12,.13,1.1);[523.3,659.3,784].forEach(f=>osc(f,t+.12,.9,{type:'triangle',vol:.05,a:.02}))},
   bad(){const t=T0();if(!mix())return;[140,147].forEach(f=>osc(f,t,.65,{type:'sawtooth',vol:.11,a:.01,lp:900}));osc(70,t,.65,{type:'square',vol:.05,lp:400})},
   mock(){const t=T0();if(!mix())return;[392,370,349.2,329.6].forEach((f,i)=>{const last=i===3;osc(f/2,t+i*.42,last?1.1:.34,{type:'sawtooth',vol:.09,a:.03,lp:1100,vib:last?6:0})})},
@@ -488,11 +492,11 @@ function tvPen(){
   wheelSnd(5);const tk=null;
   setTimeout(()=>{clearInterval(tk);const r=$('#penRes');if(r)r.innerHTML=`${window.DUDE?DU(pl(P.p),'drink','<i class="glass">'+(fam()?'🥤':'🥃')+'</i>'):''}<div>${esc(L[P.k]||'')}</div>`;o.classList.add('done');sfx.bad();setTimeout(()=>sfx.mock(),600)},5300);
 }
-function awardsHTML(){
+function awardsHTML(off=0){
   const P=S.players||[],st=p=>p.st||{},best=(k,min=1)=>{let m=null;for(const p of P)if((st(p)[k]||0)>=min&&(!m||(st(p)[k]||0)>(st(m)[k]||0)))m=p;return m};
   const A=[[TX('💩','😅'),TX('Największy Zjeb wieczoru','Pechowiec wieczoru'),best('bad'),p=>st(p).bad+' złych odpowiedzi'],['🧠','Geniusz',best('best',2),p=>'seria '+st(p).best+' z rzędu'],['🎲','Hazardzista',best('self'),p=>st(p).self+'× wybrał siebie'],['🥃','Król kielonków',fam()?null:best('trap'),p=>st(p).trap+' pułapki']].filter(x=>x[2]);
   if(!A.length)return'';
-  return `<div class="awards">${A.map((x,i)=>`<div style="--c:${esc(x[2].color)};animation-delay:${3+i*1.2}s">${i===0&&window.DUDE&&best('bad')===x[2]?DU(x[2],'baby','<i class="bottle">🍼</i>',3):`<span>${x[0]}</span>`}<b>${x[1]}</b><em>${esc(x[2].name)}</em><small>${esc(x[3](x[2]))}</small></div>`).join('')}</div>`;
+  return `<div class="awards">${A.map((x,i)=>`<div style="--c:${esc(x[2].color)};animation-delay:${off+3+i*1.2}s">${i===0&&window.DUDE&&best('bad')===x[2]?DU(x[2],'baby','<i class="bottle">🍼</i>',3):`<span>${x[0]}</span>`}<b>${x[1]}</b><em>${esc(x[2].name)}</em><small>${esc(x[3](x[2]))}</small></div>`).join('')}</div>`;
 }
 function tvScore(){
   const el=$('#tvScore');if(!el)return;
@@ -591,10 +595,11 @@ function tvRender(){
     }
     else if(ph==='end'){
       const R=[...S.players].sort((a,b)=>b.score-a.score),top=[R[1],R[0],R[2]].filter(Boolean),H={0:'48vh',1:'36vh',2:'26vh'};
-      st.innerHTML=`<div style="text-align:center;width:100%"><h1 class="logo" style="font-size:9vh">${TX('Mistrz zjebów','Mistrz quizu')}: ${esc(R[0]?.name)}</h1>
-      <div class="podium">${top.map(p=>{const r=R.indexOf(p);return `<div style="--c:${esc(p.color)};height:${H[r]};animation-delay:${(2-r)*.5}s">${window.DUDE?DU(p,r===0?'win':'',r===0?'<i class="crown">👑</i><i class="troph">🏆</i>':''):AV(p,'pod')}${r+1}. ${esc(p.name)}<b>${p.score}</b></div>`}).join('')}</div>
-      ${R.length>3?`<p class="rest">${R.slice(3).map((p,i)=>`${i+4}. ${esc(p.name)} (${p.score})`).join(' · ')}</p>`:''}${awardsHTML()}</div>`;
-      setTimeout(()=>{confetti(140);sfx.win()},1200);
+      const fresh=window.__endG!==S.g;if(fresh){window.__endG=S.g;window.__endT0=Date.now()}const el=(Date.now()-(window.__endT0||0))/1000,rv=el<9,DL={2:1-el,1:2.8-el,0:6.2-el},WIN=6.2-el;
+      st.innerHTML=`<div class="endScr${rv?' reveal':''}" style="text-align:center;width:100%;--win:${WIN.toFixed(2)}s;--el:${(-el).toFixed(2)}s;--t1o:${(5.9-el).toFixed(2)}s"><h1 class="endT"><span class="t1">${TX('A zjebem wieczoru… znaczy mistrzem zostaje…','A zwycięzcą zostaje…')}</span><span class="t2">${TX('Mistrz zjebów','Mistrz quizu')}: ${esc(R[0]?.name)}</span></h1>
+      ${rv?'<i class="spot"></i>':''}<div class="podium">${top.map(p=>{const r=R.indexOf(p);return `<div class="${r===0?'first':''}" style="--c:${esc(p.color)};height:${H[r]};animation-delay:${rv?DL[r].toFixed(2):(2-r)*.5}s">${window.DUDE?DU(p,r===0?'win':'',r===0?'<i class="crown">👑</i><i class="troph">🏆</i>':''):AV(p,'pod')}${r+1}. ${esc(p.name)}<b>${p.score}</b></div>`}).join('')}</div>
+      ${R.length>3?`<p class="rest">${R.slice(3).map((p,i)=>`${i+4}. ${esc(p.name)} (${p.score})`).join(' · ')}</p>`:''}${awardsHTML(rv?5-el:0)}</div>`;
+      if(fresh){sfx.drum(6);[1,2.8].forEach(x=>setTimeout(()=>sfx.whoosh(),x*1000));setTimeout(()=>{confetti(180);sfx.win()},6300);setTimeout(()=>confetti(120),7600)}else setTimeout(()=>{confetti(140);sfx.win()},1200);
     }
   }
   if(ph==='wheel')tvWheel();
@@ -628,6 +633,17 @@ const trA=new Audio();let trT=null;
 let trapUsed=[];
 const trapDur=()=>(V()?.tpp||[]).length?25000:15000;
 // Układ zdjęć pułapki: pionowe w pionie, poziome w poziomie, jak najwięcej ekranu.
+// Zapowiedź graczy jak przed walką (pilot: 🎤 Przedstaw graczy na TV)
+function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);
+  const TG=fam()?['Mistrz kanapy','Król pilota','Ekspert od pierogów','Zawsze ma rację','Spec od krzyżówek','Gwiazda wieczoru','Niepokonany w chińczyka','Pogromca sałatek','Legenda rodzinnych zdjęć','Mistrz drzemki']
+    :['Mistrz wymówek','Pije za trzech','Zna odpowiedź, ale nie powie','Król pudła','Legenda osiedla','Ekspert od wszystkiego','Waga ciężka, mózg lekki','Niepokonany w kłótniach','Zawsze ostatni do baru','Postrach Wikipedii','Mózg jak sito, wątroba jak stal','Specjalista od zgadywania'];
+  const tg=[...TG].sort(()=>Math.random()-.5),P=[...S.players].sort(()=>Math.random()-.5),D=2.7;
+  const el=document.createElement('div');el.id='annc';el.className='annc';
+  el.innerHTML=`<i class="anBeam"></i>${P.map((p,i)=>`<div class="anP ${i%2?'r':'l'}" style="--d:${(.4+i*D).toFixed(2)}s;--c:${esc(p.color)}"><span class="anHd">${AV(p,'anA')}</span><span class="anTx"><small>${i===0?'W narożniku numer jeden…':i===P.length-1?'I na koniec…':'Przed państwem…'}</small><b>${esc(p.name)}</b><em>${esc(tg[i%tg.length])}</em></span></div>`).join('')}<div class="anGo" style="--d:${(.4+P.length*D).toFixed(2)}s">${TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!')}</div>`;
+  tv.append(el);
+  P.forEach((p,i)=>{const t=(.4+i*D)*1000;setTimeout(()=>sfx.whoosh(),t);setTimeout(()=>sfx.stamp(),t+350);setTimeout(()=>sfx.ok(),t+500)});
+  const end=(.4+P.length*D)*1000;setTimeout(()=>{sfx.win();confetti(120)},end+200);
+  window.__anT=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},end+2300)}
 function trapLayout(A){const R=innerWidth/innerHeight||16/9,W=100*R,H=92,g=-1,n=A.length,I=[...A.keys()];
   if(n===4&&A.filter(a=>a<1).length===1){const p=A.findIndex(a=>a<1),L=I.filter(i=>i!==p),o=[];o[p]=[-33,0,33,90];o[L[0]]=[17,-22,56,44];o[L[1]]=[1,22,32,42];o[L[2]]=[34,22,32,42];return o}
   const parts=[];(function go(rest,acc){if(!rest.length){parts.push(acc);return}const [f,...o]=rest;go(o,[...acc,[f]]);o.forEach((x,k)=>go(o.filter((_,j)=>j!==k),[...acc,[f,x]]))})(I,[]);
@@ -896,7 +912,7 @@ function showFx(f){
   const cq=S.phase==='answer'?qOf(S.qId):null,low=!!(cq&&(cq.ansVideoId||cq.ytId||cq.videoId||(cq.audioVideo&&cq.audioId)));
   const v=document.createElement('div');v.className='verdict'+(f.type==='bad'?' long':'')+(low?' low':'');
   if(f.type==='ok'){v.innerHTML=`${!low&&p?`<span class="dRow">${DU(p,(+f.d>=3?'flip':'dance'))}</span>`:''}<div class="ok">${low&&picOf(p)?AV(p,'vd'):''}${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
-  else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);const others=(S.players||[]).filter(x=>x.id!==p?.id),kk=!fam()&&others.length?others[Math.floor(Math.random()*others.length)]:null;v.innerHTML=`${!low&&p?`<span class="dRow">${kk?DU(kk,'kicker'):''}${DU(p,kk?'kicked':'fall','<i class="boom">💥</i>')}</span>`:''}<div class="bad">${low&&picOf(p)?AV(p,'vd sad'):''}${TX('CO ZA ZJEB!','PUDŁO!')}<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
+  else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);const others=(S.players||[]).filter(x=>x.id!==p?.id),kk=!fam()&&others.length?others[Math.floor(Math.random()*others.length)]:null;v.innerHTML=`${!low&&p?`<span class="dRow">${kk?DU(kk,'kicker'):''}${DU(p,kk?'kicked':'fall','<i class="boom">💥</i><i class="stamp">'+TX('ZJEB!','PUDŁO!')+'</i>')}</span>`:''}<div class="bad">${low&&picOf(p)?AV(p,'vd sad'):''}${TX('CO ZA ZJEB!','PUDŁO!')}<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();if(!low&&p)setTimeout(()=>sfx.stamp(),650);setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='vote'){v.innerHTML=`<div class="trap">🏆 ${esc(p?.name)}!<small>Ekipa zdecydowała. Koło kary czeka</small></div>`;v.classList.add('long');sfx.ok();setTimeout(()=>sfx.mock(),600);confetti(60)}
   else if(f.type==='trap'){const TP=V()?.tpp||[],pk=trapPick(TP,4),ph=pk.length?1:0,dur=trapDur();
     const SL=trapLayout(pk.map(id=>V()?.tpfit?.[id]==='contain'?1.6:(+V()?.tpar?.[id]||1.5)));

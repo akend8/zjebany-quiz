@@ -527,3 +527,44 @@ body.game .verdict.withPic .trapPile .trapPic{max-width:none;max-height:none;obj
 .dude .dHead.cut{transform:scale(1.3);transform-origin:50% 96%}
 /* V1.103 pułapka bez zdjęć: 15 s */
 body.game .verdict.trapL.trapS div{animation:vIn .55s cubic-bezier(.2,1.4,.4,1) both,vOut .5s 14.4s forwards}
+/* V1.105 pieczątka na głowie przy pudle */
+.dude .stamp{position:absolute;left:50%;top:4%;z-index:5;font:900 calc(var(--h,30vh)*.13) Montserrat,sans-serif;font-style:normal;color:#ff1f3d;border:calc(var(--h,30vh)*.018) solid #ff1f3d;border-radius:1vh;padding:0 1.2vh;background:rgba(255,255,255,.85);white-space:nowrap;letter-spacing:.2vh;box-shadow:0 .4vh 1.5vh rgba(0,0,0,.5);transform:translate(-50%,0) rotate(-16deg);animation:stampIn .35s .65s cubic-bezier(.3,1.6,.5,1) both;pointer-events:none}
+@keyframes stampIn{0%{opacity:0;transform:translate(-50%,0) rotate(-16deg) scale(3.2)}100%{opacity:1;transform:translate(-50%,0) rotate(-16deg) scale(1)}}
+body.game .verdict .dRow{animation:vOut .5s 3.4s forwards}
+/* V1.105 finał: werble i odsłanianie podium 3 → 2 → 1 */
+.tv .endT .t1{display:none}
+.tv .endScr.reveal .endT .t1{display:block;font-size:6vh;animation:vIn .6s var(--el) both,vOut .4s var(--t1o) forwards}
+.tv .endScr.reveal .endT .t2{display:block;animation:winPop .7s var(--win) cubic-bezier(.2,1.5,.4,1) both;margin-top:-8vh}
+@keyframes winPop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+
+@keyframes fadeUp{0%{opacity:0;transform:translateY(4vh)}100%{opacity:1;transform:none}}
+.tv .endScr.reveal .rest{animation:fadeUp .8s calc(7s + var(--el)) both}
+.tv .endScr .spot{position:fixed;left:50%;top:-10vh;width:60vw;height:120vh;transform:translateX(-50%);pointer-events:none;z-index:0;background:radial-gradient(ellipse 30% 70% at 50% 100%,rgba(255,240,200,.35),rgba(255,240,200,0) 70%);clip-path:polygon(42% 0,58% 0,85% 100%,15% 100%);opacity:0;animation:spotOn 1s var(--win) both}
+@keyframes spotOn{0%{opacity:0}40%{opacity:1}55%{opacity:.6}100%{opacity:1}}
+.tv .endScr.reveal .podium .first{box-shadow:0 0 8vh rgba(255,220,120,.7)}
+/* V1.105 zapowiedź graczy */
+.annc{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 60%,#3c0008,#050508 75%);overflow:hidden;animation:vIn .4s both}
+.annc.out{animation:vOut .6s forwards}
+.annc .anBeam{position:absolute;left:-30vw;top:0;width:30vw;height:100%;background:linear-gradient(90deg,transparent,rgba(255,42,58,.25),transparent);animation:beam 2.7s linear infinite}
+@keyframes beam{to{transform:translateX(160vw)}}
+.annc .anP{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5vw;opacity:0;animation:anIn .01s var(--d) forwards,anOut .35s calc(var(--d) + 2.35s) forwards}
+.annc .anP.r{flex-direction:row-reverse}
+@keyframes anIn{to{opacity:1}}@keyframes anOut{to{opacity:0;transform:scale(1.15)}}
+.annc .anHd{display:block;width:38vh;height:46vh;animation:anFromL .55s var(--d) cubic-bezier(.2,1.3,.4,1) both}
+.annc .anP.r .anHd{animation-name:anFromR}
+@keyframes anFromL{0%{transform:translateX(-80vw) rotate(-25deg)}100%{transform:none}}
+@keyframes anFromR{0%{transform:translateX(80vw) rotate(25deg)}100%{transform:none}}
+.tv .annc .av.anA{display:grid;place-items:center;width:100%!important;height:100%!important;margin:0!important;font-size:22vh;border:1vh solid var(--c)!important;border-radius:50% 50% 46% 46%/42% 42% 58% 58%;object-fit:cover;box-shadow:0 0 8vh var(--c)!important}
+.tv .annc .av.anA.cut{border:0!important;border-radius:0!important;box-shadow:none!important;object-fit:contain;filter:drop-shadow(0 0 4vh var(--c))}
+.annc .anTx{display:flex;flex-direction:column;align-items:flex-start;max-width:48vw}
+.annc .anP.r .anTx{align-items:flex-end;text-align:right}
+.annc .anTx small{font:800 3.6vh Montserrat;color:#ffb3bb;letter-spacing:.3vh;text-transform:uppercase;animation:vIn .4s calc(var(--d) + .15s) both}
+.annc .anTx b{font:900 15vh/1 Montserrat;color:#fff;text-shadow:0 0 3vh var(--c),0 .8vh 0 rgba(0,0,0,.5);animation:slam .45s calc(var(--d) + .35s) cubic-bezier(.3,1.6,.5,1) both;word-break:break-word}
+.annc .anTx em{font:800 4.4vh Montserrat;font-style:normal;color:var(--c);margin-top:1.5vh;animation:vIn .5s calc(var(--d) + .9s) both}
+@keyframes slam{0%{opacity:0;transform:scale(3)}100%{opacity:1;transform:scale(1)}}
+.annc .anGo{position:absolute;inset:0;display:grid;place-items:center;font:900 13vh Montserrat;color:#fff;text-shadow:0 0 4vh #ff2a3a;opacity:0;animation:slam .6s var(--d) cubic-bezier(.3,1.6,.5,1) forwards}
+.tv .endT{margin:0 0 1vh;line-height:1.05}
+.tv .endT span{display:block;font:900 9vh Montserrat,sans-serif;background:linear-gradient(180deg,#ffffff,#ffb3b8 45%,#ff2a3a 75%,#8b0a14);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.tv .endScr.reveal .endT{display:grid}.tv .endScr.reveal .endT span{grid-area:1/1;margin:0!important;align-self:center}
+.tv .endScr.reveal .podium>div{animation:podUp .8s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes podUp{0%{opacity:0;transform:translateY(45vh)}100%{opacity:1;transform:none}}
