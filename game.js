@@ -224,8 +224,8 @@ function pilRender(){
     h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><p class="lead">${S.wheel?.target&&!spun?'Wylosowane: <b>'+esc(pl(S.wheel.target)?.name)+'</b>. Wybiera kategorię i odpowiada.':'Losujemy, kto odpowiada.'}</p>
     <div class="act"><button type="button" data-a="spin">${S.wheel?.target?'Kręć jeszcze raz':'Kręć kołem!'}</button>${S.wheel?.target?'<button type="button" class="ok" data-a="wheelGo">Dalej: wybór kategorii</button>':''}</div>`;
   }else if(ph==='pick'){
-    h=`<h2>${esc(pk?.name)} wybiera</h2><p class="lead">Kto teraz odpowiada? Wybranie siebie to ryzyko: za błąd minus podwójnie.</p>
-    <div class="pick">${S.players.map(p=>`<button type="button" data-who="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)} <small>${p.id===S.picker?'siebie, ryzyko x2':p.score+' pkt'}</small></button>`).join('')}</div>`;
+    h=`<h2>${esc(pk?.name)} wybiera</h2><p class="lead">Kto teraz odpowiada? Wybranie siebie to ryzyko: za błąd minus podwójnie. Siebie nie można dwa razy z rzędu.</p>
+    <div class="pick">${S.players.map(p=>{const blk=p.id===S.picker&&S.lastSelf===p.id;return `<button type="button" data-who="${esc(p.id)}" style="--c:${esc(p.color)}${blk?';opacity:.4':''}">${esc(p.name)} <small>${blk?'nie siebie 2x z rzędu':p.id===S.picker?'siebie, ryzyko x2':p.score+' pkt'}</small></button>`}).join('')}</div>`;
   }else if(ph==='category'){
     const P=playable();
     h=`<h2>Kategoria</h2><p class="lead">Wybiera ${esc((pk||who)?.name)}, odpowiada ${esc(who?.name)}${S.selfPick?' (ryzyko x2)':''}.</p>${pk?'<button class="ghost" data-a="backPick">← Zmień gracza</button>':''}
@@ -305,7 +305,7 @@ function pilClick(e){
   if(b.dataset.m){draftMode=b.dataset.m;return pilRender()}
   if(b.dataset.rm){draftPlayers.splice(+b.dataset.rm,1);return pilRender()}
   if(b.dataset.adj){const d=+b.dataset.adj,id=b.dataset.p;return act(n=>{const p=n.players.find(x=>x.id===id);p.score+=d;n.fx={id:uid(),type:d>0?'plus':'minus',p:id,d}})}
-  if(b.dataset.who){const id=b.dataset.who;return act(n=>{if(id===n.picker){const p=n.players.find(x=>x.id===id);if(p)(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).self++}n.current=id;n.catParent=null;n.selfPick=id===n.picker;n.phase='category'})}
+  if(b.dataset.who){const id=b.dataset.who;if(id===S.picker&&S.lastSelf===id){toast('Siebie nie można wybrać drugi raz z rzędu');return}return act(n=>{n.prevSelf=n.lastSelf||null;n.lastSelf=id===n.picker?id:null;if(id===n.picker){const p=n.players.find(x=>x.id===id);if(p)(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).self++}n.current=id;n.catParent=null;n.selfPick=id===n.picker;n.phase='category'})}
   if(b.dataset.duel){const id=b.dataset.duel;return act(n=>{n.duel={a:n.current,b:id,turn:n.current,tid:uid(),n:0,t0:Date.now()}})}
   if(b.dataset.aucwho){const id=b.dataset.aucwho;return act(n=>{n.auc={...(n.auc||{bid:0}),who:id}})}
   if(b.dataset.hvote){const id=b.dataset.hvote;return act(n=>{n.votes={...(n.votes||{}),host:id}})}
@@ -337,10 +337,10 @@ function pilClick(e){
   if(a==='toRules'){chan?.send({type:'broadcast',event:'slide',payload:{d:-1}});return act(n=>{n.introSelfie=false})}
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
-  if(a==='wheelGo')return act(n=>{n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
+  if(a==='wheelGo')return act(n=>{n.lastSelf=null;n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
   if(a==='backCat')return act(n=>{n.phase='category'});
   if(a==='undoQ')return act(n=>{n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.used=(n.used||[]).filter(x=>x!==n.qId);n.qId=null;n.play=null;n.vplay=null;n.phase='category'});
-  if(a==='backPick')return act(n=>{n.phase='pick';n.current=null;n.selfPick=false});
+  if(a==='backPick')return act(n=>{n.lastSelf=n.prevSelf||null;n.phase='pick';n.current=null;n.selfPick=false});
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id)&&qOK(q));
     if(!L.length)return toast('Brak pytań w tej kategorii');
@@ -518,7 +518,7 @@ function tvRender(){
         ['🎙️','Odpowiadacie na głos','Prowadzący sprawdza i daje punkty. Bez ściągania!'],
         ['🎡','Koło fortuny','Losuje, kto zaczyna. Jak pierwsza osoba się pomyli, kręcimy jeszcze raz.'],
         ['👉','Dobrze? Ty wybierasz','Kto odpowiada teraz i z jakiej kategorii. Zasady i punkty każdej kategorii pokażą się na ekranie.'],
-        ['🎲','Ryzyk-fizyk','Możesz wybrać siebie. Ale za błąd tracisz podwójnie.'],
+        ['🎲','Ryzyk-fizyk','Możesz wybrać siebie, ale nie dwa razy z rzędu. Za błąd tracisz podwójnie.'],
         ['😅','Pudło?','Kto się pomyli, traci punkty. Wybiera dalej ten, kto wybierał.'],
         ['👥','Grają wszyscy','Kategorie z żółtą plakietką to zabawy dla całej rodziny: bomba, kalambury, licytacja, głosowanie i inne.'],
         ['📱','Telefony w dłoń','W niektórych zabawach głosujecie, wpisujecie liczby albo stawiacie pinezki na mapie telefonem. Kod pojawi się na ekranie.'],
@@ -530,7 +530,7 @@ function tvRender(){
         ['🎙️','Odpowiadacie na głos','Prowadzący sprawdza i daje punkty. Bez googlowania, zjeby!'],
         ['🎡','Koło fortuny zjebów','Losuje, kto zaczyna. Jak pierwszy wylosowany spudłuje, kręcimy jeszcze raz.'],
         ['👉','Dobrze? Ty rządzisz','Wybierasz, kto odpowiada teraz i z jakiej kategorii. Zasady i punkty każdej kategorii pokażą się na ekranie.'],
-        ['🎲','Ryzyk-fizyk','Możesz wybrać siebie. Ale za błąd tracisz podwójnie.'],
+        ['🎲','Ryzyk-fizyk','Możesz wybrać siebie, ale nie dwa razy z rzędu. Za błąd tracisz podwójnie.'],
         ['💀','Pudło','Kto spudłuje, traci punkty i zostaje publicznie wyśmiany. Wybiera dalej ten, kto wybierał.'],
         ['👥','Grają wszyscy','Kategorie z żółtą plakietką to gry dla całej ekipy: bomba, kalambury, licytacja, głosowanie i inne.'],
         ['📱','Telefony w dłoń','W niektórych grach głosujecie, wpisujecie liczby albo stawiacie pinezki na mapie telefonem. Kod pojawi się na ekranie.'],
@@ -557,7 +557,7 @@ function tvRender(){
       st.innerHTML=`<div class="wheelBox"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubTxt">ZQ</div><div class="ptr"></div></div><div id="wres"></div></div>`;
       seenSpin=null;
     }
-    else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?'siebie = ryzyko x2':p.score+' pkt'}</small></div>`).join('')}</div></div>`;
+    else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?(S.lastSelf===p.id?'siebie już nie':'siebie = ryzyko x2'):p.score+' pkt'}</small></div>`).join('')}</div></div>`;
     else if(ph==='category'){
       const P=playable();
       st.innerHTML=`<div class="catScr" style="text-align:center"><div class="catHd">${AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}</div>
