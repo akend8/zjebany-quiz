@@ -193,7 +193,7 @@ function picArrived(){if(mode==='tv'){tvScore();const b=$('#selfies');if(b)b.inn
 let SKIP={};try{SKIP=JSON.parse(localStorage.getItem('zq-skip')||'{}')||{}}catch{}
 const DU=(p,cls,extra,body)=>window.DUDE?window.DUDE(p,cls,extra,body,AV):AV(p,'vd');
 function paradeSync(){const pr=document.getElementById('parade');if(!pr||!window.DUDE)return;for(const p of S?.players||[]){if(!picOf(p))continue;const ex=pr.querySelector(`[data-pp="${CSS.escape(p.id)}"]`);if(ex){const im=ex.querySelector('.dHead img');if(im&&im.getAttribute('src')!==picOf(p)){im.src=picOf(p);im.classList.toggle('cut',isCut(picOf(p)));im.parentNode.classList.toggle('cut',isCut(picOf(p)))}else if(!im){const h=ex.querySelector('.dHead');if(h){h.innerHTML=AV(p,'dh')+(h.querySelector('.curl')?.outerHTML||'');h.classList.toggle('cut',isCut(picOf(p)))}}continue}pr.insertAdjacentHTML('beforeend',`<span data-pp="${esc(p.id)}">${DU(p,'run')}</span>`)}}
-function selfieChips(){return (S?.players||[]).map(p=>{const h=!!picOf(p),k=!h&&SKIP[pkey(p.name)];return `<div class="sch${h?' has':k?' skip':''}">${AV(p)}<span>${esc(p.name)}</span><em>${h?'✓ jest':k?'bez selfie':'⏳ czeka'}</em></div>`}).join('')}
+function selfieChips(){return (S?.players||[]).map(p=>{const h=!!picOf(p),k=!h&&SKIP[pkey(p.name)];return `<div class="sch${h?' has':k?' skip':''}"><i class="sQ" style="--c:${esc(p.color)}">${h?'📸':k?'–':'?'}</i><span>${esc(p.name)}</span><em>${h?'✓ jest':k?'bez selfie':'⏳ czeka'}</em></div>`}).join('')}
 let scoreOpen=false,ansOpen=null;
 const pTimerStart={};
 setInterval(()=>{const el=document.getElementById('pTimer');if(!el||mode!=='pilot')return;const k=el.dataset.from;if(!pTimerStart[k])pTimerStart[k]=Date.now();const left=Math.max(0,+el.dataset.len-(Date.now()-pTimerStart[k])/1000);el.textContent=left>0?Math.ceil(left)+' s':'CZAS!';el.classList.toggle('over',left<=0)},200);
@@ -221,7 +221,7 @@ function pilRender(){
   }else if(ph==='intro'){
     if(!S.introSelfie)h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci powitanie i zasady. Jak wszyscy przeczytają, przejdź do selfie.</p><div class="lab">Slajdy na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzedni</button><button type="button" class="alt" data-a="slNext">Następny ▶</button></div><div class="act"><button type="button" class="ok" data-a="toSelfie">Dalej: selfie 📸</button></div>`;
     else{const hv=S.players.filter(p=>picOf(p)).length;
-      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div><div class="act"><button type="button" class="alt" data-a="announce">🎤 Przedstaw graczy na TV</button></div>`}
+      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div><div class="act"><button type="button" class="alt" data-a="announce">🎤 Przedstaw graczy i potem koło</button></div>`}
   }else if(ph==='wheel'){
     const spun=S.wheel&&S.wheel.done===false;
     h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><p class="lead">${S.wheel?.target&&!spun?'Wylosowane: <b>'+esc(pl(S.wheel.target)?.name)+'</b>. Wybiera kategorię i odpowiada.':'Losujemy, kto odpowiada.'}</p>
@@ -340,7 +340,7 @@ function pilClick(e){
   if(a==='startShow')return act(n=>{n.phase='intro';n.introSelfie=false});
   if(a==='toSelfie'){chan?.send({type:'broadcast',event:'slide',payload:{d:'selfie'}});return act(n=>{n.introSelfie=true})}
   if(a==='toRules'){chan?.send({type:'broadcast',event:'slide',payload:{d:-1}});return act(n=>{n.introSelfie=false})}
-  if(a==='announce'){chan?.send({type:'broadcast',event:'announce',payload:{}});toast('Zapowiedź leci na TV');return}
+  if(a==='announce'){chan?.send({type:'broadcast',event:'announce',payload:{}});toast('Zapowiedź leci na TV, potem koło fortuny');clearTimeout(window.__anW);window.__anW=setTimeout(()=>{if(S.phase==='intro')act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})},anTotal(S.players.length));return}
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
   if(a==='wheelGo')return act(n=>{n.lastSelf=null;n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
@@ -650,12 +650,13 @@ function tvLektorSync(q){const key=S.phase==='question'?q.id+'|'+(S.lek?.id||'')
   const next=async()=>{if(run!==lkRun)return;if(i>=L.length){bq.forEach(b=>b.classList.remove('lkNow'));return}const b=bq[i];bq.forEach(x=>x.classList.remove('lkNow'));if(b){b.classList.remove('lkW');b.classList.add('lkOn','lkNow')}
     for(const c of lkChunks(L[i])){if(run!==lkRun)return;await lkSay(c)}i++;setTimeout(next,300)};
   setTimeout(next,1200)}
+const AND=4.8,anTotal=n=>(.4+n*AND)*1000+2900;
 function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);
   const TG=fam()?['Mistrz kanapy','Król pilota','Ekspert od pierogów','Zawsze ma rację','Spec od krzyżówek','Gwiazda wieczoru','Niepokonany w chińczyka','Pogromca sałatek','Legenda rodzinnych zdjęć','Mistrz drzemki']
     :['Mistrz wymówek','Pije za trzech','Zna odpowiedź, ale nie powie','Król pudła','Legenda osiedla','Ekspert od wszystkiego','Waga ciężka, mózg lekki','Niepokonany w kłótniach','Zawsze ostatni do baru','Postrach Wikipedii','Mózg jak sito, wątroba jak stal','Specjalista od zgadywania'];
-  const tg=[...TG].sort(()=>Math.random()-.5),P=[...S.players].sort(()=>Math.random()-.5),D=2.7;
+  const tg=[...TG].sort(()=>Math.random()-.5),P=[...S.players].sort(()=>Math.random()-.5),D=AND;
   const el=document.createElement('div');el.id='annc';el.className='annc';
-  el.innerHTML=`<i class="anBeam"></i>${P.map((p,i)=>`<div class="anP ${i%2?'r':'l'}" style="--d:${(.4+i*D).toFixed(2)}s;--c:${esc(p.color)}"><span class="anHd">${AV(p,'anA')}</span><span class="anTx"><small>${i===0?'W narożniku numer jeden…':i===P.length-1?'I na koniec…':'Przed państwem…'}</small><b>${esc(p.name)}</b><em>${esc(tg[i%tg.length])}</em></span></div>`).join('')}<div class="anGo" style="--d:${(.4+P.length*D).toFixed(2)}s">${TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!')}</div>`;
+  el.innerHTML=`<i class="anBeam"></i>${P.map((p,i)=>`<div class="anP ${i%2?'r':'l'}" style="--d:${(.4+i*D).toFixed(2)}s;--hold:${(D-.35).toFixed(2)}s;--c:${esc(p.color)}"><span class="anHd">${AV(p,'anA')}</span><span class="anTx"><small>${i===0?'W narożniku numer jeden…':i===P.length-1?'I na koniec…':'Przed państwem…'}</small><b>${esc(p.name)}</b><em>${esc(tg[i%tg.length])}</em></span></div>`).join('')}<div class="anGo" style="--d:${(.4+P.length*D).toFixed(2)}s">${TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!')}</div>`;
   tv.append(el);
   P.forEach((p,i)=>{const t=(.4+i*D)*1000;setTimeout(()=>sfx.whoosh(),t);setTimeout(()=>sfx.stamp(),t+350);setTimeout(()=>sfx.ok(),t+500)});
   const end=(.4+P.length*D)*1000;setTimeout(()=>{sfx.win();confetti(120)},end+200);
