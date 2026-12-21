@@ -610,7 +610,7 @@ function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.
   const q=v?.q,qc=q&&catOf(q.cat),loud=!!(q&&(q.audioId||q.videoId||q.preAV||q.ytId||qc?.bomb||qc?.lyrics));
   let on=!!L.length&&!$('#unlock')&&(['intro','wheel','pick','category','desc','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
   if(on&&Date.now()<tailUntil){clearTimeout(bgW);bgW=setTimeout(tvBg,tailUntil-Date.now()+50);on=false}
-  {const np=$('#nowP'),nm=String((v?.bgn||[])[bgI]||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_]+/g,' ').trim();if(np){$('#nowPt').textContent=nm||'Muzyka';np.classList.toggle('on',on&&ph!=='intro'&&!!L.length)}}
+  {const np=$('#nowP'),nm=String((v?.bgn||[])[bgI]||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_]+/g,' ').trim();if(np){$('#nowPt').textContent=nm||'Muzyka';np.classList.toggle('on',on&&!!L.length)}}
   const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3)))*(Date.now()<duckUntil?.35:1):0,k=L.join(',');
   if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgPos=0;bgA.loop=L.length===1;bgA.src=img(L[0])}
   else if(k&&bgL[bgI]&&!bgA.src.endsWith(String(bgL[bgI]).split('/').pop()))bgA.src=img(bgL[bgI]);
