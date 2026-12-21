@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.088';
+const VER='1.089';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -278,7 +278,10 @@ function drawPens(){
   <label class="btn ${ML().length?'':'red'}">🎵 Dodaj utwory (mp3)<input type="file" id="bgIn" accept="audio/*" multiple hidden></label>
   ${ML().length?`<div class="f" style="margin-top:10px"><label for="bgVol">Głośność na TV: <b id="bgVolT">${Math.round((bgm.vol??.3)*100)}%</b></label><input type="range" id="bgVol" min="5" max="80" step="5" value="${Math.round((bgm.vol??.3)*100)}" style="width:100%"></div>`:'<div class="sum" style="margin-top:8px">Najlepiej utwory bez śpiewu, 2–3 minuty.</div>'}
   <h3 style="margin-top:22px">🎡 Dźwięk koła fortuny</h3><div class="sum">Gra przez czas kręcenia kołem (ok. 5 s) i cichnie na końcu. Bez pliku zostaje standardowe tykanie.</div>
-  ${bgm?.wheel?.id?`<div class="f"><b>${esc(bgm.wheel.name||'Dźwięk')}</b><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.wheel.id))}" style="width:100%"></audio></div><div class="tl"><label class="btn sm">🔁 Zmień<input type="file" id="whIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="whDel">✕ Wróć do tykania</button></div>`:`<label class="btn">🎵 Wgraj dźwięk koła<input type="file" id="whIn" accept="audio/*" hidden></label>`}<div class="f" style="margin-top:10px"><b>Gotowe dźwięki koła</b></div>${WHB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.wheel?.id==='sfx/'+f+'.mp3'?' on':''}" data-whb="${f}" data-whn="${esc(n)}">${bgm?.wheel?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}</div></div></div>`}
+  ${bgm?.wheel?.id?`<div class="f"><b>${esc(bgm.wheel.name||'Dźwięk')}</b><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.wheel.id))}" style="width:100%"></audio></div><div class="tl"><label class="btn sm">🔁 Zmień<input type="file" id="whIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="whDel">✕ Wróć do tykania</button></div>`:`<label class="btn">🎵 Wgraj dźwięk koła<input type="file" id="whIn" accept="audio/*" hidden></label>`}<div class="f" style="margin-top:10px"><b>Gotowe dźwięki koła</b></div>${WHB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.wheel?.id==='sfx/'+f+'.mp3'?' on':''}" data-whb="${f}" data-whn="${esc(n)}">${bgm?.wheel?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}
+  <h3 style="margin-top:18px">🥃 Dźwięk pułapki</h3><p class="hint">Gra 15 sekund, kiedy na TV wyskakuje „PUŁAPKA!”. Przez ten czas pytanie czeka, a ekipa pije. Bez pliku zostaje zwykły efekt.</p>
+  ${bgm?.trap?.id?`<div class="f"><b>${esc(bgm.trap.name||'Dźwięk')}</b><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.trap.id))}" style="width:100%"></audio></div><div class="tl"><label class="btn sm">🔁 Zmień<input type="file" id="trIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="trDel">✕ Usuń</button></div>`:`<label class="btn">🎵 Wgraj dźwięk pułapki<input type="file" id="trIn" accept="audio/*" hidden></label>`}
+  <div class="f" style="margin-top:10px"><b>Gotowe dźwięki pułapki</b></div>${TRB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.trap?.id==='sfx/'+f+'.mp3'?' on':''}" data-trb="${f}" data-trn="${esc(n)}">${bgm?.trap?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}</div></div></div>`}
 
 /* ---------- kliknięcia ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-q],[data-cat],[data-memb],label.drop');
@@ -349,16 +352,20 @@ document.addEventListener('dragleave',e=>{const d=e.target.closest?.('[data-drop
 document.addEventListener('drop',e=>{const d=e.target.closest?.('[data-drop]');if(d&&e.dataTransfer.files.length){e.preventDefault();d.classList.remove('over');putFile(d.dataset.drop,e.dataTransfer.files[0])}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.ov')&&ed&&!e.target.matches('input,textarea')){ed=null;selQ=null;rightMode=null;render()}});
 const ML=()=>bgm?.list||(bgm?.id?[{id:bgm.id,name:bgm.name}]:[]);
+const TRB=[['pulapka-dramat','Dramat'],['pulapka-syrena','Syrena']];
 const WHB=[['kolo-teleturniej','Teleturniej'],['werble','Werble'],['ruletka','Ruletka'],['bandyta','Jednoręki bandyta']];
-async function saveBg(o){bgm={list:ML(),vol:bgm?.vol??.3,wheel:bgm?.wheel||null,...o};try{await db.doc('settings/music').set(bgm);render()}catch(err){console.error(err);toast('Nie udało się zapisać')}}
+async function saveBg(o){bgm={...(bgm||{}),list:ML(),vol:bgm?.vol??.3,wheel:bgm?.wheel||null,...o};delete bgm.id;delete bgm.name;try{await db.doc('settings/music').set(bgm);render()}catch(err){console.error(err);toast('Nie udało się zapisać')}}
 const nm=f=>f.name.replace(/\.[^.]+$/,'');
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='bgIn'&&t.files.length){const fs=[...t.files];t.value='';const add=[];for(const [i,f] of fs.entries()){if(f.size>50e6){toast(f.name+': za duży (max 50 MB)');continue}toast(`Wgrywam ${i+1} z ${fs.length}…`);try{add.push({id:(await assets.upload(f)).id,name:nm(f)})}catch(err){console.error(err);toast('Nie udało się wgrać '+f.name)}}if(add.length){await saveBg({list:[...ML(),...add]});toast('Dodane utwory: '+add.length)}}
   if(t.dataset?.bgnm!=null){const L=ML(),i=+t.dataset.bgnm;if(L[i]){L[i]={...L[i],name:t.value.trim()||L[i].name};await saveBg({list:L});toast('Zapisano nazwę')}return}
+  if(t.id==='trIn'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>50e6)return toast('Plik za duży (max 50 MB)');toast('Wgrywam dźwięk…');try{await saveBg({trap:{id:(await assets.upload(f)).id,name:nm(f)}});toast('Dźwięk pułapki gotowy')}catch(err){console.error(err);toast('Nie udało się wgrać')}return}
   if(t.id==='whIn'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>50e6)return toast('Plik za duży (max 50 MB)');toast('Wgrywam dźwięk…');try{await saveBg({wheel:{id:(await assets.upload(f)).id,name:nm(f)}});toast('Dźwięk koła gotowy')}catch(err){console.error(err);toast('Nie udało się wgrać')}}
   if(t.id==='bgVol'&&bgm){await saveBg({vol:+t.value/100});toast('Głośność zapisana')}});
 document.addEventListener('input',e=>{if(e.target.id==='bgVol')$('#bgVolT').textContent=e.target.value+'%'});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-bgmv],[data-bgrm],#whDel,[data-whb]');if(!b)return;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bgmv],[data-bgrm],#whDel,[data-whb],#trDel,[data-trb]');if(!b)return;
+  if(b.id==='trDel')return saveBg({trap:null});
+  if(b.dataset.trb){toast('Ustawiono dźwięk pułapki');return saveBg({trap:{id:'sfx/'+b.dataset.trb+'.mp3',name:b.dataset.trn}})}
   if(b.dataset.whb){toast('Ustawiono dźwięk koła');return saveBg({wheel:{id:'sfx/'+b.dataset.whb+'.mp3',name:b.dataset.whn}})}
   if(b.dataset.bgmv){const [i,d]=b.dataset.bgmv.split(':').map(Number),L=[...ML()];[L[i],L[i+d]]=[L[i+d],L[i]];return saveBg({list:L})}
   if(b.dataset.bgrm){const i=+b.dataset.bgrm,L=[...ML()];if(!confirm('Usunąć „'+(L[i]?.name||'utwór')+'” z muzyki w tle?'))return;L.splice(i,1);return saveBg({list:L})}
