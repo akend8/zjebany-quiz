@@ -507,3 +507,12 @@ body.game .verdict .trapPile .trapPic{grid-area:1/1;max-width:60vw;max-height:56
 body.game .verdict .trapPile .trapPic:only-child{--x:0vw;--y:0vh;--r:0deg}
 @keyframes pileIn{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(calc(var(--r) * 3)) scale(1.8)}}
 body.game .verdict .trapPile{background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important;animation:none!important;font-size:inherit}
+
+/* V1.095 pułapka 25 s: baner zjeżdża w dół, zdjęcia rzucane na stół */
+body.game .verdict.trapL div{animation:vIn .55s cubic-bezier(.2,1.4,.4,1) both,vOut .5s 24.4s forwards}
+body.game .verdict.withPic{display:block!important;padding:0!important}
+body.game .verdict.withPic .trapPile{position:absolute;inset:0;width:auto;height:auto;display:block}
+body.game .verdict.withPic .trapPile .trapPic{position:absolute;left:50%;top:45%;max-width:44vw;max-height:40vh;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r));animation:throwIn .75s cubic-bezier(.15,.9,.3,1.15) var(--d,5s) both,vOut .5s 24.4s forwards!important;border:.9vh solid #fff;border-bottom-width:2.6vh;border-radius:.6vh;box-shadow:0 2vh 5vh rgba(0,0,0,.75);z-index:1}
+body.game .verdict.withPic .trap{position:absolute;left:0;right:0;margin:auto;width:fit-content;top:38vh;z-index:5;font-size:11vh;padding:1.6vh 7vh;animation:vIn .55s cubic-bezier(.2,1.4,.4,1) both,bDown 5s .4s ease-in-out forwards,vOut .5s 24.4s forwards!important}
+@keyframes bDown{to{top:69vh;font-size:7vh}}
+@keyframes throwIn{0%{opacity:0;transform:translate(-50%,-50%) translate(var(--fx),var(--fy)) rotate(var(--fr)) scale(1.4)}10%{opacity:1}80%{transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(.96)}100%{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
