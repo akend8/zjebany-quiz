@@ -599,15 +599,17 @@ function tvRender(){
   tvFx();
 }
 const bgA=new Audio();bgA.volume=0;let bgT=null,bgKey='',bgI=0,bgL=[],bgW=null;
-bgA.addEventListener('ended',()=>{if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgA.src=img(bgL[bgI]);bgA.play().catch(()=>{})}});
+let bgPos=0;bgA.addEventListener('timeupdate',()=>{if(!bgA.paused&&bgA.currentTime>0)bgPos=bgA.currentTime});
+bgA.addEventListener('ended',()=>{bgPos=0;if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgA.src=img(bgL[bgI]);bgA.play().catch(()=>{})}});
 let duckUntil=0;
 function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.phase||'setup';
   const q=v?.q,qc=q&&catOf(q.cat),loud=!!(q&&(q.audioId||q.videoId||q.preAV||q.ytId||qc?.bomb||qc?.lyrics));
   let on=!!L.length&&!$('#unlock')&&(['intro','wheel','pick','category','desc','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
   if(on&&Date.now()<tailUntil){clearTimeout(bgW);bgW=setTimeout(tvBg,tailUntil-Date.now()+50);on=false}
   const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3)))*(Date.now()<duckUntil?.35:1):0,k=L.join(',');
-  if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgA.loop=L.length===1;bgA.src=img(L[0])}
-  clearInterval(bgT);if(on&&bgA.paused)bgA.play().catch(()=>{});
+  if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgPos=0;bgA.loop=L.length===1;bgA.src=img(L[0])}
+  else if(k&&bgL[bgI]&&!bgA.src.endsWith(String(bgL[bgI]).split('/').pop()))bgA.src=img(bgL[bgI]);
+  clearInterval(bgT);if(on&&bgA.paused){const want=bgPos;const fix=()=>{if(want>1&&Math.abs(bgA.currentTime-want)>2&&(!bgA.duration||want<bgA.duration-1))try{bgA.currentTime=want}catch{}};fix();bgA.play().then(fix).catch(()=>{})}
   bgT=setInterval(()=>{const d=tgt-bgA.volume,st=on?.02:.015;if(Math.abs(d)<=st){bgA.volume=tgt;clearInterval(bgT);if(!on)bgA.pause();return}bgA.volume=Math.max(0,Math.min(1,bgA.volume+Math.sign(d)*st))},60)}
 const whA=new Audio();let whT=null;
 function wheelSnd(d){duckUntil=Date.now()+d*1000;if(mode==='tv'){tvBg();setTimeout(tvBg,d*1000+60)}const id=V()?.wh;if(!id){sfx.spin(d);return}
