@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.093';
+const VER='1.094';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -71,10 +71,10 @@ const ptsTxt=q=>{const ty=typeOf(q);if(ty==='zoom'||ty==='music'||ty==='rev')ret
 /* ---------- start ---------- */
 (async()=>{
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
-  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
+  db.collection('settings').onSnapshot(s=>{usageSoon();const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
   window.ZQfix?.();
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.c=1;render()},fail);
-  db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.q=1;render()},fail);
+  db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.q=1;render();usageSoon()},fail);
 })();
 
 /* ---------- render ---------- */
@@ -357,7 +357,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.ov')&&ed&&!e.t
 const ML=()=>bgm?.list||(bgm?.id?[{id:bgm.id,name:bgm.name}]:[]);
 const TRB=[['pulapka-dramat','Dramat'],['pulapka-syrena','Syrena']];
 const WHB=[['kolo-teleturniej','Teleturniej'],['werble','Werble'],['ruletka','Ruletka'],['bandyta','Jednoręki bandyta']];
-async function saveBg(o){bgm={...(bgm||{}),list:ML(),vol:bgm?.vol??.3,wheel:bgm?.wheel||null,...o};delete bgm.id;delete bgm.name;try{await db.doc('settings/music').set(bgm);render()}catch(err){console.error(err);toast('Nie udało się zapisać')}}
+async function saveBg(o){usageSoon();bgm={...(bgm||{}),list:ML(),vol:bgm?.vol??.3,wheel:bgm?.wheel||null,...o};delete bgm.id;delete bgm.name;try{await db.doc('settings/music').set(bgm);render()}catch(err){console.error(err);toast('Nie udało się zapisać')}}
 const nm=f=>f.name.replace(/\.[^.]+$/,'');
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='bgIn'&&t.files.length){const fs=[...t.files];t.value='';const add=[];for(const [i,f] of fs.entries()){if(f.size>50e6){toast(f.name+': za duży (max 50 MB)');continue}toast(`Wgrywam ${i+1} z ${fs.length}…`);try{add.push({id:(await assets.upload(f)).id,name:nm(f)})}catch(err){console.error(err);toast('Nie udało się wgrać '+f.name)}}if(add.length){await saveBg({list:[...ML(),...add]});toast('Dodane utwory: '+add.length)}}
@@ -389,5 +389,20 @@ document.addEventListener('dragend',e=>{const r=e.target.closest?.('.bgRow');if(
 document.addEventListener('dragover',e=>{const r=e.target.closest('.bgRow');if(!r||![...e.dataTransfer.types].includes('text/bgi'))return;e.preventDefault();const up=e.clientY<r.getBoundingClientRect().top+r.offsetHeight/2;document.querySelectorAll('.bgRow').forEach(x=>x.style.boxShadow='');r.style.boxShadow=up?'0 -3px 0 #ff2a3a':'0 3px 0 #ff2a3a';r.dataset.up=up?'1':''});
 document.addEventListener('drop',e=>{const r=e.target.closest('.bgRow');if(!r)return;const f=e.dataTransfer.getData('text/bgi');if(f==='')return;e.preventDefault();
   const from=+f;let to=+r.dataset.bgi+(r.dataset.up?0:1);const L=ML();if(from<to)to--;if(to===from)return;const [x]=L.splice(from,1);L.splice(to,0,x);saveBg({list:L});toast('Kolejność zapisana')});
+// V1.094 licznik miejsca na pliki
+const LIMIT_MB=1000;let usageT=null;
+function usageSoon(){clearTimeout(usageT);usageT=setTimeout(usageCalc,800)}
+async function usageCalc(){const el=document.getElementById('usageTxt');if(!el)return;
+  const ids=new Set();for(const q of qs)for(const k of ['imageId','answerImageId','audioId','videoId','ansVideoId'])if(q[k])ids.add(q[k]);
+  const m=bgm||{};for(const t of (m.list||[]))if(t?.id)ids.add(t.id);for(const x of [m.wheel?.id,m.trap?.id,m.id,...(m.trapPics||[])])if(x)ids.add(x);
+  for(const x of [...ids])if(/^sfx\//.test(x))ids.delete(x);
+  let cache={};try{cache=JSON.parse(localStorage.getItem('zq-sizes')||'{}')}catch{}
+  const todo=[...ids].filter(id=>!(id in cache));
+  for(let i=0;i<todo.length;i+=6)await Promise.all(todo.slice(i,i+6).map(async id=>{try{const r=await fetch(ZQ.imgUrl(id),{method:'HEAD',cache:'no-store'});const n=+r.headers.get('content-length');if(r.ok&&n)cache[id]=n}catch{}}));
+  try{localStorage.setItem('zq-sizes',JSON.stringify(cache))}catch{}
+  let total=0,miss=0;for(const id of ids){if(cache[id])total+=cache[id];else miss++}
+  const mb=total/1048576,pct=Math.min(100,mb/LIMIT_MB*100);
+  el.textContent=`${mb<10?mb.toFixed(1):Math.round(mb)} z ${LIMIT_MB} MB`;document.getElementById('usage').title=`Zajęte ${Math.round(pct)}% darmowego limitu (1000 MB na wszystkie zdjęcia, piosenki i filmiki)${miss?'. '+miss+' plików nie udało się sprawdzić':''}`;
+  const b=document.getElementById('usageBar');b.style.width=Math.max(pct,1)+'%';b.style.background=pct>90?'#ff4d6d':pct>70?'#ffd23f':'#3ddc97'}
 }
 
