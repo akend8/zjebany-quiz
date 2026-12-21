@@ -161,7 +161,7 @@ function tvConnect(forced){
   chan.on('broadcast',{event:'draw'},({payload:v})=>{if(!v||!S||v.q!==S.qId)return;if(drawS.q!==S.qId)drawS={q:S.qId,st:[]};if(v.clear){drawS.st=[];drawAll();return}const p=v.p||[];if(!p.length)return;const s={c:v.c,w:v.w,p};drawS.st.push(s);const cv=$('#dcv');if(cv)drawSeg(cv,s,0)});
   chan.on('broadcast',{event:'guess'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.guess[v.from]=v});
   chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.vote[v.from]=v});
-  chan.on('broadcast',{event:'bgNext'},()=>window.__bgNext?.());
+  chan.on('broadcast',{event:'bgNext'},({payload})=>window.__bgNext?.(payload?.d||1));
   chan.on('broadcast',{event:'slide'},({payload})=>{if(S?.phase==='intro')window.__slGo?.(payload?.d||1)});
   chan.on('broadcast',{event:'picsClear'},()=>{PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}tvPhaseKey='';tvRender()});
   chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>chan?.send({type:'broadcast',event:'state',payload:S}),300)});
@@ -295,7 +295,7 @@ function pilRender(){
     h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.</p><div class="act"><button type="button" data-a="newgame">Nowa gra</button></div>`;
   }
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length;
-  let mh='';if(S?.menu&&ph!=='setup')mh=`<div class="box"><div class="lab">Menu</div><div class="act">${bgN>1?'<button type="button" class="alt" data-a="bgNext">⏭ Następny utwór w tle</button>':''}<button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`+codeBox();
+  let mh='';if(S?.menu&&ph!=='setup')mh=`<div class="box"><div class="lab">Menu</div><div class="act">${bgN>1?'<button type="button" class="alt" data-a="bgPrev">⏮ Poprzedni utwór</button><button type="button" class="alt" data-a="bgNext">⏭ Następny utwór</button>':''}<button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`+codeBox();
   root.innerHTML=`<div class="pil">${top}${mh}${h}${ph!=='setup'?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja (poprawki)</summary>${scoreHTML()}</details>`:''}</div>`;
   root.querySelector('details.scd')?.addEventListener('toggle',e=>{scoreOpen=e.target.open});
   root.querySelector('details.ansd')?.addEventListener('toggle',e=>{ansOpen=e.target.open?S.qId:null});
@@ -324,7 +324,7 @@ function pilClick(e){
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;pilRender();if(S.menu)scrollTo({top:0,behavior:'smooth'});return}
   if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
-  if(a==='bgNext'){chan?.send({type:'broadcast',event:'bgNext',payload:{}});toast('Następny utwór');return}
+  if(a==='bgNext'||a==='bgPrev'){chan?.send({type:'broadcast',event:'bgNext',payload:{d:a==='bgPrev'?-1:1}});toast(a==='bgPrev'?'Poprzedni utwór':'Następny utwór');return}
   if(a==='slPrev'||a==='slNext'){chan?.send({type:'broadcast',event:'slide',payload:{d:a==='slNext'?1:-1}});return}
   if(a==='clearPics'){PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}chan?.send({type:'broadcast',event:'picsClear',payload:{}});toast('Selfie wyczyszczone');return pilRender()}
   if(a==='go'){
@@ -607,7 +607,7 @@ bgA.addEventListener('playing',()=>{const k=bgKey+'|'+bgI;if(k===npSeen)return;n
   const nm=String((v?.bgn||[])[bgI]||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_]+/g,' ').trim();$('#nowPt').textContent=nm||'Muzyka';
   np.classList.remove('on');void np.offsetWidth;np.classList.add('on');clearTimeout(npT);npT=setTimeout(()=>np.classList.remove('on'),10000)});
 bgA.addEventListener('timeupdate',()=>{if(!bgA.paused&&bgA.currentTime>0)bgPos=bgA.currentTime});
-window.__bgNext=()=>{if(bgL.length<2)return;bgPos=0;bgI=(bgI+1)%bgL.length;const pl=!bgA.paused;bgA.src=img(bgL[bgI]);if(pl)bgA.play().catch(()=>{});tvBg()};
+window.__bgNext=(d=1)=>{if(bgL.length<2)return;bgPos=0;bgI=(bgI+(d<0?bgL.length-1:1))%bgL.length;const pl=!bgA.paused;bgA.src=img(bgL[bgI]);if(pl)bgA.play().catch(()=>{});tvBg()};
 bgA.addEventListener('ended',()=>{bgPos=0;if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgA.src=img(bgL[bgI]);bgA.play().catch(()=>{});setTimeout(tvBg,0)}});
 let duckUntil=0;
 function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.phase||'setup';
