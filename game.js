@@ -294,10 +294,9 @@ function pilRender(){
   }else if(ph==='end'){
     h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.</p><div class="act"><button type="button" data-a="newgame">Nowa gra</button></div>`;
   }
-  if(S?.menu&&ph!=='setup')h+=codeBox()+`<div class="box"><div class="lab">Menu</div><div class="act"><button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`;
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length;
-  if(bgN>1&&!['setup','ready'].includes(ph))h+=`<div class="act" style="margin-top:10px"><button type="button" class="alt" data-a="bgNext">⏭ Następny utwór w tle</button></div>`;
-  root.innerHTML=`<div class="pil">${top}${h}${ph!=='setup'?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja (poprawki)</summary>${scoreHTML()}</details>`:''}</div>`;
+  let mh='';if(S?.menu&&ph!=='setup')mh=`<div class="box"><div class="lab">Menu</div><div class="act">${bgN>1?'<button type="button" class="alt" data-a="bgNext">⏭ Następny utwór w tle</button>':''}<button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`+codeBox();
+  root.innerHTML=`<div class="pil">${top}${mh}${h}${ph!=='setup'?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja (poprawki)</summary>${scoreHTML()}</details>`:''}</div>`;
   root.querySelector('details.scd')?.addEventListener('toggle',e=>{scoreOpen=e.target.open});
   root.querySelector('details.ansd')?.addEventListener('toggle',e=>{ansOpen=e.target.open?S.qId:null});
 }
@@ -323,7 +322,7 @@ function pilClick(e){
       if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
-  if(a==='menu'){S.menu=!S.menu;return pilRender()}
+  if(a==='menu'){S.menu=!S.menu;pilRender();if(S.menu)scrollTo({top:0,behavior:'smooth'});return}
   if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
   if(a==='bgNext'){chan?.send({type:'broadcast',event:'bgNext',payload:{}});toast('Następny utwór');return}
   if(a==='slPrev'||a==='slNext'){chan?.send({type:'broadcast',event:'slide',payload:{d:a==='slNext'?1:-1}});return}
