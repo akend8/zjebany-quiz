@@ -1,0 +1,70 @@
+/* Mocny Wieczór – tryb Premium na TV (V1.117). Wszystko działa tylko pod html.prem */
+.prem .tv{background:#030304!important}
+.prem .tv::before,.prem .tv::after{display:none!important}
+#premBg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+html:not(.prem) #premBg{display:none}
+
+/* przejście ekranu: wylot z głębi sceny */
+.prem .tv .stage.sceneIn{animation:premScene 1.05s cubic-bezier(.16,.84,.24,1) both}
+@keyframes premScene{
+  0%{opacity:0;transform:perspective(1400px) translate3d(0,6vh,-520px) rotateX(16deg);filter:blur(10px) brightness(2)}
+  55%{opacity:1;filter:blur(0) brightness(1.25)}
+  100%{opacity:1;transform:none;filter:none}}
+.premSweep{position:absolute;top:-20%;bottom:-20%;left:-60%;width:60%;z-index:6;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,200,205,.0) 30%,rgba(255,230,232,.28) 50%,rgba(255,200,205,0) 70%,transparent 100%);
+  transform:skewX(-14deg);animation:premSw 1.25s cubic-bezier(.35,.6,.25,1) forwards}
+@keyframes premSw{to{left:130%}}
+
+/* napisy z głębią (wytłoczone litery + poświata) */
+.prem .tv h1,.prem .tv h2,.prem .tv .qText:not(.vrd),.prem .tv .tile,.prem .tv .catHero,.prem .tv .endT{
+  text-shadow:0 .12vh 0 #cfcfd6,0 .24vh 0 #a9a9b2,0 .36vh 0 #82828c,0 .5vh 0 #5c5c66,0 .9vh 1.4vh rgba(0,0,0,.75),0 0 3vh rgba(255,42,58,.4)!important}
+
+/* panel pytania: szkło + przesuwający się połysk */
+.prem .tv .qText:not(.vrd)::after{background:
+  linear-gradient(115deg,transparent 35%,rgba(255,255,255,.13) 47%,rgba(255,255,255,.02) 53%,transparent 62%) 0 0/300% 100%,
+  linear-gradient(180deg,rgba(70,72,84,.95),rgba(20,21,26,.97) 55%,rgba(38,8,14,.97))!important;
+  animation:premShine 5s 1s ease-in-out infinite}
+.prem .tv .qText:not(.vrd)::before{background:linear-gradient(90deg,#4a0309,#ff2a3a 30%,#ffd5d9 50%,#ff2a3a 70%,#4a0309)!important;background-size:200% 100%!important;animation:premEdge 4s linear infinite}
+@keyframes premShine{0%{background-position:120% 0,0 0}60%,100%{background-position:-60% 0,0 0}}
+@keyframes premEdge{to{background-position:-200% 0}}
+
+/* kafelki, karty, cytaty: szkło z odbiciem i wejście w 3D */
+.prem .tv .tile,.prem .tv .card,.prem .tv .dcard,.prem .tv .quotes blockquote,.prem .tv .vrow,.prem .tv .slide,.prem .tv .rules{
+  background:
+    linear-gradient(115deg,transparent 30%,rgba(255,255,255,.10) 46%,transparent 60%) 0 0/300% 100%,
+    linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 38%,rgba(12,12,16,.72) 70%,rgba(40,6,12,.8))!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:0 2.4vh 5vh rgba(0,0,0,.7),0 0 0 1px rgba(255,42,58,.25),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.5),0 0 4vh rgba(255,42,58,.16)!important;
+  backdrop-filter:blur(8px) saturate(1.3);-webkit-backdrop-filter:blur(8px) saturate(1.3)}
+.prem .tv .tile,.prem .tv .card{border-top:.6vh solid var(--c)!important;animation:premTile .9s cubic-bezier(.2,.9,.3,1) both,premShine 6s 1.5s ease-in-out infinite}
+@keyframes premTile{0%{opacity:0;transform:perspective(900px) translate3d(0,8vh,-260px) rotateX(-38deg)}100%{opacity:1;transform:none}}
+.prem .tv .ans{box-shadow:0 0 0 .3vh rgba(255,255,255,.6),0 0 6vh rgba(34,197,94,.7),0 2vh 4vh rgba(0,0,0,.6)!important;animation:ansIn .6s cubic-bezier(.2,1.3,.4,1) both,premPulse 2.4s .6s ease-in-out infinite}
+@keyframes premPulse{50%{box-shadow:0 0 0 .3vh rgba(255,255,255,.9),0 0 10vh rgba(34,197,94,.9),0 2vh 4vh rgba(0,0,0,.6)}}
+
+/* slajdy zasad: przelot w 3D */
+.prem .tv .slide{transition:opacity .8s ease,transform 1s cubic-bezier(.2,.9,.25,1)!important}
+.prem .tv .slide:not(.on){opacity:0!important;transform:perspective(1400px) translate3d(0,10vh,-600px) rotateX(24deg)!important}
+.prem .tv .sIco{filter:drop-shadow(0 1.5vh 2vh rgba(0,0,0,.7)) drop-shadow(0 0 3vh rgba(255,42,58,.5));animation:premFloat 3.5s ease-in-out infinite}
+@keyframes premFloat{50%{transform:translateY(-1.2vh) rotate(-3deg)}}
+
+/* ludziki: światło z góry, kontra z tyłu, cień na podłodze, oddychanie w 3D */
+.prem .tv .dude svg{filter:drop-shadow(-.4vh -.3vh 0 rgba(255,255,255,.10)) drop-shadow(.5vh .4vh .6vh rgba(0,0,0,.55)) drop-shadow(0 0 1.6vh rgba(255,42,58,.45))}
+.prem .tv .dude .dHead{filter:drop-shadow(0 .8vh 1vh rgba(0,0,0,.6)) drop-shadow(0 0 1.4vh rgba(255,42,58,.35))}
+.prem .tv .dude::after{content:"";position:absolute;left:12%;right:12%;bottom:-4%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0));z-index:-1;pointer-events:none}
+.prem .tv .dude .dIn{transform-style:preserve-3d}
+.prem .tv .dude:not(.dance):not(.win):not(.flip):not(.fall):not(.kicker):not(.kicked):not(.ride):not(.drink):not(.baby):not(.run) .dIn{animation:premIdle 3.4s ease-in-out infinite}
+@keyframes premIdle{0%,100%{transform:perspective(700px) rotateY(-12deg) translateY(0) scale(1)}50%{transform:perspective(700px) rotateY(12deg) translateY(-1.5%) scale(1.015)}}
+
+/* awatary i pasek wyników */
+.prem .tv .score{background:linear-gradient(0deg,rgba(3,3,5,.95),rgba(3,3,5,.2))!important}
+.prem .tv .score>div{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 45%,rgba(10,10,14,.8))!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 1vh 2.4vh rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)!important}
+.prem .tv .score>div.cur{box-shadow:0 0 0 .3vh var(--c),0 0 3vh var(--c),0 1vh 2.4vh rgba(0,0,0,.6)!important}
+.prem .tv .av:not(.cut){box-shadow:0 0 0 .3vh rgba(255,255,255,.85),0 0 2.4vh var(--c,#ff2a3a),0 1vh 2vh rgba(0,0,0,.6)!important}
+
+/* koło fortuny: mocniejsze światło */
+.prem .tv .wheelBox,.prem .tv .wheel{filter:drop-shadow(0 3vh 4vh rgba(0,0,0,.8)) drop-shadow(0 0 5vh rgba(255,42,58,.45))}
+
+/* podium i ekran końca */
+.prem .tv .podium>div{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.03) 30%,rgba(20,4,8,.9))!important;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 3vh 6vh rgba(0,0,0,.8),0 0 6vh rgba(255,42,58,.3)!important}
+.prem .tv .podium>div:nth-child(2){box-shadow:0 0 0 .3vh #ffd54a,0 0 8vh rgba(255,213,74,.55),0 3vh 6vh rgba(0,0,0,.8)!important}
+.prem .tv .tile small,.prem .tv .tile em,.prem .tv .tile i,.prem .tv .tile span,.prem .tv .card small{text-shadow:0 .3vh .6vh rgba(0,0,0,.8)!important}
