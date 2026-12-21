@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.103';
+const VER='1.104';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -261,7 +261,7 @@ document.addEventListener('drop',async e=>{const z=zoneFor(e);dzClear();if(!z||!
 /* ---------- quizy ---------- */
 async function saveQuizzes(Z){try{await db.doc('settings/quizzes').set({list:Z});quizzes=Z;render()}catch(e){fail(e)}}
 function drawQuizzes(){const Z=quizList(),T=cats.filter(c=>!c.parent||!catOf(c.parent)),n=id=>qIn(id).length;
-  const qcount=z=>(z.cats?T.filter(c=>z.cats.includes(c.id)):T).reduce((a,c)=>a+qIn(c.id).filter(q=>inQz(q,z)).length,0),nz=(id,z)=>{const a=qIn(id),b=a.filter(q=>inQz(q,z)).length;return b===a.length?b:`${b} z ${a.length}`};
+  const qcount=z=>{const S=new Set();for(const c of (z.cats?z.cats.map(catOf).filter(Boolean):T))for(const q of qIn(c.id))if(inQz(q,z))S.add(q.id||q);return S.size},nz=(id,z)=>{const a=qIn(id),b=a.filter(q=>inQz(q,z)).length;return b===a.length?b:`${b} z ${a.length}`};
   $('#app').innerHTML=`<div class="qz">
   <div class="col"><h3>📚 Wszystkie kategorie<small>${T.length}</small></h3><div class="sum">Przeciągnij kategorię do quizu obok.</div>${T.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n">${n(c.id)}</span></div>`).join('')}</div>
   ${Z.map((z,i)=>{const L=z.cats?z.cats.map(catOf).filter(Boolean):null;return `<div class="col" data-zcol="${esc(z.id)}"><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"><div class="sum">${L?L.length:T.length} kat. · ${qcount(z)} pyt.</div>
