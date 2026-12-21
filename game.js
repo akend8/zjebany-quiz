@@ -41,7 +41,7 @@ function playable(){if(V())return V().avail.map(a=>({c:catOf(a.id),n:a.n})).filt
 const MUS=[[1,3],[3,2],[5,1]],MUSR=[[3,3],[5,2],[10,1]];const MZ=q=>(q?.audioRev||cFlag(catOf(q?.cat),'rev'))?MUSR:MUS;const MUSMAX=MUS.length-1;
 const nHints=()=>(S?.hints?.sec?1:0)+(S?.hints?.txt?1:0);
 const qValue=q=>cFlag(catOf(q?.cat),'lyrics')?3-nHints():q?.audioId?MZ(q)[Math.min(S.zoomStep||0,MUSMAX)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
-const qLoss=q=>q?.zoom||q?.audioId?1:(+q?.points||1);
+const qLoss=q=>q?.zoom||q?.audioId?Math.max(1,qValue(q)):(+q?.points||1);
 
 /* ---------------- mount ---------------- */
 function mount(){
@@ -631,9 +631,9 @@ function autoDesc(c){
   if(c.bomb)return'BOMBA dla wszystkich! Na ekranie jest temat. Podajecie sobie przedmiot i każdy, kto go trzyma, rzuca hasło z tematu.\nBomba wybucha w losowym momencie. Na kim wybuchnie, ten kręci kołem kary!';
   if(c.auc)return'LICYTACJA dla wszystkich! Licytujecie, kto wymieni więcej rzeczy z tematu.\nKto da najwięcej, ma 60 sekund, żeby to wymienić. Uda się: punkty. Nie uda się: minus.';
   if(c.faces)return'Na zdjęciu kilka twarzy zlepionych w jedną krzywą mordę. Zgadnij, kto tam siedzi.\n4 twarze = 3 pkt · 3 twarze = 2 pkt · 2 twarze = 1 pkt';
-  if(c.zoom)return'Pokażę zdjęcie w ogromnym zbliżeniu. Zgadniesz od razu: 3 pkt.\nKażde oddalenie to punkt mniej. Na całym zdjęciu już tylko 0.';
-  if(c.kind==='music'&&c.rev)return'Puszczam piosenkę OD TYŁU. Zgadnij tytuł albo wykonawcę.\n3 sekundy = 3 pkt · 5 sekund = 2 pkt · 10 sekund = 1 pkt';
-  if(c.kind==='music')return'Puszczam kawałek piosenki. Zgadnij tytuł albo wykonawcę.\n1 sekunda = 3 pkt · 3 sekundy = 2 pkt · 5 sekund = 1 pkt';
+  if(c.zoom)return'Pokażę zdjęcie w ogromnym zbliżeniu. Zgadniesz od razu: 3 pkt.\nKażde oddalenie to punkt mniej. Na całym zdjęciu już tylko 0.\nŹle? Tracisz tyle, ile było do zgarnięcia (minimum 1).';
+  if(c.kind==='music'&&c.rev)return'Puszczam piosenkę OD TYŁU. Zgadnij tytuł albo wykonawcę.\n3 sekundy = 3 pkt · 5 sekund = 2 pkt · 10 sekund = 1 pkt\nŹle? Tracisz tyle, ile było do zgarnięcia.';
+  if(c.kind==='music')return'Puszczam kawałek piosenki. Zgadnij tytuł albo wykonawcę.\n1 sekunda = 3 pkt · 3 sekundy = 2 pkt · 5 sekund = 1 pkt\nŹle? Tracisz tyle, ile było do zgarnięcia.';
   if(c.kind==='video')return'Puszczam filmik i zatrzymuję go w najlepszym momencie.\nZgadnij, co się zaraz stanie!';
   if(c.quote)return'Przeczytam cytat. Zgadnij, kto to powiedział.';
   return (c.def?c.def+'\n':'')+'Odpowiadasz na głos. Dobrze? Zgarniasz punkty i wybierasz, kto dalej.';
