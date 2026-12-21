@@ -818,7 +818,7 @@ function tvGame(){
   if(num&&S.phase!=='question'&&!(S.numRes||[]).length)return;
   const w=document.querySelector('.qWrap');if(!w)return;
   let g=$('#gbox');if(!g){g=document.createElement('div');g.id='gbox';g.className='gbox';w.insertBefore(g,w.children[1]);w.children[2]?.tagName==='DIV'&&!w.children[2].className&&!w.children[2].children.length&&w.children[2].remove();w.style.gridTemplateRows='auto minmax(0,1fr) auto';w.style.alignContent=''}
-  let html='',tk=null,len=0;
+  let html='',tk=null,len=0;w.classList.toggle('qHide',!!duel&&!S.duel?.b);
   if(duel){const D=S.duel;
     if(!D?.b)html=`<div class="gmsg">${esc(pl(S.current)?.name)} wybiera rywala…</div>`;
     else{const A=pl(D.a),B=pl(D.b);const card=(p,on)=>`<div class="dcard${on?' on':''}${D.winner===p?.id?' win':''}" style="--c:${esc(p?.color)}">${AV(p,'c')}<b>${esc(p?.name)}</b></div>`;

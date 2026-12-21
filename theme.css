@@ -583,3 +583,4 @@ body.game .verdict .dRow{animation:vOut .5s 3.4s forwards}
 .tv .quotes .lyr .w{display:inline-block;transition:opacity .25s,transform .25s,color .4s}
 .tv .quotes .lyr.lyW .w{opacity:0;transform:translateY(.8vh)}
 .tv .quotes .lyr.lyW .w.on{opacity:1;transform:none;color:#fff}
+.tv .qWrap.qHide .qText{visibility:hidden}
