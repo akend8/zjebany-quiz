@@ -457,3 +457,14 @@ body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:
 @keyframes readyPulse{0%,100%{transform:scale(1);text-shadow:0 0 2vh rgba(255,42,58,.35)}50%{transform:scale(1.04);text-shadow:0 0 6vh rgba(255,42,58,.75)}}
 .tv .readyP{display:flex;flex-wrap:wrap;justify-content:center;gap:1.6vh;margin-top:5vh}
 .tv .readyP span{font:800 3.2vh Montserrat;color:#fff;padding:1vh 2.6vh;border-radius:99px;border:.3vh solid var(--c);background:rgba(0,0,0,.35);animation:zoomIn .5s cubic-bezier(.2,1.4,.4,1) both}
+
+/* V1.073 równe kafelki kategorii: emoji u góry, nazwa, dół z info */
+.tv .catScr .board .tile{display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;gap:1vh;text-align:center;padding:calc(2vh * var(--fz,1)) 1.4vh!important;--tn:calc(4.3vh * var(--fz,1))}
+.tv .catScr .board .tile .tIco{display:block;margin:0;font-size:calc(5.6vh * var(--fz,1));line-height:1}
+.tv .catScr .board .tile .tName{display:flex;align-items:center;justify-content:center;flex:1;width:100%;font:900 var(--tn)/1.12 Montserrat;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.tv .catScr .board .tile .tMeta{display:flex;flex-direction:column;align-items:center;gap:.7vh}
+.tv .catScr .board .tile .tAll{margin:0}
+.tv .catScr .board .tile small{margin:0;white-space:nowrap}
+.tv .catScr .board .tile.fold{padding-left:1.4vh!important;padding-right:1.4vh!important}
+.tv .catScr .board .tile.fold::after{content:none}
+.tv .catScr .board .tile.fold small{color:#fda4af}
