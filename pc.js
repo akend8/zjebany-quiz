@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.108';
+const VER='1.109';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -307,8 +307,8 @@ let arBusy=false;
 let lekRun=0,lekA=null;
 function lekStop(){lekRun++;try{lekA&&lekA.pause()}catch(e){}lekA=null;try{speechSynthesis.cancel()}catch(e){}const b=$('#lekBtn');if(b)b.textContent='🎙️ Odsłuchaj lektora'}
 function lekSay(t,id){return new Promise(res=>{let done=false;const ok=()=>{if(!done){done=true;res()}};
-  const synth=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^pl/i.test(v.lang));const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';if(vs.length)u.voice=vs[0];u.rate=.95;u.onend=ok;u.onerror=ok;speechSynthesis.speak(u)}catch(e){ok()}};
-  try{const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pl&ttsspeed=0.9&q='+encodeURIComponent(t));lekA=a;a.onended=ok;a.onerror=()=>{if(!done&&id===lekRun)synth()};a.play().catch(()=>{if(!done&&id===lekRun)synth()})}catch(e){synth()}})}
+  let syn=false;const synth=()=>{if(syn||done)return;syn=true;try{const vs=speechSynthesis.getVoices().filter(v=>/^pl/i.test(v.lang));const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';if(vs.length)u.voice=vs[0];u.rate=.8;u.onend=ok;u.onerror=ok;speechSynthesis.speak(u)}catch(e){ok()}};
+  try{const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pl&ttsspeed=0.75&q='+encodeURIComponent(t));lekA=a;a.playbackRate=.9;a.preservesPitch=true;a.onended=ok;a.onerror=()=>{if(!done&&id===lekRun)synth()};a.play().catch(()=>{if(!done&&id===lekRun)synth()})}catch(e){synth()}})}
 function lekChunks(l){const out=[];let s=l;while(s.length>180){let k=s.lastIndexOf(',',180);if(k<60)k=s.lastIndexOf(' ',180);if(k<1)k=180;out.push(s.slice(0,k+1).trim());s=s.slice(k+1).trim()}if(s)out.push(s);return out}
 async function lekPlay(){if(lekA||$('#lekBtn')?.textContent.includes('Stop'))return lekStop();
   const lines=String($('#fText')?.value||'').split(/\n+/).map(x=>x.trim().replace(/^[„"“”«»]+|[„"“”«»]+$/g,'').trim()).filter(Boolean);

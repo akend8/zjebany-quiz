@@ -638,9 +638,9 @@ const trapDur=()=>(V()?.tpp||[]).length?25000:15000;
 // Lektor w Karaoke: TV czyta tekst (Google TTS, zapasowo głos przeglądarki), linijki pojawiają się po kolei
 let lkKey='',lkRun=0,lkAud=null;
 function lkStop(){try{lkAud?.pause()}catch(e){}lkAud=null;try{speechSynthesis?.cancel()}catch(e){}}
-function lkSay(t){return new Promise(res=>{let done=false;const ok=()=>{if(!done){done=true;clearTimeout(sf);res()}};const sf=setTimeout(ok,Math.max(3000,t.length*120));
-  const synth=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^pl/i.test(v.lang));if(!vs.length)throw 0;const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';u.voice=vs[0];u.rate=.95;u.onend=ok;u.onerror=()=>setTimeout(ok,t.length*60);speechSynthesis.speak(u)}catch(e){clearTimeout(sf);setTimeout(ok,t.length*65+700)}};
-  try{const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pl&ttsspeed=0.9&q='+encodeURIComponent(t));lkAud=a;a.volume=1;a.onended=ok;a.onerror=()=>{if(!done)synth()};a.play().catch(()=>{if(!done)synth()})}catch(e){synth()}})}
+function lkSay(t){return new Promise(res=>{let done=false;const ok=()=>{if(!done){done=true;clearTimeout(sf);res()}};const sf=setTimeout(ok,Math.max(5000,t.length*200+3000));
+  let syn=false;const synth=()=>{if(syn||done)return;syn=true;try{const vs=speechSynthesis.getVoices().filter(v=>/^pl/i.test(v.lang));if(!vs.length)throw 0;const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';u.voice=vs[0];u.rate=.8;u.onend=ok;u.onerror=()=>setTimeout(ok,t.length*60);speechSynthesis.speak(u)}catch(e){clearTimeout(sf);setTimeout(ok,t.length*65+700)}};
+  try{const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pl&ttsspeed=0.75&q='+encodeURIComponent(t));lkAud=a;a.volume=1;a.playbackRate=.9;a.preservesPitch=true;a.onended=ok;a.onerror=()=>{if(!done)synth()};a.play().catch(()=>{if(!done)synth()})}catch(e){synth()}})}
 function lkChunks(l){const out=[];let s=l;while(s.length>180){let k=s.lastIndexOf(',',180);if(k<60)k=s.lastIndexOf(' ',180);if(k<1)k=180;out.push(s.slice(0,k+1).trim());s=s.slice(k+1).trim()}if(s)out.push(s);return out}
 function tvLektorSync(q){const key=S.phase==='question'?q.id+'|'+(S.lek?.id||''):'';if(key===lkKey)return;lkKey=key;lkRun++;lkStop();
   const bq=[...document.querySelectorAll('.tv .quotes blockquote')];
@@ -648,7 +648,7 @@ function tvLektorSync(q){const key=S.phase==='question'?q.id+'|'+(S.lek?.id||'')
   bq.forEach(b=>{b.classList.add('lkW');b.classList.remove('lkOn','lkNow')});
   const run=lkRun,L=qLines(q);let i=0;
   const next=async()=>{if(run!==lkRun)return;if(i>=L.length){bq.forEach(b=>b.classList.remove('lkNow'));return}const b=bq[i];bq.forEach(x=>x.classList.remove('lkNow'));if(b){b.classList.remove('lkW');b.classList.add('lkOn','lkNow')}
-    for(const c of lkChunks(L[i])){if(run!==lkRun)return;await lkSay(c)}i++;setTimeout(next,300)};
+    for(const c of lkChunks(L[i])){if(run!==lkRun)return;await lkSay(c)}i++;setTimeout(next,700)};
   setTimeout(next,1200)}
 const AND=4.8,anTotal=n=>(.4+n*AND)*1000+2900;
 function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);
