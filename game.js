@@ -297,7 +297,7 @@ function pilRender(){
     h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.</p><div class="act"><button type="button" data-a="newgame">Nowa gra</button></div>`;
   }
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length;
-  let mh='';if(S?.menu&&ph!=='setup')mh=`<div class="box"><div class="lab">Menu</div>${bgN>1?'<div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="alt" data-a="bgPrev" style="flex:1;padding:10px;font-size:.9em">⏮ Poprzedni</button><button type="button" class="alt" data-a="bgNext" style="flex:1;padding:10px;font-size:.9em">Następny ⏭</button></div>':''}<div class="act"><button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`+codeBox();
+  let mh='';if(S?.menu&&ph!=='setup')mh=`<div class="box"><div class="lab">Menu</div>${bgN>1?'<div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="alt" data-a="bgPrev" style="flex:1;padding:10px;font-size:.9em">⏮ Poprzedni</button><button type="button" class="alt" data-a="bgNext" style="flex:1;padding:10px;font-size:.9em">Następny ⏭</button></div>':''}<div class="act"><button type="button" class="${S.lite?'ok':'alt'}" data-a="lite">🪶 Tryb lekki TV: ${S.lite?'WŁĄCZONY':'wyłączony'}</button></div><div class="act"><button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`+codeBox();
   root.innerHTML=`<div class="pil">${top}${mh}${h}${ph!=='setup'?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja (poprawki)</summary>${scoreHTML()}</details>`:''}</div>`;
   root.querySelector('details.scd')?.addEventListener('toggle',e=>{scoreOpen=e.target.open});
   root.querySelector('details.ansd')?.addEventListener('toggle',e=>{ansOpen=e.target.open?S.qId:null});
@@ -341,6 +341,7 @@ function pilClick(e){
   if(a==='toSelfie'){chan?.send({type:'broadcast',event:'slide',payload:{d:'selfie'}});return act(n=>{n.introSelfie=true})}
   if(a==='toRules'){chan?.send({type:'broadcast',event:'slide',payload:{d:-1}});return act(n=>{n.introSelfie=false})}
   if(a==='announce'){chan?.send({type:'broadcast',event:'announce',payload:{}});toast('Zapowiedź leci na TV, potem koło fortuny');clearTimeout(window.__anW);window.__anW=setTimeout(()=>{if(S.phase==='intro')act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})},anTotal(S.players.length));return}
+  if(a==='lite')return act(n=>{n.lite=!n.lite});
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
   if(a==='wheelGo')return act(n=>{n.lastSelf=null;n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
@@ -445,7 +446,7 @@ const sfx={
   bboom(){const t=T0();if(!mix())return;noise(t,2.2,{vol:1,bp:110,q:.4,to:50});noise(t,.35,{vol:.7,bp:1800,q:.7,to:400});osc(48,t,1.8,{type:'sawtooth',vol:.4,lp:300,slide:25});osc(70,t,.6,{vol:.6,slide:30})},
   whoosh(){const t=T0();if(!mix())return;noise(t,.45,{vol:.18,bp:300,q:.8,to:3500})},
 };
-function confetti(n=36){if(mode==='tv')n=Math.min(n,18);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fr=document.createDocumentFragment(),all=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');fr.append(b);all.push(b)}document.body.append(fr);setTimeout(()=>all.forEach(b=>b.remove()),1700)}
+function confetti(n=36){if(S?.lite&&mode==='tv')return;if(mode==='tv')n=Math.min(n,18);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fr=document.createDocumentFragment(),all=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');fr.append(b);all.push(b)}document.body.append(fr);setTimeout(()=>all.forEach(b=>b.remove()),1700)}
 function bgDots(){return `<div class="bg">${Array.from({length:8},(_,i)=>`<i style="width:${10+i*4}vh;height:${10+i*4}vh;left:${(i*23)%95}%;top:${(i*41)%85}%;background:${PCOL[i]};animation-delay:${-i*1.1}s"></i>`).join('')}</div>`}
 function ledRing(){let h='';for(let i=0;i<32;i++){const t=i/32*Math.PI*2;h+=`<circle cx="${(50+47*Math.cos(t)).toFixed(2)}" cy="${(50+47*Math.sin(t)).toFixed(2)}" r="1.15" class="${i%2?'la':'lb'}"/>`}return `<svg class="leds" viewBox="0 0 100 100">${h}</svg>`}
 function wheelSVG(players){
@@ -506,7 +507,7 @@ function tvScore(){
   el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}${esc(p.name)}<b>${p.score}</b></div>`).join('');
 }
 function tvRender(){
-  if(mode!=='tv'||!root)return;
+  if(mode!=='tv'||!root)return;document.documentElement.classList.toggle('lite',!!S?.lite);
   setTimeout(tvBg,0);
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';

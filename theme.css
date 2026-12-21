@@ -584,3 +584,7 @@ body.game .verdict .dRow{animation:vOut .5s 3.4s forwards}
 .tv .quotes .lyr.lyW .w{opacity:0;transform:translateY(.8vh)}
 .tv .quotes .lyr.lyW .w.on{opacity:1;transform:none;color:#fff}
 .tv .qWrap.qHide .qText{visibility:hidden}
+/* V1.116 tryb lekki TV (przełącznik w Menu pilota) */
+.lite .tv{background:linear-gradient(160deg,#1c1d22 0%,#0e0f12 55%,#050506 100%)!important}
+.lite .tv::before,.lite .tv::after{display:none!important}
+.lite .tv *,.lite .tv *::before,.lite .tv *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important;box-shadow:none!important;filter:none!important;animation-iteration-count:1!important;will-change:auto!important}
