@@ -47,10 +47,10 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 <h1>Mocny Wieczór</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.100"></script>
+<script src="config.js?v=1.101"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.100"></script>
-<script src="cut.js?v=1.100"></script>
+<script src="geo.js?v=1.101"></script>
+<script src="cut.js?v=1.101"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -76,7 +76,7 @@ function padInit(){const cv=$('#pad'),x=cv.getContext('2d');x.fillStyle='#fff';x
 function padFlush(){if(!padBuf||!S)return;if(padBuf.length){ch.send({type:'broadcast',event:'draw',payload:{q:S.qId,c:penC,w:6,p:padBuf}})}padBuf=padLast?[padLast]:null}
 setInterval(()=>{if(padBuf&&padBuf.length>1)padFlush()},120);
 function draw(){
-  document.querySelector('h1').textContent=S.quiz?.name||'Mocny Wieczór';
+  
   const P=S.players||[],q=S.view?.q,c=(S.view?.cats||[]).find(x=>x.id===q?.cat);
   if(!P.length){app.innerHTML='<p class="msg">Gra jeszcze się nie zaczęła.</p>';return}
   if(S.phase==='question'&&c?.draw){const dr=P.find(p=>p.id===S.current);if(drawQ!==S.qId){drawQ=S.qId;drawing=false}
