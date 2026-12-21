@@ -794,9 +794,9 @@ function tvAnswer(){
   slot.dataset.q=S.qId;const q=qOf(S.qId);
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   setTimeout(()=>{if(S?.qId!==q?.id||S.phase!=='answer')return;
-  {const bx=document.querySelector('.tv .qImg'),w=document.querySelector('.tv .qWrap');if(bx&&w&&bx.parentElement===w&&!bx.classList.contains('vidBox')&&document.querySelector('.tv .qText'))w.style.gridTemplateRows=`auto ${bx.getBoundingClientRect().height}px auto`}
+  {const bx=document.querySelector('.tv .qImg'),w=document.querySelector('.tv .qWrap'),gq=catOf(q?.cat);if(bx&&w&&bx.parentElement===w&&!bx.classList.contains('vidBox')&&document.querySelector('.tv .qText')&&q?.answer&&!(q.ansVideoId||q.ytId||q.videoId||q.preAV||q.audioVideo||q.audioId)&&!gq?.num&&!gq?.draw&&!gq?.quote&&!gq?.lyrics)w.style.gridTemplateRows=`auto ${bx.getBoundingClientRect().height}px auto`}
   const gc=catOf(q?.cat);const aDel=q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0;slot.innerHTML=(gc?.duel||gc?.auc||gc?.vote||gc?.bomb)&&!q?.answer?'':`<div class="ans" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
-  {const qt=document.querySelector('.tv .qText'),a=slot.querySelector('.ans'),med=q?.ansVideoId||q?.ytId||q?.videoId||(q?.audioVideo&&q?.audioId);
+  {const qt=document.querySelector('.tv .qText'),a=slot.querySelector('.ans'),med=q?.ansVideoId||q?.ytId||q?.videoId||q?.preAV||q?.audioVideo||q?.audioId;
    if(qt&&a&&!med&&!gc?.num&&!gc?.draw){a.remove();a.style.animationDelay='0s';setTimeout(()=>{if(S?.qId===q?.id&&S.phase==='answer'&&qt.isConnected)qt.replaceWith(a)},aDel*1000)}}
   if(gc?.num){const m=String(q?.answer||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/),val=m?parseFloat(m[0].replace(',','.')):null,unit=String(q?.answer||'').replace(/[-\d\s.,]+/,'').trim(),dec=m&&/[.,]/.test(m[0])?m[0].split(/[.,]/)[1].length:0;
     if(val!=null){slot.innerHTML=`<div class="ans numc"><small>Prawidłowa liczba</small><b id="numv">0</b> ${esc(unit)}</div>`;const el=$('#numv'),t0=performance.now(),D=2600;
