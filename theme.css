@@ -468,3 +468,6 @@ body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:
 .tv .catScr .board .tile.fold{padding-left:1.4vh!important;padding-right:1.4vh!important}
 .tv .catScr .board .tile.fold::after{content:none}
 .tv .catScr .board .tile.fold small{color:#fda4af}
+
+/* V1.075 pułapka najpierw, pytanie potem */
+.tv .trapHold>*{visibility:hidden}
