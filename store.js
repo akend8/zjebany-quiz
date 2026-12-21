@@ -36,7 +36,7 @@ const db={
   doc(path){const [c,id]=path.split('/');return docRef(c,id)}
 };
 const assets={
-  async upload(blob){const t=blob.type||'',ext=/audio/.test(t)?((t.split('/')[1]||'mp3').replace('mpeg','mp3').replace(/[^a-z0-9]/g,'')||'mp3'):/video/.test(t)?((t.split('/')[1]||'mp4').replace('quicktime','mov').replace(/[^a-z0-9]/g,'')||'mp4'):'jpg';const path=rid()+'.'+ext;const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type||'image/jpeg',cacheControl:'31536000'});if(error)throw error;return{id:path,url:imgUrl(path)}}
+  async upload(blob){const fx=String(blob.name||'').split('.').pop().toLowerCase(),MT={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',weba:'audio/webm',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm',m4v:'video/mp4'};if(!blob.type&&MT[fx])blob=new Blob([blob],{type:MT[fx]});const t=blob.type||'',ext=/audio/.test(t)?((t.split('/')[1]||'mp3').replace('mpeg','mp3').replace('x-m4a','m4a').replace('mp4','m4a').replace(/[^a-z0-9]/g,'')||'mp3'):/video/.test(t)?((t.split('/')[1]||'mp4').replace('quicktime','mov').replace(/[^a-z0-9]/g,'')||'mp4'):'jpg';const path=rid()+'.'+ext;const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type||'image/jpeg',cacheControl:'31536000'});if(error)throw error;return{id:path,url:imgUrl(path)}}
 };
 function imgUrl(id){if(!id)return'';if(/^sfx\//.test(id))return new URL(id,location.href).href;if(!sb)return'';return sb.storage.from(BUCKET).getPublicUrl(id).data.publicUrl}
 window.ZQ={db,assets,imgUrl,sb,configured:ok};
