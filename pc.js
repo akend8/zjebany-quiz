@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.090';
+const VER='1.091';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -281,6 +281,9 @@ function drawPens(){
   ${bgm?.wheel?.id?`<div class="f"><b>${esc(bgm.wheel.name||'Dźwięk')}</b><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.wheel.id))}" style="width:100%"></audio></div><div class="tl"><label class="btn sm">🔁 Zmień<input type="file" id="whIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="whDel">✕ Wróć do tykania</button></div>`:`<label class="btn">🎵 Wgraj dźwięk koła<input type="file" id="whIn" accept="audio/*" hidden></label>`}<div class="f" style="margin-top:10px"><b>Gotowe dźwięki koła</b></div>${WHB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.wheel?.id==='sfx/'+f+'.mp3'?' on':''}" data-whb="${f}" data-whn="${esc(n)}">${bgm?.wheel?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}
   <h3 style="margin-top:18px">🥃 Dźwięk pułapki</h3><p class="hint">Gra 15 sekund, kiedy na TV wyskakuje „PUŁAPKA!”. Przez ten czas pytanie czeka, a ekipa pije. Bez pliku zostaje zwykły efekt.</p>
   ${bgm?.trap?.id?`<div class="f"><b>${esc(bgm.trap.name||'Dźwięk')}</b><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.trap.id))}" style="width:100%"></audio></div><div class="tl"><label class="btn sm">🔁 Zmień<input type="file" id="trIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="trDel">✕ Usuń</button></div>`:`<label class="btn">🎵 Wgraj dźwięk pułapki<input type="file" id="trIn" accept="audio/*" hidden></label>`}
+  <div class="f" style="margin-top:14px"><b>📸 Zdjęcia z popijaw</b><p class="hint" style="margin:4px 0">Przy pułapce TV pokaże losowe zdjęcie z tej listy, a napis „PUŁAPKA!” będzie na dole. Bez zdjęć jest sam napis.</p></div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${(bgm?.trapPics||[]).map((id,i)=>`<div style="position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;background:#000"><img src="${esc(ZQ.imgUrl(id))}" alt="" style="width:100%;height:100%;object-fit:cover"><button type="button" class="btn sm danger" data-tprm="${i}" style="position:absolute;top:2px;right:2px;padding:0 6px">✕</button></div>`).join('')}</div>
+  <label class="btn sm">➕ Dodaj zdjęcia<input type="file" id="tpIn" accept="image/*" multiple hidden></label>
   <div class="f" style="margin-top:10px"><b>Gotowe dźwięki pułapki</b></div>${TRB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.trap?.id==='sfx/'+f+'.mp3'?' on':''}" data-trb="${f}" data-trn="${esc(n)}">${bgm?.trap?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}</div></div></div>`}
 
 /* ---------- kliknięcia ---------- */
@@ -359,11 +362,13 @@ const nm=f=>f.name.replace(/\.[^.]+$/,'');
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='bgIn'&&t.files.length){const fs=[...t.files];t.value='';const add=[];for(const [i,f] of fs.entries()){if(f.size>50e6){toast(f.name+': za duży (max 50 MB)');continue}toast(`Wgrywam ${i+1} z ${fs.length}…`);try{add.push({id:(await assets.upload(f)).id,name:nm(f)})}catch(err){console.error(err);toast('Nie udało się wgrać '+f.name)}}if(add.length){await saveBg({list:[...ML(),...add]});toast('Dodane utwory: '+add.length)}}
   if(t.dataset?.bgnm!=null){const L=ML(),i=+t.dataset.bgnm;if(L[i]){L[i]={...L[i],name:t.value.trim()||L[i].name};await saveBg({list:L});toast('Zapisano nazwę')}return}
+  if(t.id==='tpIn'&&t.files.length){const fs=[...t.files];t.value='';const add=[];for(const [i,f] of fs.entries()){toast(`Wgrywam zdjęcie ${i+1}/${fs.length}…`);try{add.push((await assets.upload(await shrink(f))).id)}catch(err){console.error(err);toast('Nie udało się wgrać '+f.name)}}if(add.length){await saveBg({trapPics:[...(bgm?.trapPics||[]),...add]});toast('Zdjęcia dodane')}return}
   if(t.id==='trIn'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>50e6)return toast('Plik za duży (max 50 MB)');toast('Wgrywam dźwięk…');try{await saveBg({trap:{id:(await assets.upload(f)).id,name:nm(f)}});toast('Dźwięk pułapki gotowy')}catch(err){console.error(err);toast('Nie udało się wgrać')}return}
   if(t.id==='whIn'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>50e6)return toast('Plik za duży (max 50 MB)');toast('Wgrywam dźwięk…');try{await saveBg({wheel:{id:(await assets.upload(f)).id,name:nm(f)}});toast('Dźwięk koła gotowy')}catch(err){console.error(err);toast('Nie udało się wgrać')}}
   if(t.id==='bgVol'&&bgm){await saveBg({vol:+t.value/100});toast('Głośność zapisana')}});
 document.addEventListener('input',e=>{if(e.target.id==='bgVol')$('#bgVolT').textContent=e.target.value+'%'});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-bgmv],[data-bgrm],#whDel,[data-whb],#trDel,[data-trb]');if(!b)return;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bgmv],[data-bgrm],#whDel,[data-whb],#trDel,[data-trb],[data-tprm]');if(!b)return;
+  if(b.dataset.tprm!=null){const L=[...(bgm?.trapPics||[])];L.splice(+b.dataset.tprm,1);return saveBg({trapPics:L})}
   if(b.id==='trDel')return saveBg({trap:null});
   if(b.dataset.trb){toast('Ustawiono dźwięk pułapki');return saveBg({trap:{id:'sfx/'+b.dataset.trb+'.mp3',name:b.dataset.trn}})}
   if(b.dataset.whb){toast('Ustawiono dźwięk koła');return saveBg({wheel:{id:'sfx/'+b.dataset.whb+'.mp3',name:b.dataset.whn}})}

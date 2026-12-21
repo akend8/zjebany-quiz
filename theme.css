@@ -492,3 +492,11 @@ body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:
 /* V1.084 plakietka tylko na 10 s przy nowym utworze */
 .tv .nowP{opacity:0;transform:translateX(-120%);transition:transform .7s cubic-bezier(.5,0,.75,0),opacity .7s}
 .tv .nowP.on{opacity:.95;transform:none;transition:transform .8s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+
+/* V1.091 pułapka: baner przez całą muzykę, zdjęcie z popijaw */
+body.game .verdict.trapL div{animation:vIn .55s cubic-bezier(.2,1.4,.4,1) both,vOut .5s 14.4s forwards}
+body.game .verdict .trapPic{display:block;max-width:86vw;max-height:58vh;object-fit:contain;border-radius:2vh;border:.5vh solid #fff;box-shadow:0 2vh 6vh rgba(0,0,0,.7);animation:vIn .7s cubic-bezier(.2,1.3,.4,1) both,vOut .5s 3.3s forwards}
+body.game .verdict.trapL .trapPic{animation:vIn .7s cubic-bezier(.2,1.3,.4,1) both,vOut .5s 14.4s forwards}
+body.game .verdict.withPic{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2vh}
+body.game .verdict.withPic .trap{font-size:9vh;padding:1.4vh 6vh;margin-top:-6vh;position:relative}
+body.game .verdict.withPic{padding-bottom:10vh;box-sizing:border-box}
