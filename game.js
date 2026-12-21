@@ -507,24 +507,29 @@ function tvRender(){
       <div class="slides wait" id="slides">${(fam()?[
         ['🎉','Co to jest?','Rodzinny teleturniej przy stole. Pytania o was, muzykę, filmy i wszystko, co się da.','intro'],
         ['📜','A teraz zasady','Krótko i na temat, żeby nikt nie marudził.','intro'],
-        ['🎙️','Odpowiadacie na głos','Prowadzący daje punkty. Bez ściągania!'],
-        ['🎡','Koło fortuny','Losuje, kto zaczyna. Ten ktoś wybiera kategorię.'],
-        ['👉','Dobrze? Ty wybierasz','Kto odpowiada dalej i z jakiej kategorii.'],
-        ['🎲','Ryzyk-fizyk','Wybierz siebie, ale za błąd minus x2.'],
-        ['😅','Pudło?','Minus punkty. Dwa razy z rzędu? Koło zadań!'],
-        ['🏆','Do ostatniego pytania','Wygrywa najmądrzejsza głowa przy stole.']
+        ['🎙️','Odpowiadacie na głos','Prowadzący sprawdza i daje punkty. Bez ściągania!'],
+        ['🎡','Koło fortuny','Losuje, kto zaczyna. Jak pierwsza osoba się pomyli, kręcimy jeszcze raz.'],
+        ['👉','Dobrze? Ty wybierasz','Kto odpowiada teraz i z jakiej kategorii. Zasady i punkty każdej kategorii pokażą się na ekranie.'],
+        ['🎲','Ryzyk-fizyk','Możesz wybrać siebie. Ale za błąd tracisz podwójnie.'],
+        ['😅','Pudło?','Kto się pomyli, traci punkty. Wybiera dalej ten, kto wybierał.'],
+        ['👥','Grają wszyscy','Kategorie z żółtą plakietką to zabawy dla całej rodziny: bomba, kalambury, licytacja, głosowanie i inne.'],
+        ['📱','Telefony w dłoń','W niektórych zabawach głosujecie, wpisujecie liczby albo stawiacie pinezki na mapie telefonem. Kod pojawi się na ekranie.'],
+        ['🎯','Koło zadań','Dwie złe odpowiedzi z rzędu? Kręcisz kołem i robisz zabawne zadanie.'],
+        ['🏆','Do ostatniego pytania','Gramy, aż skończą się pytania. Wygrywa najmądrzejsza głowa przy stole, a na koniec są nagrody.']
       ]:[
         ['🤡','Co to za gówno?','Teleturniej dla największych zjebów w okolicy. Pytania o was, piłkę, muzykę i inne głupoty. Mózg opcjonalny.','intro'],
         ['📜','A teraz poznacie zasady','Skupcie się choć raz w życiu.','intro'],
-        ['🎙️','Odpowiadacie na głos','Prowadzący daje punkty. Bez googlowania, zjeby!'],
-        ['🎡','Koło fortuny zjebów','Losuje, kto zaczyna. Ten ktoś wybiera kategorię.'],
-        ['👉','Dobrze? Ty wybierasz','Kto odpowiada dalej i z jakiej kategorii.'],
-        ['🎲','Ryzyk-fizyk','Wybierz siebie, ale za błąd minus x2.'],
-        ['💀','Zła odpowiedź','Minus punkty i publiczne wyśmianie.'],
-        ['🎯','Koło kary','Dwie złe odpowiedzi z rzędu? Kręcisz kołem kary i robisz, co wypadnie.'],
+        ['🎙️','Odpowiadacie na głos','Prowadzący sprawdza i daje punkty. Bez googlowania, zjeby!'],
+        ['🎡','Koło fortuny zjebów','Losuje, kto zaczyna. Jak pierwszy wylosowany spudłuje, kręcimy jeszcze raz.'],
+        ['👉','Dobrze? Ty rządzisz','Wybierasz, kto odpowiada teraz i z jakiej kategorii. Zasady i punkty każdej kategorii pokażą się na ekranie.'],
+        ['🎲','Ryzyk-fizyk','Możesz wybrać siebie. Ale za błąd tracisz podwójnie.'],
+        ['💀','Pudło','Kto spudłuje, traci punkty i zostaje publicznie wyśmiany. Wybiera dalej ten, kto wybierał.'],
+        ['👥','Grają wszyscy','Kategorie z żółtą plakietką to gry dla całej ekipy: bomba, kalambury, licytacja, głosowanie i inne.'],
+        ['📱','Telefony w dłoń','W niektórych grach głosujecie, wpisujecie liczby albo stawiacie pinezki na mapie telefonem. Kod pojawi się na ekranie.'],
+        ['🎯','Koło kary','Dwa pudła z rzędu? Kręcisz kołem kary i robisz, co wypadnie. Bez dyskusji.'],
         ['🥃','Pułapka!','W każdej kategorii czai się jedno pytanie-pułapka. Trafisz na nie? Pijesz.'],
-        ['🏆','Do ostatniego pytania','Wygrywa największy mózg wśród zjebów.']
-      ]).map((r,i)=>`<div class="slide${i===0?' on':''}${r[3]?' big':''}"><div class="sIco">${r[0]}</div><h2>${r[1]}</h2><p>${r[2]}</p></div>`).join('')}<div class="sDots">${Array.from({length:fam()?8:10},(_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div></div></div><div class="selfieBox later" id="sBox"><div class="sqr" id="sqr"></div><div class="sTxt"><h2>📸 Czas na selfie!</h2><p>Zeskanujcie kod telefonem, kliknijcie swoje imię i zróbcie selfie. Buźki pojawią się w grze.</p><div class="schs" id="selfies">${selfieChips()}</div><div class="parade" id="parade"></div></div></div>`;
+        ['🏆','Do ostatniego pytania','Gramy, aż skończą się pytania. Wygrywa największy mózg wśród zjebów, a na koniec są nagrody.']
+      ]).map((r,i)=>`<div class="slide${i===0?' on':''}${r[3]?' big':''}"><div class="sIco">${r[0]}</div><h2>${r[1]}</h2><p>${r[2]}</p></div>`).join('')}<div class="sDots">${Array.from({length:fam()?11:12},(_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div></div></div><div class="selfieBox later" id="sBox"><div class="sqr" id="sqr"></div><div class="sTxt"><h2>📸 Czas na selfie!</h2><p>Zeskanujcie kod telefonem, kliknijcie swoje imię i zróbcie selfie. Buźki pojawią się w grze.</p><div class="schs" id="selfies">${selfieChips()}</div><div class="parade" id="parade"></div></div></div>`;
       {const qr=$('#sqr');if(qr&&window.qrcode){const Q=qrcode(0,'M');Q.addData(new URL('vote.html#'+chanCode,location.href).href);Q.make();qr.innerHTML=Q.createSvgTag({cellSize:4,margin:2,scalable:true})}}
       sfx.whoosh();
       clearTimeout(window.__slT);{let si=0,started=false;const DUR=[9000,5000];
