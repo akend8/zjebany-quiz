@@ -1,6 +1,6 @@
 /* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.099';
+const VER='1.100';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -295,7 +295,11 @@ function drawPens(){
   <div class="f" style="margin-top:10px"><b>Gotowe dźwięki pułapki</b></div>${TRB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.trap?.id==='sfx/'+f+'.mp3'?' on':''}" data-trb="${f}" data-trn="${esc(n)}">${bgm?.trap?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}</div></div></div>`
   document.querySelectorAll('.pens .col').forEach((c,i)=>{if(old[i])c.scrollTop=old[i]});
   if(pa!=null&&$('#penA'))$('#penA').value=pa;if(pb!=null&&$('#penB'))$('#penB').value=pb;
-  window.scrollTo(0,ws)}
+  window.scrollTo(0,ws);
+  const miss=(bgm?.trapPics||[]).filter(id=>!bgm?.trapAR?.[id]);
+  if(miss.length&&!arBusy){arBusy=true;Promise.all(miss.map(id=>new Promise(ok=>{const im=new Image();im.onload=()=>ok([id,+(im.naturalWidth/im.naturalHeight).toFixed(3)]);im.onerror=()=>ok(null);im.src=ZQ.imgUrl(id)})))
+    .then(r=>{const m=Object.fromEntries(r.filter(Boolean));if(Object.keys(m).length)return saveBg({trapAR:{...(bgm?.trapAR||{}),...m}})}).finally(()=>{arBusy=false})}}
+let arBusy=false;
 
 /* ---------- kliknięcia ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-q],[data-cat],[data-memb],label.drop');

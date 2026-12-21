@@ -140,7 +140,7 @@ function viewFor(){
   if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
   if(fam()&&vq)for(const k of ['text','answer','note','hint'])if(vq[k])vq[k]=clean(vq[k]);
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
-  return{cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,tpp:bgMus?.trapPics||[],tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},wh:bgMus?.wheel?.id||null};
+  return{cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,tpp:bgMus?.trapPics||[],tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},tpar:bgMus?.trapAR||{},wh:bgMus?.wheel?.id||null};
 }
 function sendPics(){if(!chan||!S?.players)return;S.players.forEach((p,i)=>{const u=picOf(p);if(u)setTimeout(()=>chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img:u}}),150*i)})}
 function send(){
@@ -627,6 +627,25 @@ const whA=new Audio();let whT=null;
 const trA=new Audio();let trT=null;
 let trapUsed=[];
 const trapDur=()=>(V()?.trs||(V()?.tpp||[]).length)?25000:3800;
+// Układ zdjęć pułapki: pionowe w pionie, poziome w poziomie, jak najwięcej ekranu.
+function trapLayout(A){const R=innerWidth/innerHeight||16/9,W=100*R,H=92,g=-1,n=A.length,I=[...A.keys()];
+  if(n===4&&A.filter(a=>a<1).length===1){const p=A.findIndex(a=>a<1),L=I.filter(i=>i!==p),o=[];o[p]=[-33,0,33,90];o[L[0]]=[17,-22,56,44];o[L[1]]=[1,22,32,42];o[L[2]]=[34,22,32,42];return o}
+  const parts=[];(function go(rest,acc){if(!rest.length){parts.push(acc);return}const [f,...o]=rest;go(o,[...acc,[f]]);o.forEach((x,k)=>go(o.filter((_,j)=>j!==k),[...acc,[f,x]]))})(I,[]);
+  let best=null;
+  for(const part of parts)for(const col of [1,0]){
+    // col: bloki to kolumny (para = dwa zdjęcia jedno pod drugim); row: bloki to wiersze
+    const L=col?H:W,ext=part.map(b=>b.length===1?(col?A[b[0]]*H:W/A[b[0]]):(col?(H-g)/(1/A[b[0]]+1/A[b[1]]):(W-g)/(A[b[0]]+A[b[1]])));
+    const sum=ext.reduce((a,b)=>a+b,0),room=(col?W:H)-g*(part.length-1),sc=Math.min(1,room/sum);
+    let area=0,mn=1e9;part.forEach((b,k)=>b.forEach(i=>{const e=ext[k]*sc,ar=col?e*e/A[i]:e*e*A[i];area+=ar;mn=Math.min(mn,ar)}));area=area*.5+mn*n*.5;
+    if(!best||area>best.area)best={area,part,col,ext,sc}}
+  const {part,col,ext,sc}=best,ord=[...part.keys()],sg=ord.filter(k=>part[k].length===1),pr=ord.filter(k=>part[k].length===2),seq=sg.length?[sg[0],...pr,...sg.slice(1)]:pr;
+  const tot=seq.reduce((a,k)=>a+ext[k]*sc,0)+g*(seq.length-1);let pos=-tot/2;const out=[];
+  for(const k of seq){const e=ext[k]*sc,b=part[k],c=pos+e/2;
+    if(b.length===1){const i=b[0];out[i]=col?[c,0,e,e/A[i]]:[0,c,e*A[i],e]}
+    else{let [i,j]=b;if(col&&A[i]<A[j])[i,j]=[j,i];const si=col?e/A[i]:e*A[i],sj=col?e/A[j]:e*A[j],t=-(si+sj+g)/2;
+      if(col){out[i]=[c,t+si/2,e,si];out[j]=[c,t+si+g+sj/2,e,sj]}else{out[i]=[t+si/2,c,si,e];out[j]=[t+si+g+sj/2,c,sj,e]}}
+    pos+=e+g}
+  return out.map(([x,y,w,h])=>[+(x/R).toFixed(1),+y.toFixed(1),+(w/R).toFixed(1),+h.toFixed(1)])}
 function trapPick(L,n){const out=[];if(!L.length)return out;let pool=L.filter(x=>!trapUsed.includes(x));
   while(out.length<n){if(!pool.length){trapUsed=trapUsed.filter(x=>out.includes(x));pool=L.filter(x=>!out.includes(x));if(!pool.length)pool=[...L]}
     const x=pool.splice(Math.floor(Math.random()*pool.length),1)[0];out.push(x);trapUsed.push(x)}return out}
@@ -880,7 +899,7 @@ function showFx(f){
   else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);const others=(S.players||[]).filter(x=>x.id!==p?.id),kk=!fam()&&others.length?others[Math.floor(Math.random()*others.length)]:null;v.innerHTML=`${!low&&p?`<span class="dRow">${kk?DU(kk,'kicker'):''}${DU(p,kk?'kicked':'fall','<i class="boom">💥</i>')}</span>`:''}<div class="bad">${low&&picOf(p)?AV(p,'vd sad'):''}${TX('CO ZA ZJEB!','PUDŁO!')}<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   else if(f.type==='vote'){v.innerHTML=`<div class="trap">🏆 ${esc(p?.name)}!<small>Ekipa zdecydowała. Koło kary czeka</small></div>`;v.classList.add('long');sfx.ok();setTimeout(()=>sfx.mock(),600);confetti(60)}
   else if(f.type==='trap'){const TP=V()?.tpp||[],pk=trapPick(TP,4),ph=pk.length?1:0,dur=trapDur();
-    const SL=pk.length===1?[[0,-3,80,76]]:pk.length===2?[[-24,-3,47,72]]:pk.length===3?[[-24,-21,47,44],[24,-21,47,44],[0,21,47,44]]:[[-24,-21,47,44],[24,-21,47,44],[-24,21,47,44],[24,21,47,44]];if(pk.length===2)SL.push([24,-3,47,72]);
+    const SL=trapLayout(pk.map(id=>V()?.tpfit?.[id]==='contain'?1.6:(+V()?.tpar?.[id]||1.5)));
     v.innerHTML=`${ph?`<div class="trapPile">${pk.map((id,i)=>{const sd=Math.random()<.5?-1:1;return `<img class="trapPic" src="${esc(img(id))}" alt="" style="width:${SL[i][2]}vw;height:${SL[i][3]}vh;object-position:${(V()?.tpf?.[id]||[50,35]).join('% ')}%;${V()?.tpfit?.[id]==='contain'?'object-fit:contain!important;object-position:50% 50%!important;background:#0b0b0d;':''}--x:${(SL[i][0]+Math.random()*4-2).toFixed(1)}vw;--y:${(SL[i][1]+Math.random()*4-2).toFixed(1)}vh;--r:${(Math.random()*6-3).toFixed(1)}deg;--fx:${(sd*(70+Math.random()*20)).toFixed(0)}vw;--fy:${(Math.random()*80-40).toFixed(0)}vh;--fr:${(sd*(40+Math.random()*60)).toFixed(0)}deg;--d:${(5+i*.9).toFixed(1)}s">`}).join('')}</div>`:''}<div class="trap">🥃 PUŁAPKA!<small>${esc(p?.name)} pije!</small></div>`;v.classList.add('long');if(dur>5000)v.classList.add('trapL');if(ph)v.classList.add('withPic');if(V()?.trs)trapSnd(dur/1000);else{sfx.bad();setTimeout(()=>sfx.ok(),500)}confetti(80);
     if(ph)pk.forEach((_,i)=>setTimeout(()=>{if(v.isConnected)sfx.whoosh?.()},(5+i*.9)*1000+300));
     if(st){st.classList.add('trapHold');clearTimeout(window.__trapT);window.__trapT=setTimeout(()=>{st.classList.remove('trapHold','sceneIn');void st.offsetWidth;st.classList.add('sceneIn')},dur)}}
