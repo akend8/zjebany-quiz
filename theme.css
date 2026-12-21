@@ -516,3 +516,6 @@ body.game .verdict.withPic .trapPile .trapPic{position:absolute;left:50%;top:45%
 body.game .verdict.withPic .trap{position:absolute;left:0;right:0;margin:auto;width:fit-content;top:38vh;z-index:5;font-size:11vh;padding:1.6vh 7vh;animation:vIn .55s cubic-bezier(.2,1.4,.4,1) both,bDown 5s .4s ease-in-out forwards,vOut .5s 24.4s forwards!important}
 @keyframes bDown{to{top:69vh;font-size:7vh}}
 @keyframes throwIn{0%{opacity:0;transform:translate(-50%,-50%) translate(var(--fx),var(--fy)) rotate(var(--fr)) scale(1.4)}10%{opacity:1}80%{transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(.96)}100%{opacity:1;transform:translate(-50%,-50%) translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
+
+/* V1.096 zdjęcia pułapki na większość ekranu */
+body.game .verdict.withPic .trapPile .trapPic{max-width:none;max-height:none;object-fit:cover;object-position:50% 35%;top:47%;box-sizing:border-box}
