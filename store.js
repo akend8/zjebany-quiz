@@ -38,7 +38,7 @@ const db={
 const assets={
   async upload(blob){const t=blob.type||'',ext=/audio/.test(t)?((t.split('/')[1]||'mp3').replace('mpeg','mp3').replace(/[^a-z0-9]/g,'')||'mp3'):/video/.test(t)?((t.split('/')[1]||'mp4').replace('quicktime','mov').replace(/[^a-z0-9]/g,'')||'mp4'):'jpg';const path=rid()+'.'+ext;const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type||'image/jpeg',cacheControl:'31536000'});if(error)throw error;return{id:path,url:imgUrl(path)}}
 };
-function imgUrl(id){if(!id)return'';if(!sb)return'';return sb.storage.from(BUCKET).getPublicUrl(id).data.publicUrl}
+function imgUrl(id){if(!id)return'';if(/^sfx\//.test(id))return new URL(id,location.href).href;if(!sb)return'';return sb.storage.from(BUCKET).getPublicUrl(id).data.publicUrl}
 window.ZQ={db,assets,imgUrl,sb,configured:ok};
 
 /* logowanie (tylko edytor i pilot) */
