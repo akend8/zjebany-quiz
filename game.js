@@ -396,8 +396,8 @@ let actx=null,tvPhaseKey='',lastTvPh=null;
 function fadeKill(el,rm){const v0=el.volume||1;let k=0;const f=setInterval(()=>{k+=1/35;el.volume=Math.max(0,v0*(1-k*k));if(k>=1){clearInterval(f);el.pause();el.volume=1;if(rm){try{el.removeAttribute('src');el.load()}catch{}el.remove()}}},100)}
 let tailUntil=0;
 function tailMedia(){
-  tailUntil=Date.now()+3700;
-  const v=document.getElementById('avid');if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
+  const v=document.getElementById('avid');if((v&&!v.paused&&!v.muted)||!au.paused)tailUntil=Date.now()+3700;
+  if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
   if(!au.paused){clearTimeout(auTimer);cancelAnimationFrame(clipRaf);fadeKill(au,false)}
 }
 function tvInit(){
