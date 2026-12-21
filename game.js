@@ -216,7 +216,9 @@ function pilRender(){
   }else if(ph==='ready'){
     h=`<h2>Gotowi?</h2><p class="lead">Na TV wisi ekran ${esc(APP)}. Jak wszyscy siedzą, odpal show: ruszy powitanie, zasady i muzyka.</p><div class="act"><button type="button" class="ok" data-a="startShow" style="font-size:1.4em;padding:22px">▶ Start</button></div>`;
   }else if(ph==='intro'){
-    h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci powitanie i zasady. Jak wszyscy przeczytają:</p><div class="lab">Slajdy na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzedni</button><button type="button" class="alt" data-a="slNext">Następny ▶</button></div><div class="act"><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div>`;
+    if(!S.introSelfie)h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci powitanie i zasady. Jak wszyscy przeczytają, przejdź do selfie.</p><div class="lab">Slajdy na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzedni</button><button type="button" class="alt" data-a="slNext">Następny ▶</button></div><div class="act"><button type="button" class="ok" data-a="toSelfie">Dalej: selfie 📸</button></div>`;
+    else{const hv=S.players.filter(p=>picOf(p)).length;
+      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div>`}
   }else if(ph==='wheel'){
     const spun=S.wheel&&S.wheel.done===false;
     h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><p class="lead">${S.wheel?.target&&!spun?'Wylosowane: <b>'+esc(pl(S.wheel.target)?.name)+'</b>. Wybiera kategorię i odpowiada.':'Losujemy, kto odpowiada.'}</p>
@@ -330,7 +332,9 @@ function pilClick(e){
     S={g:uid(),v:0};
     return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='ready';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);n.traps=n.quiz.style==='family'?[]:Object.values(by).map(rnd)})
   }
-  if(a==='startShow')return act(n=>{n.phase='intro'});
+  if(a==='startShow')return act(n=>{n.phase='intro';n.introSelfie=false});
+  if(a==='toSelfie'){chan?.send({type:'broadcast',event:'slide',payload:{d:'selfie'}});return act(n=>{n.introSelfie=true})}
+  if(a==='toRules'){chan?.send({type:'broadcast',event:'slide',payload:{d:-1}});return act(n=>{n.introSelfie=false})}
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
   if(a==='wheelGo')return act(n=>{n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
@@ -541,7 +545,8 @@ function tvRender(){
           to=Math.max(0,to);
           if(box.classList.contains('gone')){box.classList.remove('gone');$('#sBox')?.classList.add('later');$('#sBox')?.classList.remove('big');$('.tv .hello')?.classList.remove('small')}
           si=to;L.forEach((x,i)=>x.classList.toggle('on',i===si));D.forEach((x,i)=>x.classList.toggle('on',i===si));sfx.whoosh();window.__slT=setTimeout(()=>show(si+1),DUR[si]||7000)};
-        window.__slGo=d=>{if(!started){if(d>0)start();return}show(si+d)};
+        window.__slGo=d=>{if(d==='selfie'){clearTimeout(window.__slT);if(!started){started=true;const e=els();if(e){e[0].classList.remove('wait');$('.tv .hello')?.classList.add('up')}}if(si<(els()?.[1].length||0))finish();return}if(!started){if(d>0)start();return}show(si+d)};
+        if(S?.introSelfie)setTimeout(()=>window.__slGo('selfie'),300);
         window.__slT=setTimeout(start,3800)}
     }
     else if(ph==='wheel'){
