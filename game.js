@@ -75,7 +75,7 @@ function take(d){
   S=JSON.parse(JSON.stringify(d));draw();
 }
 /* --- Cast (przycisk przesyłania na TV) --- */
-let castReady=false,castMsg='';
+let castReady=false,castMsg='',tvRep=null;
 const CAST_ERR={cancel:'Nie wybrano telewizora.',receiver_unavailable:'Telefon nie widzi telewizora, na którym można odpalić grę.',timeout:'Telewizor nie odpowiedział na czas.',session_error:'Telewizor odmówił uruchomienia gry.',channel_error:'Zerwane połączenie z telewizorem.',api_not_initialized:'Przesyłanie jeszcze się ładuje, spróbuj za chwilę.',extension_missing:'Ta przeglądarka nie obsługuje przesyłania.'};
 async function castGo(){try{castMsg='Szukam telewizora…';draw();await cast.framework.CastContext.getInstance().requestSession();castMsg=''}catch(e){const c=String(e?.code||e||'');castMsg='✗ '+(CAST_ERR[c]||'Nie udało się połączyć.')+' (kod: '+c+')';console.error(e)}draw()}
 function castInfo(){try{return{NO_DEVICES_AVAILABLE:'Nie widzę jeszcze telewizora w tym Wi-Fi',NOT_CONNECTED:'✓ Telewizor widoczny',CONNECTING:'Łączę…',CONNECTED:'✓ Połączono'}[cast.framework.CastContext.getInstance().getCastState()]||''}catch{return''}}
@@ -117,6 +117,7 @@ function pilJoin(code){
   chan.on('broadcast',{event:'hello'},()=>{tvOnline=true;send();sendPics();draw()});
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(savePic(v?.name,v?.img))draw()});
   chan.on('broadcast',{event:'vhello'},()=>send());
+  chan.on('broadcast',{event:'tvrep'},({payload:r})=>{tvRep=r&&r.why!=='ok'?r:null;draw()});
   chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!(isFinite(v.lat)&&isFinite(v.lon))||!cFlag(catOf(qOf(S.qId)?.cat),'map'))return;act(n=>{n.pins={...(n.pins||{}),[v.from]:{lat:+v.lat,lon:+v.lon}}})});
   chan.on('broadcast',{event:'guess'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!isFinite(v.v)||!cFlag(catOf(qOf(S.qId)?.cat),'num'))return;if(S.guesses?.[v.from]===v.v)return;act(n=>{n.guesses={...(n.guesses||{}),[v.from]:+v.v}})});
   chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.to)||!cFlag(catOf(qOf(S.qId)?.cat),'vote'))return;if(S.votes?.[v.from]===v.to)return;act(n=>{n.votes={...(n.votes||{}),[v.from]:v.to}})});
@@ -213,7 +214,7 @@ function pilRender(){
   if(mode!=='pilot'||!root)return;
   const ph=S?.phase||'setup';
   const who=pl(S?.current),pk=pl(S?.picker);
-  const top=`<div class="bar"><a href="#">← Edytor</a><span class="note">${chan?(tvOnline?'TV ✓':'TV …'):'TV ✗'}</span>${ph!=='setup'?'<button type="button" data-a="menu">Menu</button>':''}</div>`;
+  const top=`${tvRep?`<div class="box"><div class="lab">⚠️ TV: teledysk nie ruszył</div><div class="note">${esc(tvRep.q)}<br>${esc([tvRep.why,'t='+tvRep.t,'r'+tvRep.ready,'n'+tvRep.net,tvRep.w+'x'+tvRep.h,tvRep.err].filter(Boolean).join(' · '))}</div></div>`:''}<div class="bar"><a href="#">← Edytor</a><span class="note">${chan?(tvOnline?'TV ✓':'TV …'):'TV ✗'}</span>${ph!=='setup'?'<button type="button" data-a="menu">Menu</button>':''}</div>`;
   let h='';
   if(ph==='setup'){
     if(!draftPlayers)draftPlayers=(S?.players?.map(p=>p.name))||['',''];saveDraft();
@@ -413,7 +414,7 @@ function fadeKill(el,rm){const v0=el.volume||1;let k=0;const f=setInterval(()=>{
 let tailUntil=0;
 function tailMedia(){
   const v=document.getElementById('avid');if((v&&!v.paused&&!v.muted)||!au.paused)tailUntil=Date.now()+3700;
-  if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
+  if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.classList.remove('castV');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
   if(!au.paused){clearTimeout(auTimer);cancelAnimationFrame(clipRaf);fadeKill(au,false)}
 }
 function tvInit(){
@@ -575,7 +576,7 @@ function tvRender(){
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
   if(key!==tvPhaseKey){
-    if(prevPh==='answer'&&ph!=='answer')tailMedia();
+    if(prevPh==='answer'&&ph!=='answer'){tailMedia();document.getElementById('avid')?.classList.contains('castV')&&document.getElementById('avid').remove()}
     tvPhaseKey=key;document.querySelector('.catPop')?.remove();st.classList.toggle('late',prevPh==='category'&&(ph==='desc'||ph==='question')&&catPop(st));st.classList.remove('sceneIn');void st.offsetWidth;st.classList.add('sceneIn');
     if(ph==='ready')st.innerHTML=`${bgDots()}<div class="rdy"><img class="krol" src="krol.webp" alt=""><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">Zaraz zaczynamy…</p><div class="readyP">${(S.players||[]).map((p,i)=>`<span style="--c:${esc(p.color)};animation-delay:${.4+i*.12}s">${esc(p.name)}</span>`).join('')}</div></div></div>`;
     else if(ph==='setup')st.innerHTML=`${bgDots()}<div class="rdy"><img class="krol" src="krol.webp" alt=""><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div></div>`;
@@ -649,7 +650,7 @@ function tvRender(){
       ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
       <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div></div>`;
       au.pause();if(q?.videoId)tvVidInit(q);
-      if(q?.audioId&&q.preAV!==q.audioId){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revBuf(q.audioId).catch(e=>console.error(e))}
+      if(q?.audioId&&(window.ZQ_CAST||q.preAV!==q.audioId)){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revBuf(q.audioId).catch(e=>console.error(e))}
       if(!q?.imageId&&(!q?.audioId||c?.lyrics)&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
       const im=$('#qimg');if(im){im.onload=()=>tvZoom();im.onerror=()=>{im.style.opacity=1};if(im.complete)tvZoom()}
     }
@@ -829,7 +830,7 @@ function clipEl(){const q=qOf(S?.qId);return q?.preAV&&q.preAV===q.audioId&&preV
 function playClip(start,dur,el){
   el=el||clipEl();try{revSrc?.stop()}catch{}
   clearTimeout(auTimer);cancelAnimationFrame(clipRaf);const v=$('#qimg');
-  if(el!==au)au.pause();
+  if(el!==au)au.pause();else if(!au.getAttribute('src')){const cq=qOf(S?.qId);if(cq?.audioId)au.src=img(cq.audioId)}
   const from=+start||0,end=from+dur;let fading=false,began=false;
   const stop=()=>{if(fading)return;fading=true;cancelAnimationFrame(clipRaf);clearTimeout(auTimer);let k=0;const f=setInterval(()=>{el.volume=Math.max(0,1-(k+=.25));if(k>=1){clearInterval(f);el.pause();el.volume=1;v?.classList.remove('spin')}},30)};
   const watch=()=>{if(el.currentTime>=end-.1){stop();return}clipRaf=requestAnimationFrame(watch)};
@@ -924,7 +925,25 @@ let preV=null;const preImgs=new Map();
 function tvPreImgs(){
   for(const id of V()?.pre||[]){if(preImgs.has(id))continue;const i=new Image();i.decoding='async';i.src=img(id);i.decode?.().catch(()=>{});preImgs.set(id,i)}
 }
+/* Cast: przystawka ma jeden sprzętowy odtwarzacz, więc przed teledyskiem zwalniamy resztę,
+   a film dostaje osobną warstwę bez przezroczystości, zaokrągleń i animacji (inaczej bywa niewidoczny) */
+function castFree(){for(const a of [bgA,au,whA,trA]){try{a.pause();a.removeAttribute('src');a.load()}catch{}}}
+function castReport(q,v,why){const o={why,q:String(q?.answer||'').slice(0,40),t:+(v.currentTime||0).toFixed(1),ready:v.readyState,net:v.networkState,w:v.videoWidth,h:v.videoHeight,err:v.error?v.error.code+' '+String(v.error.message||'').slice(0,80):'',paused:v.paused};chan?.send({type:'broadcast',event:'tvrep',payload:o})}
+function castVid(q){
+  document.getElementById('avid')?.remove();castFree();
+  const v=document.createElement('video');v.id='avid';v.className='castV';v.playsInline=true;v.preload='auto';v.dataset.id=q.ansVideoId;
+  const fit=()=>{const b=document.querySelector('.qImg')?.getBoundingClientRect();if(!b||!b.width)return;const c=[b.left+5,b.top+5,b.width-10,b.height-10].map(Math.round),k=c.join();if(k!==v.dataset.k){v.dataset.k=k;v.style.cssText=`left:${c[0]}px;top:${c[1]}px;width:${c[2]}px;height:${c[3]}px`}};
+  let seen=false,tries=0;const from=+q.ansVideoStart||0,mine=()=>v.isConnected&&S?.qId===q.id&&S.phase==='answer';
+  const play=()=>{if(!mine())return;const p=v.play();if(p&&p.catch)p.catch(e=>{if(mine())castReport(q,v,'play '+(e?.name||e))})};
+  v.addEventListener('loadedmetadata',()=>{if(from)try{v.currentTime=from}catch{}play()},{once:true});
+  v.addEventListener('timeupdate',()=>{if(!seen&&v.currentTime>from+.3){seen=true;fit();castReport(q,v,'ok')}});
+  v.addEventListener('error',()=>{if(mine())castReport(q,v,'error')});
+  document.querySelector('.tv').append(v);fit();{const f=setInterval(()=>mine()?fit():clearInterval(f),400)}v.src=img(q.ansVideoId);
+  const chk=()=>{if(seen||!mine())return;castReport(q,v,'stoi');if(++tries<3){if(v.error||v.readyState<1){v.src=img(q.ansVideoId);v.load();v.addEventListener('loadedmetadata',()=>{if(from)try{v.currentTime=from}catch{}play()},{once:true})}else play();setTimeout(chk,6000)}else v.remove()};
+  setTimeout(chk,7000);
+}
 function tvPreload(){
+  if(window.ZQ_CAST)return;
   const q=qOf(S?.qId);const id=q?.preAV;
   if(!id){return}
   if(preV&&preV.dataset.id===id)return;
@@ -955,6 +974,7 @@ function tvAnswer(){
       let box=document.querySelector('.qImg');
       if(!box){const w=document.querySelector('.qWrap');if(!w)return;box=document.createElement('div');box.className='qImg';w.insertBefore(box,w.children[1]||null);w.style.gridTemplateRows='';w.style.alignContent=''}
       box.classList.remove('flipOut','flipIn');box.classList.add('ytBox');
+      if(q.ansVideoId&&window.ZQ_CAST){castVid(q);return}
       if(q.ansVideoId){
         let v2=preV&&preV.dataset.id===q.ansVideoId?preV:null;preV=null;
         const go=()=>{v2.muted=false;let done=false;const start=()=>{if(done)return;done=true;if(disc){v2.style.transition='none';v2.classList.add('fromDisc')}requestAnimationFrame(()=>{v2.style.opacity=1})};const p=v2.play();setTimeout(start,700);if(p&&p.then)p.then(()=>{v2.requestVideoFrameCallback?v2.requestVideoFrameCallback(()=>start()):start()}).catch(e=>{console.error(e);start()});else start()};

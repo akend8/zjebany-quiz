@@ -40,3 +40,6 @@
 /* Wiersze wyników: kółko z literą całe, imię zwycięzcy równo z resztą */
 .tv .vres .vrow{text-align:left}
 .tv .vres .vrow .av{border:.3vh solid var(--c);padding:0}
+
+/* Cast: teledysk na osobnej warstwie */
+.tv video.castV{position:fixed;z-index:30;object-fit:contain;background:#000;opacity:1;border-radius:0}
