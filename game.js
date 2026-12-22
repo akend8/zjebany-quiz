@@ -766,9 +766,9 @@ function autoDesc(c){
 const qLines=q=>String(q?.text||'').split(/\n+/).map(x=>x.trim().replace(/^[„"“”«»]+|[„"“”«»]+$/g,'').trim()).filter(Boolean);
 function quoteHTML(q,c){
   const L=qLines(q);
-  const len=L.join(' ').length,fs=len>320?3.2:len>200?3.8:len>110?4.6:6;
+  const len=L.join(' ').length,fs=len>450&&L.length>3?2.8:len>320?3.2:len>200?3.8:len>110?4.6:6;
   if(c.lyrics)return `<div class="qLead">${esc(c.def||'Co to za piosenka?')}</div><div class="quotes" style="--fs:${fs}vh"><blockquote class="lyr">${L.map(l=>l.split(/\s+/).filter(Boolean).map(w=>`<span class="w">${esc(w)}</span>`).join(' ')).join('<br>')}</blockquote></div>`;
-  return `<div class="qLead">${esc(c.def||(c.lyrics?'Co to za piosenka?':'Kto to powiedział?'))}</div><div class="quotes" style="--fs:${fs}vh">${L.map((l,i)=>`<blockquote style="animation-delay:${.3+i*.9}s">${esc(l)}</blockquote>`).join('')}</div>`;
+  return `<div class="qLead">${esc(c.def||(c.lyrics?'Co to za piosenka?':'Kto to powiedział?'))}</div><div class="quotes${fs<3?' tight':''}" style="--fs:${fs}vh">${L.map((l,i)=>`<blockquote style="animation-delay:${.3+i*.9}s">${esc(l)}</blockquote>`).join('')}</div>`;
 }
 function tvWheel(){
   const w=S.wheel,svg=$('#wsvg');if(!svg)return;
@@ -934,7 +934,7 @@ function tvAnswer(){
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   setTimeout(()=>{if(S?.qId!==q?.id||S.phase!=='answer')return;
   {const bx=document.querySelector('.tv .qImg'),w=document.querySelector('.tv .qWrap'),gq=catOf(q?.cat);if(bx&&w&&bx.parentElement===w&&!bx.classList.contains('vidBox')&&document.querySelector('.tv .qText')&&q?.answer&&!(q.ansVideoId||q.ytId||q.videoId||q.preAV||q.audioVideo||q.audioId)&&!gq?.num&&!gq?.draw&&!gq?.quote&&!gq?.lyrics)w.style.gridTemplateRows=`auto ${bx.getBoundingClientRect().height}px auto`}
-  const gc=catOf(q?.cat);const aDel=q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0;slot.innerHTML=(gc?.duel||gc?.auc||gc?.vote||gc?.bomb)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${esc(q?.answer||'?')}</div>`;
+  const gc=catOf(q?.cat);const aDel=q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0;slot.innerHTML=((gc?.duel||gc?.auc||gc?.vote||gc?.bomb)||q?.answerImageId)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${esc(q?.answer||'Mówi prowadzący')}</div>`;
   {const qt=document.querySelector('.tv .qText'),a=slot.querySelector('.ans'),med=q?.ansVideoId||q?.ytId||q?.videoId||q?.preAV||q?.audioVideo||q?.audioId;
    if(qt&&a&&!med&&!gc?.num&&!gc?.draw){a.remove();a.style.animationDelay='0s';setTimeout(()=>{if(S?.qId===q?.id&&S.phase==='answer'&&qt.isConnected)qt.replaceWith(a)},aDel*1000)}}
   if(gc?.num){const m=String(q?.answer||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/),val=m?parseFloat(m[0].replace(',','.')):null,unit=String(q?.answer||'').replace(/[-\d\s.,]+/,'').trim(),dec=m&&/[.,]/.test(m[0])?m[0].split(/[.,]/)[1].length:0;
