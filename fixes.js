@@ -18,4 +18,14 @@ function run(){if(done||localStorage.getItem(KEY)||!window.ZQ?.db)return;done=tr
     try{for(const id in ch)await ZQ.db.doc('categories/'+id).set(ch[id]);localStorage.setItem(KEY,'1');if(Object.keys(ch).length)console.log('Poprawione opisy:',Object.keys(ch))}catch(e){console.error(e);done=false}
   },e=>{console.error(e);done=false});}
 window.ZQfix=run;
+// Do V1.146 edytor na komputerze liczył punkt zbliżenia od całej ramki 388×260, razem z czarnymi pasami po bokach zdjęcia.
+// Takie punkty przeliczamy raz na punkt na samym zdjęciu; v:2 = już dobrze.
+const W=388,H=260,busy=new Set();
+const old=z=>z&&!z.v&&!(z.x===.5&&z.y===.5)&&Math.abs(z.x*W*5-Math.round(z.x*W*5))<.01;
+const size=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok([i.naturalWidth,i.naturalHeight]);i.onerror=no;i.src=src});
+window.ZQfixPoint=(z,iw,ih)=>{const w=Math.min(W,H*iw/ih);return{x:Math.min(1,Math.max(0,(z.x*W-(W-w)/2)/w)),y:z.y,v:2}};
+window.ZQfixZoom=async list=>{
+  for(const {id,...d} of list||[]){if(!d.imageId||!old(d.zoom)||busy.has(id))continue;busy.add(id);
+    try{const [iw,ih]=await size(ZQ.imgUrl(d.imageId));await ZQ.db.doc('questions/'+id).set({...d,zoom:window.ZQfixPoint(d.zoom,iw,ih)});console.log('Poprawiony punkt zbliżenia:',d.answer||id)}catch(e){console.error(e);busy.delete(id)}}
+};
 })();

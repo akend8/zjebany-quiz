@@ -79,10 +79,10 @@ textarea.in{resize:vertical;min-height:70px;line-height:1.45}
 .media img,.media video{display:block;width:100%;max-height:260px;object-fit:contain}
 .media .x{position:absolute;top:6px;right:6px}
 .zpin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;background:#ffd23f;box-shadow:0 0 0 2px #000;pointer-events:none}
-.zlv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.zlv div{text-align:center;font-weight:800;font-size:12px;color:#ffd23f}.zlv .w{aspect-ratio:5/3;overflow:hidden;border-radius:8px;background:#000;margin-bottom:3px}.zlv img{width:100%;height:100%;object-fit:contain;display:block}
+.zlv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.zlv div{text-align:center;font-weight:800;font-size:12px;color:#ffd23f}.zlv .w{aspect-ratio:2.09;overflow:hidden;border-radius:8px;background:#000;margin-bottom:3px}.zlv img{width:100%;height:100%;object-fit:contain;display:block}
 .tvp{aspect-ratio:16/9;border-radius:12px;background:radial-gradient(ellipse at 50% 120%,rgba(255,42,58,.25),transparent 60%),#0b0c0f;border:1px solid var(--b);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px}
 .tvp .lb{position:absolute;top:8px;left:10px;font:800 10px Montserrat;letter-spacing:.14em;color:var(--m)}
-.tvp .q{font:900 16px Montserrat;color:#fff;text-align:center;white-space:pre-line;max-height:40%;overflow:hidden}.tvp .pim{width:52%;aspect-ratio:5/3;overflow:hidden;border-radius:8px;background:#000;flex:none}.tvp .pim img{width:100%;height:100%;object-fit:contain;display:block}
+.tvp .q{font:900 16px Montserrat;color:#fff;text-align:center;white-space:pre-line;max-height:40%;overflow:hidden}.tvp .pim{width:60%;aspect-ratio:2.09;overflow:hidden;border-radius:8px;background:#000;flex:none}.tvp .pim img{width:100%;height:100%;object-fit:contain;display:block}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tl b{color:#fff}
 .foot{margin-top:auto;display:flex;gap:8px;padding-top:6px}.foot .btn{flex:1;justify-content:center}
@@ -206,3 +206,4 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 .bgRow input{background:var(--p2);color:#fff;border:1px solid var(--b);border-radius:10px;padding:0 10px}
 .pens [data-tpsel]:not(button){zoom:1.5}.pens [data-tpsel] .btn{min-height:28px;padding:2px 8px;zoom:.8}
 }
+.f .tl+.tl,.f .tl+.sum{margin-top:8px}

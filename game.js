@@ -64,7 +64,7 @@ async function start(){
   await ZQ.requireLogin();db=ZQ.db;
   try{const L=JSON.parse(localStorage.getItem('zq-state')||'null');if(L&&L.g)S=L}catch{}
   db.collection('categories').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
-  db.collection('questions').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},e=>console.error(e));
+  db.collection('questions').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));draw();window.ZQfixZoom?.(qs)},e=>console.error(e));
   db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const m=s.docs.find(x=>x.id==='music');bgMus=m?m.data():null;draw();try{send()}catch{}},e=>console.error(e));
   const code=localStorage.getItem('zq-code');if(code)pilJoin(code);
   castInit();
@@ -442,7 +442,7 @@ let tailUntil=0;
 function tailMedia(){
   const v=document.getElementById('avid');if((v&&!v.paused&&!v.muted)||!au.paused)tailUntil=Date.now()+3700;
   if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.classList.remove('castV');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
-  if(!au.paused){clearTimeout(auTimer);cancelAnimationFrame(clipRaf);fadeKill(au,false)}
+  clipOff();if(!au.paused)fadeKill(au,false)
 }
 function tvInit(){
   root.innerHTML=`<div class="tv"><img class="krolP" id="krolP" src="krol.webp" alt=""><div class="stage" id="stage"></div><div class="score" id="tvScore"></div><div class="nowP" id="nowP"><i class="vinyl"></i><span><small class="npL">Teraz gra</small><b id="nowPt"></b></span></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
@@ -708,6 +708,7 @@ function tvRender(){
   if(key!==tvPhaseKey){
     if(prevPh==='answer'&&ph!=='answer'){tailMedia();document.getElementById('avid')?.classList.contains('castV')&&document.getElementById('avid').remove();document.querySelector('.castIris')?.remove()}
     const keep=RDY.includes(ph)&&st.classList.contains('rdyOut');
+    if(kph!=='question'){clipStop();revStop()}
     tvPhaseKey=key;catPickEnd();st.classList.remove('sceneIn','sceneOut','rdyOut');if(!keep)st.classList.add('scenePre');
     // wejście rusza dopiero, gdy nowy ekran jest policzony i narysowany
     {const go=()=>{if(!st.classList.contains('scenePre'))return;st.classList.remove('scenePre');void st.offsetWidth;st.classList.add('sceneIn')};requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));clearTimeout(window.__preT);window.__preT=setTimeout(go,700)}
@@ -781,8 +782,8 @@ function tvRender(){
       st.innerHTML=`${c?.lyrics?kNotes():''}<div class="qWrap"><div class="qTop${(catLabel(c)+(c?.all||c?.duel?'':who?.name||'')).length+(S.selfPick?10:0)+(c?.faces?10:0)>34?' sm':''}"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span>${c?.duel?'<span class="tag w">Pojedynek 1 na 1</span>':c?.auc?'<span class="tag w">Licytacja dla wszystkich</span>':c?.all?'<span class="tag w">Grają wszyscy</span>':`<span class="tag w">${c?.draw?'Rysuje: '+esc((pl(ph==='answer'?S.drawBy:null)||who)?.name):'Odpowiada: '+esc(who?.name)}</span>${S.selfPick&&!c?.draw?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}`}<span class="tag y" id="qpts"></span></div>
       ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
       <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div></div>`;
-      au.pause();if(q?.videoId)tvVidInit(q);
-      if(q?.audioId&&(window.ZQ_CAST||q.preAV!==q.audioId)){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revBuf(q.audioId).catch(e=>console.error(e))}
+      clipOff()?.pause();revStop();au.pause();if(q?.videoId)tvVidInit(q);
+      if(q?.audioId&&(window.ZQ_CAST||q.preAV!==q.audioId)){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revSeg(q).catch(e=>console.error(e))}
       if(!q?.imageId&&(!q?.audioId||c?.lyrics)&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
       const im=$('#qimg');if(im){im.onload=()=>tvZoom();im.onerror=()=>{im.style.opacity=1};if(im.complete)tvZoom()}
     }
@@ -940,31 +941,43 @@ function tvZoom(){
   im.style.transform=tf;im.style.opacity=1;
   if(z){z.hidden=S.phase==='answer';z.textContent=`Zbliżenie ${step+1}/4`}
 }
-const au=new Audio();let seenPlay=null,auTimer=null;
-const revBufs=new Map();let revSrc=null;
-async function revBuf(id){if(revBufs.has(id))return revBufs.get(id);const p=(async()=>{const ab=await (await fetch(img(id))).arrayBuffer();const b=await actx.decodeAudioData(ab);for(let c=0;c<b.numberOfChannels;c++)b.getChannelData(c).reverse();return b})();revBufs.set(id,p);return p}
-async function playRev(q,dur){
-  const v=$('#qimg');au.pause();try{revSrc?.stop()}catch{}
-  if(!actx)return;try{
-  const b=await revBuf(q.audioId),from=Math.max(0,b.duration-(+q.audioStart||0)-10);
-  const src=actx.createBufferSource(),g=actx.createGain();src.buffer=b;src.connect(g);g.connect(actx.destination);revSrc=src;
-  v?.classList.add('spin','rev');src.start(0,from,dur);g.gain.setValueAtTime(1,actx.currentTime+Math.max(0,dur-.2));g.gain.linearRampToValueAtTime(0,actx.currentTime+dur);
-  src.onended=()=>v?.classList.remove('spin','rev')}catch(e){console.error(e)}
+const au=new Audio();let seenPlay=null;
+// Od tyłu: z piosenki zostaje w pamięci tylko 10 s od ustawionego startu, już odwrócone. TV gra zawsze ten sam początek fragmentu co w edytorze: 3 s = start..start+3 itd.
+const revSegs=new Map();let revOn=null;
+function revSeg(q){
+  const from=+q.audioStart||0,key=q.audioId+'@'+from;if(revSegs.has(key))return revSegs.get(key);
+  const p=(async()=>{
+    const b=await actx.decodeAudioData(await (await fetch(img(q.audioId))).arrayBuffer()),r=b.sampleRate,n=Math.min(b.length,Math.round(10*r)),a=Math.min(Math.round(from*r),b.length-n),o=actx.createBuffer(b.numberOfChannels,n,r);
+    for(let c=0;c<b.numberOfChannels;c++)o.copyToChannel(b.getChannelData(c).slice(a,a+n).reverse(),c);
+    return o})();
+  revSegs.set(key,p);p.catch(()=>revSegs.delete(key));while(revSegs.size>6)revSegs.delete(revSegs.keys().next().value);
+  return p;
 }
-let clipRaf=0;
+function revStop(){const o=revOn;revOn=null;if(!o)return;try{const t=actx.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(1,t);o.g.gain.linearRampToValueAtTime(0,t+.12);o.src.stop(t+.14)}catch{}}
+async function playRev(q,dur){
+  const v=$('#qimg'),id=seenPlay;clipStop();revStop();
+  if(!actx)return;try{
+  const b=await revSeg(q);if(S?.qId!==q.id||S.phase!=='question'||seenPlay!==id)return;
+  const d=Math.min(dur,b.duration),src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime;src.buffer=b;src.connect(g);g.connect(actx.destination);const me=revOn={src,g};
+  v?.classList.add('spin','rev');src.start(0,b.duration-d,d);g.gain.setValueAtTime(1,t+Math.max(0,d-.2));g.gain.linearRampToValueAtTime(0,t+d);
+  src.onended=()=>{if(revOn===me)revOn=null;if(!revOn)v?.classList.remove('spin','rev')}}catch(e){console.error(e)}
+}
 // mp4 jako piosenka: ten sam element gra fragment i potem teledysk (jedno pobieranie zamiast dwóch)
 function clipEl(){const q=qOf(S?.qId);return q?.preAV&&q.preAV===q.audioId&&preV&&preV.dataset.id===q.audioId?preV:au}
+let clip=null; // fragment, który właśnie gra i jest pilnowany, żeby skończył się o czasie
+// Koniec pilnowania. Musi iść przed teledyskiem: ten sam element gra dalej od innego miejsca i pilnowanie zatrzymałoby go od razu.
+function clipOff(){const c=clip;clip=null;if(!c)return null;cancelAnimationFrame(c.raf);clearTimeout(c.t);clearInterval(c.fade);c.el.onplaying=null;if(c.ans||S?.phase!=='answer')c.disc?.classList.remove('spin');return c.el}
+function clipFade(c){cancelAnimationFrame(c.raf);clearTimeout(c.t);if(c.fade)return;let k=0;c.fade=setInterval(()=>{c.el.volume=Math.max(0,1-(k+=.25));if(k>=1){clipOff();c.el.pause();c.el.volume=1}},30)}
+function clipStop(){if(clip?.on)clipFade(clip);else clipOff()?.pause()}
 function playClip(start,dur,el){
-  el=el||clipEl();try{revSrc?.stop()}catch{}
-  clearTimeout(auTimer);cancelAnimationFrame(clipRaf);const v=$('#qimg');
+  el=el||clipEl();revStop();const old=clipOff(),v=$('#qimg');if(old&&old!==el){old.pause();old.volume=1}
   if(el!==au)au.pause();else if(!au.getAttribute('src')){const cq=qOf(S?.qId);if(cq?.audioId)au.src=img(cq.audioId)}
-  const from=+start||0,end=from+dur;let fading=false,began=false;
-  const stop=()=>{if(fading)return;fading=true;cancelAnimationFrame(clipRaf);clearTimeout(auTimer);let k=0;const f=setInterval(()=>{el.volume=Math.max(0,1-(k+=.25));if(k>=1){clearInterval(f);el.pause();el.volume=1;v?.classList.remove('spin')}},30)};
-  const watch=()=>{if(el.currentTime>=end-.1){stop();return}clipRaf=requestAnimationFrame(watch)};
-  const playNow=()=>{if(began)return;began=true;
-    el.onplaying=()=>{el.onplaying=null;v?.classList.add('spin');clipRaf=requestAnimationFrame(watch);auTimer=setTimeout(stop,dur*1000+5000)};
+  const from=+start||0,end=from+dur,c=clip={el,disc:v,ans:S?.phase==='answer',on:false,raf:0,t:0,fade:0},mine=()=>clip===c;let began=false;
+  const watch=()=>{if(!mine())return;if(el.currentTime>=end-.1){clipFade(c);return}c.raf=requestAnimationFrame(watch)};
+  const playNow=()=>{if(began||!mine())return;began=true;
+    el.onplaying=()=>{el.onplaying=null;if(!mine())return;c.on=true;v?.classList.add('spin');c.raf=requestAnimationFrame(watch);c.t=setTimeout(()=>{if(mine())clipFade(c)},dur*1000+5000)};
     const p=el.play();if(p&&p.catch)p.catch(e=>console.error(e))};
-  const go=()=>{el.muted=false;el.volume=1;
+  const go=()=>{if(!mine())return;el.muted=false;el.volume=1;
     if(Math.abs(el.currentTime-from)>.05){el.addEventListener('seeked',playNow,{once:true});setTimeout(playNow,2500);try{el.currentTime=from}catch{playNow()}}else playNow()};
   if(el.readyState>=1)go();else el.addEventListener('loadedmetadata',go,{once:true});
 }
@@ -1101,7 +1114,7 @@ function tvAnswer(){
   const slot=$('#ansSlot');if(!slot)return;
   if(S.phase!=='answer'){slot.innerHTML='';slot.dataset.q='';return}
   if(slot.dataset.q===S.qId)return;
-  slot.dataset.q=S.qId;const q=qOf(S.qId);lockBox(q);
+  slot.dataset.q=S.qId;const q=qOf(S.qId);clipStop();revStop();lockBox(q);
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   setTimeout(()=>{if(S?.qId!==q?.id||S.phase!=='answer')return;
   lockBox(q);
@@ -1123,14 +1136,14 @@ function tvAnswer(){
       if(q.ansVideoId){
         let v2=preV&&preV.dataset.id===q.ansVideoId?preV:null;preV=null;
         const go=()=>{v2.muted=false;let done=false;const start=()=>{if(done)return;done=true;if(disc){v2.style.transition='none';v2.classList.add('fromDisc')}requestAnimationFrame(()=>{v2.style.opacity=1})};const p=v2.play();setTimeout(start,700);if(p&&p.then)p.then(()=>{v2.requestVideoFrameCallback?v2.requestVideoFrameCallback(()=>start()):start()}).catch(e=>{console.error(e);start()});else start()};
-        if(v2){v2.id='avid';box.append(v2);if(v2.readyState>=1){if(Math.abs(v2.currentTime-(+q.ansVideoStart||0))>1)try{v2.currentTime=+q.ansVideoStart||0}catch{};go()}else v2.addEventListener('loadedmetadata',()=>{try{v2.currentTime=+q.ansVideoStart||0}catch{};go()},{once:true})}
+        if(v2){v2.id='avid';box.append(v2);if(v2.readyState>=1){if(Math.abs(v2.currentTime-(+q.ansVideoStart||0))>.2)try{v2.currentTime=+q.ansVideoStart||0}catch{};go()}else v2.addEventListener('loadedmetadata',()=>{try{v2.currentTime=+q.ansVideoStart||0}catch{};go()},{once:true})}
         else{box.insertAdjacentHTML('beforeend',`<video id="avid" playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .5s"></video>`);v2=$('#avid');v2.addEventListener('loadedmetadata',()=>{try{v2.currentTime=+q.ansVideoStart||0}catch{};go()},{once:true});v2.src=img(q.ansVideoId)}
         setTimeout(()=>{for(const c of [...box.children])if(c!==v2)c.remove()},600);
         return}
       box.innerHTML=`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(q.ytId)}?autoplay=1&start=${+q.ytStart||0}&rel=0&controls=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
     },q.answerImageId?3200:q.ansVideoId?(disc&&!window.ZQ_CAST?1300:500):1200);
   }
-  else if(q?.audioId)setTimeout(()=>{if(S?.qId===q.id&&S.phase==='answer')q.lyr?playClip(q.audioAnsStart||q.audioStart,30):playClip(q.audioStart,20)},q.answerImageId?900:300);
+  else if(q?.audioId)setTimeout(()=>{if(S?.qId===q.id&&S.phase==='answer')playClip(q.audioAnsStart||q.audioStart,q.lyr?30:20)},q.answerImageId?900:300);
   if(q?.videoId&&!q.ytId&&!q.ansVideoId){const v=$('#qvid');if(v){cancelAnimationFrame(vRaf);const w=$('#whatnext');if(w)w.hidden=true;setTimeout(()=>{if(S?.qId!==q.id||S.phase!=='answer')return;try{v.currentTime=q.videoStop||0}catch{};const p=v.play();if(p&&p.catch)p.catch(e=>console.error(e))},800)}}
   const box=document.querySelector('.qImg'),ai=$('#aimg');
   if(q?.answerImageId&&box&&ai){
