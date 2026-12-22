@@ -464,8 +464,8 @@ function wheelSVG(players){
       `<path d="M${pt(R,s)} A${R} ${R} 0 ${big} 1 ${pt(R,e)} L${pt(44,e)} A44 44 0 ${big} 0 ${pt(44,s)}Z" fill="${esc(p.color)}"/>`+
       `<circle cx="${ax.toFixed(2)}" cy="${ay.toFixed(2)}" r="${(ar+.7).toFixed(2)}" fill="#0d0e12" stroke="${esc(p.color)}" stroke-width=".7"/>${avatar}`+
       `<text x="${(50+20*Math.cos(mr)).toFixed(2)}" y="${(50+20*Math.sin(mr)).toFixed(2)}" transform="rotate(${m} ${(50+20*Math.cos(mr)).toFixed(2)} ${(50+20*Math.sin(mr)).toFixed(2)})" text-anchor="middle" dominant-baseline="central" font-family="Montserrat" font-weight="800" font-size="${fs}" fill="#f4f4f6">${esc(p.name)}</text>`+
-      `<line x1="50" y1="50" x2="${pt(R,s).replace(' ','" y2="')}" stroke="#ff2a3a" stroke-width=".55" opacity=".9"/>`}).join('');
-  return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)"><defs>${defs}<radialGradient id="wshade" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>${segs}<circle cx="50" cy="50" r="50" fill="url(#wshade)"/><circle cx="50" cy="50" r="10" fill="#0d0e12" stroke="#ff2a3a" stroke-width="1.2"/></svg>`;
+      `<line x1="50" y1="50" x2="${pt(R,s).replace(' ','" y2="')}" stroke="#e9b949" stroke-width=".55" opacity=".9"/>`}).join('');
+  return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)"><defs>${defs}<radialGradient id="wshade" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>${segs}<circle cx="50" cy="50" r="50" fill="url(#wshade)"/><circle cx="50" cy="50" r="10" fill="#0d0e12" stroke="#e9b949" stroke-width="1.2"/></svg>`;
 }
 function fitBoard(){
   const b=document.querySelector('.tv #stage .board');if(!b)return;
@@ -571,7 +571,7 @@ function tvRender(){
     if(prevPh==='answer'&&ph!=='answer')tailMedia();
     tvPhaseKey=key;document.querySelector('.catPop')?.remove();st.classList.toggle('late',prevPh==='category'&&(ph==='desc'||ph==='question')&&catPop(st));st.classList.remove('sceneIn');void st.offsetWidth;st.classList.add('sceneIn');
     if(ph==='ready')st.innerHTML=`${bgDots()}<div class="rdy"><img class="krol" src="krol.webp" alt=""><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">Zaraz zaczynamy…</p><div class="readyP">${(S.players||[]).map((p,i)=>`<span style="--c:${esc(p.color)};animation-delay:${.4+i*.12}s">${esc(p.name)}</span>`).join('')}</div></div></div>`;
-    else if(ph==='setup')st.innerHTML=`${bgDots()}<div style="text-align:center"><h1 class="logo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div>`;
+    else if(ph==='setup')st.innerHTML=`${bgDots()}<div class="rdy"><img class="krol" src="krol.webp" alt=""><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div></div>`;
     else if(ph==='intro'){
       const t=TX('Siema zjeby!','Witajcie!');
       st.innerHTML=`${bgDots()}<div><h1 class="hello">${[...t].map((ch,i)=>`<span style="animation-delay:${i*80}ms">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</h1>
@@ -617,7 +617,7 @@ function tvRender(){
         window.__slT=setTimeout(start,3800)}
     }
     else if(ph==='wheel'){
-      st.innerHTML=`<div class="wheelBox"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubTxt">ZQ</div><div class="ptr"></div></div><div id="wres"></div></div>`;
+      st.innerHTML=`<div class="wheelBox"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubLew"></div><div class="ptr"></div></div><div id="wres"></div></div>`;
       seenSpin=null;
     }
     else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?(S.lastSelf===p.id?'siebie już nie':'siebie = ryzyko x2'):p.score+' pkt'}</small></div>`).join('')}</div></div>`;
