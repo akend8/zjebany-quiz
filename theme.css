@@ -670,3 +670,4 @@ body.game .verdict .mockT{text-shadow:0 .3vh .8vh rgba(0,0,0,.7)!important}
 .tv .quotes blockquote:not(.lyr){padding-left:10vh;padding-right:10vh}
 .tv .quotes.tight{gap:1vh}.tv .quotes.tight blockquote{padding-top:1vh;padding-bottom:1vh;border-radius:1.6vh}
 .tv .quotes.tight blockquote::before,.tv .quotes.tight blockquote::after{font-size:9vh}
+.tv .qText:empty{display:none}
