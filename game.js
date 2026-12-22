@@ -75,20 +75,24 @@ function take(d){
   S=JSON.parse(JSON.stringify(d));draw();
 }
 /* --- Cast (przycisk przesyłania na TV) --- */
-let castReady=false;
+let castReady=false,castMsg='';
+const CAST_ERR={cancel:'Nie wybrano telewizora.',receiver_unavailable:'Telefon nie widzi telewizora, na którym można odpalić grę.',timeout:'Telewizor nie odpowiedział na czas.',session_error:'Telewizor odmówił uruchomienia gry.',channel_error:'Zerwane połączenie z telewizorem.',api_not_initialized:'Przesyłanie jeszcze się ładuje, spróbuj za chwilę.',extension_missing:'Ta przeglądarka nie obsługuje przesyłania.'};
+async function castGo(){try{castMsg='Szukam telewizora…';draw();await cast.framework.CastContext.getInstance().requestSession();castMsg=''}catch(e){const c=String(e?.code||e||'');castMsg='✗ '+(CAST_ERR[c]||'Nie udało się połączyć.')+' (kod: '+c+')';console.error(e)}draw()}
+function castInfo(){try{return{NO_DEVICES_AVAILABLE:'Nie widzę jeszcze telewizora w tym Wi-Fi',NOT_CONNECTED:'✓ Telewizor widoczny',CONNECTING:'Łączę…',CONNECTED:'✓ Połączono'}[cast.framework.CastContext.getInstance().getCastState()]||''}catch{return''}}
 function castInit(){
   const id=window.ZQ_CONFIG?.castAppId;if(!id||window.ZQ_TV||castInit.done)return;castInit.done=true;
   window.__onGCastApiAvailable=ok=>{
     if(!ok)return;
     const cc=cast.framework.CastContext.getInstance();
     cc.setOptions({receiverApplicationId:id,autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
-    const hello=()=>{const ss=cc.getCurrentSession();if(!ss)return;
+    const hello=()=>{const ss=cc.getCurrentSession();if(!ss)return;castMsg='';
       let code=chanCode||String(1000+Math.floor(Math.random()*9000));
       ss.sendMessage('urn:x-cast:zq',{code}).catch(e=>console.error(e));
       if(code!==chanCode)pilJoin(code);else{chan?.send({type:'broadcast',event:'ping',payload:{}});send()}
       setTimeout(()=>{ss.sendMessage('urn:x-cast:zq',{code}).catch(()=>{})},2500)};
     cc.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED,e=>{
       if(e.sessionState==='SESSION_STARTED'||e.sessionState==='SESSION_RESUMED')hello()});
+    cc.addEventListener(cast.framework.CastContextEventType.CAST_STATE_CHANGED,()=>draw());
     castReady=true;draw();
   };
   const sc=document.createElement('script');sc.src='https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';document.head.append(sc);
@@ -204,7 +208,7 @@ function scoreHTML(){
   if(!S?.players)return'';
   return `<div class="sc">${S.players.map(p=>`<div class="${p.id===S.current?'cur':''}" style="--c:${esc(p.color)}">${AV(p,'s')}<span>${esc(p.name)}</span><b>${p.score}</b><label class="selfBtn" title="Selfie">📸<input type="file" accept="image/*" capture="user" data-selfie="${esc(p.id)}" hidden></label><button type="button" data-adj="-1" data-p="${esc(p.id)}">−1</button><button type="button" data-adj="1" data-p="${esc(p.id)}">+1</button></div>`).join('')}</div><p class="note">Plusy i minusy tutaj to ręczna poprawka punktów. 📸 robi selfie za gracza bez telefonu.</p>`;
 }
-function codeBox(){return `${castReady?'<div class="box castBox"><div class="lab">Przesyłanie na TV (to samo Wi-Fi)</div><div class="castRow"><google-cast-launcher></google-cast-launcher><span>Kliknij ikonkę i wybierz telewizor</span></div><div class="note">Nie widać ikonki? Telefon i telewizor muszą być w tym samym Wi-Fi.</div></div>':''}<div class="box"><div class="lab">Kod z telewizora</div><div class="two"><input type="text" inputmode="numeric" maxlength="4" id="tvCode" value="${esc(chanCode||'')}" placeholder="np. 4821" style="font-size:22px;text-align:center"><button type="button" data-a="join">Połącz</button></div><div class="note">${chan?(tvOnline?'✓ Telewizor połączony':'Czekam na telewizor z kodem '+esc(chanCode)+'…'):'Nie połączono'}</div></div>`}
+function codeBox(){return `${castReady?'<div class="box castBox"><div class="lab">Przesyłanie na TV (to samo Wi-Fi)</div><button type="button" data-a="castGo" style="width:100%">📺 Połącz z TV</button><div class="note">'+esc(castMsg||castInfo())+'</div></div>':''}<div class="box"><div class="lab">Kod z telewizora</div><div class="two"><input type="text" inputmode="numeric" maxlength="4" id="tvCode" value="${esc(chanCode||'')}" placeholder="np. 4821" style="font-size:22px;text-align:center"><button type="button" data-a="join">Połącz</button></div><div class="note">${chan?(tvOnline?'✓ Telewizor połączony':'Czekam na telewizor z kodem '+esc(chanCode)+'…'):'Nie połączono'}</div></div>`}
 function pilRender(){
   if(mode!=='pilot'||!root)return;
   const ph=S?.phase||'setup';
@@ -326,6 +330,7 @@ function pilClick(e){
     if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=pickQ(qs.filter(x=>x.cat===id&&!used.has(x.id)&&qOK(x)),id);
       if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
+  if(a==='castGo')return castGo();
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;pilRender();if(S.menu)scrollTo({top:0,behavior:'smooth'});return}
   if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
