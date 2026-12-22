@@ -218,105 +218,125 @@ function pilRender(){
   if(mode!=='pilot'||!root)return;
   const ph=S?.phase||'setup';
   const who=pl(S?.current),pk=pl(S?.picker);
-  const top=`${tvRep?`<div class="box"><div class="lab">⚠️ TV: teledysk nie ruszył</div><div class="note">${esc(tvRep.q)}<br>${esc([tvRep.why,'t='+tvRep.t,'r'+tvRep.ready,'n'+tvRep.net,tvRep.w+'x'+tvRep.h,tvRep.err].filter(Boolean).join(' · '))}</div></div>`:''}<div class="bar"><a href="#">← Edytor</a><span class="note">${chan?(tvOnline?'TV ✓':'TV …'):'TV ✗'}</span>${ph!=='setup'?'<button type="button" data-a="menu">Menu</button>':''}</div>`;
-  let h='';
+  // bk: cofanie (zawsze na górze po lewej), h: treść, bar: główne przyciski (zawsze na dole)
+  let h='',bar='',bk=null;
+  const B=(a,t,c='',x='')=>`<button type="button" class="${c}" data-a="${a}"${x}>${t}</button>`;
+  const names=(at,L,sm=()=>'')=>`<div class="pick">${L.map(p=>`<button type="button" data-${at}="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}${sm(p)}</button>`).join('')}</div>`;
   if(ph==='setup'){
     if(!draftPlayers)draftPlayers=(S?.players?.map(p=>p.name))||['',''];saveDraft();
     h=`<h2>Nowa gra</h2><p class="lead">Na telewizorze otwórz adres <b>is.gd/zjebquiz</b> (albo ${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv). Pokaże się 4-cyfrowy kod.</p>${codeBox()}
     ${quizList().length>1?`<label>Który quiz gramy?</label><div class="seg">${quizList().map(z=>`<button type="button" data-qz="${esc(z.id)}" class="${(draftQuiz||quizList()[0].id)===z.id?'on':''}">${z.style==='family'?'👨‍👩‍👧 ':'🔞 '}${esc(z.name)}</button>`).join('')}</div>`:''}<div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
     <label>${draftMode==='team'?'Drużyny':'Gracze'}</label>
     <div class="plist">${draftPlayers.map((n,i)=>`<div><input type="text" data-i="${i}" value="${esc(n)}" placeholder="${draftMode==='team'?'Nazwa drużyny':'Imię'} ${i+1}"><button type="button" data-rm="${i}">Usuń</button></div>`).join('')}</div>
-    <div class="act"><button type="button" class="alt" data-a="addp">+ Dodaj ${draftMode==='team'?'drużynę':'gracza'}</button><button type="button" data-a="go">Start gry!</button></div>`;
-    if(S?.players&&S.phase&&S.phase!=='setup')h+='';
+    <div class="act">${B('addp','+ Dodaj '+(draftMode==='team'?'drużynę':'gracza'),'alt')}</div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`;
+    bar=B('go','Start gry!');
   }else if(ph==='ready'){
-    h=`<h2>Gotowi?</h2><p class="lead">Na TV wisi ekran ${esc(APP)}. Jak wszyscy siedzą, odpal show: ruszy powitanie, zasady i muzyka.</p><div class="act"><button type="button" class="ok" data-a="startShow" style="font-size:1.4em;padding:22px">▶ Start</button></div>`;
+    h=`<h2>Gotowi?</h2><p class="lead">Na TV wisi ekran ${esc(APP)}. Jak wszyscy siedzą, odpal show: ruszy powitanie i muzyka.</p>`;
+    bar=B('startShow','▶ Start');
   }else if(ph==='intro'){
-    if(S.introHi&&!S.introSelfie)h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie wisi powitanie i krótki opis gry. Pogadaj z ekipą, a jak będziecie gotowi, odpal zasady.</p><div class="act"><button type="button" class="ok" data-a="toCards" style="font-size:1.4em;padding:22px">▶ Pokaż zasady</button></div>`;
-    else if(!S.introSelfie)h=`<h2>Zasady na TV</h2><p class="lead">Zasady lecą same, karta po karcie. Na końcu wszystkie zostają na ekranie i czekają na Ciebie.</p><div class="lab">Karty na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzednia</button><button type="button" class="alt" data-a="slNext">Następna ▶</button></div><div class="act"><button type="button" class="ok" data-a="toSelfie">📸 Zróbmy selfie</button></div>`;
-    else{const hv=S.players.filter(p=>picOf(p)).length;
-      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div>${Date.now()<anUntil?'<div class="act"><button type="button" class="ok" disabled style="opacity:.6">🎤 Trwa przedstawienie graczy…</button></div><p class="lead">Po nim koło fortuny włączy się samo.</p><div class="act"><button type="button" class="alt" data-a="toWheel">⏭ Pomiń, od razu koło</button></div>':'<div class="act"><button type="button" class="ok" data-a="announce">🎤 Dalej: przedstaw graczy</button></div><p class="lead">Po przedstawieniu koło fortuny włączy się samo.</p><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button></div>'}`}
+    if(S.introHi&&!S.introSelfie){h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie wisi powitanie i krótki opis gry. Pogadaj z ekipą, a jak będziecie gotowi, odpal zasady.</p>`;bar=B('toCards','▶ Pokaż zasady')}
+    else if(!S.introSelfie){
+      h=`<h2>Zasady na TV</h2><p class="lead">Lecą same, karta po karcie. Na końcu wszystkie zostają na ekranie i czekają na Ciebie.</p><div class="box"><div class="lab">Przewijanie kart</div><div class="row2">${B('slPrev','◀ Poprzednia','alt')}${B('slNext','Następna ▶','alt')}</div></div>`;
+      bar=B('toSelfie','📸 Zróbmy selfie');
+    }else{const hv=S.players.filter(p=>picOf(p)).length,on=Date.now()<anUntil;
+      h=`<h2>📸 Selfie</h2><p class="lead">${on?'Na TV leci przedstawienie graczy. Po nim koło fortuny włączy się samo.':'Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie. Potem przedstaw graczy, a koło fortuny włączy się samo.'}</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick c2">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div>`;
+      if(on)bar=B('toWheel','⏭ Pomiń, od razu koło','alt');else{bk=['toRules','Zasady'];bar=B('announce','🎤 Przedstaw graczy')}}
   }else if(ph==='wheel'){
-    const spun=S.wheel&&S.wheel.done===false;
-    h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><p class="lead">${S.wheel?.target&&!spun?'Wylosowane: <b>'+esc(pl(S.wheel.target)?.name)+'</b>. Wybiera kategorię i odpowiada.':'Losujemy, kto odpowiada.'}</p>
-    <div class="act"><button type="button" data-a="spin">${S.wheel?.target?'Kręć jeszcze raz':'Kręć kołem!'}</button>${S.wheel?.target?'<button type="button" class="ok" data-a="wheelGo">Dalej: wybór kategorii</button>':''}</div>`;
+    const t=S.wheel?.target&&pl(S.wheel.target);
+    h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2>${t?`<div class="whoP" style="--c:${esc(t.color)}"><small>Wylosowane</small><b>${esc(t.name)}</b><small>Wybiera kategorię i odpowiada.</small></div><div class="mini">${B('spin','🎡 Kręć jeszcze raz','alt')}</div>`:'<p class="lead">Losujemy, kto zaczyna.</p>'}`;
+    bar=t?B('wheelGo','Dalej: wybór kategorii ▶'):B('spin','🎡 Kręć kołem!');
   }else if(ph==='pick'){
-    h=`<h2>${esc(pk?.name)} wybiera</h2><p class="lead">Kto teraz odpowiada? Wybranie siebie to ryzyko: za błąd minus podwójnie. Siebie nie można dwa razy z rzędu.</p>
-    <div class="pick">${S.players.map(p=>{const blk=p.id===S.picker&&S.lastSelf===p.id;return `<button type="button" data-who="${esc(p.id)}" style="--c:${esc(p.color)}${blk?';opacity:.4':''}">${esc(p.name)} <small>${blk?'nie siebie 2x z rzędu':p.id===S.picker?'siebie, ryzyko x2':p.score+' pkt'}</small></button>`}).join('')}</div>`;
+    h=`<h2>${esc(pk?.name)} wybiera</h2><p class="lead">Kto teraz odpowiada? Wybranie siebie to ryzyko: za błąd minus podwójnie.</p>
+    <div class="pick lg">${S.players.map(p=>{const blk=p.id===S.picker&&S.lastSelf===p.id;return `<button type="button" data-who="${esc(p.id)}" style="--c:${esc(p.color)}${blk?';opacity:.4':''}">${esc(p.name)} <small>${blk?'nie siebie 2x z rzędu':p.id===S.picker?'siebie, ryzyko x2':p.score+' pkt'}</small></button>`}).join('')}</div>`;
   }else if(ph==='category'){
-    const P=playable();
-    h=`<h2>Kategoria</h2><p class="lead">Wybiera ${esc((pk||who)?.name)}, odpowiada ${esc(who?.name)}${S.selfPick?' (ryzyko x2)':''}.</p>${pk?'<button class="ghost" data-a="backPick">← Zmień gracza</button>':''}
-    ${P.length?(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
-      if(F)return `<div class="box"><div class="lab">${esc(F.c.name)}: wybierz podkategorię</div><div class="pick">${F.kids.map(({c,n})=>`<button type="button" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}">${c.id===F.c.id?'Ogólne':esc(c.name)} <small>${n} pyt.</small></button>`).join('')}</div><div class="act"><button type="button" class="alt" data-a="folderUp">← Wróć do kategorii</button></div></div>`;
-      return `<div class="pick">${G.map(g=>g.folder?`<button type="button" data-folder="${esc(g.c.id)}" style="--c:${esc(g.c.color)}">${esc(g.c.name)} › <small>${g.kids.length} podkat. · ${g.n} pyt.</small></button>`:`<button type="button" data-cat="${esc(g.c.id)}" style="--c:${esc(g.c.color)}">${esc(g.c.name)} <small>${g.n} pyt.</small></button>`).join('')}</div>`})():'<p class="lead">Nie ma już pytań.</p><div class="act"><button type="button" data-a="end">Koniec gry</button></div>'}`;
+    const P=playable(),G=P.length?catGroups():[],F=S.catParent&&G.find(g=>g.c.id===S.catParent);
+    bk=F?['folderUp','Wszystkie kategorie']:pk?['backPick','Zmień gracza']:null;
+    h=`<h2>${F?esc(F.c.name):'Kategoria'}</h2><p class="lead">Wybiera <b>${esc((pk||who)?.name)}</b>, odpowiada <b>${esc(who?.name)}</b>${S.selfPick?' (ryzyko x2)':''}.</p>`;
+    if(!P.length){h+='<p class="lead">Nie ma już pytań.</p>';bar=B('end','Koniec gry ▶')}
+    else h+=`<div class="pick cat">${F?F.kids.map(({c,n})=>`<button type="button" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}">${c.id===F.c.id?'Ogólne':esc(c.name)} <small>${n} pyt.</small></button>`).join(''):G.map(g=>g.folder?`<button type="button" data-folder="${esc(g.c.id)}" style="--c:${esc(g.c.color)}">${esc(g.c.name)} › <small>${g.kids.length} podkat. · ${g.n} pyt.</small></button>`:`<button type="button" data-cat="${esc(g.c.id)}" style="--c:${esc(g.c.color)}">${esc(g.c.name)} <small>${g.n} pyt.</small></button>`).join('')}</div>`;
   }else if(ph==='desc'){
-    const c=catOf(S.catId);
-    h=`<h2>${esc(catLabel(c))}</h2><p class="lead">Na TV widać opis kategorii.</p><div class="act"><button type="button" data-a="draw">Losuj pytanie</button><button type="button" class="alt" data-a="backCat">Zmień kategorię</button></div>`;
+    bk=['backCat','Inna kategoria'];
+    h=`<h2>${esc(catLabel(catOf(S.catId)))}</h2><p class="lead">Na TV widać opis kategorii. Odpowiada <b>${esc(who?.name)}</b>${S.selfPick?' (ryzyko x2)':''}.</p>`;
+    bar=B('draw','🎲 Losuj pytanie');
   }else if(ph==='question'||ph==='answer'){
-    const q=qOf(S.qId),val=qValue(q),loss=(S.selfPick?2:1)*qLoss(q),firstTry=!S.picker;
-    h=`<p class="lead">Odpowiada <b>${esc(who?.name)}</b>${S.selfPick?' · ryzyko x2':''}</p>${(S.traps||[]).includes(S.qId)?`<div class="box trapBox">🥃 PUŁAPKA! ${esc(who?.name)} pije</div>`:''}
-    <div class="box"><div class="lab">Pytanie</div><div class="val" style="white-space:pre-line">${esc(q?.text)}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>
-    ${ph==='answer'?`<div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc')||cFlag(catOf(q?.cat),'vote'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${pilMap(q)}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`:`<details class="ansd"${ansOpen===S.qId?' open':''}><summary>👁 Pokaż odpowiedź (tylko dla Ciebie)</summary><div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc')||cFlag(catOf(q?.cat),'vote'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${pilMap(q)}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div></details>`}`;
-    const qc=catOf(q?.cat);
-    if(ph==='question'&&cFlag(qc,'duel')){
+    const q=qOf(S.qId),qc=catOf(q?.cat),f=k=>cFlag(qc,k),val=qValue(q),loss=(S.selfPick?2:1)*qLoss(q),firstTry=!S.picker,ask=ph==='question';
+    const noAns=(f('duel')||f('auc')||f('vote'))&&!q?.answer&&!q?.note;
+    const ansBox=`<div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||(q?.answerImageId?'Na zdjęciu':'(brak, wpisz w edytorze)'))}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${pilMap(q)}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}`;
+    h=`<div class="whoP one" style="--c:${esc(who?.color)}"><small>${esc(catLabel(qc))}</small><b>${esc(who?.name)}</b>${S.selfPick?'<em>ryzyko x2</em>':''}</div>${(S.traps||[]).includes(S.qId)?`<div class="box trapBox">🥃 PUŁAPKA! ${esc(who?.name)} pije</div>`:''}
+    <div class="box"><div class="lab">Pytanie</div><div class="val" style="white-space:pre-line">${esc(q?.text||qc?.def||'')}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>
+    ${noAns?'':ask?`<details class="ansd"${ansOpen===S.qId?' open':''}><summary><span class="s0">👁 Podejrzyj odpowiedź</span><span class="s1">👁 Schowaj odpowiedź</span><small>widzisz ją tylko Ty</small></summary><div class="box">${ansBox}</div></details>`:`<div class="box">${ansBox}</div>`}`;
+    if(ask)bk=['undoQ','Inna kategoria'];
+    if(ask&&f('duel')){
       const D=S.duel;
-      if(!D?.b){h+=`<div class="box"><div class="lab">Pojedynek: ${esc(who?.name)} wybiera rywala</div><div class="pick">${S.players.filter(p=>p.id!==S.current).map(p=>`<button type="button" data-duel="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div></div><div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div>`}
+      if(!D?.b)h+=`<div class="box"><div class="lab">Pojedynek: ${esc(who?.name)} wybiera rywala</div>${names('duel',S.players.filter(p=>p.id!==S.current))}</div>`;
       else{const t=pl(D.turn),o=pl(D.turn===D.a?D.b:D.a);
-        h+=`<div class="box duelP"><div class="lab">${esc(pl(D.a)?.name)} vs ${esc(pl(D.b)?.name)} · podanych: ${D.n}</div><div class="val">Teraz: <b style="color:${esc(t?.color)}">${esc(t?.name)}</b> <span class="ptimer" id="pTimer" data-from="${esc(D.tid)}" data-len="${DUEL_S}"></span></div>
-        <div class="act"><button type="button" class="ok big" data-a="duelOk">✓ Dobra odpowiedź (kolej ${esc(o?.name)})</button><button type="button" class="bad" data-a="duelOut">✗ ${esc(t?.name)} odpada (wygrywa ${esc(o?.name)})</button></div></div>`}
-    }else if(ph==='question'&&cFlag(qc,'draw')){
-      h+=`<div class="box"><div class="lab">✏️ Rysuje ${esc(who?.name)}. Hasło: <b>${esc(q?.text||'')}</b></div><p class="hint" style="margin:6px 0">${esc(who?.name)} skanuje kod QR z TV i klika „To ja rysuję”. Hasło widzi tylko na swoim telefonie.</p>
-      <div class="act">${S.drawT?'':`<button type="button" class="ok big" data-a="drawGo">▶ Start ${DRAW_S} s</button>`}</div>
-      <div class="lab" style="margin-top:10px">Kto zgadł? (+2, rysujący +1)</div><div class="pick">${S.players.filter(p=>p.id!==S.current).map(p=>`<button type="button" data-drawwin="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>
-      <div class="act"><button type="button" class="bad" data-drawwin="-">Nikt nie zgadł</button><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
-    }else if(ph==='question'&&cFlag(qc,'bomb')){
-      const B=S.bomb;
-      if(!B)h+=`<div class="box"><div class="lab">💣 Bomba: ${esc(q?.text||'')}</div><p class="hint" style="margin:6px 0">Dajcie komuś przedmiot do ręki. Po odpaleniu bomba wybuchnie w losowym momencie (20–60 s). Nikt nie wie kiedy, nawet Ty.</p><div class="act"><button type="button" class="ok big" data-a="bombGo">💣 Odpal bombę</button><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
-      else if(!B.boom)h+=`<div class="box"><div class="lab">Tyka… podawajcie przedmiot!</div><div class="act"><button type="button" class="alt" data-a="bombBoom">💥 Wybuchło (ręcznie)</button></div></div>`;
-      else h+=`<div class="box"><div class="lab">💥 BUM! Na kim wybuchło?</div><div class="pick">${S.players.map(p=>`<button type="button" data-bombp="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div></div>`;
-    }else if(ph==='question'&&cFlag(qc,'auc')){
+        h+=`<div class="box duelP"><div class="lab">${esc(pl(D.a)?.name)} vs ${esc(pl(D.b)?.name)} · podanych: ${D.n}</div><div class="val">Teraz: <b style="color:${esc(t?.color)}">${esc(t?.name)}</b> <span class="ptimer" id="pTimer" data-from="${esc(D.tid)}" data-len="${DUEL_S}"></span></div></div>`;
+        bar=B('duelOk',`✓ Dobra<small>teraz ${esc(o?.name)}</small>`,'ok')+B('duelOut',`✗ ${esc(t?.name)} odpada<small>wygrywa ${esc(o?.name)}</small>`,'bad')}
+    }else if(ask&&f('draw')){
+      h+=`<div class="box"><div class="lab">✏️ Rysuje ${esc(who?.name)}</div>${S.drawT?`<div class="lab" style="margin-top:8px">Kto zgadł? (+2, rysujący +1)</div>${names('drawwin',S.players.filter(p=>p.id!==S.current))}`:`<p class="hint" style="margin:6px 0">${esc(who?.name)} skanuje kod QR z TV i klika „To ja rysuję”. Hasło widzi tylko na swoim telefonie. Jak będzie gotowe, odpal czas.</p>`}</div>`;
+      bar=S.drawT?`<button type="button" class="bad" data-drawwin="-">Nikt nie zgadł</button>`:B('drawGo',`▶ Start ${DRAW_S} s`);
+    }else if(ask&&f('bomb')){
+      const M=S.bomb;
+      if(!M){h+=`<div class="box"><div class="lab">💣 Bomba</div><p class="hint" style="margin:6px 0">Dajcie komuś przedmiot do ręki. Po odpaleniu bomba wybuchnie w losowym momencie (20–60 s). Nikt nie wie kiedy, nawet Ty.</p></div>`;bar=B('bombGo','💣 Odpal bombę')}
+      else if(!M.boom){h+='<div class="box"><div class="lab">Tyka… podawajcie przedmiot!</div></div>';bar=B('bombBoom','💥 Wybuchło (ręcznie)','alt')}
+      else h+=`<div class="box"><div class="lab">💥 BUM! Na kim wybuchło?</div>${names('bombp',S.players)}</div>`;
+    }else if(ask&&f('auc')){
       const A=S.auc||{bid:0};
-      if(!A.run){h+=`<div class="box"><div class="lab">Licytacja: ile wymienicie?</div>
-        <div class="stepper"><button type="button" data-a="bidDown">−</button><b>${A.bid||0}</b><button type="button" data-a="bidUp">+</button></div>
-        <div class="lab" style="margin-top:10px">Kto daje najwięcej?</div><div class="pick">${S.players.map(p=>`<button type="button" data-aucwho="${esc(p.id)}" class="${A.who===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>
-        <div class="act">${A.who&&A.bid?`<button type="button" class="ok big" data-a="aucStart">▶ Start ${AUC_S} s: ${esc(pl(A.who)?.name)} wymienia ${A.bid}</button>`:''}<button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`}
-      else{h+=`<div class="box duelP"><div class="lab">${esc(pl(A.who)?.name)} wymienia: ${A.count} / ${A.bid}</div><div class="val"><span class="ptimer" id="pTimer" data-from="${esc(A.run)}" data-len="${AUC_S}"></span></div>
-        <div class="act"><button type="button" class="ok big" data-a="aucPlus">+1 dobra</button><button type="button" class="alt" data-a="aucMinus">−1 (cofnij)</button><button type="button" class="bad" data-a="aucFail">✗ Nie dał rady</button></div></div>`}
-    }else if(ph==='question'&&cFlag(qc,'vote')){
-      const V=S.votes||{},nv=Object.keys(V).length;
-      h+=`<div class="box"><div class="lab">Twój głos (prowadzący)</div><div class="pick">${S.players.map(p=>`<button type="button" data-hvote="${esc(p.id)}" class="${V.host===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div></div>
-      <div class="box"><div class="lab">Głosowanie: ${nv} z ${S.players.length+1} głosów</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i głosują telefonami. Kogo wybiorą, ten kręci kołem kary. Bez punktów.</p>
-      <div class="act">${nv?`<button type="button" class="ok big" data-a="voteEnd">✓ Koniec głosowania, pokaż wyniki</button>`:''}<button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
-    }else if(ph==='question'&&cFlag(qc,'map')){
-      const np=Object.keys(S.pins||{}).length;
-      h+=`<div class="box"><div class="lab">Pinezki: ${np} z ${S.players.length}</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i stawiają pinezkę na mapie. Najbliżej = +${+q?.points||2} pkt.</p>${q?.geo?'':'<p class="hint" style="color:#ff4d6d">To pytanie nie ma zaznaczonego miejsca na mapie. Dodaj je w edytorze.</p>'}
-      <div class="act">${np&&q?.geo?`<button type="button" class="ok big" data-a="mapEnd">✓ Koniec, pokaż wyniki</button>`:''}<button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div></div>`;
-    }else if(ph==='question'&&cFlag(qc,'num')){
-      const ng=Object.keys(S.guesses||{}).length;
-      h+=`<div class="box"><div class="lab">Odpowiedzi: ${ng} z ${S.players.length}</div><p class="hint" style="margin:6px 0">Znajomi skanują kod QR z TV i wpisują liczbę na telefonie. Nikt nie widzi cudzych odpowiedzi. Najbliżej = +${+q?.points||1} pkt.</p>${numVal(q?.answer)==null?'<p class="hint" style="color:#ff4d6d">Odpowiedź w tym pytaniu nie zawiera liczby. Popraw ją w edytorze.</p>':''}
-      <div class="act">${ng&&numVal(q?.answer)!=null?`<button type="button" class="ok big" data-a="numEnd">✓ Koniec, pokaż wyniki</button>`:''}</div></div>
-      <details class="box"><summary class="lab">Albo wybierz zwycięzcę ręcznie</summary><div class="lab">Kto był najbliżej? (+${+q?.points||1})</div><div class="pick">${S.players.map(p=>`<button type="button" data-numwin="${esc(p.id)}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>
-      <div class="act"><button type="button" class="alt" data-numwin="-">Nikt (pokaż odpowiedź)</button></div></details><div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div>`;
-    }else if(ph==='question'){
-      const st=Math.min(S.zoomStep||0,3);
-      if(cFlag(qc,'lyrics')){const H=S.hints||{},hd=H.sec||H.txt;h+=`<div class="box"><div class="lab">🎤 Czytasz Ty · teraz za ${val} pkt (pudło = −${val})</div><div class="act">${S.lek?.q===S.qId?`${S.lek.all?'':'<button type="button" class="alt" data-a="lekAll">Pokaż cały tekst</button>'}<button type="button" class="alt" data-a="lekAgain">🔁 Od początku</button>`:'<button type="button" data-a="lekAgain">▶ Pokazuj tekst na TV</button>'}</div><div class="act">${!H.txt?`<button type="button" data-a="hintTxt">💡 Daję podpowiedź (−1 pkt)</button>`:''}${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (−1 pkt)'}</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:H.txt?'<div class="val" style="color:#ffd23f">💡 Powiedz im swoją podpowiedź</div>':''}</div>`}
-      h+=`<div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button>${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId&&!cFlag(qc,'lyrics')?`<button type="button" data-a="play">▶ Zagraj ${MZ(q)[Math.min(st,MUSMAX)][0]} s (za ${MZ(q)[Math.min(st,MUSMAX)][1]} pkt)</button>${st<MUSMAX?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MZ(q)[st+1][0]} s za ${MZ(q)[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
-      ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}</div>`;
+      if(!A.run){h+=`<div class="box"><div class="lab">1. Ile wymienicie?</div><div class="stepper">${B('bidDown','−')}<b>${A.bid||0}</b>${B('bidUp','+')}</div></div>
+        <div class="box"><div class="lab">2. Kto daje najwięcej?</div><div class="pick c2">${S.players.map(p=>`<button type="button" data-aucwho="${esc(p.id)}" class="${A.who===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div></div>`;
+        bar=A.who&&A.bid?B('aucStart',`▶ Start ${AUC_S} s<small>${esc(pl(A.who)?.name)} wymienia ${A.bid}</small>`):'<button type="button" disabled>Ustaw liczbę i wybierz gracza</button>'}
+      else{h+=`<div class="box duelP"><div class="lab">${esc(pl(A.who)?.name)} wymienia</div><div class="val"><b style="font-size:1.5em">${A.count} / ${A.bid}</b> <span class="ptimer" id="pTimer" data-from="${esc(A.run)}" data-len="${AUC_S}"></span></div><div class="mini">${B('aucMinus','−1, pomyłka','alt')}</div></div>`;
+        bar=B('aucPlus','+1 dobra','ok')+B('aucFail','✗ Nie dał rady','bad')}
+    }else if(ask&&(f('vote')||f('map')||f('num'))){
+      const k=f('vote')?'vote':f('map')?'map':'num',n=Object.keys((k==='vote'?S.votes:k==='map'?S.pins:S.guesses)||{}).length,of=S.players.length+(k==='vote'?1:0),pt=+q?.points||(k==='map'?2:1);
+      const T={vote:['Głosy','Znajomi skanują kod QR z TV i głosują telefonami. Kogo wybiorą, ten kręci kołem kary. Bez punktów.'],map:['Pinezki',`Znajomi skanują kod QR z TV i stawiają pinezkę na mapie. Najbliżej = +${pt} pkt.`],num:['Odpowiedzi',`Znajomi skanują kod QR z TV i wpisują liczbę na telefonie. Nikt nie widzi cudzych odpowiedzi. Najbliżej = +${pt} pkt.`]}[k];
+      const err=k==='map'&&!q?.geo?'To pytanie nie ma zaznaczonego miejsca na mapie. Dodaj je w edytorze.':k==='num'&&numVal(q?.answer)==null?'Odpowiedź w tym pytaniu nie zawiera liczby. Popraw ją w edytorze.':'';
+      h+=`<div class="box"><div class="lab">${T[0]}: ${n} z ${of}</div><p class="hint" style="margin:6px 0">${T[1]}</p>${err?`<p class="hint" style="color:#ff4d6d">${err}</p>`:''}</div>`;
+      if(k==='vote')h+=`<div class="box"><div class="lab">Twój głos (prowadzący)</div><div class="pick c2">${S.players.map(p=>`<button type="button" data-hvote="${esc(p.id)}" class="${S.votes?.host===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div></div>`;
+      if(k==='num')h+=`<details class="box"><summary class="lab">Ktoś bez telefonu? Wybierz zwycięzcę ręcznie</summary><div class="lab" style="margin-top:8px">Kto był najbliżej? (+${pt})</div>${names('numwin',S.players)}<div class="mini"><button type="button" class="alt" data-numwin="-">Nikt, pokaż odpowiedź</button></div></details>`;
+      bar=n&&!err?B(k+'End',`✓ Koniec, pokaż wyniki<small>${T[0].toLowerCase()}: ${n} z ${of}</small>`):`<button type="button" disabled>${err?'Nie da się rozstrzygnąć':'⏳ Czekam na telefony…'}</button>`;
+    }else if(ask){
+      const st=Math.min(S.zoomStep||0,3),tools=[];
+      if(f('lyrics')){const H=S.hints||{},on=S.lek?.q===S.qId;
+        h+=`<div class="box"><div class="lab">🎤 Tekst czytasz Ty</div><div class="act">${on?'':B('lekAgain','▶ Pokazuj tekst na TV')}</div>${on?`<div class="row2">${B('lekAgain','🔁 Od początku','alt')}${S.lek.all?'':B('lekAll','Cały tekst','alt')}</div>`:''}</div>
+        <div class="box"><div class="lab">Podpowiedzi, każda −1 pkt</div><div class="act">${H.txt?'':B('hintTxt','💡 Daję podpowiedź','alt')}${q?.audioId?B('hintSec',H.sec?'🎵 Zagraj jeszcze raz 1 s':'🎵 1 s utworu','alt'):''}</div>${H.txt?`<div class="val" style="color:#ffd23f">💡 ${esc(q?.hint||'Powiedz im swoją podpowiedź')}</div>`:''}</div>`}
+      if(q?.videoId)tools.push(B('vplay','▶ Puść filmik do stopu'));
+      if(q?.audioId&&!f('lyrics')){const z=MZ(q),m=Math.min(st,MUSMAX);tools.push(B('play',`▶ Zagraj ${z[m][0]} s<small>za ${z[m][1]} pkt</small>`));if(st<MUSMAX)tools.push(B('longer',`Dłuższy fragment: ${z[st+1][0]} s<small>za ${z[st+1][1]} pkt</small>`,'alt'))}
+      if(q?.zoom&&st<3)tools.push(B('zoomOut','🔍 Oddal zdjęcie','alt'));
+      if(tools.length)h+=`<div class="box"><div class="lab">Na TV</div><div class="act">${tools.join('')}</div></div>`;
+      const bad=B('wrong',(qc?.faces?'✗ Żadnej':'✗ Źle')+`<small>${firstTry?'bez kary':'−'+loss+' pkt'}</small>`,'bad');
+      bar=qc?.faces?`<p>Ile twarzy odgadł?</p><div class="b5">${[4,3,2,1].map(k=>B('faces',`${k}<small>+${k-1}</small>`,'ok',` data-n="${k}"`)).join('')}${bad}</div>`:B('right',`✓ Dobrze<small>+${val} pkt</small>`,'ok')+bad;
     }else{
-      if(S.penDue&&!S.pen)h+=`<div class="box penBox"><div class="lab">${esc(pl(S.penDue)?.name)}: 2 złe odpowiedzi z rzędu</div><div class="act"><button type="button" class="bad big" data-a="penSpin">🎡 Kręć kołem kary</button></div></div>`;
-      if(S.pen)h+=`<div class="box penBox"><div class="lab">Kara dla ${esc(pl(S.pen.p)?.name)}</div><div class="val">${esc(S.pen.list[S.pen.k])}</div></div>`;
-      h+=`<div class="act"><button type="button" data-a="next">${S.last==='ok'?esc(who?.name)+' wybiera dalej':S.picker?esc(pk?.name)+' wybiera ponownie':'Znowu koło fortuny'}</button></div>`;
+      const nx=S.last==='ok'?esc(who?.name)+' wybiera dalej':S.picker?esc(pk?.name)+' wybiera ponownie':'znowu koło fortuny',due=S.penDue&&!S.pen;
+      if(due)h=`<div class="box penBox"><div class="lab">Czas na karę</div><div class="val">${esc(pl(S.penDue)?.name)} kręci kołem kary</div><div class="mini">${B('next','Bez kary, dalej','alt')}</div></div>`+h;
+      if(S.pen)h=`<div class="box penBox"><div class="lab">Kara dla ${esc(pl(S.pen.p)?.name)}</div><div class="val">${esc(S.pen.list[S.pen.k])}</div></div>`+h;
+      bar=due?B('penSpin','🎡 Kręć kołem kary'):B('next',`Dalej ▶<small>${nx}</small>`);
     }
   }else if(ph==='end'){
-    h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.</p><div class="act"><button type="button" data-a="newgame">Nowa gra</button></div>`;
+    h='<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.</p>';
+    bar=B('newgame','Nowa gra','',' data-sure="1"');
   }
-  const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length;
-  let mh='';if(S?.menu&&ph!=='setup')mh=`<div class="box"><div class="lab">Menu</div>${bgN>1?'<div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="alt" data-a="bgPrev" style="flex:1;padding:10px;font-size:.9em">⏮ Poprzedni</button><button type="button" class="alt" data-a="bgNext" style="flex:1;padding:10px;font-size:.9em">Następny ⏭</button></div>':''}<div class="lab">Wygląd TV</div><div style="display:flex;gap:8px;margin-bottom:10px">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>`<button type="button" class="${gfxOf()===k?'ok':'alt'}" data-a="gfx_${k}" style="flex:1;padding:10px 4px;font-size:.85em">${l}</button>`).join('')}</div><div class="act">${ph==='intro'||ph==='ready'?'':'<button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button>'}<button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`+codeBox();
-  root.innerHTML=`<div class="pil">${top}${mh}${h}${ph!=='setup'?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja (poprawki)</summary>${scoreHTML()}</details>`:''}</div>`;
+  const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
+  if(menu){bk=['menu','Wróć do gry'];bar='';
+    h=`<h2>Menu</h2>${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div></div>`:''}
+    <div class="box"><div class="lab">Wygląd TV</div><div class="row2">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>B('gfx_'+k,l,gfxOf()===k?'ok':'alt')).join('')}</div></div>${codeBox()}
+    <div class="box"><div class="lab">Gra</div><div class="act">${ph==='intro'||ph==='ready'?'':B('toWheel','Skocz do koła fortuny','alt')}<a class="btnA" href="pc.html">✏️ Edytor pytań</a>${B('end','Zakończ grę i pokaż podium','alt',' data-sure="1"')}${B('newgame','Nowa gra (kasuje wyniki)','bad',' data-sure="1"')}</div></div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`}
+  const rep=tvRep?`<div class="box"><div class="lab">⚠️ TV: teledysk nie ruszył</div><div class="note">${esc(tvRep.q)}<br>${esc([tvRep.why,'t='+tvRep.t,'r'+tvRep.ready,'n'+tvRep.net,tvRep.w+'x'+tvRep.h,tvRep.err].filter(Boolean).join(' · '))}</div></div>`:'';
+  const tv=chan&&tvOnline?'<span class="tvS on">● TV</span>':`<span class="tvS">○ TV ${chan?'czekam':'brak'}</span>`;
+  const top=`<div class="bar">${bk?`<button type="button" class="bk" data-a="${bk[0]}">‹ ${esc(bk[1])}</button>`:ph==='setup'?'<a class="bk" href="pc.html">‹ Edytor</a>':'<span></span>'}<span class="barR">${tv}${ph!=='setup'&&!menu?'<button type="button" data-a="menu">☰ Menu</button>':''}</span></div>`;
+  // nowe przyciski na dole przez chwilę nie reagują, żeby podwójne kliknięcie nie przeskoczyło ekranu
+  const scr=[ph,S?.qId,S?.pen?.id,menu,S?.introHi,S?.introSelfie,S?.catParent].join(),sig=(bar.match(/data-(a|drawwin)="[^"]*"/g)||[]).join();
+  if(sig!==barSig){barSig=sig;barLock=Date.now()+450;clearTimeout(barT);barT=setTimeout(()=>root?.querySelector('.pBar')?.classList.remove('lock'),450)}
+  root.innerHTML=`<div class="pil">${top}<div class="pBody">${rep}${h}${ph!=='setup'&&!menu?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja i poprawki</summary>${scoreHTML()}</details>`:''}</div>${bar?`<div class="pBar${Date.now()<barLock?' lock':''}">${bar}</div>`:''}</div>`;
+  if(scr!==pilScr){pilScr=scr;scrollTo(0,0)}
   root.querySelector('details.scd')?.addEventListener('toggle',e=>{scoreOpen=e.target.open});
   root.querySelector('details.ansd')?.addEventListener('toggle',e=>{ansOpen=e.target.open?S.qId:null});
 }
+let barSig='',barLock=0,barT=0,pilScr='';
 function pilClick(e){
-  const b=e.target.closest('button');if(!b||mode!=='pilot')return;
+  const b=e.target.closest('button');if(!b||mode!=='pilot'||b.closest('.pBar.lock'))return;
+  // kasowanie i kończenie gry dopiero po drugim kliknięciu
+  if(b.dataset.sure&&!b.classList.contains('sure')){const t=b.textContent;b.classList.add('sure');b.textContent='Na pewno? Kliknij jeszcze raz';setTimeout(()=>{b.classList.remove('sure');b.textContent=t},3000);return}
   const a=b.dataset.a;
   if(b.dataset.qz){draftQuiz=b.dataset.qz;return pilRender()}
   if(b.dataset.m){draftMode=b.dataset.m;return pilRender()}
@@ -338,7 +358,7 @@ function pilClick(e){
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='castGo')return castGo();
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
-  if(a==='menu'){S.menu=!S.menu;pilRender();if(S.menu)scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='menu'){S.menu=!S.menu;return pilRender()}
   if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
   if(a==='bgNext'||a==='bgPrev'){chan?.send({type:'broadcast',event:'bgNext',payload:{d:a==='bgPrev'?-1:1}});toast(a==='bgPrev'?'Poprzedni utwór':'Następny utwór');return}
   if(a==='slPrev'||a==='slNext'){chan?.send({type:'broadcast',event:'slide',payload:{d:a==='slNext'?1:-1}});return}

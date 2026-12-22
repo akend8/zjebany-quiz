@@ -42,3 +42,21 @@ body.game{background:#0b0c0f}
 /* V1.037: mapa z odpowiedzią na pilocie */
 .pmap{margin-top:10px;background:#121317;border-radius:12px;padding:8px}
 .pmap svg{display:block;width:100%;height:auto;max-height:60vh}
+/* V1.144: pilot. Żółty = następny krok, zielony = dobra odpowiedź, czerwony = zła */
+.pil .bar,.pBar{background:#0b0c0f;border-color:#2a2c33}
+.pBar{box-shadow:0 -12px 20px rgba(0,0,0,.6)}
+.pil .bar a,.pil .bar button{color:#f4f4f6;border-color:#3a3d46}
+.act button,.pBar button{background:#ffd23f;color:#231a00;box-shadow:none}
+.act .ok,.pBar .ok{background:#22c55e;color:#04210f}
+.act .bad,.pBar .bad{background:#ff3b4b;color:#fff}
+.act .alt,.pBar .alt,.box .act .alt,.row2 button,.mini button,.btnA,.box .pick button{background:#2c2f37;color:#f4f4f6}
+.row2 .ok{background:#22c55e;color:#04210f}
+.mini button{border-color:#3a3d46}
+.whoP,.scd,.ansd{background:#17181d}.sc div{background:#202228}.sc button{background:#2c2f37}
+.pick button small,.whoP small,.pil .lead,.box .lab,.ansd summary small{color:#a1a1aa}
+.ansd summary,.scd summary{color:#f4f4f6}
+.box .val.ans,.sc b,.stepper b{color:#ffd23f}
+
+/* numer wersji nie wchodzi na przycisk Menu */
+body.game:has(.pil) #zqVer{display:none!important}
+.verN{text-align:center;color:#6b6f7a;font-size:13px;margin:14px 0 0}
