@@ -671,3 +671,4 @@ body.game .verdict .mockT{text-shadow:0 .3vh .8vh rgba(0,0,0,.7)!important}
 .tv .quotes.tight{gap:1vh}.tv .quotes.tight blockquote{padding-top:1vh;padding-bottom:1vh;border-radius:1.6vh}
 .tv .quotes.tight blockquote::before,.tv .quotes.tight blockquote::after{font-size:9vh}
 .tv .qText:empty{display:none}
+.tv .qText.emo{font-size:17vh;line-height:1.2;padding:3vh 10vh;letter-spacing:.06em}
