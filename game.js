@@ -449,7 +449,7 @@ const sfx={
 };
 function confetti(n=36){if(gfxOf()==='lite'&&mode==='tv')return;if(mode==='tv')n=Math.min(n,18);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fr=document.createDocumentFragment(),all=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');fr.append(b);all.push(b)}document.body.append(fr);setTimeout(()=>all.forEach(b=>b.remove()),1700)}
 function bgDots(){return `<div class="bg">${Array.from({length:8},(_,i)=>`<i style="width:${10+i*4}vh;height:${10+i*4}vh;left:${(i*23)%95}%;top:${(i*41)%85}%;background:${PCOL[i]};animation-delay:${-i*1.1}s"></i>`).join('')}</div>`}
-function ledRing(){let h='';for(let i=0;i<32;i++){const t=i/32*Math.PI*2;h+=`<circle cx="${(50+47*Math.cos(t)).toFixed(2)}" cy="${(50+47*Math.sin(t)).toFixed(2)}" r="1.15" class="${i%2?'la':'lb'}"/>`}return `<svg class="leds" viewBox="0 0 100 100">${h}</svg>`}
+function ledRing(){let h='';for(let i=0;i<32;i++){const t=i/32*Math.PI*2;h+=`<circle cx="${(50+47*Math.cos(t)).toFixed(2)}" cy="${(50+47*Math.sin(t)).toFixed(2)}" r="1.15" class="${i%2?'la':'lb'}"/>`}const on=k=>`<svg class="leds ledOn ${k}" viewBox="0 0 100 100">${h}</svg>`;return `<svg class="leds" viewBox="0 0 100 100">${h}</svg>${on('onA')}${on('onB')}`}
 function wheelSVG(players){
   const n=players.length,a=360/n,R=50,shade=['#1c1e24','#26282f','#202228'];
   const ar=Math.max(3.2,Math.min(7.5,36*Math.sin(Math.PI/n)*.78));

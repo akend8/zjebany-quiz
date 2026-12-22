@@ -282,8 +282,10 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 .tv .wheel.neo .rim{position:absolute;inset:-3.4vh;border-radius:50%;background:radial-gradient(circle,#0b0c0f 62%,#17181d 63%,#0b0c0f 100%);border:.5vh solid #ff2a3a;box-shadow:0 0 5vh rgba(255,42,58,.55),inset 0 0 3vh rgba(255,42,58,.35)}
 .tv .wheel.neo .leds{position:absolute;inset:-3.4vh;width:calc(100% + 6.8vh);height:calc(100% + 6.8vh)}
 .tv .wheel.neo .leds circle{fill:#ff2a3a;filter:drop-shadow(0 0 .8px #ff2a3a)}
-.tv .wheel.neo .leds .la{animation:ledA .5s steps(1) infinite}.tv .wheel.neo .leds .lb{animation:ledA .5s .25s steps(1) infinite}
-@keyframes ledA{0%{fill:#ff2a3a;opacity:1}50%{fill:#ffd0d4;opacity:.35}}
+.tv .wheel.neo .leds circle{fill:#ffd0d4;opacity:.35}
+.tv .wheel.neo .ledOn circle{fill:#ff2a3a;opacity:1}.tv .wheel.neo .ledOn.onA .lb,.tv .wheel.neo .ledOn.onB .la{display:none}
+.tv .wheel.neo .ledOn{animation:ledA .5s steps(1) infinite}.tv .wheel.neo .ledOn.onB{animation-delay:-.25s}
+@keyframes ledA{0%{opacity:1}50%{opacity:0}}
 .tv .wheel.neo svg#wsvg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;filter:drop-shadow(0 0 2vh rgba(0,0,0,.8))}
 .tv .wheel.neo .hubTxt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 4.6vh Montserrat;color:#ff2a3a;text-shadow:0 0 2vh rgba(255,42,58,.9);pointer-events:none;z-index:2}
 .tv .wheel.neo .ptr{top:-6.5vh;border-left:3vh solid transparent;border-right:3vh solid transparent;border-top:7vh solid #ff2a3a;filter:drop-shadow(0 0 1.6vh rgba(255,42,58,.9));z-index:3}
@@ -600,3 +602,14 @@ body.game .verdict .mockT{text-shadow:0 .3vh .8vh rgba(0,0,0,.7)!important}
 .tv .readyLogo{animation-name:readyPulse2}
 @keyframes readyPulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .tv .qText::before{filter:drop-shadow(0 0 .6vh rgba(255,42,58,.35))!important}
+
+/* V1.122 mniej pracy dla TV: animacje tylko tam, gdzie je widać */
+.tv .slide:not(.on) .sIco{animation:none}
+.tv .endScr .dude .aL,.tv .endScr .dude .aR{animation-iteration-count:24}
+.tv .endScr .spot{clip-path:none;background:conic-gradient(from 162deg at 50% 0,rgba(255,240,200,0) 0deg,rgba(255,240,200,.26) 18deg,rgba(255,240,200,0) 36deg)}
+.tv .podium div{box-shadow:none}
+.tv .endScr.reveal .podium .first{box-shadow:0 0 3vh rgba(255,220,120,.6)}
+/* niższe podium: zwycięzca nie zasłania tytułu */
+.tv .endScr .podium>div{height:21vh!important}
+.tv .endScr .podium>div:nth-child(1){height:28vh!important}
+.tv .endScr .podium>.first{height:36vh!important}
