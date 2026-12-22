@@ -42,4 +42,17 @@
 .tv .vres .vrow .av{border:.3vh solid var(--c);padding:0}
 
 /* Cast: teledysk na osobnej warstwie */
-.tv video.castV{position:fixed;z-index:30;object-fit:contain;background:#000;opacity:1;border-radius:0}
+.tv video.castV{position:fixed;z-index:30;object-fit:contain;background:#000;opacity:1;border-radius:0;visibility:hidden}
+.tv video.castV.on{visibility:visible}
+.tv .castIris{position:fixed;z-index:31;overflow:hidden;pointer-events:none}
+.tv .castIris i{position:absolute;left:50%;top:50%;width:10vh;height:10vh;margin:-5vh;border-radius:50%;box-shadow:0 0 0 200vh #000;animation:irisOpen .9s cubic-bezier(.4,0,.3,1) both}
+@keyframes irisOpen{from{transform:scale(.01)}to{transform:scale(14)}}
+/* stała ramka: werdykt i odpowiedź w pasku pytania, bez zmiany wysokości */
+.tv .qWrap[data-lock] .qText.vrd,.tv .qWrap[data-lock] .ans{box-sizing:border-box;height:var(--qh);display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;padding-top:0;padding-bottom:0}
+.tv .qWrap[data-lock] .qText.vrd{column-gap:1.2vh}
+.tv .qWrap[data-lock] .qText.vrd span,.tv .qWrap[data-lock] .ans small{flex:0 0 100%;text-align:center}
+.tv .qWrap[data-lock] .qText.vrd.bad{font-size:4.2vh;line-height:1.05}
+.tv .qWrap[data-lock] .qText.vrd.bad span{font-size:2.8vh;line-height:1.15;margin-top:.3vh}
+.tv .qWrap[data-lock] .ans{min-width:60vw;font-size:5vh;line-height:1.05}
+.tv .qWrap[data-lock] .ans small{font-size:1.9vh;line-height:1.3}
+.tv .qWrap[data-lock] .ans.a1{font-size:4.4vh}.tv .qWrap[data-lock] .ans.a2{font-size:3.4vh}.tv .qWrap[data-lock] .ans.a3{font-size:2.6vh}
