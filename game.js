@@ -233,7 +233,7 @@ function pilRender(){
   }else if(ph==='intro'){
     if(!S.introSelfie)h=`<h2>Powitanie na TV</h2><p class="lead">Zasady lecą same, karta po karcie. Na końcu wszystkie zostają na ekranie i czekają na Ciebie.</p><div class="lab">Karty na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzednia</button><button type="button" class="alt" data-a="slNext">Następna ▶</button></div><div class="act"><button type="button" class="ok" data-a="toSelfie">📸 Zróbmy selfie</button></div>`;
     else{const hv=S.players.filter(p=>picOf(p)).length;
-      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div>${Date.now()<anUntil?'<div class="act"><button type="button" class="ok" disabled style="opacity:.6">🎤 Trwa przedstawienie graczy…</button></div><p class="lead">Zaraz samo przejdzie do koła fortuny.</p>':'<div class="act"><button type="button" class="ok" data-a="announce">🎤 Dalej: przedstaw graczy</button></div><p class="lead">Po przedstawieniu koło fortuny włączy się samo.</p><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button></div>'}`}
+      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div>${Date.now()<anUntil?'<div class="act"><button type="button" class="ok" disabled style="opacity:.6">🎤 Trwa przedstawienie graczy…</button></div><p class="lead">Po nim koło fortuny włączy się samo.</p><div class="act"><button type="button" class="alt" data-a="toWheel">⏭ Pomiń, od razu koło</button></div>':'<div class="act"><button type="button" class="ok" data-a="announce">🎤 Dalej: przedstaw graczy</button></div><p class="lead">Po przedstawieniu koło fortuny włączy się samo.</p><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button></div>'}`}
   }else if(ph==='wheel'){
     const spun=S.wheel&&S.wheel.done===false;
     h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><p class="lead">${S.wheel?.target&&!spun?'Wylosowane: <b>'+esc(pl(S.wheel.target)?.name)+'</b>. Wybiera kategorię i odpowiada.':'Losujemy, kto odpowiada.'}</p>
@@ -309,7 +309,7 @@ function pilRender(){
     h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.</p><div class="act"><button type="button" data-a="newgame">Nowa gra</button></div>`;
   }
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length;
-  let mh='';if(S?.menu&&ph!=='setup')mh=`<div class="box"><div class="lab">Menu</div>${bgN>1?'<div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="alt" data-a="bgPrev" style="flex:1;padding:10px;font-size:.9em">⏮ Poprzedni</button><button type="button" class="alt" data-a="bgNext" style="flex:1;padding:10px;font-size:.9em">Następny ⏭</button></div>':''}<div class="lab">Wygląd TV</div><div style="display:flex;gap:8px;margin-bottom:10px">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>`<button type="button" class="${gfxOf()===k?'ok':'alt'}" data-a="gfx_${k}" style="flex:1;padding:10px 4px;font-size:.85em">${l}</button>`).join('')}</div><div class="act"><button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button><button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`+codeBox();
+  let mh='';if(S?.menu&&ph!=='setup')mh=`<div class="box"><div class="lab">Menu</div>${bgN>1?'<div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="alt" data-a="bgPrev" style="flex:1;padding:10px;font-size:.9em">⏮ Poprzedni</button><button type="button" class="alt" data-a="bgNext" style="flex:1;padding:10px;font-size:.9em">Następny ⏭</button></div>':''}<div class="lab">Wygląd TV</div><div style="display:flex;gap:8px;margin-bottom:10px">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>`<button type="button" class="${gfxOf()===k?'ok':'alt'}" data-a="gfx_${k}" style="flex:1;padding:10px 4px;font-size:.85em">${l}</button>`).join('')}</div><div class="act">${ph==='intro'||ph==='ready'?'':'<button type="button" class="alt" data-a="toWheel">Skocz do koła fortuny</button>'}<button type="button" class="alt" data-a="end">Zakończ grę teraz</button><button type="button" class="bad" data-a="newgame">Nowa gra (kasuje wyniki)</button></div></div>`+codeBox();
   root.innerHTML=`<div class="pil">${top}${mh}${h}${ph!=='setup'?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja (poprawki)</summary>${scoreHTML()}</details>`:''}</div>`;
   root.querySelector('details.scd')?.addEventListener('toggle',e=>{scoreOpen=e.target.open});
   root.querySelector('details.ansd')?.addEventListener('toggle',e=>{ansOpen=e.target.open?S.qId:null});
@@ -355,7 +355,7 @@ function pilClick(e){
   if(a==='toRules'){chan?.send({type:'broadcast',event:'slide',payload:{d:-1}});return act(n=>{n.introSelfie=false})}
   if(a==='announce'){if(Date.now()<anUntil)return;anUntil=Date.now()+anTotal(S.players.length);chan?.send({type:'broadcast',event:'announce',payload:{}});toast('Zapowiedź leci na TV, potem koło fortuny');clearTimeout(window.__anW);pilRender();window.__anW=setTimeout(()=>{anUntil=0;if(S.phase==='intro')act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})},anTotal(S.players.length));return}
   if(/^gfx_/.test(a)){const k=a.slice(4);return act(n=>{n.gfx=k;n.lite=k==='lite'})}
-  if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
+  if(a==='toWheel'){anUntil=0;clearTimeout(window.__anW);return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})}
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
   if(a==='wheelGo')return act(n=>{n.lastSelf=null;n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
   if(a==='backCat')return act(n=>{n.phase='category'});
@@ -627,6 +627,7 @@ function tvRender(){
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
+  if(ph!=='intro')anStop();
   const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
@@ -783,15 +784,17 @@ function tvLektorSync(q){const key=S.phase!=='question'?'':S.lek?.q===q.id?q.id+
   const wait=()=>{if(run!==lkRun)return;if(document.querySelector('.tv .trapHold')||document.querySelector('.tv .verdict.trapV'))return setTimeout(wait,400);setTimeout(go,1200)};
   setTimeout(wait,300)}
 const AND=4.8,anTotal=n=>(.4+n*AND)*1000+2900;
+// Pominięcie z pilota: zapowiedź zasłania ekran, aż koło będzie gotowe pod spodem, i dopiero gaśnie
+function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},500)}
 function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);
   const TG=fam()?['Mistrz kanapy','Król pilota','Ekspert od pierogów','Zawsze ma rację','Spec od krzyżówek','Gwiazda wieczoru','Niepokonany w chińczyka','Pogromca sałatek','Legenda rodzinnych zdjęć','Mistrz drzemki']
     :['Mistrz wymówek','Pije za trzech','Zna odpowiedź, ale nie powie','Król pudła','Legenda osiedla','Ekspert od wszystkiego','Waga ciężka, mózg lekki','Niepokonany w kłótniach','Zawsze ostatni do baru','Postrach Wikipedii','Mózg jak sito, wątroba jak stal','Specjalista od zgadywania'];
   const tg=[...TG].sort(()=>Math.random()-.5),P=[...S.players].sort(()=>Math.random()-.5),D=AND;
   const el=document.createElement('div');el.id='annc';el.className='annc';
   el.innerHTML=`<i class="anBeam"></i>${P.map((p,i)=>`<div class="anP ${i%2?'r':'l'}" style="--d:${(.4+i*D).toFixed(2)}s;--hold:${(D-.35).toFixed(2)}s;--c:${esc(p.color)}"><span class="anHd">${NOWE?faceHTML(p):AV(p,'anA')}</span><span class="anTx"><small>${i===0?'W narożniku numer jeden…':i===P.length-1?'I na koniec…':'Przed państwem…'}</small><b>${esc(p.name)}</b><em>${esc(tg[i%tg.length])}</em></span></div>`).join('')}<div class="anGo" style="--d:${(.4+P.length*D).toFixed(2)}s">${TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!')}</div>`;
-  tv.append(el);
-  P.forEach((p,i)=>{const t=(.4+i*D)*1000;setTimeout(()=>sfx.whoosh(),t);setTimeout(()=>sfx.stamp(),t+350);setTimeout(()=>sfx.ok(),t+500)});
-  const end=(.4+P.length*D)*1000;setTimeout(()=>{sfx.win();confetti(120)},end+200);
+  tv.append(el);const live=f=>()=>{if(el.isConnected&&!el.dataset.stop)f()};
+  P.forEach((p,i)=>{const t=(.4+i*D)*1000;setTimeout(live(()=>sfx.whoosh()),t);setTimeout(live(()=>sfx.stamp()),t+350);setTimeout(live(()=>sfx.ok()),t+500)});
+  const end=(.4+P.length*D)*1000;setTimeout(live(()=>{sfx.win();confetti(120)}),end+200);
   window.__anT=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},end+2300)}
 function trapLayout(A){const R=innerWidth/innerHeight||16/9,W=100*R,H=92,g=-1,n=A.length,I=[...A.keys()];
   if(n===4&&A.filter(a=>a<1).length===1){const p=A.findIndex(a=>a<1),L=I.filter(i=>i!==p),o=[];o[p]=[-33,0,33,90];o[L[0]]=[17,-22,56,44];o[L[1]]=[1,22,32,42];o[L[2]]=[34,22,32,42];return o}
