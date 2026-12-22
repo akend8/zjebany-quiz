@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.131';
+const VER='1.132';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -479,6 +479,7 @@ $('#impIn').onchange=async e=>{
     toast(`Zaimportowane: ${n}`);
   }catch(err){console.error(err);toast('Import się nie udał')}};
 if(isM())$('#menu').prepend($('#usage'));
+if(isM())$('.top>.btn.red').removeAttribute('target');
 // V1.094 licznik miejsca na pliki
 const LIMIT_MB=1000;let usageT=null;
 function usageSoon(){clearTimeout(usageT);usageT=setTimeout(usageCalc,800)}

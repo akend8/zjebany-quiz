@@ -2,6 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
+<script>/* edytor jest w pc.html (telefon i komputer); tu zostaje pilot (#pilot) i stary edytor (#stary) */
+(()=>{const go=()=>{const m=location.hash.slice(1);if(m!=="pilot"&&m!=="tv"&&m!=="stary")location.replace("pc.html")};go();addEventListener("hashchange",go)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mocny Wieczór – edytor</title>
 <link rel="icon" type="image/png" href="icon.png?v=2">
@@ -138,8 +140,8 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1.131">
-<link rel="stylesheet" href="ui.css?v=1.131">
+<link rel="stylesheet" href="game.css?v=1.132">
+<link rel="stylesheet" href="ui.css?v=1.132">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0c0f">
 </head>
@@ -289,9 +291,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1.131"></script>
+<script src="config.js?v=1.132"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.131"></script>
+<script src="store.js?v=1.132"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -596,8 +598,8 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
 })();
 }
 </script>
-<script src="geo.js?v=1.131"></script>
-<script src="fixes.js?v=1.131"></script>
-<script src="game.js?v=1.131"></script>
+<script src="geo.js?v=1.132"></script>
+<script src="fixes.js?v=1.132"></script>
+<script src="game.js?v=1.132"></script>
 </body>
 </html>
