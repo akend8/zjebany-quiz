@@ -593,3 +593,10 @@ body.game .verdict .dRow{animation:vOut .5s 3.4s forwards}
 .verdict .dude .dIn{animation-iteration-count:10!important}
 .verdict .dude .aL,.verdict .dude .aR{animation-iteration-count:20!important}
 body.game .verdict .mockT{text-shadow:none!important}
+/* V1.121 mniej świecące napisy (Adrian: „za bardzo świecą”) */
+.tv .logo,.tv .code,.tv .whatnext,.tv .wheelBox h2,.tv .vs,.tv .wheel.neo .hubTxt,.tv .slide h2,.tv .selfieBox.big .sTxt h2,.annc .anGo{text-shadow:0 .3vh .8vh rgba(0,0,0,.6),0 0 1.2vh rgba(255,42,58,.25)!important}
+.tv .catHero h2,.tv .folderT,.annc .anTx b{text-shadow:0 .3vh .8vh rgba(0,0,0,.6),0 0 1.2vh color-mix(in srgb,var(--c) 30%,transparent)!important}
+body.game .verdict .mockT{text-shadow:0 .3vh .8vh rgba(0,0,0,.7)!important}
+.tv .readyLogo{animation-name:readyPulse2}
+@keyframes readyPulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.tv .qText::before{filter:drop-shadow(0 0 .6vh rgba(255,42,58,.35))!important}
