@@ -468,7 +468,7 @@ function wheelSVG(players){
   return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)"><defs>${defs}<radialGradient id="wshade" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>${segs}<circle cx="50" cy="50" r="50" fill="url(#wshade)"/><circle cx="50" cy="50" r="10" fill="#0d0e12" stroke="#ff2a3a" stroke-width="1.2"/></svg>`;
 }
 function fitBoard(){
-  const b=document.querySelector('.tv .board');if(!b)return;
+  const b=document.querySelector('.tv #stage .board');if(!b)return;
   const sc=$('#tvScore'),lim=(sc&&!sc.hidden?sc.getBoundingClientRect().top:innerHeight)-innerHeight*.02;
   b.style.maxHeight='none';
   const T=[...b.querySelectorAll('.tile')],N=T.map(t=>t.querySelector('.tName'));
@@ -509,9 +509,27 @@ function tvScore(){
   el.hidden=!show;if(!show)return;
   el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}${esc(p.name)}<b>${p.score}</b></div>`).join('');
 }
+const catTile=(x,i,inF)=>`<div class="tile${inF?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms"><span class="tIco">${esc(x.c.icon||'🎯')}</span><span class="tName">${esc(x.name)}</span><span class="tMeta">${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?'▸ '+esc(x.sub)+' · ':''}${x.n} pyt.</small></span></div>`;
+// Rozgrzewka: kafelki kategorii układają się po jednym, niewidocznie, w czasie powitania. Pierwsze wejście w kategorie nie przycina.
+let warmKey='';
+function warmCats(){
+  const ok=()=>['ready','intro'].includes(S?.phase);
+  if(mode!=='tv'||!ok())return;
+  const G=catGroups(),k=G.map(g=>g.c.id).join();if(!k||k===warmKey)return;warmKey=k;
+  const L=G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkat.':''}));
+  document.getElementById('warm')?.remove();
+  const w=document.createElement('div');w.id='warm';w.setAttribute('aria-hidden','true');
+  w.innerHTML=`<div class="catScr"><div class="catR"><div class="board" style="--cols:${L.length<=3?L.length:L.length<=4?2:L.length<=6?3:L.length<=12?4:5}"></div></div></div>`;
+  document.querySelector('.tv')?.append(w);
+  const b=w.querySelector('.board');let i=0;
+  const step=()=>{if(!w.isConnected)return;if(!ok()||i>=L.length){setTimeout(()=>w.remove(),ok()?400:0);if(i<L.length)warmKey='';return}
+    b.insertAdjacentHTML('beforeend',catTile(L[i],0,false));i++;setTimeout(step,180)};
+  setTimeout(step,1500);
+}
 function tvRender(){
   if(mode!=='tv'||!root)return;{const g=gfxOf();document.documentElement.classList.toggle('lite',g==='lite');}
   setTimeout(tvBg,0);
+  setTimeout(warmCats,0);
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
@@ -580,7 +598,7 @@ function tvRender(){
         const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkat.':''}));
         const cols=L.length<=3?L.length:L.length<=4?2:L.length<=6?3:L.length<=12?4:5;
         const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
-        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="--cols:${cols};--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>`<div class="tile${F?'':x.sub?' fold':''}" style="--c:${esc(x.c.color)};animation-delay:${i*70}ms"><span class="tIco">${esc(x.c.icon||'🎯')}</span><span class="tName">${esc(x.name)}</span><span class="tMeta">${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?'▸ '+esc(x.sub)+' · ':''}${x.n} pyt.</small></span></div>`).join('')}</div>`})()}</div></div>`;
+        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="--cols:${cols};--rows:${Math.ceil(L.length/cols)}">${L.map((x,i)=>catTile(x,i,!!F)).join('')}</div>`})()}</div></div>`;
       requestAnimationFrame(fitBoard);
     }
     else if(ph==='desc'){

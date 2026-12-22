@@ -613,3 +613,4 @@ body.game .verdict .mockT{text-shadow:0 .3vh .8vh rgba(0,0,0,.7)!important}
 .tv .endScr .podium>div{height:21vh!important}
 .tv .endScr .podium>div:nth-child(1){height:28vh!important}
 .tv .endScr .podium>.first{height:36vh!important}
+#warm{position:absolute;inset:0;opacity:.003;pointer-events:none;z-index:0;overflow:hidden;contain:strict}#warm *{animation:none!important}
