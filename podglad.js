@@ -10,14 +10,16 @@ let v=1,g=0,tm=[];const send=(o,q)=>window.__pg.state({payload:{g:'pg'+g,v:++v,p
 const at=(ms,f)=>tm.push(setTimeout(f,ms));
 const S={
  zasady(){send({phase:'intro'})},
+ selfie(){send({phase:'intro',introSelfie:true})},
+ gracze(){send({phase:'intro',introSelfie:true});at(1200,()=>window.__pg.announce?.({payload:{}}));at(1200+(.4+4*4.8)*1000+2900,()=>S.kolo())},
  gracz(){send({phase:'pick'})},
  kategoria(){send({phase:'category'});at(2600,()=>send({phase:'desc',catId:'b'}))},
  kolo(){send({phase:'wheel',wheel:null,picker:null});at(900,()=>send({phase:'wheel',wheel:{target:'p3',spin:'s'+v},picker:null}))},
  dobrze(){send({phase:'question',qId:'q1'},Q);at(2200,()=>send({phase:'answer',qId:'q1',last:'ok',fx:{id:'f'+v,type:'ok',p:'p2',d:3},players:P.map(p=>p.id==='p2'?{...p,score:5}:p)},{...Q,answer:'Król wieczoru'}))},
  pudlo(){send({phase:'question',qId:'q1'},Q);at(2200,()=>send({phase:'answer',qId:'q1',last:'bad',fx:{id:'f'+v,type:'bad',p:'p2',d:-3,txt:'Mózg poszedł po piwo i nie wrócił'},players:P.map(p=>p.id==='p2'?{...p,score:-1}:p)},{...Q,answer:'Król wieczoru'}))},
  podium(){send({phase:'end'})}};
-const T=[['zasady','Zasady'],['kolo','Koło'],['gracz','Wybór gracza'],['kategoria','Kategoria'],['dobrze','Dobrze!'],['pudlo','Pudło'],['podium','Podium']];
-const go=k=>{tm.forEach(clearTimeout);tm=[];document.querySelectorAll('.verdict,.pFly,.ptSp').forEach(e=>e.remove());if(k==='podium'||k==='zasady')g++;S[k]()};window.__pgGo=go;
+const T=[['zasady','Zasady'],['selfie','Selfie'],['gracze','Przedstawienie graczy'],['kolo','Koło'],['gracz','Wybór gracza'],['kategoria','Kategoria'],['dobrze','Dobrze!'],['pudlo','Pudło'],['podium','Podium']];
+const go=k=>{tm.forEach(clearTimeout);tm=[];document.querySelectorAll('.verdict,.pFly,.ptSp').forEach(e=>e.remove());document.getElementById('annc')?.remove();if(['podium','zasady','selfie','gracze'].includes(k))g++;S[k]()};window.__pgGo=go;
 const B=document.getElementById('pgB');for(const [k,t] of T){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{document.getElementById('unBtn')?.click();b.blur();go(k)};B.append(b)}
 setTimeout(()=>{N.forEach(n=>window.__pg.pic?.({payload:{name:n[1],img:face(n[3])}}));send({phase:'ready'});document.getElementById('unBtn')?.addEventListener('click',()=>setTimeout(()=>go('zasady'),400))},300);
 })();

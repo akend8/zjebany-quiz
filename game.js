@@ -213,6 +213,7 @@ function scoreHTML(){
   return `<div class="sc">${S.players.map(p=>`<div class="${p.id===S.current?'cur':''}" style="--c:${esc(p.color)}">${AV(p,'s')}<span>${esc(p.name)}</span><b>${p.score}</b><label class="selfBtn" title="Selfie">📸<input type="file" accept="image/*" capture="user" data-selfie="${esc(p.id)}" hidden></label><button type="button" data-adj="-1" data-p="${esc(p.id)}">−1</button><button type="button" data-adj="1" data-p="${esc(p.id)}">+1</button></div>`).join('')}</div><p class="note">Plusy i minusy tutaj to ręczna poprawka punktów. 📸 robi selfie za gracza bez telefonu.</p>`;
 }
 function codeBox(){return `${castReady?'<div class="box castBox"><div class="lab">Przesyłanie na TV (to samo Wi-Fi)</div><button type="button" data-a="castGo" style="width:100%">📺 Połącz z TV</button><div class="note">'+esc(castMsg||castInfo())+'</div></div>':''}<div class="box"><div class="lab">Kod z telewizora</div><div class="two"><input type="text" inputmode="numeric" maxlength="4" id="tvCode" value="${esc(chanCode||'')}" placeholder="np. 4821" style="font-size:22px;text-align:center"><button type="button" data-a="join">Połącz</button></div><div class="note">${chan?(tvOnline?'✓ Telewizor połączony':'Czekam na telewizor z kodem '+esc(chanCode)+'…'):'Nie połączono'}</div></div>`}
+let anUntil=0; // do kiedy na TV trwa przedstawienie graczy
 function pilRender(){
   if(mode!=='pilot'||!root)return;
   const ph=S?.phase||'setup';
@@ -230,9 +231,9 @@ function pilRender(){
   }else if(ph==='ready'){
     h=`<h2>Gotowi?</h2><p class="lead">Na TV wisi ekran ${esc(APP)}. Jak wszyscy siedzą, odpal show: ruszy powitanie, zasady i muzyka.</p><div class="act"><button type="button" class="ok" data-a="startShow" style="font-size:1.4em;padding:22px">▶ Start</button></div>`;
   }else if(ph==='intro'){
-    if(!S.introSelfie)h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie leci powitanie i zasady. Jak wszyscy przeczytają, przejdź do selfie.</p><div class="lab">Slajdy na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzedni</button><button type="button" class="alt" data-a="slNext">Następny ▶</button></div><div class="act"><button type="button" class="ok" data-a="toSelfie">Dalej: selfie 📸</button></div>`;
+    if(!S.introSelfie)h=`<h2>Powitanie na TV</h2><p class="lead">Zasady lecą same, karta po karcie. Na końcu wszystkie zostają na ekranie i czekają na Ciebie.</p><div class="lab">Karty na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzednia</button><button type="button" class="alt" data-a="slNext">Następna ▶</button></div><div class="act"><button type="button" class="ok" data-a="toSelfie">📸 Zróbmy selfie</button></div>`;
     else{const hv=S.players.filter(p=>picOf(p)).length;
-      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button><button type="button" data-a="toWheel">Dalej: koło fortuny</button></div><div class="act"><button type="button" class="alt" data-a="announce">🎤 Przedstaw graczy i potem koło</button></div>`}
+      h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div>${Date.now()<anUntil?'<div class="act"><button type="button" class="ok" disabled style="opacity:.6">🎤 Trwa przedstawienie graczy…</button></div><p class="lead">Zaraz samo przejdzie do koła fortuny.</p>':'<div class="act"><button type="button" class="ok" data-a="announce">🎤 Dalej: przedstaw graczy</button></div><p class="lead">Po przedstawieniu koło fortuny włączy się samo.</p><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button></div>'}`}
   }else if(ph==='wheel'){
     const spun=S.wheel&&S.wheel.done===false;
     h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><p class="lead">${S.wheel?.target&&!spun?'Wylosowane: <b>'+esc(pl(S.wheel.target)?.name)+'</b>. Wybiera kategorię i odpowiada.':'Losujemy, kto odpowiada.'}</p>
@@ -349,10 +350,10 @@ function pilClick(e){
     S={g:uid(),v:0};
     return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='ready';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);for(const k of Object.keys(by)){const par=catOf(k)?.parent;if(par&&by[k].length<5){(by[par]=by[par]||[]).push(...by[k]);delete by[k]}}n.traps=Object.values(by).map(rnd)})
   }
-  if(a==='startShow')return act(n=>{n.phase='intro';n.introSelfie=false});
+  if(a==='startShow'){anUntil=0;return act(n=>{n.phase='intro';n.introSelfie=false})}
   if(a==='toSelfie'){chan?.send({type:'broadcast',event:'slide',payload:{d:'selfie'}});return act(n=>{n.introSelfie=true})}
   if(a==='toRules'){chan?.send({type:'broadcast',event:'slide',payload:{d:-1}});return act(n=>{n.introSelfie=false})}
-  if(a==='announce'){chan?.send({type:'broadcast',event:'announce',payload:{}});toast('Zapowiedź leci na TV, potem koło fortuny');clearTimeout(window.__anW);window.__anW=setTimeout(()=>{if(S.phase==='intro')act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})},anTotal(S.players.length));return}
+  if(a==='announce'){if(Date.now()<anUntil)return;anUntil=Date.now()+anTotal(S.players.length);chan?.send({type:'broadcast',event:'announce',payload:{}});toast('Zapowiedź leci na TV, potem koło fortuny');clearTimeout(window.__anW);pilRender();window.__anW=setTimeout(()=>{anUntil=0;if(S.phase==='intro')act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})},anTotal(S.players.length));return}
   if(/^gfx_/.test(a)){const k=a.slice(4);return act(n=>{n.gfx=k;n.lite=k==='lite'})}
   if(a==='toWheel')return act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false});
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
@@ -590,12 +591,17 @@ function rulesShow(st){
   const qr=$('#sqr');if(qr&&window.qrcode){const Q=qrcode(0,'M');Q.addData(new URL('vote.html#'+chanCode,location.href).href);Q.make();qr.innerHTML=Q.createSvgTag({cellSize:4,margin:2,scalable:true})}
   sfx.whoosh();clearTimeout(window.__slT);
   let k=-1;const box=st.querySelector('.rl'),K=[...box.querySelectorAll('.rk')],sb=$('#sBox'),later=(f,ms)=>{clearTimeout(window.__slT);window.__slT=setTimeout(()=>{if(box.isConnected)f()},ms)};
-  // k: -1 powitanie, 0..N-1 karta na środku, N cały stół, N+1 selfie
-  const show=(n,back)=>{k=Math.max(0,Math.min(N+1,n));
+  // k: -1 powitanie, 0..N-1 karta na środku, N cały stół (stoi, aż prowadzący kliknie selfie), N+1 selfie
+  let mt=0;
+  const deal=(n,back)=>{const e=K[n];e.classList.remove('set','fly','fly2');e.classList.toggle('nb',!!back);e.classList.add('mid');sfx.whoosh();if(!back)setTimeout(()=>sfx.tick?.(),650);later(()=>show(n+1),4000)};
+  const show=(n,back)=>{const was=k;k=Math.max(0,Math.min(N+1,n));clearTimeout(mt);clearTimeout(window.__slT);
     box.classList.add('on');box.classList.toggle('all',k===N);box.classList.toggle('gone',k>N);sb.classList.toggle('later',k<=N);sb.classList.toggle('big',k>N);
-    K.forEach((e,i)=>{e.classList.toggle('mid',i===k);e.classList.toggle('nb',i===k&&!!back);e.classList.toggle('set',i<k)});
-    if(k<N){sfx.whoosh();if(!back)setTimeout(()=>sfx.tick?.(),650);later(()=>show(k+1),4300)}else if(k===N)sfx.ok();else{clearTimeout(window.__slT);sfx.ok()}};
-  window.__slGo=d=>{if(d==='selfie')show(N+1);else show(k+d,d<0)};
+    let glide=false;
+    K.forEach((e,i)=>{const mid=e.classList.contains('mid'),set=e.classList.contains('set');
+      if(i<k){if(!set){e.classList.remove('mid','nb');e.classList.add('set',mid?'fly':'fly2');glide=true}else if(was>N)e.classList.remove('fly','fly2')}
+      else e.classList.remove('mid','nb','set','fly','fly2')});
+    if(k<N){if(glide){sfx.tick?.();mt=setTimeout(()=>{if(box.isConnected)deal(k)},850)}else deal(k,back)}else if(k===N){if(glide)setTimeout(()=>sfx.ok(),700)}else sfx.ok()};
+  window.__slGo=d=>{if(d==='selfie')show(N+1);else if(d<0||k<N)show(k+d,d<0)};
   if(S?.introSelfie)show(N+1);else later(()=>show(0),3200);
 }
 // Opis kategorii: linijki „coś = 3 pkt · coś = 2 pkt” zamieniają się w kafelki z punktami
@@ -689,7 +695,7 @@ function tvRender(){
     else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${NOWE?faceHTML(p):AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?(S.lastSelf===p.id?'siebie już nie':'siebie = ryzyko x2'):p.score+' pkt'}</small></div>`).join('')}</div></div>`;
     else if(ph==='category'){
       const P=playable();
-      st.innerHTML=`<div class="catScr" style="text-align:center"><div class="catHd">${AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}</div>
+      st.innerHTML=`<div class="catScr" style="text-align:center"><div class="catHd">${NOWE&&who?faceHTML(who,'hero'):AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}</div>
       <div class="catR">${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
         const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkat.':''}));
         const cols=L.length<=3?L.length:L.length<=4?2:L.length<=6?3:L.length<=12?4:5;
@@ -782,7 +788,7 @@ function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players
     :['Mistrz wymówek','Pije za trzech','Zna odpowiedź, ale nie powie','Król pudła','Legenda osiedla','Ekspert od wszystkiego','Waga ciężka, mózg lekki','Niepokonany w kłótniach','Zawsze ostatni do baru','Postrach Wikipedii','Mózg jak sito, wątroba jak stal','Specjalista od zgadywania'];
   const tg=[...TG].sort(()=>Math.random()-.5),P=[...S.players].sort(()=>Math.random()-.5),D=AND;
   const el=document.createElement('div');el.id='annc';el.className='annc';
-  el.innerHTML=`<i class="anBeam"></i>${P.map((p,i)=>`<div class="anP ${i%2?'r':'l'}" style="--d:${(.4+i*D).toFixed(2)}s;--hold:${(D-.35).toFixed(2)}s;--c:${esc(p.color)}"><span class="anHd">${AV(p,'anA')}</span><span class="anTx"><small>${i===0?'W narożniku numer jeden…':i===P.length-1?'I na koniec…':'Przed państwem…'}</small><b>${esc(p.name)}</b><em>${esc(tg[i%tg.length])}</em></span></div>`).join('')}<div class="anGo" style="--d:${(.4+P.length*D).toFixed(2)}s">${TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!')}</div>`;
+  el.innerHTML=`<i class="anBeam"></i>${P.map((p,i)=>`<div class="anP ${i%2?'r':'l'}" style="--d:${(.4+i*D).toFixed(2)}s;--hold:${(D-.35).toFixed(2)}s;--c:${esc(p.color)}"><span class="anHd">${NOWE?faceHTML(p):AV(p,'anA')}</span><span class="anTx"><small>${i===0?'W narożniku numer jeden…':i===P.length-1?'I na koniec…':'Przed państwem…'}</small><b>${esc(p.name)}</b><em>${esc(tg[i%tg.length])}</em></span></div>`).join('')}<div class="anGo" style="--d:${(.4+P.length*D).toFixed(2)}s">${TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!')}</div>`;
   tv.append(el);
   P.forEach((p,i)=>{const t=(.4+i*D)*1000;setTimeout(()=>sfx.whoosh(),t);setTimeout(()=>sfx.stamp(),t+350);setTimeout(()=>sfx.ok(),t+500)});
   const end=(.4+P.length*D)*1000;setTimeout(()=>{sfx.win();confetti(120)},end+200);
