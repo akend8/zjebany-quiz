@@ -445,7 +445,7 @@ function tailMedia(){
   if(!au.paused){clearTimeout(auTimer);cancelAnimationFrame(clipRaf);fadeKill(au,false)}
 }
 function tvInit(){
-  root.innerHTML=`<div class="tv"><div class="stage" id="stage"></div><div class="score" id="tvScore"></div><div class="nowP" id="nowP"><i class="vinyl"></i><span><small class="npL">Teraz gra</small><b id="nowPt"></b></span></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
+  root.innerHTML=`<div class="tv"><img class="krolP" id="krolP" src="krol.webp" alt=""><div class="stage" id="stage"></div><div class="score" id="tvScore"></div><div class="nowP" id="nowP"><i class="vinyl"></i><span><small class="npL">Teraz gra</small><b id="nowPt"></b></span></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
   const ub=$('#unBtn');ub.focus();
   const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove();removeEventListener('keydown',unlock,true);try{tvBg()}catch{}};
   $('#unlock').onclick=unlock;addEventListener('keydown',unlock,true);
@@ -638,7 +638,7 @@ const HELLO=()=>fam()?['Kochana rodzinko!','Talerze na bok, uszy do góry! Przed
   :['Siema zjeby!','Proste: ja pytam, wy pierdolicie głupoty, a punkty dostaje ten, kto przypadkiem trafi. Najlepszy zostaje królem wieczoru, najgorszy zostaje zjebem.','Zaraz zasady, polejcie sobie'];
 function rulesShow(st){
   const R=RULES(),H=HELLO(),N=R.length,cols=4;
-  st.innerHTML=`<div class="rl"><div class="rdy wl"><img class="krol" src="krol.webp" alt=""><div class="rdyT"><h1>${esc(H[0])}</h1><p class="wlP">${esc(H[1])}</p><p class="wlN">${esc(H[2])}</p></div></div><h2 class="rlT">${TX('Zasady dla zjebów','Zasady gry')}</h2>${R.map((x,i)=>{const c=i%cols,row=Math.floor(i/cols);return `<div class="rk" style="--sx:${((c-(cols-1)/2)*42).toFixed(1)}vh;--sy:${row?20:-14.5}vh;--sr:${[-2.2,1.4,-1,2,1.6,-1.8,2.2,-1.2][i%8]}deg;--fx:${i%2?70:-70}vw;--fr:${i%2?35:-35}deg"><div class="rkF"><div class="rkA"><i class="rkN">${i+1}</i><span class="rkI">${x[0]}</span><b${x[1].length>14?' class="l"':''}>${esc(x[1])}</b><p>${esc(x[2])}</p></div><div class="rkB"></div></div></div>`}).join('')}<p class="rlE">🏆 ${TX('Najwięcej punktów wygrywa. Powodzenia, zjeby!','Najwięcej punktów wygrywa. Miłej zabawy!')}</p></div>${selfieHTML()}`;
+  st.innerHTML=`<div class="rl"><div class="rdy wl"><div class="rdyT"><h1>${esc(H[0])}</h1><p class="wlP">${esc(H[1])}</p><p class="wlN">${esc(H[2])}</p></div></div><h2 class="rlT">${TX('Zasady dla zjebów','Zasady gry')}</h2>${R.map((x,i)=>{const c=i%cols,row=Math.floor(i/cols);return `<div class="rk" style="--sx:${((c-(cols-1)/2)*42).toFixed(1)}vh;--sy:${row?20:-14.5}vh;--sr:${[-2.2,1.4,-1,2,1.6,-1.8,2.2,-1.2][i%8]}deg;--fx:${i%2?70:-70}vw;--fr:${i%2?35:-35}deg"><div class="rkF"><div class="rkA"><i class="rkN">${i+1}</i><span class="rkI">${x[0]}</span><b${x[1].length>14?' class="l"':''}>${esc(x[1])}</b><p>${esc(x[2])}</p></div><div class="rkB"></div></div></div>`}).join('')}<p class="rlE">🏆 ${TX('Najwięcej punktów wygrywa. Powodzenia, zjeby!','Najwięcej punktów wygrywa. Miłej zabawy!')}</p></div>${selfieHTML()}`;
   const qr=$('#sqr');if(qr&&window.qrcode){const Q=qrcode(0,'M');Q.addData(new URL('vote.html#'+chanCode,location.href).href);Q.make();qr.innerHTML=Q.createSvgTag({cellSize:4,margin:2,scalable:true})}
   sfx.whoosh();clearTimeout(window.__slT);
   let k=-1;const box=st.querySelector('.rl'),K=[...box.querySelectorAll('.rk')],sb=$('#sBox'),later=(f,ms)=>{clearTimeout(window.__slT);window.__slT=setTimeout(()=>{if(box.isConnected)f()},ms)};
@@ -646,7 +646,7 @@ function rulesShow(st){
   let mt=0;
   const deal=(n,back)=>{const e=K[n];e.classList.remove('set','fly','fly2');e.classList.toggle('nb',!!back);e.classList.add('mid');sfx.whoosh();if(!back)setTimeout(()=>sfx.tick?.(),650);later(()=>show(n+1),4000)};
   const show=(n,back)=>{const was=k;k=Math.max(0,Math.min(N+1,n));clearTimeout(mt);clearTimeout(window.__slT);
-    box.classList.add('on');box.classList.toggle('all',k===N);box.classList.toggle('gone',k>N);sb.classList.toggle('later',k<=N);sb.classList.toggle('big',k>N);
+    box.classList.add('on');krolSync();box.classList.toggle('all',k===N);box.classList.toggle('gone',k>N);sb.classList.toggle('later',k<=N);sb.classList.toggle('big',k>N);
     let glide=false;
     K.forEach((e,i)=>{const mid=e.classList.contains('mid'),set=e.classList.contains('set');
       if(i<k){if(!set){e.classList.remove('mid','nb');e.classList.add('set',mid?'fly':'fly2');glide=true}else if(was>N)e.classList.remove('fly','fly2')}
@@ -661,18 +661,34 @@ function descHTML(c,who){
   const chips=l=>{const P=l.split(/\s*·\s*/).map(x=>x.match(/^(.{1,28}?)\s*=\s*([+−-]?\d+)\s*(pkt)?$/));return P.length>1&&P.every(Boolean)?`<div class="dsC">${P.map((m,i)=>`<div style="animation-delay:${(.5+i*.14).toFixed(2)}s"><b>${esc(m[2])}<small>pkt</small></b><span>${esc(m[1])}</span></div>`).join('')}</div>`:''};
   return `<div class="ds" style="--c:${esc(c?.color)}"><span class="dsI">${esc(c?.icon||'🎯')}</span><h2>${esc(c?.name)}</h2>${L.map((l,i)=>chips(l)||`<p class="${/^(Źle|Pudło)/.test(l)?'neg':''}" style="animation-delay:${(.2+i*.12).toFixed(2)}s">${esc(l)}</p>`).join('')}${S.selfPick?'<div class="risk">'+esc(who?.name)+' gra o podwójną stawkę!</div>':''}</div>`;
 }
+// Lew stoi obok sceny przez trzy pierwsze ekrany (kod, gracze, powitanie); wymieniają się tylko napisy po lewej.
+function krolSync(){
+  const el=$('#krolP'),ph=S?.phase||'setup';if(!el)return;
+  el.classList.toggle('on',ph==='setup'||ph==='ready'||(NOWE&&ph==='intro'&&!!S.introHi&&!S.introSelfie&&!$('#stage .rl.on')));
+}
+const RDY=['setup','ready'];
+// Między ekranem z kodem a listą graczy tytuł zostaje i tylko zjeżdża na nowe miejsce
+function rdySwap(st,html,keep){
+  const logo=()=>st.querySelector('.rdyT>.readyLogo'),top=e=>e.offsetTop+e.parentNode.offsetTop,o=keep&&logo(),y=o?top(o):0,t=o?.getAnimations?.()[0]?.currentTime;
+  st.innerHTML=html;if(!o)return;
+  const n=logo(),T=n.parentNode,a=n.getAnimations?.()[0],d=y-top(n);
+  T.classList.add('rdyIn');if(a&&t!=null)a.currentTime=t;
+  if(d)T.animate?.([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.3,.7,.2,1)'});
+}
 // Zmiana ekranu na TV: stary gaśnie, dopiero potem powstaje nowy. Budowanie wypada, gdy nic się nie rusza, więc go nie widać.
 let scT=0,scGo=false;
 function sceneLeave(st,ph,kph){
   if(!tvPhaseKey||!st.firstChild||$('#unlock')||document.hidden)return 0;
   const was=lastTvPh==='answer'?'question':lastTvPh;
-  if(was==='setup'||(was===kph&&kph==='question'&&tvPhaseKey.split('|')[4]===String(S?.qId??'')))return 0;
+  if(RDY.includes(was)&&RDY.includes(ph)&&st.querySelector('.rdyT>.readyLogo')){st.classList.add('rdyOut');return 240}
+  if((was===kph&&kph==='question'&&tvPhaseKey.split('|')[4]===String(S?.qId??'')))return 0;
   if(was==='category'&&(ph==='desc'||ph==='question')){const d=catPick(st);if(d)return d}
   if(was==='question')document.querySelector('video.castV')?.classList.remove('on');
   st.classList.remove('sceneIn');st.classList.add('sceneOut');return 240;
 }
 function tvRender(){
   if(mode!=='tv'||!root)return;{const g=gfxOf();document.documentElement.classList.toggle('lite',g==='lite');}
+  krolSync();setTimeout(krolSync,0);
   setTimeout(tvBg,0);
   setTimeout(warmCats,0);
   const st=$('#stage');if(!st)return;
@@ -691,11 +707,12 @@ function tvRender(){
   const prevPh=lastTvPh;lastTvPh=ph;
   if(key!==tvPhaseKey){
     if(prevPh==='answer'&&ph!=='answer'){tailMedia();document.getElementById('avid')?.classList.contains('castV')&&document.getElementById('avid').remove();document.querySelector('.castIris')?.remove()}
-    tvPhaseKey=key;catPickEnd();st.classList.remove('sceneIn','sceneOut');st.classList.add('scenePre');
+    const keep=RDY.includes(ph)&&st.classList.contains('rdyOut');
+    tvPhaseKey=key;catPickEnd();st.classList.remove('sceneIn','sceneOut','rdyOut');if(!keep)st.classList.add('scenePre');
     // wejście rusza dopiero, gdy nowy ekran jest policzony i narysowany
     {const go=()=>{if(!st.classList.contains('scenePre'))return;st.classList.remove('scenePre');void st.offsetWidth;st.classList.add('sceneIn')};requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));clearTimeout(window.__preT);window.__preT=setTimeout(go,700)}
-    if(ph==='ready')st.innerHTML=`${bgDots()}<div class="rdy"><img class="krol" src="krol.webp" alt=""><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">Zaraz zaczynamy…</p><div class="readyP">${(S.players||[]).map((p,i)=>`<span style="--c:${esc(p.color)};animation-delay:${.4+i*.12}s">${esc(p.name)}</span>`).join('')}</div></div></div>`;
-    else if(ph==='setup')st.innerHTML=`${bgDots()}<div class="rdy"><img class="krol" src="krol.webp" alt=""><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div></div>`;
+    if(ph==='ready')rdySwap(st,`${bgDots()}<div class="rdy"><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">Zaraz zaczynamy…</p><div class="readyP">${(S.players||[]).map((p,i)=>`<span style="--c:${esc(p.color)};animation-delay:${.4+i*.12}s">${esc(p.name)}</span>`).join('')}</div></div></div>`,keep);
+    else if(ph==='setup')rdySwap(st,`${bgDots()}<div class="rdy"><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div></div>`,keep);
     else if(ph==='intro'&&NOWE)rulesShow(st);
     else if(ph==='intro'){
       const t=TX('Siema zjeby!','Witajcie!');
@@ -823,7 +840,7 @@ function lkSync(q){const key=S.phase!=='question'?'':S.lek?.q===q.id?q.id+'|'+S.
   lkT=setTimeout(wait,300)}
 const AND=4.8,anTotal=n=>(.4+n*AND)*1000+2900;
 // Pominięcie z pilota: zapowiedź zasłania ekran, aż koło będzie gotowe pod spodem, i dopiero gaśnie
-function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},500)}
+function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},750)}
 function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);
   const TG=fam()?['Mistrz kanapy','Król pilota','Ekspert od pierogów','Zawsze ma rację','Spec od krzyżówek','Gwiazda wieczoru','Niepokonany w chińczyka','Pogromca sałatek','Legenda rodzinnych zdjęć','Mistrz drzemki']
     :['Mistrz wymówek','Pije za trzech','Zna odpowiedź, ale nie powie','Król pudła','Legenda osiedla','Ekspert od wszystkiego','Waga ciężka, mózg lekki','Niepokonany w kłótniach','Zawsze ostatni do baru','Postrach Wikipedii','Mózg jak sito, wątroba jak stal','Specjalista od zgadywania'];
@@ -833,7 +850,8 @@ function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players
   tv.append(el);const live=f=>()=>{if(el.isConnected&&!el.dataset.stop)f()};
   P.forEach((p,i)=>{const t=(.4+i*D)*1000;setTimeout(live(()=>sfx.whoosh()),t);setTimeout(live(()=>sfx.stamp()),t+350);setTimeout(live(()=>sfx.ok()),t+500)});
   const end=(.4+P.length*D)*1000;setTimeout(live(()=>{sfx.win();confetti(120)}),end+200);
-  window.__anT=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},end+2300)}
+  // zostaje na ekranie, aż pod spodem stanie koło (anStop); samo znika tylko, gdy pilot zamilknie
+  window.__anT=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},end+9000)}
 function trapLayout(A){const R=innerWidth/innerHeight||16/9,W=100*R,H=92,g=-1,n=A.length,I=[...A.keys()];
   if(n===4&&A.filter(a=>a<1).length===1){const p=A.findIndex(a=>a<1),L=I.filter(i=>i!==p),o=[];o[p]=[-33,0,33,90];o[L[0]]=[17,-22,56,44];o[L[1]]=[1,22,32,42];o[L[2]]=[34,22,32,42];return o}
   const parts=[];(function go(rest,acc){if(!rest.length){parts.push(acc);return}const [f,...o]=rest;go(o,[...acc,[f]]);o.forEach((x,k)=>go(o.filter((_,j)=>j!==k),[...acc,[f,x]]))})(I,[]);
