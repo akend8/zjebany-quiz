@@ -1,4 +1,4 @@
-/* Edytor na komputer: kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
+/* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
 const VER='1.131';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -12,6 +12,17 @@ $('#ver').textContent='V'+VER;
 let bgm=null,tpSel=null;let db=null,assets=null,cats=[],qs=[],quizzes=null,pens=null,pensFam=null,ready={c:0,q:0};
 let tab='q',curQz=localStorage.getItem('zq-edit-quiz')||'',sel=null,selQ=null,checked=new Set(),search='',rightMode=null,drag=null;
 let ed=null; // edytowane pytanie {id,type,d}
+// Telefon: jeden ekran naraz (kategorie > pytania > formularz), z obsługą przycisku „wstecz”
+const MQ=matchMedia('(max-width:760px)'),isM=()=>MQ.matches;
+let mCat=false,pSec=0,mDepth=0,mSkip=false;
+const flush=()=>{if(ed?.dirty)save(true)}; // zapis przed zamknięciem, gdy zegar autozapisu jeszcze czeka
+const mLevel=()=>tab!=='q'?0:rightMode||ed?2:mCat||search?1:0;
+function mSync(){document.body.dataset.mv=['side','center','right'][mLevel()];document.body.dataset.tab=tab;document.body.classList.toggle('srch',!!search);if(!isM()){mDepth=0;return}
+  const l=mLevel();if(l>mDepth)for(let i=mDepth;i<l;i++)history.pushState({zq:i+1},'');else if(l<mDepth){mSkip=true;history.go(l-mDepth)}mDepth=l}
+function mUp(){if(rightMode||ed){flush();lekStop();ed=null;edC=null;selQ=null;rightMode=null}else if(search){search='';$('#search').value=''}else mCat=false}
+addEventListener('popstate',()=>{if(!isM())return;if(mSkip){mSkip=false;return}const o=$('.ov');if(o){o.remove();history.pushState({zq:mDepth},'');return}
+  mDepth=Math.max(0,mDepth-1);if(mLevel()>mDepth){mUp();render()}});
+MQ.addEventListener('change',()=>{mDepth=0;$('#app').innerHTML='';lastRK='';render()});
 let edC=null; // edytowana kategoria {id|null,d}
 
 const catOf=id=>cats.find(c=>c.id===id);
@@ -80,6 +91,7 @@ const ptsTxt=q=>{const ty=typeOf(q);if(ty==='zoom'||ty==='music'||ty==='rev')ret
 /* ---------- render ---------- */
 let rT=0;function render(){cancelAnimationFrame(rT);rT=requestAnimationFrame(draw)}
 function draw(){
+  const mv0=document.body.dataset.mv;mSync();if(isM()&&mv0!==document.body.dataset.mv)requestAnimationFrame(()=>{const s=$(document.body.dataset.mv==='right'?'#right':document.body.dataset.mv==='center'?'#center':null);if(s)s.scrollTop=0});
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   if(!ready.c||!ready.q)return;
   const keep=document.activeElement&&document.activeElement.closest('.right,.col,.pens')&&document.activeElement.matches('input,textarea,select');
@@ -108,7 +120,7 @@ function drawCenter(){
   let h='';
   if(search)h+=`<div class="ch"><h1>🔍 „${esc(search)}”</h1><span class="crumb">${L.length} wyników</span><span style="flex:1"></span><button type="button" class="btn" id="clrSearch">✕ Wyczyść</button></div>`;
   else if(c){const top=c.parent?catOf(c.parent):c,inZ=z=>!z.cats||z.cats.includes(top.id),ks=kids(c.id);
-    h+=`<div class="ch"><h1>${esc(catIcon(c))} ${c.parent?`<span style="color:var(--m)">${esc(top.name)} ›</span> `:''}${esc(c.name)}</h1><span class="crumb">${L.length} pyt.${ks.length?' · '+ks.length+' podkategorie':''}</span><span style="flex:1"></span><button type="button" class="btn" id="editCat">✏️ Ustawienia kategorii</button></div>
+    h+=`<div class="ch"><button type="button" class="btn mOnly" data-mback>‹ Kategorie</button><h1>${esc(catIcon(c))} ${c.parent?`<span style="color:var(--m)">${esc(top.name)} ›</span> `:''}${esc(c.name)}</h1><span class="crumb">${L.length} pyt.${ks.length?' · '+ks.length+' podkategorie':''}</span><span style="flex:1"></span><button type="button" class="btn" id="editCat">✏️ Ustawienia kategorii</button></div>
     <div class="bar">${Z.length>1?`<span class="sum">W quizach:</span>${Z.map(z=>`<span class="chip${inZ(z)?'':' off'}" data-memb="${esc(z.id)}" title="Kliknij, żeby dodać albo usunąć">${inZ(z)?'✓':'✗'} ${z.style==='family'?'👨‍👩‍👧':'🔞'} ${esc(z.name)}</span>`).join('')}`:''}<span class="sp"></span><button type="button" class="btn" id="bulkImg">🖼️ Wiele zdjęć</button><button type="button" class="btn red" id="addQ">+ Pytanie</button></div>
     ${c.desc?`<div class="desc"><b>Opis na TV</b>${esc(c.desc)}</div>`:''}`}
   else h+=`<div class="empty"><b>?!</b>Dodaj pierwszą kategorię po lewej.</div>`;
@@ -117,7 +129,7 @@ function drawCenter(){
   if(c||search){
     h+=L.length?`<div class="tbl${multiQ()?' mq':''}"><div class="th"><input type="checkbox" id="chkAll"${L.length&&L.every(q=>checked.has(q.id))?' checked':''} title="Zaznacz wszystkie"><span></span><span>#</span><span>Obraz</span><span>Pytanie</span><span>Odpowiedź</span><span>Pkt</span><span>Typ</span>${multiQ()?'<span>Quizy</span>':''}</div>
     ${L.map((q,i)=>`<div class="tr${q.id===selQ?' on':''}" draggable="${search?'false':'true'}" data-q="${esc(q.id)}"><input type="checkbox" data-chk="${esc(q.id)}"${checked.has(q.id)?' checked':''}><span class="h">${search?'':'⋮⋮'}</span><span class="no">${i+1}</span><span class="thumb">${q.imageId?`<img src="${esc(ZQ.imgUrl(q.imageId))}" alt="" loading="lazy">`:esc(TY(typeOf(q)).i)}</span><span class="qt">${esc(q.text)}</span><span class="qa${q.answer?'':' miss'}">${q.answer?esc(q.answer):'brak odpowiedzi'}</span><span class="pts">${ptsTxt(q)}</span><span class="tg">${qTags(q)}</span>${multiQ()?`<span class="qzs">${qzChips(q,'data-qtog')}</span>`:''}</div>`).join('')}</div>
-    ${search?'':'<p class="sum">Przeciągnij ⋮⋮, żeby zmienić kolejność (w grze pytania lecą po kolei). Przeciągnij pytanie na kategorię po lewej, żeby je przenieść.</p>'}`
+    ${search?'':'<p class="sum">Przeciągnij ⋮⋮, żeby zmienić kolejność (w grze pytania lecą po kolei). <span class="dOnly">Przeciągnij pytanie na kategorię po lewej, żeby je przenieść.</span><span class="mOnly">Żeby przenieść pytanie, zaznacz je i wybierz „Przenieś do…”.</span></p>'}`
     :`<div class="empty"><b>0</b>${search?'Nic nie znalazłem.':'Brak pytań. Kliknij „+ Pytanie”.'}</div>`}
   $('#center').innerHTML=h;
 }
@@ -133,9 +145,9 @@ function drawRight(){
 }
 function newQ(type,cat){const c=catOf(cat),def=c?.def||'';
   const d={cat,text:type==='music'||type==='rev'?(def||'Jaka to melodia?'):type==='video'?(def||'Co się stanie?'):def,answer:'',note:'',hint:'',points:type==='draw'?2:1,geo:null,zoom:type==='zoom'?{x:.5,y:.5}:null,imageId:null,answerImageId:null,audioId:null,audioRev:type==='rev',audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,quizzes:curZ()&&multiQ()?[curZ().id]:null,createdAt:Date.now()};
-  ed={id:null,type,d,saved:''};selQ=null;rightMode='q';render();drawRight();setTimeout(()=>$('#fText')?.focus(),50)}
+  ed={id:null,type,d,saved:''};selQ=null;rightMode='q';render();drawRight();if(!isM())setTimeout(()=>$('#fText')?.focus(),50)}
 const QDEF={text:'',answer:'',note:'',hint:'',points:1,geo:null,zoom:null,imageId:null,answerImageId:null,audioId:null,audioRev:false,audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,quizzes:null};
-function openQ(id){lekStop();const q=qs.find(x=>x.id===id);if(!q)return;const {id:_,...d}=q;ed={id,type:typeOf(q),d:{...QDEF,...JSON.parse(JSON.stringify(d))},saved:'ok'};selQ=id;rightMode='q';render();drawRight()}
+function openQ(id){flush();lekStop();const q=qs.find(x=>x.id===id);if(!q)return;const {id:_,...d}=q;ed={id,type:typeOf(q),d:{...QDEF,...JSON.parse(JSON.stringify(d))},saved:'ok'};selQ=id;rightMode='q';render();drawRight()}
 function pickType(cat,cb){const rec=suggestType(cat);const o=document.createElement('div');o.className='ov';
   o.innerHTML=`<div class="pk"><h2>Jakie pytanie dodajesz?</h2><p>Formularz pokaże tylko to, co potrzebne. Podpowiadam rodzaj pasujący do kategorii „${esc(catOf(cat)?.name||'')}”.</p><div class="types">${TYPES.map(t=>`<button type="button" class="ty${t.k===rec?' rec':''}" data-ty="${t.k}">${t.k===rec?'<span class="tag">PODPOWIEDŹ</span>':''}<b>${t.i}</b><h4>${esc(t.n)}</h4><span>${esc(t.d)}</span></button>`).join('')}</div><div style="text-align:right;margin-top:14px"><button type="button" class="btn" data-ty="">Anuluj</button></div></div>`;
   o.onclick=e=>{const b=e.target.closest('[data-ty]');if(e.target===o||b){o.remove();document.removeEventListener('keydown',k);if(b?.dataset.ty)cb(b.dataset.ty)}};
@@ -152,7 +164,7 @@ const F={
 function drawQForm(R){
   const t=TY(ed.type),d=ed.d,c=catOf(d.cat),q=ed.id?qs.find(x=>x.id===ed.id):null;
   const need=t.flag&&!(Array.isArray(t.flag)?t.flag.some(f=>cF(c,f)):cF(c,t.flag));
-  let h=`<div class="rh"><h2>${ed.id?'Pytanie '+(visibleQs().findIndex(x=>x.id===ed.id)+1||''):'Nowe pytanie'}</h2><span class="saved${ed.saved==='ok'?' ok':''}" id="saved">${ed.saved==='ok'?'zapisane ✓':ed.saved==='busy'?'zapisuję…':ed.id?'':'zapisze się samo, jak coś wpiszesz'}</span></div>
+  let h=`<div class="rh"><button type="button" class="btn mOnly" data-mback>‹ Wróć</button><h2>${ed.id?'Pytanie '+(visibleQs().findIndex(x=>x.id===ed.id)+1||''):'Nowe pytanie'}</h2><span class="saved${ed.saved==='ok'?' ok':''}" id="saved">${ed.saved==='ok'?'zapisane ✓':ed.saved==='busy'?'zapisuję…':ed.id?'':'zapisze się samo, jak coś wpiszesz'}</span></div>
   <div class="tyh" id="chType">${t.i} ${esc(t.n)}<small>zmień rodzaj ▾</small></div>
   ${need?`<div class="warn">Ta kategoria nie jest ustawiona jako „${esc(t.n)}”, więc w grze pytanie zadziała jak zwykłe. Zmień tryb w ✏️ Ustawieniach kategorii.</div>`:''}
   <div class="tvp" id="tvp"></div>`;
@@ -184,7 +196,7 @@ function tvPrev(){const p=$('#tvp');if(!p||!ed)return;const d=ed.d,ty=ed.type;
 
 /* zapis pytania */
 let sT=0;
-function save(now){if(!ed)return;clearTimeout(sT);if(!now){sT=setTimeout(()=>save(true),700);return}
+function save(now){if(!ed)return;clearTimeout(sT);if(!now){ed.dirty=true;sT=setTimeout(()=>save(true),700);return}ed.dirty=false;
   const d=ed.d,ty=ed.type;
   if(!ed.id&&!(d.text||'').trim()&&!d.imageId&&!d.audioId&&!d.videoId)return;
   if(ty==='zoom'||ty==='music'||ty==='rev'||ty==='lyrics')d.points=3;
@@ -206,9 +218,9 @@ async function putFile(k,f){if(!f||!ed)return;const img=/image/.test(f.type);con
     toast('Wgrane ✓');save(true);drawRight()}catch(e){fail(e)}}
 
 /* ---------- formularz kategorii ---------- */
-function openCat(id){const c=id?catOf(id):null;edC={id:id||null,d:c?JSON.parse(JSON.stringify((({id,...r})=>r)(c))):{name:'',icon:'',desc:'',def:'',famName:'',famDesc:'',color:COLORS[cats.length%COLORS.length],parent:'',createdAt:Date.now()}};rightMode='cat';ed=null;selQ=null;render();drawRight();setTimeout(()=>$('#cName')?.focus(),50)}
+function openCat(id){const c=id?catOf(id):null;edC={id:id||null,d:c?JSON.parse(JSON.stringify((({id,...r})=>r)(c))):{name:'',icon:'',desc:'',def:'',famName:'',famDesc:'',color:COLORS[cats.length%COLORS.length],parent:'',createdAt:Date.now()}};rightMode='cat';ed=null;selQ=null;render();drawRight();if(!isM()||!id)setTimeout(()=>$('#cName')?.focus(),50)}
 function drawCatForm(R){const d=edC.d,mode=catMode(d),hasKids=edC.id&&kids(edC.id).length;
-  R.innerHTML=`<div class="rh"><h2>${edC.id?'Ustawienia kategorii':'Nowa kategoria'}</h2></div>
+  R.innerHTML=`<div class="rh"><button type="button" class="btn mOnly" data-mback>‹ Wróć</button><h2>${edC.id?'Ustawienia kategorii':'Nowa kategoria'}</h2></div>
   <div class="f"><label for="cName">Nazwa</label><input class="in" id="cName" value="${esc(d.name)}" placeholder="Np. Piłka nożna"></div>
   <div class="row2"><div class="f"><label for="cIcon">Ikonka na TV</label><input class="in" id="cIcon" value="${esc(d.icon||'')}" placeholder="⚽ (puste = sama dobiorę)"></div>
   <div class="f"><label for="cPar">Należy do</label><select class="in" id="cPar"${hasKids?' disabled title="Ma podkategorie"':''}><option value="">Nic (kategoria główna)</option>${cats.filter(t=>!t.parent&&t.id!==edC.id).map(t=>`<option value="${esc(t.id)}"${t.id===d.parent?' selected':''}>${esc(t.name)}</option>`).join('')}</select></div></div>
@@ -246,7 +258,8 @@ function zoneFor(e){if(!drag)return null;
     if(canInto&&y>.3&&y<.7)return{el:c,cls:'dz-into'};return{el:c,cls:y<.5?'dz-before':'dz-after'}}
   return null}
 document.addEventListener('dragover',e=>{const z=zoneFor(e);dzClear();if(!z)return;e.preventDefault();z.el.classList.add(z.cls)});
-document.addEventListener('drop',async e=>{const z=zoneFor(e);dzClear();if(!z||!drag)return;e.preventDefault();const D=drag;drag=null;
+document.addEventListener('drop',e=>{const z=zoneFor(e);dzClear();if(!z||!drag)return;e.preventDefault();const D=drag;drag=null;dropOn(z,D)});
+async function dropOn(z,D){
   try{
   if(D.k==='z'){const zid=z.el.dataset.zcol,Z=quizzes&&quizzes.length?quizzes:quizList();const zq=Z.find(x=>x.id===zid);if(!zq)return;if(!zq.cats)return toast('Ten quiz ma już wszystkie kategorie');if(!zq.cats.includes(D.id))zq.cats.push(D.id);if(D.from&&D.from!==zid){const f=Z.find(x=>x.id===D.from);if(f?.cats)f.cats=f.cats.filter(x=>x!==D.id)}await saveQuizzes(Z);return}
   if(D.k==='q'){const ids=D.many||[D.id];
@@ -256,24 +269,32 @@ document.addEventListener('drop',async e=>{const z=zoneFor(e);dzClear();if(!z||!
     if(z.cls==='dz-into'){const {id,...d}=me;d.parent=tg.id;await db.doc('categories/'+id).set(d);toast('„'+me.name+'” jest teraz w „'+tg.name+'”');return}
     const np=tg.parent||'';if((me.parent||'')!==np){if(np&&kids(me.id).length)return toast('Kategoria z podkategoriami nie może być podkategorią');const {id,...d}=me;d.parent=np;await db.doc('categories/'+id).set(d);me.parent=np}
     const sib=cats.filter(c=>(c.parent&&catOf(c.parent)?c.parent:'')===np).sort(byT);const ch=await reorder(sib,me.id,tg.id,z.cls==='dz-after');if(ch?.length)await writeOrder('categories',ch);return}
-  }catch(err){fail(err)}});
+  }catch(err){fail(err)}}
+/* palcem: przytrzymaj ⋮⋮ i przesuń */
+let tDrag=null;
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const h=e.target.closest?.('.h'),r=h?.closest('[data-q],.cat[data-cat]');if(!r)return;e.preventDefault();
+  drag=r.dataset.q?{k:'q',id:r.dataset.q}:{k:'c',id:r.dataset.cat};r.classList.add('dragging');h.setPointerCapture?.(e.pointerId);tDrag={r,z:null,y:e.clientY,x:e.clientX,box:r.closest('.center,.side')};tDrag.t=setInterval(()=>{const b=tDrag.box?.getBoundingClientRect();if(!b)return;if(tDrag.y<b.top+70)tDrag.box.scrollTop-=12;else if(tDrag.y>b.bottom-90)tDrag.box.scrollTop+=12},16)});
+document.addEventListener('pointermove',e=>{if(!tDrag)return;tDrag.y=e.clientY;const t=document.elementFromPoint(e.clientX,e.clientY);dzClear();const z=t?zoneFor({target:t,clientY:e.clientY}):null;tDrag.z=z;if(z)z.el.classList.add(z.cls)});
+const tEnd=ok=>{if(!tDrag)return;const {z,r,t}=tDrag,D=drag;clearInterval(t);tDrag=null;drag=null;r.classList.remove('dragging');dzClear();if(ok&&z&&D)dropOn(z,D)};
+document.addEventListener('pointerup',()=>tEnd(true));document.addEventListener('pointercancel',()=>tEnd(false));
+document.addEventListener('dragstart',e=>{if(isM())e.preventDefault()},true);
 
 /* ---------- quizy ---------- */
 async function saveQuizzes(Z){try{await db.doc('settings/quizzes').set({list:Z});quizzes=Z;render()}catch(e){fail(e)}}
 function drawQuizzes(){const Z=quizList(),T=cats.filter(c=>!c.parent||!catOf(c.parent)),n=id=>qIn(id).length;
   const qcount=z=>{const S=new Set();for(const c of (z.cats?z.cats.map(catOf).filter(Boolean):T))for(const q of qIn(c.id))if(inQz(q,z))S.add(q.id||q);return S.size},nz=(id,z)=>{const a=qIn(id),b=a.filter(q=>inQz(q,z)).length;return b===a.length?b:`${b} z ${a.length}`};
   $('#app').innerHTML=`<div class="qz">
-  <div class="col"><h3>📚 Wszystkie kategorie<small>${T.length}</small></h3><div class="sum">Przeciągnij kategorię do quizu obok.</div>${T.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n">${n(c.id)}</span></div>`).join('')}</div>
+  <div class="col dOnly"><h3>📚 Wszystkie kategorie<small>${T.length}</small></h3><div class="sum">Przeciągnij kategorię do quizu obok.</div>${T.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n">${n(c.id)}</span></div>`).join('')}</div>
   ${Z.map((z,i)=>{const L=z.cats?z.cats.map(catOf).filter(Boolean):null;return `<div class="col" data-zcol="${esc(z.id)}"><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"><div class="sum">${L?L.length:T.length} kat. · ${qcount(z)} pyt.</div>
     <div class="seg"><button type="button" data-zstyle="${i}:zjeb" class="${z.style!=='family'?'on':''}">🔞 Wulgarny</button><button type="button" data-zstyle="${i}:family" class="${z.style==='family'?'on':''}">👨‍👩‍👧 Rodzinny</button></div>
     <label class="sum" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-zall="${i}"${!L?' checked':''}> Wszystkie kategorie (też te dodane później)</label>
-    ${L?L.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}" data-zfrom="${esc(z.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n" title="pytań w tym quizie">${nz(c.id,z)}</span><button type="button" class="x" data-zrm="${i}:${esc(c.id)}" title="Usuń z quizu">✕</button></div>`).join('')+'<div class="zone">Upuść tutaj, żeby dodać</div>':'<div class="sum">Gra ze wszystkich kategorii. Odznacz, żeby wybrać ręcznie.</div>'}
+    ${L?L.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}" data-zfrom="${esc(z.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n" title="pytań w tym quizie">${nz(c.id,z)}</span><button type="button" class="x" data-zrm="${i}:${esc(c.id)}" title="Usuń z quizu">✕</button></div>`).join('')+`<div class="zone dOnly">Upuść tutaj, żeby dodać</div><select class="in" data-zadd="${i}"><option value="">+ Dodaj kategorię…</option>${T.filter(c=>!z.cats.includes(c.id)).map(c=>`<option value="${esc(c.id)}">${esc(catIcon(c))} ${esc(c.name)}</option>`).join('')}</select>`:'<div class="sum">Gra ze wszystkich kategorii. Odznacz, żeby wybrać ręcznie.</div>'}
     ${Z.length>1?`<button type="button" class="btn sm danger" data-zdel="${i}" style="margin-top:auto">🗑 Usuń quiz</button>`:''}</div>`}).join('')}
   <button type="button" class="newq" id="zNew"><b>+</b><span style="font:900 16px Montserrat;color:#cfd1d8">Nowy quiz</span><span class="sum">np. „Wigilia u babci” albo „Kawalerski Piotrka”</span></button></div>`}
 function tpQ(id){const z=bgm?.trapPicQ?.[id],L=quizList();if(!z||L.every(q=>z.includes(q.id)))return 'wszystkie';const n=L.filter(q=>z.includes(q.id)).map(q=>q.name||'Quiz');return n.length?n.join(', '):'żaden'}
 function drawPens(){
   const old=[...document.querySelectorAll('.pens .col')].map(c=>c.scrollTop),pa=$('#penA')?.value,pb=$('#penB')?.value,ws=window.scrollY;
-  $('#app').innerHTML=`<div class="pens"><div class="col"><h3>🎯 Koło kary</h3><div class="sum">Jedna kara w linijce. Kręci nim ten, kto ma 2 pudła z rzędu.</div>
+  $('#app').innerHTML=`<div class="psec mOnly">${['🎯 Kary','🎶 Muzyka','🎡 Koło','🥃 Pułapka'].map((n,i)=>`<button type="button" data-psec="${i}" class="${i===pSec?'on':''}">${n}</button>`).join('')}</div><div class="pens" data-s="${pSec}"><div class="col"><h3>🎯 Koło kary</h3><div class="sum">Jedna kara w linijce. Kręci nim ten, kto ma 2 pudła z rzędu.</div>
   <b class="lbl">🔞 Wulgarny quiz</b><textarea class="in" id="penA">${esc((pens||[]).join('\n'))}</textarea>
   <b class="lbl">👨‍👩‍👧 Rodzinny quiz</b><textarea class="in" id="penB">${esc((pensFam||[]).join('\n'))}</textarea><button type="button" class="btn red" id="penSave">Zapisz kary</button></div>
   <div class="col"><h3>🎶 Muzyka w tle</h3><div class="sum">Leci cicho na TV przez całą grę, utwory po kolei w kółko. Cichnie tylko przy pytaniach z muzyką, filmikiem, karaoke, bombą i przy kołach.</div>
@@ -320,11 +341,14 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-lek]')){e
   const b=e.target.closest('button,[data-q],[data-cat],[data-memb],label.drop');
   if(!e.target.closest('.more'))$('#menu').hidden=true;
   if(!b)return;
-  if(b.dataset.tab){tab=b.dataset.tab;$('#app').innerHTML='';return render()}
+  if(b.dataset.mback!==undefined){if(history.state?.zq&&mDepth)history.back();else{mUp();render()}return}
+  if(b.dataset.psec){pSec=+b.dataset.psec;$$('.psec button').forEach(x=>x.classList.toggle('on',x===b));$('.pens').dataset.s=pSec;scrollTo(0,0);return}
+  if(b.id==='mImport'){$('#impIn').click();$('#menu').hidden=true;return}
+  if(b.dataset.tab){flush();ed=null;edC=null;rightMode=null;selQ=null;mCat=false;tab=b.dataset.tab;$('#app').innerHTML='';return render()}
   if(b.id==='moreBtn'){$('#menu').hidden=!$('#menu').hidden;return}
   if(b.id==='mLogout'){await ZQ.sb.auth.signOut();location.reload();return}
   if(b.id==='mBackup'){const data=JSON.stringify({categories:cats,questions:qs,penalties:pens,penaltiesFamily:pensFam,quizzes},null,1),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='mocny-wieczor-kopia-'+new Date().toISOString().slice(0,10)+'.json';a.click();return}
-  if(b.dataset.cat&&!e.target.closest('.h')){sel=b.dataset.cat;search='';$('#search').value='';checked.clear();if(rightMode==='cat'){rightMode=null;edC=null}return render()}
+  if(b.dataset.cat&&!e.target.closest('.h')){sel=b.dataset.cat;mCat=true;search='';$('#search').value='';checked.clear();if(rightMode==='cat'){rightMode=null;edC=null}return render()}
   if(b.id==='addCat')return openCat(null);
   if(b.id==='editCat')return openCat(sel);
   if(b.id==='clrSearch'){search='';$('#search').value='';return render()}
@@ -344,7 +368,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-lek]')){e
   if(b.dataset.mark){const k=b.dataset.mark,v=$(k.startsWith('audio')?'#v_audioId':k.startsWith('ansVideo')?'#v_ansVideoId':'#v_videoId');if(!v)return;const t=Math.round(v.currentTime*10)/10;if(k==='videoStop'&&t<=ed.d.videoStart)return toast('Stop musi być po starcie');ed.d[k]=t;save(true);toast('Ustawione: '+mmss(t));const keep=v.currentTime;drawRight();const nv=$('#'+v.id);if(nv)nv.currentTime=keep;return}
   if(b.dataset.revplay){revPlay();return}
   if(b.dataset.play){const v=$('#v_audioId');if(!v)return;v.currentTime=(b.dataset.play==='audioAnsStart'?ed.d.audioAnsStart||ed.d.audioStart:ed.d.audioStart)||0;v.play();setTimeout(()=>v.pause(),5000);return}
-  if(b.id==='qClose'){lekStop();ed=null;selQ=null;rightMode=null;return render()}
+  if(b.id==='qClose'){flush();lekStop();ed=null;selQ=null;rightMode=null;return render()}
   if(b.id==='qDup'){const {...d}=ed.d;d.createdAt=Date.now();const r=db.collection('questions').doc();await r.set(JSON.parse(JSON.stringify(d)));toast('Zduplikowane');return openQ(r.id)}
   if(b.id==='qDel'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Na pewno usunąć?';return}await db.doc('questions/'+ed.id).delete();ed=null;selQ=null;rightMode=null;toast('Usunięte');return render()}
   /* kategoria */
@@ -376,6 +400,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='bulkIn'){const fs=[...t.files];t.value='';if(!fs.length||!sel)return;const c=catOf(sel),zoom=cF(c,'zoom');let i=0;
     for(const f of fs){i++;toast(`Wgrywam ${i} z ${fs.length}…`);try{const a=await assets.upload(await shrink(f));await db.collection('questions').doc().set({cat:sel,text:c.def||'',answer:'',note:'',hint:'',points:zoom?3:1,zoom:zoom?{x:.5,y:.5}:null,imageId:a.id,answerImageId:null,createdAt:Date.now()+i})}catch(err){fail(err)}}
     toast('Dodane zdjęcia: '+fs.length+'. Uzupełnij odpowiedzi.');return}
+  if(t.dataset.zadd!==undefined&&t.value){const Z=quizList(),z=Z[+t.dataset.zadd];if(z.cats&&!z.cats.includes(t.value))z.cats.push(t.value);return saveQuizzes(Z)}
   if(t.dataset.zname!==undefined){const Z=quizList();Z[+t.dataset.zname].name=t.value.trim()||'Quiz';return saveQuizzes(Z)}
   if(t.dataset.zall!==undefined){const Z=quizList(),z=Z[+t.dataset.zall];z.cats=t.checked?null:cats.filter(x=>!x.parent).map(x=>x.id);return saveQuizzes(Z)}
 });
@@ -430,6 +455,30 @@ document.addEventListener('dragend',e=>{const r=e.target.closest?.('.bgRow');if(
 document.addEventListener('dragover',e=>{const r=e.target.closest('.bgRow');if(!r||![...e.dataTransfer.types].includes('text/bgi'))return;e.preventDefault();const up=e.clientY<r.getBoundingClientRect().top+r.offsetHeight/2;document.querySelectorAll('.bgRow').forEach(x=>x.style.boxShadow='');r.style.boxShadow=up?'0 -3px 0 #ff2a3a':'0 3px 0 #ff2a3a';r.dataset.up=up?'1':''});
 document.addEventListener('drop',e=>{const r=e.target.closest('.bgRow');if(!r)return;const f=e.dataTransfer.getData('text/bgi');if(f==='')return;e.preventDefault();
   const from=+f;let to=+r.dataset.bgi+(r.dataset.up?0:1);const L=ML();if(from<to)to--;if(to===from)return;const [x]=L.splice(from,1);L.splice(to,0,x);saveBg({list:L});toast('Kolejność zapisana')});
+/* import z pliku .json (paczki pytań i kopie) */
+$('#impIn').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!db)return;
+  try{
+    const J=JSON.parse(await f.text());let n=0;
+    for(const c of J.categories||[]){const {id,parentName,adopt,...d}=c;
+      if(parentName){const p=cats.find(x=>!x.parent&&x.name.trim().toLowerCase()===parentName.trim().toLowerCase());if(!p){toast('Nie ma kategorii '+parentName);continue}d.parent=p.id}
+      await db.doc('categories/'+id).set(d);n++;
+      if(adopt&&d.parent){for(const q of qs.filter(x=>x.cat===d.parent&&!x.lyrics)){const {id:qid,...qd}=q;await db.doc('questions/'+qid).set({...qd,cat:id})}}}
+    const Q=J.questions||[];
+    for(const [i,q] of Q.entries()){
+      toast(`Importuję ${i+1} z ${Q.length}…`);
+      const {id,imageData,answerImageData,quizStyle,...d}=q;
+      if(quizStyle){const L=(quizzes||[]).filter(z=>(z.style||'zjeb')===quizStyle).map(z=>z.id);d.quizzes=L.length?L:null}
+      if(d.audioData){const b=await (await fetch(d.audioData)).blob();d.audioId=(await assets.upload(b)).id;delete d.audioData}
+      if(answerImageData){const b=await (await fetch(answerImageData)).blob();d.answerImageId=(await assets.upload(b)).id}
+      if(imageData){const b=await (await fetch(imageData)).blob();const a=await assets.upload(b);d.imageId=a.id}
+      await db.doc('questions/'+id).set(d);n++
+    }
+    if(Array.isArray(J.penalties)&&J.penalties.length){await db.doc('settings/penalties').set({list:J.penalties,family:Array.isArray(J.penaltiesFamily)?J.penaltiesFamily:(pensFam||[])})}
+    if(Array.isArray(J.quizzes)&&J.quizzes.length){await db.doc('settings/quizzes').set({list:J.quizzes})}
+    toast(`Zaimportowane: ${n}`);
+  }catch(err){console.error(err);toast('Import się nie udał')}};
+if(isM())$('#menu').prepend($('#usage'));
 // V1.094 licznik miejsca na pliki
 const LIMIT_MB=1000;let usageT=null;
 function usageSoon(){clearTimeout(usageT);usageT=setTimeout(usageCalc,800)}
