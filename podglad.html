@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Podgląd nowego wyglądu</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon.png?v=3">
+<link rel="apple-touch-icon" href="icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css?v=1.138">
+<link rel="stylesheet" href="theme.css?v=1.138">
+<link rel="stylesheet" href="royal.css?v=1.138">
+<link rel="stylesheet" href="nowe.css?v=1.138">
+<meta name="theme-color" content="#0d2b30">
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#0d2b30;color:#f4fbfa;font-family:Nunito,sans-serif}button{font:inherit;border:0;cursor:pointer}</style>
+</head>
+<body class="game">
+<style>.pgB{position:fixed;left:50%;bottom:1.2vh;transform:translateX(-50%);z-index:999;display:flex;gap:.8vh;padding:.8vh;border-radius:99px;background:rgba(0,0,0,.78);opacity:.25;transition:opacity .3s}.pgB:hover,.pgB:focus-within{opacity:1}.pgB button{font:800 max(12px,1.9vh) Montserrat,sans-serif;color:#1c0c0e;background:#e9b949;border-radius:99px;padding:.8vh 1.8vh;white-space:nowrap}@media(hover:none){.pgB{opacity:1}}</style>
+<script>
+// Podgląd na zmyślonych graczach: bez logowania, bez bazy i bez łączenia z prawdziwą grą
+window.ZQ_TV=true;window.ZQ_NOWE=true;window.ZQ_CONFIG={url:'https://podglad.invalid',key:'x'};window.__pg={};
+window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+from(){const q={select:()=>q,eq:()=>q,order:()=>q,then:r=>Promise.resolve({data:[],error:null}).then(r)};return q},
+storage:{from:()=>({getPublicUrl:id=>({data:{publicUrl:id}})})},
+channel(){const m={state:'joined',on(t,{event},f){window.__pg[event]=f;return m},subscribe(cb){setTimeout(()=>cb('SUBSCRIBED'),5);return m},send:()=>Promise.resolve('ok')};return m},removeChannel(){}})};
+</script>
+<script src="store.js?v=1.138"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="geo.js?v=1.138"></script>
+<script src="dudes.js?v=1.138"></script>
+<script src="game.js?v=1.138"></script>
+<div class="pgB" id="pgB"></div>
+<script src="podglad.js?v=1.138"></script>
+</body>
+</html>

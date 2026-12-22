@@ -1,0 +1,93 @@
+/* Nowy wygląd (klasa .nowe na <html>): twarze w złotych ramkach, zasady jako karty, opis kategorii */
+.fc{--h:26vh;display:inline-block;position:relative;width:var(--h);height:var(--h);vertical-align:bottom;flex:none}
+.fc i{font-style:normal;position:absolute;line-height:1}
+.fc .fcR{inset:0;border-radius:50%;border:calc(var(--h)*.045) solid #d9a23a;background:radial-gradient(circle at 50% 35%,#7a1626,#2a0a10 75%);box-shadow:0 0 0 calc(var(--h)*.018) var(--c),inset 0 0 0 calc(var(--h)*.014) #5d3b0d,0 calc(var(--h)*.05) calc(var(--h)*.12) rgba(0,0,0,.55)}
+.fc .fcF{position:absolute;inset:6%;border-radius:50%;overflow:hidden;display:block}
+.fc .fcF.cut{inset:-9% 4% 5%;border-radius:0;overflow:visible}
+.fc .fcF .av{display:grid!important;place-items:center;width:100%!important;height:100%!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;object-fit:cover;filter:none!important;transform:none!important;font:900 calc(var(--h)*.5) Montserrat!important;color:var(--c)}
+.fc .fcF.cut .av{object-fit:contain!important}
+.fc .fcW{inset:0;border-radius:50%;border:calc(var(--h)*.03) solid #ffe2a0;opacity:0}
+.fc .crown{left:50%;top:-36%;transform:translateX(-50%) rotate(-7deg);font-size:calc(var(--h)*.42);z-index:3}
+.fc .troph,.fc .cart,.fc .boom{display:none}
+.fc .glass,.fc .bottle{right:-12%;bottom:-2%;font-size:calc(var(--h)*.42);z-index:3}
+/* dobra odpowiedź */
+.fc.dance,.fc.flip{animation:fcPop .7s cubic-bezier(.2,1.5,.4,1) both,fcBob .7s .8s ease-in-out 3}
+.fc.dance .fcW,.fc.flip .fcW{animation:fcWave .9s .35s ease-out both}
+@keyframes fcPop{from{transform:scale(.2);opacity:0}}
+@keyframes fcBob{50%{transform:translateY(-6%) rotate(3deg)}}
+@keyframes fcWave{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+/* pudło: spada, dostaje pieczątkę, reszta się śmieje */
+.fc.drop{animation:fcDrop .85s cubic-bezier(.5,0,.6,1) both;transform-origin:50% 100%;z-index:2}
+@keyframes fcDrop{0%{transform:translateY(-70vh)}62%{transform:none}74%{transform:translateY(3%) scale(1.07,.9)}100%{transform:rotate(-8deg)}}
+.fc .fcSt{left:50%;top:52%;z-index:5;font:900 calc(var(--h)*.2) Montserrat;color:#e3122e;border:calc(var(--h)*.022) solid #e3122e;border-radius:1vh;padding:.3vh 1.2vh;background:rgba(255,248,235,.94);white-space:nowrap;letter-spacing:.2vh;transform:translate(-50%,-50%) rotate(-14deg);animation:fcSt .32s .95s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes fcSt{from{transform:translate(-50%,-50%) rotate(-14deg) scale(3);opacity:0}}
+.fc.lol{--h:15vh;align-self:flex-end;animation:fcPop .5s 1.15s cubic-bezier(.2,1.4,.4,1) both,fcLol .22s 1.7s ease-in-out 14 alternate}
+.fc.lol .ha{right:-10%;top:-14%;font-size:calc(var(--h)*.42);z-index:3}
+@keyframes fcLol{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-4%)}}
+.nowe body.game .verdict{padding-bottom:20vh;box-sizing:border-box;gap:2.2vh}
+.nowe body.game .verdict.withPic{padding:0!important}
+.nowe body.game .verdict.low{padding-bottom:12vh}
+.nowe body.game .verdict .dRow{--h:26vh;gap:3vh;margin-bottom:-5vh;animation:vOut .5s 2.3s forwards}
+.nowe body.game .verdict.long .dRow{animation-delay:5.4s}
+.nowe body.game .verdict .ok,.nowe body.game .verdict .bad{font-size:12.5vh;padding:3.4vh 7vh 2vh}
+.nowe body.game .verdict .mockT{font-size:5.4vh;padding:1.4vh 4vh}
+/* koło: wylosowana twarz w środku */
+.nowe .tv .rider{position:absolute;left:50%;top:50%;right:auto;bottom:auto;width:0;height:0;z-index:6}
+.fc.hub{--h:27vh;margin:-13.5vh 0 0 -13.5vh;animation:fcPop .7s cubic-bezier(.2,1.5,.4,1) both}
+.fc.hub .fcW{animation:fcWave 1s .3s ease-out both}
+.nowe .penRes .fc{--h:22vh;margin:0 0 2.4vh}
+.fc.drink{animation:fcPop .6s cubic-bezier(.2,1.4,.4,1) both,fcBob 1.4s .7s ease-in-out 4}
+/* podium i nagrody */
+.nowe .tv .podium .fc{--h:14vh;display:block;margin:-10vh auto 1vh}
+.nowe .tv .podium>.first .fc{--h:18vh;margin-top:-13vh}
+.fc.win{animation:fcBob 1.6s 1s ease-in-out 5}
+.nowe .awards .fc{--h:8vh;display:block;margin:-2.6vh auto .4vh}
+.nowe .awards .fc .fcF .av{font-size:4vh!important}
+/* wybór gracza: większe twarze */
+.nowe .tv .cards{gap:2.6vh}
+.nowe .tv .card{display:grid;justify-items:center;gap:.6vh;min-width:25vh;padding:2.4vh 2.4vh 2vh;border-left-width:.3vh;border-top:1vh solid var(--c);font-size:4.4vh}
+.nowe .tv .card .fc{--h:17vh;margin:1vh 0 1.4vh}
+.nowe .tv .card .fcR{box-shadow:0 0 0 .3vh var(--c),inset 0 0 0 .25vh #5d3b0d}
+
+/* zasady: karty na stole */
+.rl{position:absolute;inset:0;perspective:220vh}
+.rl.gone{display:none}
+.rlHi{position:absolute;left:0;right:0;top:36vh;margin:0;text-align:center;font:900 19vh/1.15 Montserrat;background:linear-gradient(180deg,#fffaf0,#ffe6ab 38%,#e9b949 66%,#9a6417);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rlHi .9s cubic-bezier(.2,1.2,.3,1) both;transition:opacity .4s,transform .5s ease-in}
+.rl.on .rlHi{opacity:0;transform:translateY(-14vh) scale(.8)}
+@keyframes rlHi{from{opacity:0;transform:scale(1.35)}}
+.rlT{position:absolute;left:0;right:0;top:3.4vh;margin:0;text-align:center;font:900 7vh/1.1 Montserrat;color:#ffe2a0;opacity:0;transition:opacity .5s .3s}
+.rl.on .rlT{opacity:1}
+.rlE{position:absolute;left:50%;bottom:2.4vh;margin:0;transform:translate(-50%,3vh);opacity:0;white-space:nowrap;font:900 4.4vh Montserrat;color:#fff3d6;background:linear-gradient(180deg,#b01c33,#6d0d1c);border:.35vh solid #e9b949;border-radius:99px;padding:1.1vh 4.4vh;transition:opacity .5s .7s,transform .6s .7s cubic-bezier(.2,1.3,.4,1)}
+.rl.all .rlE{opacity:1;transform:translate(-50%,0)}
+.rk{position:absolute;left:50%;top:49.5vh;width:78vh;height:64vh;margin:-32vh 0 0 -39vh;transform:translate(var(--fx),30vh) rotate(var(--fr));visibility:hidden;z-index:1}
+.rk.mid{transform:none;visibility:visible;z-index:5;transition:transform .7s cubic-bezier(.3,.8,.2,1);animation:rkDeal .85s cubic-bezier(.15,.75,.25,1) both}
+.rk.mid.nb{animation:none}
+.rk.set{transform:translate(var(--sx),var(--sy)) rotate(var(--sr)) scale(.5);visibility:visible;transition:transform .75s cubic-bezier(.4,.05,.2,1)}
+@keyframes rkDeal{from{transform:translate(var(--fx),30vh) rotate(var(--fr))}}
+.rkF{position:absolute;inset:0;transform-style:preserve-3d}
+.rk.mid:not(.nb) .rkF{animation:rkFlip .75s .4s cubic-bezier(.45,.05,.25,1) both}
+.rk.set .rkF{transform-style:flat}
+@keyframes rkFlip{from{transform:rotateY(180deg)}}
+.rkA,.rkB{position:absolute;inset:0;border-radius:4vh;backface-visibility:hidden;box-shadow:0 2vh 5vh rgba(0,0,0,.55)}
+.rkB{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#6d0d1c 0 2.4vh,#5a0a17 2.4vh 4.8vh);border:1.6vh solid #e9b949}
+.rkB::after{content:"";position:absolute;left:50%;top:50%;width:38vh;height:38vh;margin:-19vh;border-radius:50%;background:#171717 url(lew.webp) center/cover;border:1.2vh solid #e9b949;box-shadow:0 0 0 .6vh #3d0610}
+.rk:not(.mid) .rkB{display:none}
+.rkA{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;text-align:center;padding:3vh 5vh;background:linear-gradient(180deg,#fffaf0,#f3e0b5);border:1.4vh solid #c8902f;outline:.4vh solid #7a1020;outline-offset:-3vh}
+.rkA .rkI{display:grid;place-items:center;width:23vh;height:23vh;border-radius:50%;font-size:13vh;line-height:1;background:radial-gradient(circle at 50% 35%,#a51c33,#5a0a17);border:1vh solid #e0ab45;box-shadow:0 1vh 2vh rgba(60,20,0,.35)}
+.rkA b{font:900 7.4vh/1.05 Montserrat;color:#7a1020}
+.rkA b.l{font-size:6.3vh}
+.rkA p{margin:0;font:700 4.5vh/1.22 Montserrat;color:#3a2413;max-width:62vh}
+.rkA .rkN{position:absolute;left:4.6vh;top:3.6vh;font:900 6.4vh Montserrat;color:#c8902f}
+.nowe .tv .selfieBox.big{animation:heroIn .6s cubic-bezier(.2,.8,.3,1) both}
+
+/* opis kategorii */
+.ds{display:grid;justify-items:center;gap:2vh;text-align:center;max-width:86vw}
+.ds .dsI{display:grid;place-items:center;width:21vh;height:21vh;border-radius:50%;font-size:11.5vh;line-height:1;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 75%,#fff),color-mix(in srgb,var(--c) 70%,#000));border:.9vh solid #e0ab45;box-shadow:0 1.4vh 3vh rgba(0,0,0,.5);animation:fcPop .6s cubic-bezier(.2,1.4,.4,1) both}
+.ds h2{margin:0 0 .6vh;font:900 9.4vh/1.05 Montserrat;color:#fff;animation:heroIn .5s .08s cubic-bezier(.2,.8,.3,1) both}
+.ds p{margin:0;font:700 3.9vh/1.32 Montserrat;color:#f1e4cd;max-width:74vw;animation:heroIn .5s cubic-bezier(.2,.8,.3,1) both}
+.ds p.neg{color:#ff9aa8;font-size:3.3vh}
+.ds .dsC{display:flex;gap:2.4vh;margin:1.4vh 0}
+.ds .dsC div{min-width:25vh;padding:1.8vh 3vh 1.6vh;border-radius:2vh;background:linear-gradient(180deg,#fffaf0,#f3e0b5);border:.7vh solid #c8902f;box-shadow:0 1.2vh 2.4vh rgba(0,0,0,.45);animation:heroIn .5s cubic-bezier(.2,1.3,.4,1) both}
+.ds .dsC b{display:block;font:900 8vh/1 Montserrat;color:#7a1020}
+.ds .dsC b small{font-size:.42em;margin-left:.6vh}
+.ds .dsC span{display:block;margin-top:.6vh;font:800 3vh Montserrat;color:#3a2413}
