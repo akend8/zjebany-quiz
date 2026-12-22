@@ -614,3 +614,36 @@ body.game .verdict .mockT{text-shadow:0 .3vh .8vh rgba(0,0,0,.7)!important}
 .tv .endScr .podium>div:nth-child(1){height:28vh!important}
 .tv .endScr .podium>.first{height:36vh!important}
 #warm{position:absolute;inset:0;opacity:.003;pointer-events:none;z-index:0;overflow:hidden;contain:strict}#warm *{animation:none!important}
+
+/* V1.124 kolorowe kategorie, wybrany kafelek, korona, rozbłysk punktów, podium */
+.tv .tile{border-top-color:var(--c)!important}
+.tv .tile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--c),transparent 85%);opacity:.3;pointer-events:none}
+.tv .tile>*{position:relative}
+.tv .stage.late.sceneIn{animation-delay:.42s}
+.catPop{position:absolute;inset:0;z-index:5;pointer-events:none}
+.tv .catPop .catScr *{animation:none!important}
+.tv .catPop .catOut{animation:catOut .4s ease-out both}
+@keyframes catOut{to{opacity:0}}
+.tv .catPop .catScr:not(.catOut){display:block!important;position:absolute;left:0;top:0;width:100vw;height:100vh;max-width:none;margin:0;padding:0;overflow:visible}
+.tv .catPop .catScr:not(.catOut) .tile{flex:none!important;animation:tilePop 1.05s cubic-bezier(.2,.9,.3,1) both!important}
+@keyframes tilePop{0%{transform:none;opacity:1}45%,60%{transform:translate(var(--px),var(--py)) scale(2);opacity:1}100%{transform:translate(var(--px),var(--py)) scale(2.7);opacity:0}}
+.tv .score div{position:relative}
+.tv .score div.ldr{border-color:#f5c542}
+.tv .score .crw{position:absolute;left:50%;top:-2.9vh;margin-left:-1.7vh;font-size:3.4vh;line-height:1;text-decoration:none}
+.tv .score .crw.drop{animation:crwDrop .8s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes crwDrop{from{transform:translateY(-16vh) rotate(-50deg) scale(2.2);opacity:0}to{transform:none;opacity:1}}
+.ldrMsg{position:fixed;z-index:60;transform:translateX(-50%);white-space:nowrap;font:900 2.4vh Montserrat;color:#1a1405;background:linear-gradient(180deg,#fde68a,#f5b52e);border-radius:99px;padding:.7vh 2.2vh;animation:ldrMsg 2.8s both;pointer-events:none}
+@keyframes ldrMsg{0%{opacity:0;transform:translate(-50%,3vh) scale(.7)}12%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-2vh)}}
+.tv .score div.gain{background:#15803d}.tv .score div.loss{background:#991b1b}
+.tv .score div.gain b,.tv .score div.loss b{color:#fff}
+.ptSp{position:fixed;z-index:59;pointer-events:none}
+.ptSp i{position:absolute;width:1.3vh;height:1.3vh;margin:-.65vh;border-radius:50%;background:#fde047;animation:ptSp .8s cubic-bezier(.1,.7,.4,1) both}
+@keyframes ptSp{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.tv .podium>div{position:relative;isolation:isolate;font-size:3.8vh}
+.tv .podium>div::after{content:attr(data-r);position:absolute;left:0;right:0;bottom:-.02em;z-index:-1;font:900 19vh/.86 Montserrat;color:#fff;opacity:.3}
+.tv .podium>div b small{font-size:.5em}
+.tv .podium>div:nth-child(1){background:linear-gradient(180deg,#f1f3f6,#8d95a3);color:#15171c}
+.tv .podium>div:nth-child(3){background:linear-gradient(180deg,#d9925f,#6b3413);color:#fff}
+.tv .podium>.first{background:linear-gradient(180deg,#ffe48a,#d18b12)!important;color:#241800}
+.tv .podium>.first::after{font-size:26vh}
+.tv .podium>div:nth-child(3)::after{opacity:.16}
