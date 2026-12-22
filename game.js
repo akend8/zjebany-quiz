@@ -253,7 +253,7 @@ function pilRender(){
   }else if(ph==='question'||ph==='answer'){
     const q=qOf(S.qId),val=qValue(q),loss=(S.selfPick?2:1)*qLoss(q),firstTry=!S.picker;
     h=`<p class="lead">Odpowiada <b>${esc(who?.name)}</b>${S.selfPick?' · ryzyko x2':''}</p>${(S.traps||[]).includes(S.qId)?`<div class="box trapBox">🥃 PUŁAPKA! ${esc(who?.name)} pije</div>`:''}
-    <div class="box"><div class="lab">Pytanie</div><div class="val">${esc(q?.text)}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>
+    <div class="box"><div class="lab">Pytanie</div><div class="val" style="white-space:pre-line">${esc(q?.text)}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>
     ${ph==='answer'?`<div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc')||cFlag(catOf(q?.cat),'vote'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${pilMap(q)}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div>`:`<details class="ansd"${ansOpen===S.qId?' open':''}><summary>👁 Pokaż odpowiedź (tylko dla Ciebie)</summary><div class="box"${(cFlag(catOf(q?.cat),'duel')||cFlag(catOf(q?.cat),'auc')||cFlag(catOf(q?.cat),'vote'))&&!q?.answer&&!q?.note?' hidden':''}><div class="lab">Odpowiedź</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${pilMap(q)}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div></details>`}`;
     const qc=catOf(q?.cat);
     if(ph==='question'&&cFlag(qc,'duel')){
@@ -297,7 +297,7 @@ function pilRender(){
       <div class="act"><button type="button" class="alt" data-numwin="-">Nikt (pokaż odpowiedź)</button></div></details><div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button></div>`;
     }else if(ph==='question'){
       const st=Math.min(S.zoomStep||0,3);
-      if(cFlag(qc,'lyrics')){const H=S.hints||{},hd=H.sec||H.txt;h+=`<div class="box"><div class="lab">🎙️ Lektor · teraz za ${val} pkt (pudło = −${val})</div><div class="act">${S.lek?.q===S.qId?'<button type="button" class="alt" data-a="lekAgain">🔁 Przeczytaj jeszcze raz</button>':'<button type="button" data-a="lekAgain">▶ Lektor: czytaj na TV</button>'}</div><div class="act">${!H.txt?`<button type="button" data-a="hintTxt">💡 Daję podpowiedź (−1 pkt)</button>`:''}${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (−1 pkt)'}</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:H.txt?'<div class="val" style="color:#ffd23f">💡 Powiedz im swoją podpowiedź</div>':''}</div>`}
+      if(cFlag(qc,'lyrics')){const H=S.hints||{},hd=H.sec||H.txt;h+=`<div class="box"><div class="lab">🎤 Czytasz Ty · teraz za ${val} pkt (pudło = −${val})</div><div class="act">${S.lek?.q===S.qId?`${S.lek.all?'':'<button type="button" class="alt" data-a="lekAll">Pokaż cały tekst</button>'}<button type="button" class="alt" data-a="lekAgain">🔁 Od początku</button>`:'<button type="button" data-a="lekAgain">▶ Pokazuj tekst na TV</button>'}</div><div class="act">${!H.txt?`<button type="button" data-a="hintTxt">💡 Daję podpowiedź (−1 pkt)</button>`:''}${q?.audioId?`<button type="button" class="${H.sec?'alt':''}" data-a="hintSec">🎵 ${H.sec?'Zagraj jeszcze raz 1 s':'Podpowiedź: 1 s utworu (−1 pkt)'}</button>`:''}</div>${H.txt&&q?.hint?`<div class="val" style="color:#ffd23f">💡 ${esc(q.hint)}</div>`:H.txt?'<div class="val" style="color:#ffd23f">💡 Powiedz im swoją podpowiedź</div>':''}</div>`}
       h+=`<div class="act"><button type="button" class="alt" data-a="undoQ">← Cofnij (wybierz inną kategorię)</button>${q?.videoId?`<button type="button" data-a="vplay">▶ Puść filmik do stopu</button>`:''}${q?.audioId&&!cFlag(qc,'lyrics')?`<button type="button" data-a="play">▶ Zagraj ${MZ(q)[Math.min(st,MUSMAX)][0]} s (za ${MZ(q)[Math.min(st,MUSMAX)][1]} pkt)</button>${st<MUSMAX?`<button type="button" class="alt" data-a="longer">Dłuższy fragment: ${MZ(q)[st+1][0]} s za ${MZ(q)[st+1][1]} pkt</button>`:''}`:''}${q?.zoom&&(S.zoomStep||0)<3?`<button type="button" class="alt" data-a="zoomOut">Oddal zdjęcie (teraz ${val} pkt)</button>`:''}
       ${catOf(q?.cat)?.faces?`<div class="lab" style="color:#a9c9c7;font-weight:800">Ile twarzy odgadł?</div><div class="two">${[4,3,2,1].map(k=>`<button type="button" class="ok" data-a="faces" data-n="${k}">${k} ${k>1?'twarze':'twarz'} +${k-1}</button>`).join('')}</div><button type="button" class="bad" data-a="wrong">Żadnej ${firstTry?'(0)':'−'+loss}</button>`:`<div class="two"><button type="button" class="ok" data-a="right">Dobrze +${val}</button><button type="button" class="bad" data-a="wrong">Źle ${firstTry?'(0)':'−'+loss}</button></div>`}</div>`;
     }else{
@@ -386,6 +386,7 @@ function pilClick(e){
     if(win.length){const w=rnd(win);n.penDue=w;n.fx={id:uid(),type:'vote',p:w}}});
   if(a==='hintSec')return act(n=>{n.hints={...(n.hints||{}),sec:true};n.play={id:uid(),step:0}});
   if(a==='lekAgain')return act(n=>{n.lek={id:uid(),q:n.qId}});
+  if(a==='lekAll')return act(n=>{n.lek={id:uid(),q:n.qId,all:true}});
   if(a==='hintTxt')return act(n=>{n.hints={...(n.hints||{}),txt:true}});
   if(a==='vplay')return act(n=>{n.vplay=uid()});
   if(a==='play')return act(n=>{n.play={id:uid(),step:Math.min(n.zoomStep||0,3)}});
@@ -711,7 +712,7 @@ function tvRender(){
     }
     else if(ph==='question'||ph==='answer'){
       const q=qOf(S.qId),c=catOf(q?.cat);
-      st.innerHTML=`<div class="qWrap"><div class="qTop${(catLabel(c)+(c?.all||c?.duel?'':who?.name||'')).length+(S.selfPick?10:0)+(c?.faces?10:0)>34?' sm':''}"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span>${c?.duel?'<span class="tag w">Pojedynek 1 na 1</span>':c?.auc?'<span class="tag w">Licytacja dla wszystkich</span>':c?.all?'<span class="tag w">Grają wszyscy</span>':`<span class="tag w">${c?.draw?'Rysuje: '+esc((pl(ph==='answer'?S.drawBy:null)||who)?.name):'Odpowiada: '+esc(who?.name)}</span>${S.selfPick&&!c?.draw?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}`}<span class="tag y" id="qpts"></span></div>
+      st.innerHTML=`${c?.lyrics?kNotes():''}<div class="qWrap"><div class="qTop${(catLabel(c)+(c?.all||c?.duel?'':who?.name||'')).length+(S.selfPick?10:0)+(c?.faces?10:0)>34?' sm':''}"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span>${c?.duel?'<span class="tag w">Pojedynek 1 na 1</span>':c?.auc?'<span class="tag w">Licytacja dla wszystkich</span>':c?.all?'<span class="tag w">Grają wszyscy</span>':`<span class="tag w">${c?.draw?'Rysuje: '+esc((pl(ph==='answer'?S.drawBy:null)||who)?.name):'Odpowiada: '+esc(who?.name)}</span>${S.selfPick&&!c?.draw?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}`}<span class="tag y" id="qpts"></span></div>
       ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
       <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div></div>`;
       au.pause();if(q?.videoId)tvVidInit(q);
@@ -760,29 +761,17 @@ let trapUsed=[];
 const trapDur=()=>(V()?.tpp||[]).length?25000:15000;
 // Układ zdjęć pułapki: pionowe w pionie, poziome w poziomie, jak najwięcej ekranu.
 // Zapowiedź graczy jak przed walką (pilot: 🎤 Przedstaw graczy na TV)
-// Lektor w Karaoke: TV czyta tekst (Google TTS, zapasowo głos przeglądarki), linijki pojawiają się po kolei
-let lkKey='',lkRun=0,lkAud=null;
-function lkStop(){try{lkAud?.pause()}catch(e){}lkAud=null;try{speechSynthesis?.cancel()}catch(e){}}
-function lkSay(t,prog){return new Promise(res=>{let done=false,t0=0,syn=false,bi=-1;const est=Math.max(1500,t.length*80);
-  const ok=()=>{if(!done){done=true;clearTimeout(sf);prog&&prog(1);res()}};const sf=setTimeout(ok,Math.max(6000,t.length*200+4000));
-  const tick=()=>{if(done)return;let f=0;if(lkAud&&!syn&&lkAud.duration>0)f=lkAud.currentTime/lkAud.duration;else if(t0)f=Math.max(bi>=0?bi/t.length:0,syn&&bi>=0?0:(performance.now()-t0)/est);prog&&prog(Math.min(.98,f));requestAnimationFrame(tick)};
-  const synth=()=>{if(syn||done)return;syn=true;lkAud=null;try{const vs=speechSynthesis.getVoices().filter(v=>/^pl/i.test(v.lang));if(!vs.length)throw 0;const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';u.voice=vs[0];u.rate=.8;u.onstart=()=>{t0=performance.now()};u.onboundary=e=>{bi=e.charIndex};u.onend=ok;u.onerror=()=>setTimeout(ok,est);speechSynthesis.speak(u);t0=performance.now()}catch(e){t0=performance.now();setTimeout(ok,est+700)}};
-  try{const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=pl&ttsspeed=0.75&q='+encodeURIComponent(t));lkAud=a;a.volume=1;a.playbackRate=.9;a.preservesPitch=true;a.onended=ok;a.onerror=()=>{if(!done)synth()};a.play().then(()=>{t0=performance.now()}).catch(()=>{if(!done)synth()})}catch(e){synth()}
-  requestAnimationFrame(tick)})}
-function lkChunks(l){const out=[];let s=l;while(s.length>180){let k=s.lastIndexOf(',',180);if(k<60)k=s.lastIndexOf(' ',180);if(k<1)k=180;out.push(s.slice(0,k+1).trim());s=s.slice(k+1).trim()}if(s)out.push(s);return out}
-function tvLektorSync(q){const key=S.phase!=='question'?'':S.lek?.q===q.id?q.id+'|'+S.lek.id:'wait|'+q.id;if(key===lkKey)return;lkKey=key;lkRun++;lkStop();
+// Karaoke: prowadzący czyta sam, a słowa pojawiają się na TV jedno po drugim w tempie spokojnego czytania (pilot: ▶ Pokazuj tekst na TV)
+let lkKey='',lkT=0;
+function lkSync(q){const key=S.phase!=='question'?'':S.lek?.q===q.id?q.id+'|'+S.lek.id:'wait|'+q.id;if(key===lkKey)return;lkKey=key;clearTimeout(lkT);
   const W=()=>[...document.querySelectorAll('.tv .quotes .lyr .w')],bq=document.querySelector('.tv .quotes .lyr');
-  if(!key){bq?.classList.remove('lyW');W().forEach(w=>w.classList.add('on'));return}
-  bq?.classList.add('lyW');W().forEach(w=>w.classList.remove('on'));if(key.startsWith('wait|'))return;
-  const run=lkRun,L=qLines(q),words=L.join(' ').split(/\s+/).filter(Boolean);
-  // tekst jako całość: linijki łączone przecinkiem, kawałki po ≤180 znaków, liczymy słowa w każdym kawałku
-  const full=L.map(l=>/[.,!?;:…]$/.test(l)?l:l+',').join(' ').replace(/,$/,'.'),ch=lkChunks(full);let base=0;
-  const go=async()=>{for(const c of ch){if(run!==lkRun)return;const cw=c.split(/\s+/).filter(Boolean),b0=base;let acc=0;const ends=cw.map(w=>(acc+=w.length+1));
-      await lkSay(c,f=>{if(run!==lkRun)return;const k=ends.filter(e=>e<=f*acc+cw[0].length).length;const ws=W();for(let i=0;i<b0+Math.max(1,k)&&i<ws.length;i++)ws[i].classList.add('on')});
-      base+=cw.length;W().slice(0,base).forEach(w=>w.classList.add('on'))}
-    if(run===lkRun)W().forEach(w=>w.classList.add('on'))};
-  const wait=()=>{if(run!==lkRun)return;if(document.querySelector('.tv .trapHold')||document.querySelector('.tv .verdict.trapV'))return setTimeout(wait,400);setTimeout(go,1200)};
-  setTimeout(wait,300)}
+  if(!key||S.lek?.all&&S.lek.q===q.id){bq?.classList.remove('lyW');W().forEach(w=>{w.classList.add('on');w.classList.remove('now')});return}
+  bq?.classList.add('lyW');W().forEach(w=>w.classList.remove('on','now'));if(key.startsWith('wait|'))return;
+  // czas na słowo zależy od długości; po przecinku, kropce i na końcu linijki krótki oddech
+  const L=qLines(q).map(l=>l.split(/\s+/).filter(Boolean)),D=L.flatMap(l=>l.map((w,i)=>240+w.length*38+(/[.!?…]$/.test(w)?450:/[,;:]$/.test(w)?250:0)+(i===l.length-1?350:0)));let i=0;
+  const step=()=>{const w=W();if(i>=w.length){w[i-1]?.classList.remove('now');return}w[i-1]?.classList.remove('now');w[i].classList.add('on','now');lkT=setTimeout(step,D[i]||450);i++};
+  const wait=()=>{if(document.querySelector('.tv .trapHold')||document.querySelector('.tv .verdict.trapV'))lkT=setTimeout(wait,400);else step()};
+  lkT=setTimeout(wait,300)}
 const AND=4.8,anTotal=n=>(.4+n*AND)*1000+2900;
 // Pominięcie z pilota: zapowiedź zasłania ekran, aż koło będzie gotowe pod spodem, i dopiero gaśnie
 function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},500)}
@@ -831,7 +820,7 @@ function autoDesc(c){
   if(c.auc)return'LICYTACJA dla wszystkich! Licytujecie, kto wymieni więcej rzeczy z tematu.\nKto da najwięcej, ma 60 sekund, żeby to wymienić. Uda się: punkty. Nie uda się: minus.';
   if(c.faces)return'Na zdjęciu kilka twarzy zlepionych w jedną krzywą mordę. Zgadnij, kto tam siedzi.\n4 twarze = 3 pkt · 3 twarze = 2 pkt · 2 twarze = 1 pkt';
   if(c.zoom)return'Pokażę zdjęcie w ogromnym zbliżeniu. Zgadniesz od razu: 3 pkt.\nKażde oddalenie to punkt mniej. Na całym zdjęciu już tylko 0.\nŹle? Tracisz tyle, ile było do zgarnięcia (minimum 1).';
-  if(c.lyrics)return TX('KARAOKE PO PIJAKU!','KARAOKE!')+' Lektor czyta tekst piosenki, a słowa pojawiają się na ekranie.\nZgadniesz od razu: 3 pkt. Każda podpowiedź to minus 1 pkt. Pudło = minus tyle, ile było do wzięcia.';
+  if(c.lyrics)return TX('KARAOKE PO PIJAKU!','KARAOKE!')+' Prowadzący czyta tekst piosenki, a słowa pojawiają się na ekranie.\nZgadniesz od razu: 3 pkt. Każda podpowiedź to minus 1 pkt. Pudło = minus tyle, ile było do wzięcia.';
   if(c.kind==='music'&&c.rev)return'Puszczam piosenkę OD TYŁU. Zgadnij tytuł albo wykonawcę.\n3 sekundy = 3 pkt · 5 sekund = 2 pkt · 10 sekund = 1 pkt\nŹle? Tracisz tyle, ile było do zgarnięcia.';
   if(c.kind==='music')return'Puszczam kawałek piosenki. Zgadnij tytuł albo wykonawcę.\n1 sekunda = 3 pkt · 3 sekundy = 2 pkt · 5 sekund = 1 pkt\nŹle? Tracisz tyle, ile było do zgarnięcia.';
   if(c.kind==='video')return'Puszczam filmik i zatrzymuję go w najlepszym momencie.\nZgadnij, co się zaraz stanie!';
@@ -839,10 +828,13 @@ function autoDesc(c){
   return (c.def?c.def+'\n':'')+'Odpowiadasz na głos. Dobrze? Zgarniasz punkty i wybierasz, kto dalej.';
 }
 const qLines=q=>String(q?.text||'').split(/\n+/).map(x=>x.trim().replace(/^[„"“”«»]+|[„"“”«»]+$/g,'').trim()).filter(Boolean);
+// Nutki płynące po bokach w Karaoke. Tylko transform i opacity, żeby TV się nie męczył
+const NUTA=['<path d="M9 3v12.2A4 3.2 0 1 0 11 18V8.2c2.6.5 4.2 2 4.6 4.6 1.6-4-.6-7-4.6-7.8V3z"/>','<path d="M8 4v11.3A3.6 2.9 0 1 0 10 18V8.4l8-1.8v6.7a3.6 2.9 0 1 0 2 2.7V2.2z"/>'];
+const kNotes=()=>`<div class="kNt" aria-hidden="true">${[[3,7,9,0],[9,5,11,1],[14,6,10,0],[5.5,4.5,12,1],[1.5,6,10.5,1],[94,7,10,1],[88,5,12,0],[83,6,9.5,1],[91.5,4.5,11,0],[96.5,6,11.5,0]].map(([x,h,t,k],i)=>`<i style="left:${x}vw;width:${h}vh;height:${h}vh;animation-duration:${t}s;animation-delay:${(-t*((i*.37)%1)).toFixed(2)}s;color:${['#e9b949','#ffe2a0','#e05a6e'][i%3]}"><svg viewBox="0 0 24 24" fill="currentColor">${NUTA[k]}</svg></i>`).join('')}</div>`;
 function quoteHTML(q,c){
   const L=qLines(q);
   const len=L.join(' ').length,fs=len>450&&L.length>3?2.8:len>320?3.2:len>200?3.8:len>110?4.6:6;
-  if(c.lyrics)return `<div class="qLead">${esc(c.def||'Co to za piosenka?')}</div><div class="quotes" style="--fs:${fs}vh"><blockquote class="lyr">${L.map(l=>l.split(/\s+/).filter(Boolean).map(w=>`<span class="w">${esc(w)}</span>`).join(' ')).join('<br>')}</blockquote></div>`;
+  if(c.lyrics)return `<div class="qLead"><span class="kMic">🎤</span>${esc(c.def||'Co to za piosenka?')}</div><div class="quotes" style="--fs:${fs}vh"><blockquote class="lyr">${L.map(l=>l.split(/\s+/).filter(Boolean).map(w=>`<span class="w">${esc(w)}</span>`).join(' ')).join('<br>')}</blockquote></div>`;
   return `<div class="qLead">${esc(c.def||(c.lyrics?'Co to za piosenka?':'Kto to powiedział?'))}</div><div class="quotes${fs<3?' tight':''}" style="--fs:${fs}vh">${L.map((l,i)=>`<blockquote style="animation-delay:${.3+i*.9}s">${esc(l)}</blockquote>`).join('')}</div>`;
 }
 function tvWheel(){
@@ -863,7 +855,7 @@ function tvZoom(){
   const step=S.phase==='answer'?3:Math.min(S.zoomStep||0,3);
   const hs=$('#hintSlot');if(hs){const h=S.phase==='question'&&q?.hint&&(!catOf(q?.cat)?.lyrics||S.hints?.txt)?q.hint:'';if(hs.dataset.h!==h){hs.dataset.h=h;hs.innerHTML=h?`<div class="hintT">💡 ${esc(h)}</div>`:'';if(h)sfx.whoosh()}}
   if(pts&&catOf(q?.cat)?.lyrics){pts.textContent=`Za ${Math.max(1,3-nHints())} pkt`;pts.hidden=S.phase==='answer'}
-  if(catOf(q?.cat)?.lyrics)tvLektorSync(q);else if(lkKey){lkKey='';lkRun++;lkStop()}
+  if(catOf(q?.cat)?.lyrics)lkSync(q);else if(lkKey){lkKey='';clearTimeout(lkT)}
   else if(pts&&catOf(q?.cat)?.faces){pts.textContent='4 twarze = 3 pkt · 3 = 2 · 2 = 1';pts.hidden=S.phase==='answer'}
   else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
   if(pts&&!catOf(q?.cat)?.faces&&!catOf(q?.cat)?.lyrics)pts.hidden=!pts.textContent;
