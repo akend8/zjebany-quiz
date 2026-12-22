@@ -450,7 +450,8 @@ body.bombFlash::after{content:"";position:fixed;inset:0;background:#fff;z-index:
 
 /* V1.065: kafelki kategorii wyśrodkowane, ostatni rząd na środku; owal twarzy */
 .tv .catScr{max-width:96vw;box-sizing:border-box;overflow:hidden}
-.tv .catScr .board{display:flex!important;flex-wrap:wrap;justify-content:center;align-content:center}
+.tv .catScr .board{display:flex!important;flex-direction:column;justify-content:center}
+.tv .catScr .bRow{display:flex;justify-content:center;gap:calc(2vh * var(--fz,1))}
 .tv .catScr .board .tile{flex:0 0 calc((100% - (var(--cols,3) - 1) * 2vh * var(--fz,1)) / var(--cols,3));min-width:0;box-sizing:border-box;hyphens:manual}
 .tv .catScr .catR{display:flex;flex-direction:column;justify-content:center}
 .tv .catScr .catHd .av.hero{width:24vh;height:30vh;border-radius:50% 50% 46% 46%/42% 42% 58% 58%;font-size:13vh;object-fit:cover}

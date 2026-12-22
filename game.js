@@ -480,6 +480,8 @@ function wheelSVG(players){
       `<line x1="50" y1="50" x2="${pt(R,s).replace(' ','" y2="')}" stroke="#e9b949" stroke-width=".55" opacity=".9"/>`}).join('');
   return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)"><defs>${defs}<radialGradient id="wshade" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>${segs}<circle cx="50" cy="50" r="50" fill="url(#wshade)"/><circle cx="50" cy="50" r="10" fill="#0d0e12" stroke="#e9b949" stroke-width="1.2"/></svg>`;
 }
+// Kafelki kategorii: po 3 w rzędzie, a gdy się nie dzieli równo, układ symetryczny bez samotnego kafelka. Od 13 po 4, od 17 po 5.
+const tileRows=n=>({1:[1],2:[2],4:[2,2],7:[2,3,2],8:[3,2,3],10:[3,2,2,3],13:[3,4,3,3],14:[4,3,3,4]})[n]||(k=>Array.from({length:Math.ceil(n/k)},(_,i)=>Math.min(k,n-i*k)))(n<=12?3:n<=16?4:5);
 function fitBoard(){
   const b=document.querySelector('.tv #stage .board');if(!b)return;
   const sc=$('#tvScore'),lim=(sc&&!sc.hidden?sc.getBoundingClientRect().top:innerHeight)-innerHeight*.02;
@@ -491,7 +493,7 @@ function fitBoard(){
   const eq=()=>{T.forEach((t,i)=>{t.style.minHeight='';if(N[i])N[i].style.fontSize=''});
     const r=N.map(n=>n?[n.scrollWidth,n.clientWidth]:null);
     N.forEach((n,i)=>{if(n&&r[i][0]>r[i][1]+1)n.style.fontSize=`calc(var(--tn) * ${Math.max(.55,r[i][1]/r[i][0]*.97).toFixed(3)})`});
-    const m=Math.max(0,...T.map(t=>t.getBoundingClientRect().height));T.forEach(t=>t.style.minHeight=m+'px')};
+    const m=Math.max(0,...T.map(t=>t.offsetHeight));T.forEach(t=>t.style.minHeight=m+'px')};
   let f=1;b.style.setProperty('--fz',f);eq();
   for(let i=0;i<4;i++){const R=b.getBoundingClientRect();if(R.bottom<=lim)break;f=Math.max(.3,f*Math.max(.5,Math.min(.95,(lim-R.top)/R.height)));b.style.setProperty('--fz',f);eq()}
   fitMem.set(fk,{f,h:T[0]?.style.minHeight||'',n:N.map(n=>n?.style.fontSize||'')});
@@ -570,7 +572,7 @@ function warmCats(){
   const L=G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkat.':''}));
   document.getElementById('warm')?.remove();
   const w=document.createElement('div');w.id='warm';w.setAttribute('aria-hidden','true');
-  w.innerHTML=`<div class="catScr"><div class="catR"><div class="board" style="--cols:${L.length<=3?L.length:L.length<=4?2:L.length<=6?3:L.length<=12?4:5}"></div></div></div>`;
+  w.innerHTML=`<div class="catScr"><div class="catR"><div class="board" style="--cols:${Math.max(...tileRows(L.length))}"></div></div></div>`;
   document.querySelector('.tv')?.append(w);
   const b=w.querySelector('.board'),T=tileCols(L);let i=0;
   const step=()=>{if(!w.isConnected)return;if(!ok()||i>=L.length){setTimeout(()=>w.remove(),ok()?400:0);if(i<L.length)warmKey='';return}
@@ -700,9 +702,9 @@ function tvRender(){
       st.innerHTML=`<div class="catScr" style="text-align:center"><div class="catHd">${NOWE&&who?faceHTML(who,'hero'):AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}</div>
       <div class="catR">${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
         const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkat.':''}));
-        const cols=L.length<=3?L.length:L.length<=4?2:L.length<=6?3:L.length<=12?4:5;
+        const rows=tileRows(L.length),cols=Math.max(...rows),H=tileCols(L).map((x,i)=>catTile(x,i,!!F));
         const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
-        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="--cols:${cols};--rows:${Math.ceil(L.length/cols)}">${tileCols(L).map((x,i)=>catTile(x,i,!!F)).join('')}</div>`})()}</div></div>`;
+        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="--cols:${cols};--rows:${rows.length}">${rows.map(n=>`<div class="bRow">${H.splice(0,n).join('')}</div>`).join('')}</div>`})()}</div></div>`;
       requestAnimationFrame(fitBoard);
     }
     else if(ph==='desc'){
