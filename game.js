@@ -143,7 +143,7 @@ function catIcon(c){if(!c)return'';if(c.icon)return c.icon;const p=catOf(c.paren
 const ALLPLAY=c=>['auc','num','map','vote','bomb'].some(k=>cFlag(c,k));
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
-  if(q){vq={preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,audioAnsStart:+q.audioAnsStart||0,lyr:!!cFlag(catOf(q.cat),'lyrics'),videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
+  if(q){vq={preAI:q.answerImageId||null,preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,audioAnsStart:+q.audioAnsStart||0,lyr:!!cFlag(catOf(q.cat),'lyrics'),videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
   if(fam()&&vq)for(const k of ['text','answer','note','hint'])if(vq[k])vq[k]=clean(vq[k]);
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
   return{cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,tpp:(bgMus?.trapPics||[]).filter(id=>{const z=bgMus?.trapPicQ?.[id];return !z||z.includes(S?.quiz?.id)}),tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},tpar:bgMus?.trapAR||{},wh:bgMus?.wheel?.id||null};
@@ -231,7 +231,8 @@ function pilRender(){
   }else if(ph==='ready'){
     h=`<h2>Gotowi?</h2><p class="lead">Na TV wisi ekran ${esc(APP)}. Jak wszyscy siedzą, odpal show: ruszy powitanie, zasady i muzyka.</p><div class="act"><button type="button" class="ok" data-a="startShow" style="font-size:1.4em;padding:22px">▶ Start</button></div>`;
   }else if(ph==='intro'){
-    if(!S.introSelfie)h=`<h2>Powitanie na TV</h2><p class="lead">Zasady lecą same, karta po karcie. Na końcu wszystkie zostają na ekranie i czekają na Ciebie.</p><div class="lab">Karty na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzednia</button><button type="button" class="alt" data-a="slNext">Następna ▶</button></div><div class="act"><button type="button" class="ok" data-a="toSelfie">📸 Zróbmy selfie</button></div>`;
+    if(S.introHi&&!S.introSelfie)h=`<h2>Powitanie na TV</h2><p class="lead">Na ekranie wisi powitanie i krótki opis gry. Pogadaj z ekipą, a jak będziecie gotowi, odpal zasady.</p><div class="act"><button type="button" class="ok" data-a="toCards" style="font-size:1.4em;padding:22px">▶ Pokaż zasady</button></div>`;
+    else if(!S.introSelfie)h=`<h2>Zasady na TV</h2><p class="lead">Zasady lecą same, karta po karcie. Na końcu wszystkie zostają na ekranie i czekają na Ciebie.</p><div class="lab">Karty na TV</div><div class="act"><button type="button" class="alt" data-a="slPrev">◀ Poprzednia</button><button type="button" class="alt" data-a="slNext">Następna ▶</button></div><div class="act"><button type="button" class="ok" data-a="toSelfie">📸 Zróbmy selfie</button></div>`;
     else{const hv=S.players.filter(p=>picOf(p)).length;
       h=`<h2>📸 Selfie</h2><p class="lead">Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie.</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓ jest':'⏳ czeka'}</small></button>`).join('')}</div></div>${Date.now()<anUntil?'<div class="act"><button type="button" class="ok" disabled style="opacity:.6">🎤 Trwa przedstawienie graczy…</button></div><p class="lead">Po nim koło fortuny włączy się samo.</p><div class="act"><button type="button" class="alt" data-a="toWheel">⏭ Pomiń, od razu koło</button></div>':'<div class="act"><button type="button" class="ok" data-a="announce">🎤 Dalej: przedstaw graczy</button></div><p class="lead">Po przedstawieniu koło fortuny włączy się samo.</p><div class="act"><button type="button" class="alt" data-a="toRules">← Wróć do zasad</button></div>'}`}
   }else if(ph==='wheel'){
@@ -350,7 +351,8 @@ function pilClick(e){
     S={g:uid(),v:0};
     return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='ready';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);for(const k of Object.keys(by)){const par=catOf(k)?.parent;if(par&&by[k].length<5){(by[par]=by[par]||[]).push(...by[k]);delete by[k]}}n.traps=Object.values(by).map(rnd)})
   }
-  if(a==='startShow'){anUntil=0;return act(n=>{n.phase='intro';n.introSelfie=false})}
+  if(a==='startShow'){anUntil=0;return act(n=>{n.phase='intro';n.introHi=true;n.introSelfie=false})}
+  if(a==='toCards'){chan?.send({type:'broadcast',event:'slide',payload:{d:'go'}});return act(n=>{n.introHi=false})}
   if(a==='toSelfie'){chan?.send({type:'broadcast',event:'slide',payload:{d:'selfie'}});return act(n=>{n.introSelfie=true})}
   if(a==='toRules'){chan?.send({type:'broadcast',event:'slide',payload:{d:-1}});return act(n=>{n.introSelfie=false})}
   if(a==='announce'){if(Date.now()<anUntil)return;anUntil=Date.now()+anTotal(S.players.length);chan?.send({type:'broadcast',event:'announce',payload:{}});toast('Zapowiedź leci na TV, potem koło fortuny');clearTimeout(window.__anW);pilRender();window.__anW=setTimeout(()=>{anUntil=0;if(S.phase==='intro')act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})},anTotal(S.players.length));return}
@@ -487,7 +489,7 @@ function fitBoard(){
   const sc=$('#tvScore'),lim=(sc&&!sc.hidden?sc.getBoundingClientRect().top:innerHeight)-innerHeight*.02;
   b.style.maxHeight='none';
   const T=[...b.querySelectorAll('.tile')],N=T.map(t=>t.querySelector('.tName'));
-  const fk=[innerWidth,innerHeight,Math.round(b.getBoundingClientRect().top),!!(sc&&!sc.hidden),document.querySelector('.tv #stage .folderT')?1:0,!!document.querySelector('.tv #stage .risk'),document.fonts?.status,T.map(t=>t.dataset.c+(t.querySelector('.tAll')?1:0)+(t.classList.contains('fold')?1:0)).join()].join('|'),mem=fitMem.get(fk);
+  const fk=[innerWidth,innerHeight,Math.round(b.getBoundingClientRect().top),!!(sc&&!sc.hidden),document.querySelector('.tv #stage .folderT')?1:0,document.fonts?.status,T.map(t=>t.dataset.c+(t.querySelector('.tAll')?1:0)+(t.classList.contains('fold')?1:0)).join()].join('|'),mem=fitMem.get(fk);
   if(mem){b.style.setProperty('--fz',mem.f);T.forEach((t,i)=>{t.style.minHeight=mem.h;if(N[i])N[i].style.fontSize=mem.n[i]});return}
   // najpierw wszystkie odczyty, potem wszystkie zapisy (bez szarpania układu)
   const eq=()=>{T.forEach((t,i)=>{t.style.minHeight='';if(N[i])N[i].style.fontSize=''});
@@ -546,7 +548,30 @@ function tvScore(){
 }
 // powtórzone kolory kategorii dostają na TV wolny kolor z palety
 function tileCols(L){const u=new Set();return L.map(x=>{let c=x.c.color;if(!c||u.has(c.toLowerCase()))c=PCOL.find(k=>!u.has(k)&&!L.some(y=>y.c.color===k))||c||PCOL[0];u.add(c.toLowerCase());return {...x,col:c}})}
-const catTile=(x,i,inF)=>`<div class="tile${inF?'':x.sub?' fold':''}" data-c="${esc(x.c.id)}" style="--c:${esc(x.col||x.c.color)};animation-delay:${i*70}ms"><span class="tIco">${esc(x.c.icon||'🎯')}</span><span class="tName">${esc(x.name)}</span><span class="tMeta">${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?'▸ '+esc(x.sub)+' · ':''}${x.n} pyt.</small></span></div>`;
+const catTile=(x,inF)=>`<div class="tile${inF?'':x.sub?' fold':''}" data-c="${esc(x.c.id)}" style="--c:${esc(x.col||x.c.color)}"><span class="tIco">${esc(x.c.icon||'🎯')}</span><span class="tName">${esc(x.name)}</span><span class="tMeta">${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?'▸ '+esc(x.sub)+' · ':''}${x.n} pyt.</small></span></div>`;
+// Ekran kategorii powstaje po cichu wcześniej, kafelek po kafelku, gdy na TV i tak nic się nie rusza (wybór gracza, wynik koła).
+// Samo przejście tylko go odsłania, dlatego nie zatrzymuje obrazu.
+function catModel(){
+  const G=catGroups(),F=S.phase==='category'&&S.catParent&&G.find(g=>g.c.id===S.catParent)||null;
+  const T=tileCols(F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkat.':''})));
+  return{F,T,rows:tileRows(T.length),sig:JSON.stringify([F?.c.id,innerWidth,innerHeight,T.map(x=>[x.c.id,x.n,x.name,x.sub,x.col,!!x.c.all,x.c.icon])])};
+}
+function catFrame({F,rows}){
+  const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
+  return `<div class="catPre"><div class="catScr" style="text-align:center"><div class="catHd"></div><div class="catR">${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="--cols:${Math.max(...rows)};--rows:${rows.length}">${rows.map((_,i)=>`<div class="bRow" style="--i:${i}"></div>`).join('')}</div></div></div></div>`;
+}
+let preT=0;
+function preCat(ms){
+  clearTimeout(preT);const ok=()=>['pick','wheel'].includes(S?.phase)&&!scT;
+  preT=setTimeout(()=>{
+    const st=$('#stage');if(!st||!ok())return;const M=catModel(),old=st.querySelector(':scope>.catPre');if(!M.T.length||old?.dataset.sig===M.sig)return;old?.remove();
+    st.insertAdjacentHTML('beforeend',catFrame(M));
+    const w=st.lastElementChild,R=w.querySelectorAll('.bRow'),at=M.rows.flatMap((n,i)=>Array(n).fill(i));let i=0;
+    const step=()=>{if(!w.isConnected||!ok())return;
+      if(i<M.T.length){R[at[i]].insertAdjacentHTML('beforeend',catTile(M.T[i],false));i++;preT=setTimeout(step,70)}
+      else{fitBoard();w.dataset.sig=M.sig}};
+    step()},ms);
+}
 // Rozgrzewka: kafelki kategorii układają się po jednym, niewidocznie, w czasie powitania. Pierwsze wejście w kategorie nie przycina.
 // Wybrana kategoria: kafelek spokojnie płynie na środek, chwilę stoi, a dopiero potem wchodzi następny ekran.
 // Kopia ma od razu docelowy rozmiar (zoom) i jest tylko pomniejszona, więc TV rysuje ją raz.
@@ -554,7 +579,7 @@ const PICK_MS=1850;
 function catPick(st){
   const scr=st.querySelector('.catScr'),c=catOf(S?.catId);if(!scr||!c)return 0;
   const t=scr.querySelector(`.tile[data-c="${CSS.escape(c.id)}"]`)||scr.querySelector(`.tile[data-c="${CSS.escape(c.parent||'')}"]`);if(!t)return 0;
-  const b=t.parentElement,r=t.getBoundingClientRect(),k=Math.min(2.3,innerWidth*.62/r.width,innerHeight*.56/r.height);
+  const b=t.closest('.board'),r=t.getBoundingClientRect(),k=Math.min(2.3,innerWidth*.62/r.width,innerHeight*.56/r.height);
   const w=document.createElement('div');w.className='catPick';w.style.cssText=b.style.cssText+';max-height:none';
   w.innerHTML='<div class="cpIn"><div class="catScr"><div class="board"></div></div></div>';
   const x=t.cloneNode(true);x.style.cssText+=`;zoom:${k};width:${r.width}px;height:${r.height}px;min-height:0`;
@@ -576,7 +601,7 @@ function warmCats(){
   document.querySelector('.tv')?.append(w);
   const b=w.querySelector('.board'),T=tileCols(L);let i=0;
   const step=()=>{if(!w.isConnected)return;if(!ok()||i>=L.length){setTimeout(()=>w.remove(),ok()?400:0);if(i<L.length)warmKey='';return}
-    b.insertAdjacentHTML('beforeend',catTile(T[i],0,false));i++;setTimeout(step,180)};
+    b.insertAdjacentHTML('beforeend',catTile(T[i],false));i++;setTimeout(step,180)};
   setTimeout(step,1500);
 }
 // Zasady jako karty: każda wpada na środek, odwraca się, a potem ląduje na stole obok reszty
@@ -588,9 +613,12 @@ const RULES=()=>fam()?[
   ['🎲','Ryzyk-fizyk','Wybierasz siebie? Za błąd tracisz podwójnie.'],['🎯','Koło kary','Dwa pudła z rzędu i kręcisz. Bez dyskusji.'],['🥃','Pułapka','Czai się w każdej kategorii. Trafisz? Pijesz.'],['👥','Grają wszyscy','Żółta plakietka: gra cała ekipa, czasem telefonem.']
 ];
 const selfieHTML=()=>`<div class="selfieBox later" id="sBox"><div class="sqr" id="sqr"></div><div class="sTxt"><h2>📸 Czas na selfie!</h2><p>Zeskanujcie kod telefonem, kliknijcie swoje imię i zróbcie selfie. Buźki pojawią się w grze.</p><div class="schs" id="selfies">${selfieChips()}</div><div class="parade" id="parade"></div></div></div>`;
+// Powitanie: co to w ogóle jest. Stoi na ekranie, aż prowadzący kliknie „Pokaż zasady”.
+const HELLO=()=>window.ZQ_HELLO||(fam()?['Witajcie!','To nasz rodzinny quiz! Będą pytania o muzykę, filmy i o nas samych. Odpowiadamy na głos, zbieramy punkty i dobrze się bawimy.','Za chwilę krótkie zasady']
+  :['Siema zjeby!','To jest quiz, w którym wiedza daje punkty, a głupota bawi całą resztę. Odpowiadacie na głos, a za wtopy będzie kara albo kielon.','Zaraz zasady, więc mordy w kubeł']);
 function rulesShow(st){
-  const R=RULES(),t=TX('Siema zjeby!','Witajcie!'),N=R.length,cols=4;
-  st.innerHTML=`<div class="rl"><h1 class="rlHi">${esc(t)}</h1><h2 class="rlT">${TX('Zasady dla zjebów','Zasady gry')}</h2>${R.map((x,i)=>{const c=i%cols,row=Math.floor(i/cols);return `<div class="rk" style="--sx:${((c-(cols-1)/2)*42).toFixed(1)}vh;--sy:${row?20:-14.5}vh;--sr:${[-2.2,1.4,-1,2,1.6,-1.8,2.2,-1.2][i%8]}deg;--fx:${i%2?70:-70}vw;--fr:${i%2?35:-35}deg"><div class="rkF"><div class="rkA"><i class="rkN">${i+1}</i><span class="rkI">${x[0]}</span><b${x[1].length>14?' class="l"':''}>${esc(x[1])}</b><p>${esc(x[2])}</p></div><div class="rkB"></div></div></div>`}).join('')}<p class="rlE">🏆 ${TX('Najwięcej punktów wygrywa. Powodzenia, zjeby!','Najwięcej punktów wygrywa. Miłej zabawy!')}</p></div>${selfieHTML()}`;
+  const R=RULES(),H=HELLO(),N=R.length,cols=4;
+  st.innerHTML=`<div class="rl"><div class="rdy wl"><img class="krol" src="krol.webp" alt=""><div class="rdyT"><h1>${esc(H[0])}</h1><p class="wlP">${esc(H[1])}</p><p class="wlN">${esc(H[2])}</p></div></div><h2 class="rlT">${TX('Zasady dla zjebów','Zasady gry')}</h2>${R.map((x,i)=>{const c=i%cols,row=Math.floor(i/cols);return `<div class="rk" style="--sx:${((c-(cols-1)/2)*42).toFixed(1)}vh;--sy:${row?20:-14.5}vh;--sr:${[-2.2,1.4,-1,2,1.6,-1.8,2.2,-1.2][i%8]}deg;--fx:${i%2?70:-70}vw;--fr:${i%2?35:-35}deg"><div class="rkF"><div class="rkA"><i class="rkN">${i+1}</i><span class="rkI">${x[0]}</span><b${x[1].length>14?' class="l"':''}>${esc(x[1])}</b><p>${esc(x[2])}</p></div><div class="rkB"></div></div></div>`}).join('')}<p class="rlE">🏆 ${TX('Najwięcej punktów wygrywa. Powodzenia, zjeby!','Najwięcej punktów wygrywa. Miłej zabawy!')}</p></div>${selfieHTML()}`;
   const qr=$('#sqr');if(qr&&window.qrcode){const Q=qrcode(0,'M');Q.addData(new URL('vote.html#'+chanCode,location.href).href);Q.make();qr.innerHTML=Q.createSvgTag({cellSize:4,margin:2,scalable:true})}
   sfx.whoosh();clearTimeout(window.__slT);
   let k=-1;const box=st.querySelector('.rl'),K=[...box.querySelectorAll('.rk')],sb=$('#sBox'),later=(f,ms)=>{clearTimeout(window.__slT);window.__slT=setTimeout(()=>{if(box.isConnected)f()},ms)};
@@ -603,9 +631,9 @@ function rulesShow(st){
     K.forEach((e,i)=>{const mid=e.classList.contains('mid'),set=e.classList.contains('set');
       if(i<k){if(!set){e.classList.remove('mid','nb');e.classList.add('set',mid?'fly':'fly2');glide=true}else if(was>N)e.classList.remove('fly','fly2')}
       else e.classList.remove('mid','nb','set','fly','fly2')});
-    if(k<N){if(glide){sfx.tick?.();mt=setTimeout(()=>{if(box.isConnected)deal(k)},850)}else deal(k,back)}else if(k===N){if(glide)setTimeout(()=>sfx.ok(),700)}else sfx.ok()};
-  window.__slGo=d=>{if(d==='selfie')show(N+1);else if(d<0||k<N)show(k+d,d<0)};
-  if(S?.introSelfie)show(N+1);else later(()=>show(0),3200);
+    if(k<N){if(glide){sfx.tick?.();mt=setTimeout(()=>{if(box.isConnected)deal(k)},850)}else if(was<0){mt=setTimeout(()=>{if(box.isConnected)deal(k)},450)}else deal(k,back)}else if(k===N){if(glide)setTimeout(()=>sfx.ok(),700)}else sfx.ok()};
+  window.__slGo=d=>{if(d==='selfie')show(N+1);else if(k<0){if(d==='go'||d>0)show(0)}else if(d!=='go'&&(d<0||k<N))show(k+d,d<0)};
+  if(S?.introSelfie)show(N+1);else if(!S?.introHi)later(()=>show(0),700);
 }
 // Opis kategorii: linijki „coś = 3 pkt · coś = 2 pkt” zamieniają się w kafelki z punktami
 function descHTML(c,who){
@@ -634,6 +662,7 @@ function tvRender(){
   const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
+  if(ph==='intro'&&!S.introHi&&!S.introSelfie)window.__slGo?.('go');
   if(key!==tvPhaseKey&&!scGo){
     if(scT)return;
     const d=sceneLeave(st,ph,kph);
@@ -696,15 +725,13 @@ function tvRender(){
       st.innerHTML=`<div class="wheelBox"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubLew"></div><div class="ptr"></div></div><div id="wres"></div></div>`;
       seenSpin=null;
     }
-    else if(ph==='pick')st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${NOWE?faceHTML(p):AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?(S.lastSelf===p.id?'siebie już nie':'siebie = ryzyko x2'):p.score+' pkt'}</small></div>`).join('')}</div></div>`;
+    else if(ph==='pick'){st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${NOWE?faceHTML(p):AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?(S.lastSelf===p.id?'siebie już nie':'siebie = ryzyko x2'):p.score+' pkt'}</small></div>`).join('')}</div></div>`;preCat(1000)}
     else if(ph==='category'){
-      const P=playable();
-      st.innerHTML=`<div class="catScr" style="text-align:center"><div class="catHd">${NOWE&&who?faceHTML(who,'hero'):AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}</div>
-      <div class="catR">${(()=>{const G=catGroups(),F=S.catParent&&G.find(g=>g.c.id===S.catParent);
-        const L=F?F.kids.map(k=>({c:k.c,n:k.n,name:k.c.id===F.c.id?'Ogólne':k.c.name,sub:''})):G.map(g=>({c:g.c,n:g.n,name:g.c.name,sub:g.folder?g.kids.length+' podkat.':''}));
-        const rows=tileRows(L.length),cols=Math.max(...rows),H=tileCols(L).map((x,i)=>catTile(x,i,!!F));
-        const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
-        return `${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="--cols:${cols};--rows:${rows.length}">${rows.map(n=>`<div class="bRow">${H.splice(0,n).join('')}</div>`).join('')}</div>`})()}</div></div>`;
+      const M=catModel(),pre=st.querySelector(':scope>.catPre');let w=pre?.dataset.sig===M.sig?pre:null;
+      if(w)[...st.children].forEach(x=>{if(x!==w)x.remove()});
+      else{st.innerHTML=catFrame(M);w=st.firstElementChild;const R=w.querySelectorAll('.bRow');M.rows.reduce((k,n,i)=>{R[i].innerHTML=M.T.slice(k,k+n).map(x=>catTile(x,!!M.F)).join('');return k+n},0)}
+      w.querySelector('.catHd').innerHTML=`${NOWE&&who?faceHTML(who,'hero'):AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${S.selfPick?'<div class="risk">Ryzyko x2!</div>':''}`;
+      w.classList.add('on');
       requestAnimationFrame(fitBoard);
     }
     else if(ph==='desc'){
@@ -732,7 +759,7 @@ function tvRender(){
     }
   }
   if(ph==='wheel')tvWheel();
-  if(ph==='question'||ph==='answer'){tvZoom();tvAnswer();tvPlay();tvPreload();tvGame()}
+  if(ph==='question'||ph==='answer'){tvZoom();ansWarmLater();tvAnswer();tvPlay();tvPreload();tvGame()}
   else{au.pause();cancelAnimationFrame(vRaf)}
   tvPreImgs();
   tvPen();
@@ -842,6 +869,7 @@ function quoteHTML(q,c){
 function tvWheel(){
   const w=S.wheel,svg=$('#wsvg');if(!svg)return;
   if(!w||w.spin===seenSpin)return;
+  clearTimeout(preT);document.querySelector('.catPre:not(.on)')?.remove();
   const first=seenSpin===null&&tvLoadedOnce;seenSpin=w.spin;
   const i=S.players.findIndex(p=>p.id===w.target),n=S.players.length,a=360/n;
   const base=Math.ceil(wheelRot/360)*360+360*6,target=base+(360-(i+.5)*a)+(Math.random()-.5)*a*.6;
@@ -849,7 +877,7 @@ function tvWheel(){
   const res=$('#wres');res.innerHTML='';
   svg.style.transform=`rotate(${wheelRot}deg)`;
   wheelSnd(5.4);const tick=null;
-  setTimeout(()=>{clearInterval(tick);res.innerHTML=`<div class="win">Zaczyna: <em>${esc(pl(w.target)?.name)}</em>!</div>`;{const wb=document.querySelector('.wheelBox');wb?.querySelector('.rider')?.remove();if(wb&&NOWE)wb.querySelector('.wheel').insertAdjacentHTML('beforeend',`<span class="rider">${faceHTML(pl(w.target),'hub')}</span>`);else if(wb&&window.DUDE)wb.insertAdjacentHTML('beforeend',`<span class="rider">${DU(pl(w.target),'ride','<i class="cart">'+(Math.random()<.5?'🛒':'🐎')+'</i>')}</span>`)}confetti();sfx.win()},5600);
+  setTimeout(()=>{clearInterval(tick);res.innerHTML=`<div class="win">Zaczyna: <em>${esc(pl(w.target)?.name)}</em>!</div>`;preCat(1800);{const wb=document.querySelector('.wheelBox');wb?.querySelector('.rider')?.remove();if(wb&&NOWE)wb.querySelector('.wheel').insertAdjacentHTML('beforeend',`<span class="rider">${faceHTML(pl(w.target),'hub')}</span>`);else if(wb&&window.DUDE)wb.insertAdjacentHTML('beforeend',`<span class="rider">${DU(pl(w.target),'ride','<i class="cart">'+(Math.random()<.5?'🛒':'🐎')+'</i>')}</span>`)}confetti();sfx.win()},5600);
 }
 let tvLoadedOnce=true;
 function tvZoom(){
@@ -1020,6 +1048,17 @@ function tvPreload(){
 function lockBox(q){const bx=document.querySelector('.tv .qImg'),w=document.querySelector('.tv .qWrap'),qt=document.querySelector('.tv .qText'),gq=catOf(q?.cat);
   if(!bx||!w||w.dataset.lock||bx.parentElement!==w||!qt||!q?.answer||q.ytId||gq?.num||gq?.draw||gq?.quote||gq?.lyrics)return;
   w.dataset.lock=1;w.style.setProperty('--qh',qt.offsetHeight+'px');w.style.gridTemplateRows=`auto ${bx.offsetHeight}px auto`}
+// Zdjęcie z odpowiedzią jest wczytane wcześniej, a paski twarzy leżą już narysowane (niewidoczne) na pytaniu, więc przy odkrywaniu TV tylko je przesuwa
+const STRIPS=4;
+function ansWarm(q){
+  const id=q?.answerImageId||q?.preAI,box=document.querySelector('.tv .qImg'),ai=$('#aimg');if(!id||!box||!ai||ai.dataset.id===id)return;
+  ai.dataset.id=id;const src=img(id);ai.src=src;ai.decode?.().catch(()=>{});
+  if(!catOf(q.cat)?.faces)return;
+  ai.classList.add('vPre');ai.hidden=false;
+  box.insertAdjacentHTML('beforeend',`<div class="strips vPre">${Array.from({length:STRIPS},(_,i)=>`<div class="strip" style="left:${i*100/STRIPS}%;width:${100/STRIPS}%;animation-delay:${i*.18}s"><img src="${esc(src)}" alt="" style="left:${-i*100}%;width:${STRIPS*100}%"></div>`).join('')}</div>`);
+}
+let aWt=0;
+function ansWarmLater(){clearTimeout(aWt);if(S.phase!=='question')return;const id=S.qId;aWt=setTimeout(()=>{if(S?.qId===id&&S.phase==='question')ansWarm(qOf(id))},1800)}
 function tvAnswer(){
   const slot=$('#ansSlot');if(!slot)return;
   if(S.phase!=='answer'){slot.innerHTML='';slot.dataset.q='';return}
@@ -1057,16 +1096,14 @@ function tvAnswer(){
   if(q?.videoId&&!q.ytId&&!q.ansVideoId){const v=$('#qvid');if(v){cancelAnimationFrame(vRaf);const w=$('#whatnext');if(w)w.hidden=true;setTimeout(()=>{if(S?.qId!==q.id||S.phase!=='answer')return;try{v.currentTime=q.videoStop||0}catch{};const p=v.play();if(p&&p.catch)p.catch(e=>console.error(e))},800)}}
   const box=document.querySelector('.qImg'),ai=$('#aimg');
   if(q?.answerImageId&&box&&ai){
-    ai.src=img(q.answerImageId);
-    if(catOf(q.cat)?.faces){
-      setTimeout(()=>{if(S?.qId!==q.id)return;sfx.whoosh();
-        const N=4,src=img(q.answerImageId),wrap=document.createElement('div');wrap.className='strips';
-        wrap.innerHTML=Array.from({length:N},(_,i)=>`<div class="strip" style="left:${i*100/N}%;width:${100/N}%;animation-delay:${i*.18}s"><img src="${src}" alt="" style="left:${-i*100}%;width:${N*100}%"></div>`).join('');
-        box.append(wrap);$('#qimg')?.classList.add('peel');
-        setTimeout(()=>{if(S?.qId!==q.id)return;const o=$('#qimg');if(o)o.hidden=true;ai.hidden=false;wrap.remove();confetti(60)},N*180+900)},500);
+    ansWarm(q);
+    const swap=()=>{const o=$('#qimg');if(o)o.hidden=true;ai.hidden=false;ai.classList.remove('vPre');confetti(60)},wrap=box.querySelector('.strips');
+    if(wrap){
+      setTimeout(()=>{if(S?.qId!==q.id)return;sfx.whoosh();wrap.classList.remove('vPre');$('#qimg')?.classList.add('peel');
+        setTimeout(()=>{if(S?.qId!==q.id)return;swap();setTimeout(()=>wrap.remove(),60)},STRIPS*180+900)},500);
     }else
     setTimeout(()=>{if(S?.qId!==q.id)return;box.classList.add('flipOut');sfx.whoosh();
-      setTimeout(()=>{const o=$('#qimg');if(o)o.hidden=true;ai.hidden=false;box.classList.remove('flipOut');box.classList.add('flipIn');confetti(60)},600)},q.zoom?900:500);
+      setTimeout(()=>{swap();box.classList.remove('flipOut');box.classList.add('flipIn')},600)},q.zoom?900:500);
   }
   },D);
 }
@@ -1076,7 +1113,20 @@ function tvFx(){
   if(!f||f.id===seenFx)return;seenFx=f.id;
   const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(qOf(S.qId)?.answerImageId?3600:2800):0;
   crownHold=Date.now()+W+3500;setTimeout(()=>showFx(f),W);
+  if(W&&f.type!=='vote')setTimeout(()=>fxWarm(f),W-900);
 }
+// Baner Dobrze/Źle powstaje niemal niewidoczny chwilę przed wejściem. TV ma go już narysowanego i tylko przesuwa gotowy obrazek.
+const fxLow=()=>{const q=S.phase==='answer'?qOf(S.qId):null;return !!(q&&(q.ansVideoId||q.ytId||q.videoId||(q.audioVideo&&q.audioId)))};
+let fxW=null;
+function fxBanner(f,low){
+  const p=pl(f.p),v=document.createElement('div'),bad=f.type==='bad';v.className='verdict fx vPre'+(bad?' long':'')+(low?' low':'');
+  const stamp='<i class="fcSt">'+TX('ZJEB!','PUDŁO!')+'</i>',O=(S.players||[]).filter(x=>x.id!==p?.id).sort(()=>Math.random()-.5).slice(0,2);
+  v.innerHTML=bad?`${p?`<span class="dRow">${O[0]?faceHTML(O[0],'lol pl','<i class="ha">😂</i>'):''}${faceHTML(p,'drop',stamp)}${O[1]?faceHTML(O[1],'lol pr','<i class="ha">😂</i>'):''}</span>`:''}<div class="bad">${TX('CO ZA ZJEB!','PUDŁO!')}<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div>${f.txt?`<p class="mockT">${esc(f.txt)}</p>`:''}`
+    :`${p?`<span class="dRow">${faceHTML(p,+f.d>=3?'flip':'dance')}</span>`:''}<div class="ok">${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;
+  return v;
+}
+function fxChip(f,low){const n=+f.d,c=document.createElement('div');c.className='pFly vPre '+(n<0?'neg':'pos')+(low?' low':'');c.textContent=(n>0?'+':'−')+Math.abs(n);return c}
+function fxWarm(f){if(seenFx!==f.id||!NOWE)return;const low=fxLow();fxW={id:f.id,v:low?null:fxBanner(f),ch:f.d?fxChip(f,low):null};if(fxW.v)document.body.append(fxW.v);if(fxW.ch)document.body.append(fxW.ch);const w=fxW;setTimeout(()=>{if(fxW===w)fxW=null;if(w.v?.classList.contains('vPre'))w.v.remove();if(w.ch?.classList.contains('vPre'))w.ch.remove()},5000)}
 function showFx(f){
   const p=pl(f.p),st=$('#stage');
   const el=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);
@@ -1085,10 +1135,10 @@ function showFx(f){
   // punkty lecą na tablicę: do czasu przylotu tablica pokazuje stary wynik
   const fly=(f.type==='ok'||f.type==='bad')&&f.d&&el;
   if(fly){const b=el.querySelector('b');if(b){b.dataset.n=b.textContent;b.textContent=(+b.textContent||0)-(+f.d||0)}}
-  const cq=S.phase==='answer'?qOf(S.qId):null,low=!!(cq&&(cq.ansVideoId||cq.ytId||cq.videoId||(cq.audioVideo&&cq.audioId)));
-  const v=document.createElement('div');v.className='verdict'+(f.type==='bad'?' long':'')+(low?' low':'');
-  if(f.type==='ok'){v.innerHTML=`${!low&&p?`<span class="dRow">${DU(p,(+f.d>=3?'flip':'dance'))}</span>`:''}<div class="ok">${low&&picOf(p)?AV(p,'vd'):''}${f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!'}<small>${esc(p?.name)} +${f.d}</small></div>`;confetti();sfx.ok()}
-  else if(f.type==='bad'){const w=String(f.txt||'').split(/\s+/).filter(Boolean);const others=(S.players||[]).filter(x=>x.id!==p?.id),kk=!fam()&&others.length?others[Math.floor(Math.random()*others.length)]:null;v.innerHTML=`${!low&&p?NOWE?`<span class="dRow">${others.sort(()=>Math.random()-.5).slice(0,2).map((x,i)=>faceHTML(x,'lol '+(i?'pr':'pl'),'<i class="ha">😂</i>')).join(faceHTML(p,'drop','<i class="fcSt">'+TX('ZJEB!','PUDŁO!')+'</i>'))+(others.length<2?faceHTML(p,'drop','<i class="fcSt">'+TX('ZJEB!','PUDŁO!')+'</i>'):'')}</span>`:`<span class="dRow">${kk?DU(kk,'kicker'):''}${DU(p,kk?'kicked':'fall','<i class="boom">💥</i><i class="stamp">'+TX('ZJEB!','PUDŁO!')+'</i>')}</span>`:''}<div class="bad">${low&&picOf(p)?AV(p,'vd sad'):''}${TX('CO ZA ZJEB!','PUDŁO!')}<small>${esc(p?.name)}${f.d?'':' · bez kary'}</small></div><p class="mockT">${w.map((x,i)=>`<span style="animation-delay:${(.9+i*.13).toFixed(2)}s,5.4s">${esc(x)}</span>`).join(' ')}</p>`;sfx.bad();if(!low&&p)setTimeout(()=>sfx.stamp(),650);setTimeout(()=>sfx.mock(),700);st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
+  const cq=S.phase==='answer'?qOf(S.qId):null,low=fxLow(),pre=fxW?.id===f.id?fxW:null;
+  const v=NOWE&&(f.type==='ok'||f.type==='bad')?pre?.v||fxBanner(f,low):Object.assign(document.createElement('div'),{className:'verdict'});
+  if(f.type==='ok'){setTimeout(()=>confetti(),220);sfx.ok()}
+  else if(f.type==='bad'){sfx.bad();if(!low&&p)setTimeout(()=>sfx.stamp(),650);setTimeout(()=>sfx.mock(),700)}
   else if(f.type==='vote'){v.innerHTML=`<div class="trap">🏆 ${esc(p?.name)}!<small>Ekipa zdecydowała. Koło kary czeka</small></div>`;v.classList.add('long');sfx.ok();setTimeout(()=>sfx.mock(),600);confetti(60)}
   else if(f.type==='trap'){const TP=V()?.tpp||[],pk=trapPick(TP,4),ph=pk.length?1:0,dur=trapDur();
     const SL=trapLayout(pk.map(id=>V()?.tpfit?.[id]==='contain'?1.6:(+V()?.tpar?.[id]||1.5)));
@@ -1100,9 +1150,9 @@ function showFx(f){
   if(qt){lockBox(cq);const w=String(f.type==='bad'?f.txt||'':'').split(/\s+/).filter(Boolean);
     qt.classList.remove('vrd','ok','bad');void qt.offsetWidth;qt.classList.add('vrd',f.type);
     qt.innerHTML=`<b>${f.type==='bad'?TX('CO ZA ZJEB!','PUDŁO!'):(f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!')}</b> <em>${esc(p?.name)}</em>${w.length?`<span>${w.map((x,i)=>`<i style="animation-delay:${(.5+i*.12).toFixed(2)}s">${esc(x)}</i>`).join(' ')}</span>`:''}`}
-  else{requestAnimationFrame(()=>document.body.append(v));setTimeout(()=>v.remove(),f.type==='bad'?6000:f.type==='trap'?trapDur():3000)}
-  if(fly){const n=+f.d,ch=document.createElement('div');ch.className='pFly '+(n<0?'neg':'pos')+(low?' low':'');ch.textContent=(n>0?'+':'−')+Math.abs(n);
-    setTimeout(()=>{document.body.append(ch);sfx.whoosh?.()},f.type==='bad'?1300:900);
+  else{if(!v.isConnected)document.body.append(v);requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.remove('vPre')));setTimeout(()=>v.remove(),f.type==='bad'?6000:f.type==='trap'?trapDur():3000)}
+  if(fly){const n=+f.d,ch=pre?.ch||fxChip(f,low);
+    setTimeout(()=>{if(!ch.isConnected)document.body.append(ch);ch.classList.remove('vPre');sfx.whoosh?.()},f.type==='bad'?1300:900);
     setTimeout(()=>{const t=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(!t){ch.remove();return}
       const a=ch.getBoundingClientRect(),z=t.getBoundingClientRect();
       ch.style.transform=`translate(${z.left+z.width/2-(a.left+a.width/2)}px,${z.top+z.height/2-(a.top+a.height/2)}px) scale(.35)`;ch.classList.add('go');
