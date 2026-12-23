@@ -258,3 +258,17 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 .chip .cnt{font-weight:800;margin-left:4px;color:#ffd23f}.chip.off .cnt{color:inherit}
 #qzNone.sure{background:#7a1f2b;border-color:#c23a4b;color:#fff}
 .desc.pickQ{border-color:#8a6d1c;background:rgba(255,210,63,.08)}
+/* V1.158 podgląd menu kategorii z TV w zakładce Quizy */
+.zHd,.zBd{display:contents}.zHd>*,.zBd>*{flex:none}
+.pv{position:relative;overflow:hidden;background:#150a0a;border-radius:10px}
+.pv iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;opacity:0;transition:opacity .25s}.pv.ok iframe{opacity:1}
+.col .pv{width:100%;aspect-ratio:16/9;border:1px solid var(--b)}.col .pv iframe{pointer-events:none}
+.pvO{position:absolute;inset:0;width:100%;display:flex;align-items:flex-start;justify-content:flex-start;padding:6px;background:none;border:0;cursor:zoom-in}
+.pvO span{font:800 14px/1 Montserrat;color:#fff;background:rgba(0,0,0,.72);border-radius:8px;padding:6px 8px}
+.pv.empty::after{content:'Brak kategorii z pytaniami';position:absolute;inset:0;display:grid;place-items:center;font:800 15px Montserrat;color:#cfd1d8;background:#150a0a;pointer-events:none}
+.pvN b{color:#ffd23f}.card.offTv{opacity:.5}
+.pvBig{background:rgba(5,6,8,.92);z-index:40}
+.pvBig .pv{position:absolute;left:50%;top:50%;border-radius:14px;box-shadow:0 0 0 2px var(--b)}.pvBig .pv iframe{transform:none}
+.pvT{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:10px 20px}.pvT b{font:900 18px Montserrat;color:#fff}.pvT .btn{margin-left:auto}
+.pvBig.rot .pvT{top:auto;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#121318;border-top:1px solid var(--b)}.pvBig.rot .pvT b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvBig.rot .pvT .sum{display:none}
+@media(min-width:761px){.col.zCol{flex-basis:380px}}

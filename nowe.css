@@ -245,3 +245,5 @@ html.nowe,html.nowe body.game{overflow:hidden}
 .tv .gT.win img{box-shadow:0 0 0 .8vh #e9b949}.tv .gT.win b{font-size:3.8vh}
 .tv .gal.rest .gT b{font-size:2.3vh}
 .tv .galI{display:grid;justify-items:center;gap:1.8vh;max-width:34vh;text-align:center}.tv .galI b{font:900 3.4vh/1.15 Montserrat;color:#e9b949}.tv .galI .qr{width:22vh;height:22vh;background:#fff;border-radius:1.4vh;padding:.9vh}.tv .galI .qr svg{width:100%;height:100%;display:block}.tv .galI .vcnt{font-size:3.2vh}
+/* V1.158 od 17 kategorii kafelki są po 5 w rzędzie, więc małe napisy muszą być węższe */
+.tv .catScr .board:is([style*="--cols:5"],[style*="--cols: 5"]) .tile small{letter-spacing:0;font-size:1.75vh}.tv .catScr .board:is([style*="--cols:5"],[style*="--cols: 5"]) .tile .tAll{letter-spacing:0;font-size:1.7vh;padding:.3vh .8vh}

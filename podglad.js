@@ -23,6 +23,14 @@ const S={
  podium(){send({phase:'end'})}};
 const T=[['hiZ','Powitanie 18+'],['hiR','Powitanie rodzinne'],['zasady','Zasady'],['selfie','Selfie'],['gracze','Przedstawienie graczy'],['kolo','Koło'],['gracz','Wybór gracza'],['kategoria','Kategoria'],['dobrze','Dobrze!'],['pudlo','Pudło'],['podium','Podium']];
 const go=k=>{tm.forEach(clearTimeout);tm=[];document.querySelectorAll('.verdict,.pFly,.ptSp').forEach(e=>e.remove());document.getElementById('annc')?.remove();if(['hiZ','hiR','podium','zasady','selfie','gracze'].includes(k))g++;S[k]()};window.__pgGo=go;
+// Menu kategorii dla edytora: dostaje prawdziwe kategorie i pytania, a kafelek z podkategoriami da się otworzyć
+if(window.__menu){
+  let D=null,sub=null;const show=()=>{const o={phase:'category',catParent:sub,players:P,picker:'p1',current:'p2'},qz={id:D.z.id,name:D.z.name,style:D.z.style,cats:D.z.cats||null},view=window.ZQ_PV(D.cats,D.qs,qz,o);
+    window.__pg.state({payload:{g:'menu',v:++v,re:v,used:[],...o,quiz:qz,view}});
+    document.querySelector('.pvUp')?.remove();if(sub)document.body.insertAdjacentHTML('beforeend','<button type="button" class="pvUp">‹ Całe menu</button>')};
+  window.__pvSet=d=>{D=JSON.parse(d);if(sub&&!D.cats.some(c=>c.id===sub))sub=null;show()};
+  document.addEventListener('click',e=>{if(e.target.closest('.pvUp')){sub=null;return show()}const t=e.target.closest('.tile.fold');if(t){sub=t.dataset.c;show()}});
+  N.forEach(n=>window.__pg.pic?.({payload:{name:n[1],img:face(n[3])}}));document.fonts?.ready.then(()=>dispatchEvent(new Event('resize')));return}
 const B=document.getElementById('pgB');for(const [k,t] of T){const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.k=k;b.onclick=()=>{document.getElementById('unBtn')?.click();b.blur();go(k)};B.append(b)}
 setTimeout(()=>{N.forEach(n=>window.__pg.pic?.({payload:{name:n[1],img:face(n[3])}}));send({phase:'ready'});document.getElementById('unBtn')?.addEventListener('click',()=>setTimeout(()=>{if(!g)go('hiZ')},400))},300);
 })();

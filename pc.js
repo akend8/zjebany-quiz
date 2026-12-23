@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.157';
+const VER='1.158';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -21,7 +21,7 @@ const mLevel=()=>tab!=='q'?0:rightMode||ed?2:mCat||search?1:0;
 function mSync(){document.body.dataset.mv=['side','center','right'][mLevel()];document.body.dataset.tab=tab;document.body.classList.toggle('srch',!!search);if(!isM()){mDepth=0;return}
   const l=mLevel();if(l>mDepth)for(let i=mDepth;i<l;i++)history.pushState({zq:i+1},'');else if(l<mDepth){mSkip=true;history.go(l-mDepth)}mDepth=l}
 function mUp(){if(rightMode||ed){flush();ed=null;edC=null;selQ=null;rightMode=null}else if(search){search='';$('#search').value=''}else mCat=false}
-addEventListener('popstate',()=>{if(!isM())return;if(mSkip){mSkip=false;return}const o=$('.ov');if(o){o.remove();history.pushState({zq:mDepth},'');return}
+addEventListener('popstate',()=>{if(!isM())return;if(mSkip){mSkip=false;return}const B=$('.pvBig');if(B){B.remove();return}const o=$('.ov');if(o){o.remove();history.pushState({zq:mDepth},'');return}
   mDepth=Math.max(0,mDepth-1);if(mLevel()>mDepth){mUp();render()}});
 addEventListener('focusin',e=>document.body.classList.toggle('kb',e.target.matches?.('textarea,input:not([type=checkbox]):not([type=file]):not([type=range])')));addEventListener('focusout',()=>document.body.classList.remove('kb'));
 MQ.addEventListener('change',()=>{mDepth=0;$('#app').innerHTML='';lastRK='';render()});
@@ -333,16 +333,48 @@ document.addEventListener('dragstart',e=>{if(isM())e.preventDefault()},true);
 
 /* ---------- quizy ---------- */
 async function saveQuizzes(Z){try{await db.doc('settings/quizzes').set({list:Z});quizzes=Z;render()}catch(e){fail(e)}}
-function drawQuizzes(){const Z=quizList(),T=cats.filter(c=>!c.parent||!catOf(c.parent)),n=id=>qIn(id).length;
+function drawQuizzes(){const Z=quizList(),T=cats.filter(c=>!c.parent||!catOf(c.parent)),n=id=>qIn(id).length,at=c=>cats.indexOf(catOf(c.parent)||c)*1e4+cats.indexOf(c);
   const qcount=z=>{const S=new Set();for(const c of (z.cats?z.cats.map(catOf).filter(Boolean):T))for(const q of qIn(c.id))if(inQz(q,z))S.add(q.id||q);return S.size},nz=(id,z)=>{const a=qIn(id),b=a.filter(q=>inQz(q,z)).length;return b===a.length?b:`${b} z ${a.length}`};
-  $('#app').innerHTML=`<div class="qz">
-  <div class="col dOnly"><h3>📚 Wszystkie kategorie<small>${T.length}</small></h3><div class="sum">Przeciągnij kategorię do quizu obok.</div>${T.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n">${n(c.id)}</span></div>`).join('')}</div>
-  ${Z.map((z,i)=>{const L=z.cats?z.cats.map(catOf).filter(Boolean):null;return `<div class="col" data-zcol="${esc(z.id)}"><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"><div class="sum">${L?L.length:T.length} kat. · ${qcount(z)} pyt.</div>
+  const inTv=(c,z)=>qIn(c.id).some(q=>inQz(q,z));
+  const all=`<h3>📚 Wszystkie kategorie<small>${T.length}</small></h3><div class="sum">Przeciągnij kategorię do quizu obok.</div>${T.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n">${n(c.id)}</span></div>`).join('')}`;
+  // lista w quizie stoi w tej samej kolejności co kafelki na TV
+  const LZ=Z.map(z=>z.cats?z.cats.map(catOf).filter(Boolean).sort((a,b)=>at(a)-at(b)):null);
+  const head=(z,i)=>`<input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"><div class="sum">${(LZ[i]||T).length} kat. · ${qcount(z)} pyt.</div>`;
+  const body=(z,i)=>{const L=LZ[i],off=(L||T).filter(c=>!inTv(c,z));return `${off.length?`<div class="sum pvN">🙈 Na TV się nie pokażą, bo nie mają włączonych pytań: <b>${off.map(c=>esc(c.name)).join(', ')}</b></div>`:''}
     <div class="seg"><button type="button" data-zstyle="${i}:zjeb" class="${z.style!=='family'?'on':''}">🔞 Wulgarny</button><button type="button" data-zstyle="${i}:family" class="${z.style==='family'?'on':''}">👨‍👩‍👧 Rodzinny</button></div>
     <label class="sum" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-zall="${i}"${!L?' checked':''}> Wszystkie kategorie (też te dodane później)</label>
-    ${L?L.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}" data-zfrom="${esc(z.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n" title="pytań w tym quizie">${nz(c.id,z)}</span><button type="button" class="x" data-zrm="${i}:${esc(c.id)}" title="Usuń z quizu">✕</button></div>`).join('')+`<div class="zone dOnly">Upuść tutaj, żeby dodać</div><select class="in" data-zadd="${i}"><option value="">+ Dodaj kategorię…</option>${T.filter(c=>!z.cats.includes(c.id)).map(c=>`<option value="${esc(c.id)}">${esc(catIcon(c))} ${esc(c.name)}</option>`).join('')}</select>`:'<div class="sum">Gra ze wszystkich kategorii. Odznacz, żeby wybrać ręcznie.</div>'}
-    ${Z.length>1?`<button type="button" class="btn sm danger" data-zdel="${i}" style="margin-top:auto">🗑 Usuń quiz</button>`:''}</div>`}).join('')}
-  <button type="button" class="newq" id="zNew"><b>+</b><span style="font:900 16px Montserrat;color:#cfd1d8">Nowy quiz</span><span class="sum">np. „Wigilia u babci” albo „Kawalerski Piotrka”</span></button></div>`}
+    ${L?L.map(c=>`<div class="card${inTv(c,z)?'':' offTv'}" draggable="true" data-zc="${esc(c.id)}" data-zfrom="${esc(z.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n" title="pytań w tym quizie">${nz(c.id,z)}</span><button type="button" class="x" data-zrm="${i}:${esc(c.id)}" title="Usuń z quizu">✕</button></div>`).join('')+`<div class="zone dOnly">Upuść tutaj, żeby dodać</div><select class="in" data-zadd="${i}"><option value="">+ Dodaj kategorię…</option>${T.filter(c=>!z.cats.includes(c.id)).map(c=>`<option value="${esc(c.id)}">${esc(catIcon(c))} ${esc(c.name)}</option>`).join('')}</select>`:'<div class="sum">Gra ze wszystkich kategorii. Odznacz, żeby wybrać ręcznie.</div>'}
+    ${Z.length>1?`<button type="button" class="btn sm danger" data-zdel="${i}" style="margin-top:auto">🗑 Usuń quiz</button>`:''}`};
+  // podglądy zostają na miejscu, wymienia się tylko reszta kolumny: ramka z TV nie ładuje się od nowa po każdym kliknięciu
+  const key=Z.map(z=>z.id).join(),R=$('#app>.qz');
+  if(R&&R.dataset.key===key){R.querySelector('.zAll').innerHTML=all;R.querySelectorAll('.col[data-zcol]').forEach((c,i)=>{c.querySelector('.zHd').innerHTML=head(Z[i],i);c.querySelector('.zBd').innerHTML=body(Z[i],i)})}
+  else{$('#app').innerHTML=`<div class="qz" data-key="${esc(key)}">
+  <div class="col dOnly zAll">${all}</div>
+  ${Z.map((z,i)=>`<div class="col zCol" data-zcol="${esc(z.id)}"><div class="zHd">${head(z,i)}</div><div class="pv" data-pv="${esc(z.id)}"><iframe src="podglad.html?menu&v=${VER}" title="Podgląd menu kategorii na TV" tabindex="-1"></iframe><button type="button" class="pvO" data-pvbig="${esc(z.id)}" aria-label="Powiększ podgląd menu na TV"><span>⤢</span></button></div><div class="sum">📺 Tak będzie na TV, kliknij, żeby powiększyć. Kolejność zmienisz w „Pytaniach”, przeciągając kategorie za ⋮⋮.</div><div class="zBd">${body(z,i)}</div></div>`).join('')}
+  <button type="button" class="newq" id="zNew"><b>+</b><span style="font:900 16px Montserrat;color:#cfd1d8">Nowy quiz</span><span class="sum">np. „Wigilia u babci” albo „Kawalerski Piotrka”</span></button></div>`;
+    $$('#app .pv').forEach(pvBind)}
+  pvAll()}
+/* podgląd menu kategorii: prawdziwy ekran TV (podglad.html?menu) w ramce 1280x720, tylko pomniejszony */
+const PVW=1280,PVH=720;
+const pvData=id=>{const z=quizList().find(x=>x.id===id);return z&&JSON.stringify({z,cats,qs:qs.map(q=>({id:q.id,cat:q.cat,quizzes:q.quizzes||null,createdAt:q.createdAt||0,imageId:q.imageId||null,audioId:q.audioId||null,videoId:q.videoId||null}))})};
+function pvSet(box){const f=box.querySelector('iframe'),set=f?.contentWindow?.__pvSet;if(!set)return;const d=pvData(box.dataset.pv);if(!d||box._d===d)return;box._d=d;try{set(d)}catch(err){console.error(err)}
+  const z=quizList().find(x=>x.id===box.dataset.pv);box.classList.toggle('empty',!f.contentDocument.querySelector('.tile'));box.classList.add('ok');box.setAttribute('aria-label','Menu kategorii: '+(z?.name||''))}
+const pvAll=()=>$$('.pv').forEach(pvSet);
+const pvRO=new ResizeObserver(L=>{for(const e of L)e.target.querySelector('iframe').style.transform=`scale(${e.contentRect.width/PVW})`});
+function pvBind(box){box.querySelector('iframe').addEventListener('load',()=>{box._d='';pvSet(box)});if(!box.closest('.pvBig'))pvRO.observe(box)}
+function pvClose(){const o=$('.pvBig');if(!o)return;o.remove();if(o.dataset.h){mSkip=true;history.back()}}
+function pvFit(){const o=$('.pvBig');if(!o)return;const b=o.querySelector('.pv'),w=innerWidth,h=innerHeight,rot=isM()&&h>w,m=isM()?8:40,top=rot?0:56;
+  // telefon trzymany pionowo: obraz leży bokiem, żeby był jak największy
+  const k=rot?Math.min((w-2*m)/PVH,(h-2*m-60)/PVW):Math.min((w-2*m)/PVW,(h-m-top)/PVH);
+  b.style.cssText=`width:${PVW}px;height:${PVH}px;transform:translate(-50%,-50%) rotate(${rot?90:0}deg) scale(${k});top:calc(50% + ${rot?-30:top/2-m/4}px)`;o.classList.toggle('rot',rot)}
+function pvOpen(id){const z=quizList().find(x=>x.id===id);if(!z)return;const o=document.createElement('div');o.className='ov pvBig';
+  o.innerHTML=`<div class="pvT"><b>${qzIco(z)} ${esc(z.name)}</b><span class="sum">Kafelek z podkategoriami możesz kliknąć.</span><button type="button" class="btn red" data-pvx>✕ Zamknij</button></div><div class="pv" data-pv="${esc(id)}"><iframe src="podglad.html?menu&v=${VER}" title="Podgląd menu kategorii na TV"></iframe></div>`;
+  document.body.append(o);pvBind(o.querySelector('.pv'));pvFit();if(isM()){o.dataset.h='1';history.pushState({zq:mDepth,pv:1},'')}
+  o.onclick=e=>{if(e.target===o||e.target.closest('[data-pvx]'))pvClose()}}
+addEventListener('resize',pvFit);
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='pv-close')pvClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pvClose()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pvbig]');if(b)pvOpen(b.dataset.pvbig)});
 /* koło kary: 5 pól z punktami jest zawsze, do tego najwyżej 10 zadań z listy */
 const PEN_PTS=['+1','+3','−1','−3','−5'],PEN_MAX=10;let penF=false,penPk=null,penPkF=null;
 const penLst=()=>(penF?pensFam:pens)||[],penPck=()=>{const L=penLst(),k=penF?penPkF:penPk;return(k?L.filter(x=>k.includes(x)):L).slice(0,PEN_MAX)};
