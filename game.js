@@ -91,7 +91,7 @@ async function start(){
 function take(d){
   if(S&&d.g!==S.g&&(d.gt||0)<(S.gt||0))return;
   if(S&&d.g===S.g&&(d.v||0)<=(S.v||0))return;
-  S=JSON.parse(JSON.stringify(d));draw();
+  S=JSON.parse(JSON.stringify(d));draw();if(S.phase==='intro')window.__slSync?.();
 }
 // Pilot otwarty w dwóch kartach: druga karta przejmuje nowszy stan z pierwszej
 function adopt(raw){try{const L=JSON.parse(raw??localStorage.getItem('zq-state')??'null');if(L?.g&&(!S||(L.g===S.g?(L.v||0)>(S.v||0):(L.gt||0)>(S.gt||0)))){S=L;return true}}catch{}return false}
@@ -734,6 +734,8 @@ function rulesShow(st){
       else e.classList.remove('mid','nb','set','fly','fly2')});
     if(k<N){if(glide){sfx.tick?.();mt=setTimeout(()=>{if(box.isConnected)deal(k)},850)}else if(was<0){mt=setTimeout(()=>{if(box.isConnected)deal(k)},450)}else deal(k,back)}else if(k===N){if(glide)setTimeout(()=>sfx.ok(),700)}else sfx.ok()};
   window.__slGo=d=>{if(d==='selfie')show(N+1);else if(k<0){if(d==='go'||d>0)show(0)}else if(d!=='go'&&(d<0||k<N))show(k+d,d<0)};
+  // gdy kliknięcie „selfie” albo „zasady” zgubiło się po drodze, ekran i tak dogania stan gry
+  window.__slSync=()=>{if(!box.isConnected)return;if(S.introSelfie){if(k<=N)show(N+1)}else if(k>N)show(N)};
   if(S?.introSelfie)show(N+1);else if(!S?.introHi)later(()=>show(0),700);
 }
 // Opis kategorii: linijki „coś = 3 pkt · coś = 2 pkt” zamieniają się w kafelki z punktami
