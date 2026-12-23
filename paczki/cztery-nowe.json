@@ -1,0 +1,1136 @@
+{
+"name": "Cztery kategorie z ruchem",
+"icon": "🎉",
+"categories": [
+{
+"id": "zq-mina",
+"name": "Zrób taką minę",
+"icon": "😜",
+"color": "#f97316",
+"desc": "Na TV jest hasło, a każdy robi telefonem selfie z taką miną. Im głupiej, tym lepiej.\nPotem oglądacie wszystkie ryje naraz i głosujecie. Najlepszy zgarnia 2 pkt.",
+"famDesc": "Na TV jest hasło, a każdy robi telefonem selfie z taką miną. Im śmieszniej, tym lepiej.\nPotem oglądacie wszystkie miny naraz i głosujecie. Najlepsza dostaje 2 pkt.",
+"mina": true,
+"parent": "",
+"def": "",
+"createdAt": 1798040000000
+},
+{
+"id": "zq-rysy",
+"name": "Wszyscy rysują",
+"icon": "🎨",
+"color": "#22c55e",
+"desc": "Wszyscy rysują to samo, każdy na swoim telefonie. Macie 30 sekund, więc nikt nie będzie Matejką.\nPotem galeria na TV i głosowanie. Najlepszy rysunek zgarnia 2 pkt.",
+"famDesc": "Wszyscy rysują to samo, każdy na swoim telefonie. Macie po 30 sekund.\nPotem galeria na TV i głosowanie. Najlepszy rysunek dostaje 2 pkt.",
+"rys": true,
+"parent": "",
+"def": "",
+"createdAt": 1798040100000
+},
+{
+"id": "zq-tele",
+"name": "Telepatia",
+"icon": "🧠",
+"color": "#a855f7",
+"desc": "Wybierasz drugą osobę i oboje wpisujecie na telefonach po 3 słowa na ten sam temat. Bez kombinowania.\nKażde wspólne słowo to 1 pkt dla obu osób. Zero trafień i wiadomo, że się w ogóle nie znacie.",
+"famDesc": "Wybierasz drugą osobę i oboje wpisujecie na telefonach po 3 słowa na ten sam temat. Bez podglądania.\nKażde wspólne słowo to 1 pkt dla obu osób.",
+"tele": true,
+"parent": "",
+"def": "",
+"createdAt": 1798040200000
+},
+{
+"id": "zq-tylem",
+"name": "Tyłem do TV",
+"icon": "🙈",
+"color": "#0ea5e9",
+"desc": "Siadasz dupą do telewizora, a reszta tłumaczy Ci hasła z ekranu. Nie wolno mówić hasła ani jego części.\nMacie 60 sekund na 3 hasła, każde to 1 pkt. Zero haseł liczy się jak zła odpowiedź.",
+"famDesc": "Siadasz tyłem do telewizora, a reszta tłumaczy Ci hasła z ekranu. Nie wolno mówić hasła ani jego części.\nMacie 60 sekund na 3 hasła, każde to 1 pkt. Zero haseł liczy się jak zła odpowiedź.",
+"tylem": true,
+"parent": "",
+"def": "",
+"createdAt": 1798040300000
+}
+],
+"questions": [
+{
+"id": "zq-mina-01",
+"cat": "zq-mina",
+"text": "Teściowa mówi, że zostaje jeszcze tydzień",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040001000
+},
+{
+"id": "zq-mina-02",
+"cat": "zq-mina",
+"text": "Rachunek w restauracji nad morzem",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040002000
+},
+{
+"id": "zq-mina-03",
+"cat": "zq-mina",
+"text": "Udajesz, że prezent Ci się podoba",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040003000
+},
+{
+"id": "zq-mina-04",
+"cat": "zq-mina",
+"text": "Czytasz rano wiadomości, które wysyłasz po alkoholu",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040004000
+},
+{
+"id": "zq-mina-05",
+"cat": "zq-mina",
+"text": "Ciocia przy stole pyta: a kiedy ślub?",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040005000
+},
+{
+"id": "zq-mina-06",
+"cat": "zq-mina",
+"text": "Komar w nocy przy samym uchu",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040006000
+},
+{
+"id": "zq-mina-07",
+"cat": "zq-mina",
+"text": "Boso na klocek LEGO",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040007000
+},
+{
+"id": "zq-mina-08",
+"cat": "zq-mina",
+"text": "Szef mówi, że trzeba zostać po godzinach",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040008000
+},
+{
+"id": "zq-mina-09",
+"cat": "zq-mina",
+"text": "Udajesz przed rodzicami, że nic nie pijesz",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040009000
+},
+{
+"id": "zq-mina-10",
+"cat": "zq-mina",
+"text": "Pierwszy kieliszek ciepłej wódki",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040010000
+},
+{
+"id": "zq-mina-11",
+"cat": "zq-mina",
+"text": "Ktoś puścił bąka w windzie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040011000
+},
+{
+"id": "zq-mina-12",
+"cat": "zq-mina",
+"text": "Polska strzela gola w 90. minucie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040012000
+},
+{
+"id": "zq-mina-13",
+"cat": "zq-mina",
+"text": "Polska traci gola w 90. minucie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040013000
+},
+{
+"id": "zq-mina-14",
+"cat": "zq-mina",
+"text": "Ktoś zjada ostatni kawałek Twojej pizzy",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040014000
+},
+{
+"id": "zq-mina-15",
+"cat": "zq-mina",
+"text": "Najgorsze zdjęcie do dowodu",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040015000
+},
+{
+"id": "zq-mina-16",
+"cat": "zq-mina",
+"text": "Wchodzisz do zimnego Bałtyku",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040016000
+},
+{
+"id": "zq-mina-17",
+"cat": "zq-mina",
+"text": "Kichnięcie, które nie chce przyjść",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040017000
+},
+{
+"id": "zq-mina-18",
+"cat": "zq-mina",
+"text": "Trzecia minuta uśmiechania się do zdjęcia",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040018000
+},
+{
+"id": "zq-mina-19",
+"cat": "zq-mina",
+"text": "Ktoś pisze: musimy porozmawiać",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040019000
+},
+{
+"id": "zq-mina-20",
+"cat": "zq-mina",
+"text": "Jesz cytrynę i udajesz, że jest słodka",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040020000
+},
+{
+"id": "zq-mina-21",
+"cat": "zq-mina",
+"text": "Najlepszy podryw na parkiecie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040021000
+},
+{
+"id": "zq-mina-22",
+"cat": "zq-mina",
+"text": "Wujek zaczyna opowiadać dowcip",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040022000
+},
+{
+"id": "zq-mina-23",
+"cat": "zq-mina",
+"text": "Kot, który właśnie strącił wazon",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040023000
+},
+{
+"id": "zq-mina-24",
+"cat": "zq-mina",
+"text": "Leci Twoja ulubiona piosenka",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040024000
+},
+{
+"id": "zq-mina-25",
+"cat": "zq-mina",
+"text": "W sklepie nagle stoi Twój ex",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040025000
+},
+{
+"id": "zq-mina-26",
+"cat": "zq-mina",
+"text": "Sprawdzasz konto po weekendzie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040026000
+},
+{
+"id": "zq-mina-27",
+"cat": "zq-mina",
+"text": "Gwiazda z okładki magazynu",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040027000
+},
+{
+"id": "zq-mina-28",
+"cat": "zq-mina",
+"text": "Najstraszniejsza scena horroru",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040028000
+},
+{
+"id": "zq-mina-29",
+"cat": "zq-mina",
+"text": "Słuchasz, ale nie masz pojęcia, o co chodzi",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040029000
+},
+{
+"id": "zq-mina-30",
+"cat": "zq-mina",
+"text": "Dentysta mówi: nie będzie bolało",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040030000
+},
+{
+"id": "zq-rysy-01",
+"cat": "zq-rysy",
+"text": "Gospodarz po weselu",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040031000
+},
+{
+"id": "zq-rysy-02",
+"cat": "zq-rysy",
+"text": "Teściowa na hulajnodze",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040032000
+},
+{
+"id": "zq-rysy-03",
+"cat": "zq-rysy",
+"text": "Koń w windzie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040033000
+},
+{
+"id": "zq-rysy-04",
+"cat": "zq-rysy",
+"text": "Kot, który prowadzi autobus",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040034000
+},
+{
+"id": "zq-rysy-05",
+"cat": "zq-rysy",
+"text": "Kac",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040035000
+},
+{
+"id": "zq-rysy-06",
+"cat": "zq-rysy",
+"text": "Skoczek narciarski, który zapomniał nart",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040036000
+},
+{
+"id": "zq-rysy-07",
+"cat": "zq-rysy",
+"text": "Bocian z bagażem podręcznym",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040037000
+},
+{
+"id": "zq-rysy-08",
+"cat": "zq-rysy",
+"text": "Dzik na plaży",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040038000
+},
+{
+"id": "zq-rysy-09",
+"cat": "zq-rysy",
+"text": "Wujek tańczy kaczuszki",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040039000
+},
+{
+"id": "zq-rysy-10",
+"cat": "zq-rysy",
+"text": "Święty Mikołaj utknął w kominie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040040000
+},
+{
+"id": "zq-rysy-11",
+"cat": "zq-rysy",
+"text": "Krowa na trampolinie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040041000
+},
+{
+"id": "zq-rysy-12",
+"cat": "zq-rysy",
+"text": "Kebab marzeń",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040042000
+},
+{
+"id": "zq-rysy-13",
+"cat": "zq-rysy",
+"text": "Pies, który zjadł kanapę",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040043000
+},
+{
+"id": "zq-rysy-14",
+"cat": "zq-rysy",
+"text": "Żaba na randce",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040044000
+},
+{
+"id": "zq-rysy-15",
+"cat": "zq-rysy",
+"text": "Rekin w ogrodowym basenie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040045000
+},
+{
+"id": "zq-rysy-16",
+"cat": "zq-rysy",
+"text": "Osoba, która prowadzi ten quiz",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040046000
+},
+{
+"id": "zq-rysy-17",
+"cat": "zq-rysy",
+"text": "Osoba po Twojej lewej",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040047000
+},
+{
+"id": "zq-rysy-18",
+"cat": "zq-rysy",
+"text": "Słoń na rowerze",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040048000
+},
+{
+"id": "zq-rysy-19",
+"cat": "zq-rysy",
+"text": "Ślimak wyścigowy",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040049000
+},
+{
+"id": "zq-rysy-20",
+"cat": "zq-rysy",
+"text": "Smok, który boi się ognia",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040050000
+},
+{
+"id": "zq-rysy-21",
+"cat": "zq-rysy",
+"text": "Ziemniak na siłowni",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040051000
+},
+{
+"id": "zq-rysy-22",
+"cat": "zq-rysy",
+"text": "Pingwin na pustyni",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040052000
+},
+{
+"id": "zq-rysy-23",
+"cat": "zq-rysy",
+"text": "Babcia jako DJ",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040053000
+},
+{
+"id": "zq-rysy-24",
+"cat": "zq-rysy",
+"text": "Kosmita na grzybobraniu",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040054000
+},
+{
+"id": "zq-rysy-25",
+"cat": "zq-rysy",
+"text": "Syrenka warszawska w korku",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040055000
+},
+{
+"id": "zq-rysy-26",
+"cat": "zq-rysy",
+"text": "Polski komar",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040056000
+},
+{
+"id": "zq-rysy-27",
+"cat": "zq-rysy",
+"text": "Jednorożec w korporacji",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040057000
+},
+{
+"id": "zq-rysy-28",
+"cat": "zq-rysy",
+"text": "Dinozaur robi pranie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040058000
+},
+{
+"id": "zq-rysy-29",
+"cat": "zq-rysy",
+"text": "Ty w poniedziałek rano",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040059000
+},
+{
+"id": "zq-rysy-30",
+"cat": "zq-rysy",
+"text": "Kogut po nieprzespanej nocy",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798040060000
+},
+{
+"id": "zq-tele-01",
+"cat": "zq-tele",
+"text": "Co Polak zawsze bierze na wakacje?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040061000
+},
+{
+"id": "zq-tele-02",
+"cat": "zq-tele",
+"text": "Co leży w szufladzie, w której jest wszystko?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040062000
+},
+{
+"id": "zq-tele-03",
+"cat": "zq-tele",
+"text": "Najgorsze prezenty pod choinkę",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040063000
+},
+{
+"id": "zq-tele-04",
+"cat": "zq-tele",
+"text": "Co stoi na stole na polskim weselu?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040064000
+},
+{
+"id": "zq-tele-05",
+"cat": "zq-tele",
+"text": "Najgorsze dodatki do pizzy",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040065000
+},
+{
+"id": "zq-tele-06",
+"cat": "zq-tele",
+"text": "Co kupujesz, kiedy idziesz tylko po chleb?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040066000
+},
+{
+"id": "zq-tele-07",
+"cat": "zq-tele",
+"text": "Czego boją się faceci?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040067000
+},
+{
+"id": "zq-tele-08",
+"cat": "zq-tele",
+"text": "Co zabierasz na bezludną wyspę?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040068000
+},
+{
+"id": "zq-tele-09",
+"cat": "zq-tele",
+"text": "Co robi pijany wujek na weselu?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040069000
+},
+{
+"id": "zq-tele-10",
+"cat": "zq-tele",
+"text": "Kogo nie chcesz spotkać w swoim łóżku? Zwierzęta!",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040070000
+},
+{
+"id": "zq-tele-11",
+"cat": "zq-tele",
+"text": "Co Polak robi, jak tylko wyjdzie słońce?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040071000
+},
+{
+"id": "zq-tele-12",
+"cat": "zq-tele",
+"text": "O co najczęściej kłócą się pary?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040072000
+},
+{
+"id": "zq-tele-13",
+"cat": "zq-tele",
+"text": "Wymówki, żeby nie iść do pracy",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040073000
+},
+{
+"id": "zq-tele-14",
+"cat": "zq-tele",
+"text": "Co jest w każdej damskiej torebce?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040074000
+},
+{
+"id": "zq-tele-15",
+"cat": "zq-tele",
+"text": "Co jest w każdym garażu?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040075000
+},
+{
+"id": "zq-tele-16",
+"cat": "zq-tele",
+"text": "Rzeczy, które śmierdzą",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040076000
+},
+{
+"id": "zq-tele-17",
+"cat": "zq-tele",
+"text": "Co wkurza w autobusie?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040077000
+},
+{
+"id": "zq-tele-18",
+"cat": "zq-tele",
+"text": "Co jest najlepsze na kaca?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040078000
+},
+{
+"id": "zq-tele-19",
+"cat": "zq-tele",
+"text": "Potrawy z wigilijnego stołu",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040079000
+},
+{
+"id": "zq-tele-20",
+"cat": "zq-tele",
+"text": "Co się robi nad polskim morzem?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040080000
+},
+{
+"id": "zq-tele-21",
+"cat": "zq-tele",
+"text": "Sporty, w których Polacy są dobrzy",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040081000
+},
+{
+"id": "zq-tele-22",
+"cat": "zq-tele",
+"text": "Rzeczy, które ciągle gubisz",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040082000
+},
+{
+"id": "zq-tele-23",
+"cat": "zq-tele",
+"text": "Co krzyczysz, kiedy uderzysz się w mały palec?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040083000
+},
+{
+"id": "zq-tele-24",
+"cat": "zq-tele",
+"text": "Co robi facet zaraz po powrocie z pracy?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040084000
+},
+{
+"id": "zq-tele-25",
+"cat": "zq-tele",
+"text": "Czego nigdy nikomu nie pożyczysz?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040085000
+},
+{
+"id": "zq-tele-26",
+"cat": "zq-tele",
+"text": "Co robisz w toalecie oprócz tego?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040086000
+},
+{
+"id": "zq-tele-27",
+"cat": "zq-tele",
+"text": "Rzeczy, które teściowa zawsze skomentuje",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040087000
+},
+{
+"id": "zq-tele-28",
+"cat": "zq-tele",
+"text": "Co jest w lodówce każdego singla?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040088000
+},
+{
+"id": "zq-tele-29",
+"cat": "zq-tele",
+"text": "Zawody, w których można spać",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040089000
+},
+{
+"id": "zq-tele-30",
+"cat": "zq-tele",
+"text": "Co widać w każdym polskim ogródku?",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040090000
+},
+{
+"id": "zq-tylem-01",
+"cat": "zq-tylem",
+"text": "wyrzuty sumienia\nefekt jojo\nremiza strażacka",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040091000
+},
+{
+"id": "zq-tylem-02",
+"cat": "zq-tylem",
+"text": "kryzys wieku średniego\nzłota rączka\nzebranie wspólnoty",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040092000
+},
+{
+"id": "zq-tylem-03",
+"cat": "zq-tylem",
+"text": "spóźniony refleks\ndziura budżetowa\nleśny dziadek",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040093000
+},
+{
+"id": "zq-tylem-04",
+"cat": "zq-tylem",
+"text": "trzynasta emerytura\nślepy zaułek\nstrach przed lataniem",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040094000
+},
+{
+"id": "zq-tylem-05",
+"cat": "zq-tylem",
+"text": "martwy punkt\nteoria spiskowa\nwoda w uchu",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040095000
+},
+{
+"id": "zq-tylem-06",
+"cat": "zq-tylem",
+"text": "czarna owca\npapier ścierny\ndrugie śniadanie",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040096000
+},
+{
+"id": "zq-tylem-07",
+"cat": "zq-tylem",
+"text": "słomiany zapał\nkolejka do lekarza\ngumowa kaczka",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040097000
+},
+{
+"id": "zq-tylem-08",
+"cat": "zq-tylem",
+"text": "bitwa pod Grunwaldem\nlista przebojów\nzakwasy",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040098000
+},
+{
+"id": "zq-tylem-09",
+"cat": "zq-tylem",
+"text": "strefa komfortu\npierwsza pomoc\nkogut policyjny",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040099000
+},
+{
+"id": "zq-tylem-10",
+"cat": "zq-tylem",
+"text": "cisza nocna\nmowa ciała\nfotel dentystyczny",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040100000
+},
+{
+"id": "zq-tylem-11",
+"cat": "zq-tylem",
+"text": "święty spokój\nrodzynki w serniku\nabonament RTV",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040101000
+},
+{
+"id": "zq-tylem-12",
+"cat": "zq-tylem",
+"text": "niezręczna cisza\nbezsenność\nzgubiona skarpetka",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040102000
+},
+{
+"id": "zq-tylem-13",
+"cat": "zq-tylem",
+"text": "dzień świstaka\nkula śnieżna\nmandat za parkowanie",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040103000
+},
+{
+"id": "zq-tylem-14",
+"cat": "zq-tylem",
+"text": "déjà vu\nsłaby zasięg\nprzeterminowany jogurt",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040104000
+},
+{
+"id": "zq-tylem-15",
+"cat": "zq-tylem",
+"text": "efekt motyla\nwąż ogrodowy\npoczucie humoru",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040105000
+},
+{
+"id": "zq-tylem-16",
+"cat": "zq-tylem",
+"text": "błędne koło\nniedziela handlowa\nchrapanie",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040106000
+},
+{
+"id": "zq-tylem-17",
+"cat": "zq-tylem",
+"text": "druga strona medalu\nautopilot\npoobiednia drzemka",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040107000
+},
+{
+"id": "zq-tylem-18",
+"cat": "zq-tylem",
+"text": "sztuczna inteligencja\nkiszony ogórek\nzdjęcie do dowodu",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040108000
+},
+{
+"id": "zq-tylem-19",
+"cat": "zq-tylem",
+"text": "pamięć mięśniowa\nzepsuta winda\nmokra skarpetka",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040109000
+},
+{
+"id": "zq-tylem-20",
+"cat": "zq-tylem",
+"text": "zmiana czasu\nsąsiad z wiertarką\nzimna wojna",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040110000
+},
+{
+"id": "zq-tylem-21",
+"cat": "zq-tylem",
+"text": "kac moralny\ntrzeźwy kierowca\nostatni autobus",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040111000
+},
+{
+"id": "zq-tylem-22",
+"cat": "zq-tylem",
+"text": "urwany film\npoprawiny\nszwagier",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040112000
+},
+{
+"id": "zq-tylem-23",
+"cat": "zq-tylem",
+"text": "oczepiny\npijany wujek\nstraż miejska",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040113000
+},
+{
+"id": "zq-tylem-24",
+"cat": "zq-tylem",
+"text": "tani podryw\nstrefa przyjaźni\nfałszywy śmiech",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040114000
+},
+{
+"id": "zq-tylem-25",
+"cat": "zq-tylem",
+"text": "wiadomość do ex\nklub nocny\nskręcona kostka",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040115000
+},
+{
+"id": "zq-tylem-26",
+"cat": "zq-tylem",
+"text": "wieczór kawalerski\nzgubiony telefon\nizba wytrzeźwień",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040116000
+},
+{
+"id": "zq-tylem-27",
+"cat": "zq-tylem",
+"text": "piwo bezalkoholowe\nfilozof przy wódce\nbrzuch piwny",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040117000
+},
+{
+"id": "zq-tylem-28",
+"cat": "zq-tylem",
+"text": "impreza integracyjna\nparagon grozy\nklin",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040118000
+},
+{
+"id": "zq-tylem-29",
+"cat": "zq-tylem",
+"text": "kebab o trzeciej w nocy\nspacer wstydu\nbimber",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040119000
+},
+{
+"id": "zq-tylem-30",
+"cat": "zq-tylem",
+"text": "teściowa\nzjazd rodzinny\ngołoledź",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798040120000
+}
+]
+}

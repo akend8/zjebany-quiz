@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mocny Wieczór – głosowanie</title>
+<title>Mocny Wieczór na telefonie</title>
 <link rel="icon" type="image/png" href="icon.png?v=3">
 <link rel="apple-touch-icon" href="icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,13 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 .dword{font:900 30px system-ui,sans-serif;text-align:center;color:#fff;background:#e11d2e;border-radius:14px;padding:10px;margin:4px 0 10px}
 #pad{width:100%;aspect-ratio:16/9;background:#fff;border-radius:12px;touch-action:none;display:block}
 .dtools{display:flex;gap:10px;margin-top:10px;align-items:center}.dcol{width:40px;height:40px;border-radius:50%;border:3px solid #333;padding:0}.dcol.on{border-color:#fff;outline:3px solid #e11d2e}.dclr{margin-left:auto;padding:10px 14px;border-radius:12px;border:0;background:#2a2d33;color:#fff;font-weight:800}
+/* V1.157 miny, rysunki, telepatia */
+.shotP{display:block;width:min(72vw,300px);aspect-ratio:4/5;object-fit:cover;border-radius:18px;border:4px solid #e9b949;margin:0 auto 14px;background:#111}
+.shotE{display:grid;place-items:center;font-size:90px}
+.rysT{font:900 30px Montserrat;text-align:center;margin:0 0 8px;color:#e9b949}.rysT.low{color:#ff6b7d}
+.wIn{width:100%;font:800 22px system-ui,sans-serif;padding:15px;border-radius:14px;border:2px solid #e9b949;background:#111317;color:#fff;margin:0 0 10px}
+.galP{display:grid;grid-template-columns:1fr 1fr;gap:12px}.galP button{border-left:0;padding:8px;text-align:center;font-size:17px;background:linear-gradient(180deg,#2e3038,#1c1d22);box-shadow:inset 0 -4px 0 var(--c,#e9b949)}
+.galP img{display:block;width:100%;border-radius:10px;margin-bottom:8px;background:#fff}.galP img.f{aspect-ratio:4/5;object-fit:cover}
 .lew{display:block;width:84px;height:84px;border-radius:50%;margin:0 auto 10px;border:3px solid #e9b949}
 label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-gradient(180deg,#3a141a,#1c0c0e)}
 </style>
@@ -51,10 +58,10 @@ label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-g
 <img class="lew" src="lew.webp" alt=""><h1>Mocny Wieczór</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.156"></script>
+<script src="config.js?v=1.157"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.156"></script>
-<script src="cut.js?v=1.156"></script>
+<script src="geo.js?v=1.157"></script>
+<script src="cut.js?v=1.157"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -66,6 +73,19 @@ let doneBy={},flash='',S=null,me=localStorage.getItem('zq-voter-'+code),mine={},
 const SK=()=>'zq-selfie-'+code+'-'+me,PK=()=>'zq-mypic-'+code+'-'+me;let selfDone=false,myPic='',busy=false;const loadMe=()=>{selfDone=!!me&&localStorage.getItem(SK())==='1';myPic=me&&localStorage.getItem(PK())||''};loadMe();
 const ch=sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
 ch.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){if(S&&payload.g===S.g&&(payload.v||0)<(S.v||0))return;if(S&&payload.g!==S.g&&(payload.gt||0)<(S.gt||0))return;if(S&&S.qId!==payload.qId){mine={};pin=null}S=payload;draw()}});
+// miny i rysunki lecą prosto na TV; telefon pamięta swoje, żeby wysłać jeszcze raz, gdy TV czegoś nie dostał
+let myShots={},rx={q:null,im:{}},lastBy={},shotImg='',shotBusy=false,rysOn=false,rysEnd=0,rysI=0;try{myShots=JSON.parse(sessionStorage.getItem('zq-shots-'+code)||'{}')}catch{}
+const gotShot=v=>{if(!v?.q||!v.from||!/^data:image\//.test(v.img||''))return;if(rx.q!==v.q)rx={q:v.q,im:{}};rx.im[v.from]=v.img};
+ch.on('broadcast',{event:'shot'},({payload:v})=>gotShot(v));
+ch.on('broadcast',{event:'shotget'},({payload:v})=>{const M=myShots[v?.q];if(M)for(const id of v.ids||[])if(M[id])ch.send({type:'broadcast',event:'shot',payload:{q:v.q,from:id,img:M[id]}})});
+function sendShot(img){if(!S||!me||!img)return;const v={q:S.qId,from:me,img};clearInterval(rysI);rysOn=false;ch.send({type:'broadcast',event:'shot',payload:v});gotShot(v);myShots={[v.q]:{...(myShots[v.q]||{}),[me]:img}};try{sessionStorage.setItem('zq-shots-'+code,JSON.stringify(myShots))}catch{}(lastBy[v.q]||(lastBy[v.q]=[])).push(me);doneFor(kindOf()==='rys'?'Rysunek wysłany ✓':'Mina wysłana ✓')}
+function doneFor(t){navigator.vibrate?.(40);(doneBy[aKey()]||(doneBy[aKey()]={}))[me]=1;flash=t;me=null;shotImg='';draw()}
+// zdjęcie miny: 480x600, mniejsza jakość, jeśli plik wychodzi za duży
+function shrinkShot(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),W=480,H=600,sw=Math.min(im.width,im.height*.8),sh=sw/.8;c.width=W;c.height=H;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)*.4,sw,sh,0,0,W,H);URL.revokeObjectURL(u);let k=.78,d=c.toDataURL('image/jpeg',k);while(d.length>150000&&k>.35)d=c.toDataURL('image/jpeg',k-=.12);cb(d)};im.onerror=()=>{URL.revokeObjectURL(u);cb('')};im.src=u}
+const catNow=()=>(S?.view?.cats||[]).find(x=>x.id===S?.view?.q?.cat);
+const kindOf=()=>{const c=catNow();return S?.phase!=='question'||!c?'':c.map?'map':c.vote?'vote':c.num?'num':c.mina?'mina':c.rys?'rys':c.tele&&S.tg?.b?'tele':''};
+const galVote=()=>['mina','rys'].includes(kindOf())&&S.tg?.st==='vote';
+const aKey=()=>S.qId+(galVote()?'v':'');
 ch.subscribe(st=>{if(st==='SUBSCRIBED')ch.send({type:'broadcast',event:'vhello',payload:{}})});
 let tries=0;const hi=setInterval(()=>{if(S){clearInterval(hi);return}tries++;ch.send({type:'broadcast',event:'vhello',payload:{}});if(tries===4)app.innerHTML='<p class="msg">Łączę z grą…<br><small>Sprawdź, czy telewizor jest włączony i pokazuje grę. Strona sama spróbuje dalej.</small></p>'},2500);
 function shrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),W=240,H=300,sw=Math.min(im.width,im.height*.8),sh=sw/.8;c.width=W;c.height=H;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)*.4,sw,sh,0,0,W,H);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.74))};im.onerror=()=>{busy=false;draw()};im.src=u}
@@ -77,7 +97,8 @@ function padInit(){const cv=$('#pad'),x=cv.getContext('2d');x.fillStyle='#fff';x
   cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const p=pt(e);padLast=p;padBuf=[p];seg(p,p)};
   cv.onpointermove=e=>{if(!padBuf)return;e.preventDefault();const p=pt(e);seg(padLast,p);padLast=p;padBuf.push(p)};
   cv.onpointerup=cv.onpointercancel=()=>{padFlush();padBuf=null}}
-function padFlush(){if(!padBuf||!S)return;if(padBuf.length){ch.send({type:'broadcast',event:'draw',payload:{q:S.qId,c:penC,w:6,p:padBuf}})}padBuf=padLast?[padLast]:null}
+let padLocal=false;
+function padFlush(){if(!padBuf||!S)return;if(padLocal){padBuf=padLast?[padLast]:null;return}if(padBuf.length){ch.send({type:'broadcast',event:'draw',payload:{q:S.qId,c:penC,w:6,p:padBuf}})}padBuf=padLast?[padLast]:null}
 setInterval(()=>{if(padBuf&&padBuf.length>1)padFlush()},120);
 function draw(){
   
@@ -88,15 +109,16 @@ function draw(){
     if(!drawing){app.dataset.k='';app.innerHTML=`<div class="step">✏️ Kalambury</div><p class="msg">Rysuje <b>${esc(dr?.name||'?')}</b>.<br>Reszta zgaduje na głos, patrząc na TV.</p><button class="send" id="iDraw">✏️ To ja rysuję${dr?' ('+esc(dr.name)+')':''}</button>`;return}
     if(app.dataset.k==='d'+S.qId&&$('#pad'))return;app.dataset.k='d'+S.qId;
     app.innerHTML=`<div class="step">Narysuj hasło:</div><div class="dword">${esc(q?.text||'')}</div><canvas id="pad" width="1600" height="900"></canvas><div class="dtools">${['#111111','#e11d2e','#2563eb','#16a34a','#f59e0b'].map(k=>`<button class="dcol${k===penC?' on':''}" data-col="${k}" style="background:${k}"></button>`).join('')}<button class="dclr" id="dClear">🗑️ Wyczyść</button></div><p class="msg" style="font-size:14px;margin-top:6px">Nie pisz liter ani cyfr 😉</p>`;
-    padInit();return}
-  if(!me&&!(S.phase==='question'&&(c?.map||c?.vote||c?.num))&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}
-  if(S.phase==='question'&&(c?.map||c?.vote||c?.num)&&askedQ!==S.qId){askedQ=S.qId;me=null;pin=null}
+    padLocal=false;padInit();return}
+  const kind=kindOf(),gv=galVote(),K=kind&&aKey();
+  if(!me&&!kind&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}
+  if(kind&&askedQ!==K){askedQ=K;me=null;pin=null;shotImg='';rysOn=false;clearInterval(rysI);if(gv&&lastBy[S.qId]?.length===1)me=lastBy[S.qId][0]}
   if(!me||!P.some(p=>p.id===me)){
-    const act=S.phase==='question'&&(c?.map||c?.vote||c?.num),done=new Set(act?[...Object.keys((c.map?S.pins:c.num?S.guesses:S.votes)||{}),...Object.keys(doneBy[S.qId]||{})]:[]);
+    const act=!!kind,PP=kind==='tele'?P.filter(p=>p.id===S.current||p.id===S.tg.b):P,done=new Set(act?[...Object.keys((kind==='map'?S.pins:kind==='num'?S.guesses:kind==='vote'?S.votes:kind==='tele'?S.tg.words:gv?S.tg.votes:S.tg?.sent)||{}),...Object.keys(doneBy[K]||{})]:[]);
     $('#sub').textContent='';
-    app.innerHTML=`<div class="step">${act?'<i>KROK 1 Z 2</i>':''}👤 Kim jesteś?</div>${act?`<div class="qs">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&P.every(p=>done.has(p.id))?'<p class="msg">Wszyscy odpowiedzieli ✓<br>Wyniki zaraz na telewizorze 📺</p>':`<div class="list who">${P.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div>${act?'<p class="msg" style="margin-top:16px">Po odpowiedzi podaj telefon następnej osobie.</p>':''}`}`;flash='';return}
+    app.innerHTML=`<div class="step">${act?'<i>KROK 1 Z 2</i>':''}👤 Kim jesteś?</div>${act?`<div class="qs">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&PP.every(p=>done.has(p.id))?`<p class="msg">${kind==='tele'?'Oboje gotowi':'Wszyscy gotowi'} ✓<br>Patrzcie na telewizor 📺</p>`:`<div class="list who">${PP.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div>${act?`<p class="msg" style="margin-top:16px">${kind==='tele'?'Grają tylko te dwie osoby. Nie podglądajcie się!':'Potem podaj telefon następnej osobie, jeśli nie ma swojego.'}</p>`:''}`}`;flash='';return}
   const my=P.find(p=>p.id===me);
-  if((!selfDone||busy)&&!(S.phase==='question'&&(c?.map||c?.vote||c?.num))){
+  if((!selfDone||busy)&&!kind){
     $('#sub').textContent='Cześć '+my.name+'!';
     app.innerHTML=`<div class="selfie" style="--c:${esc(my.color)}">${myPic?`<img src="${myPic}" alt=""${/^data:image\/(webp|png)/.test(myPic)?' class="cut"':''}>`:'<div class="ph">🤳</div>'}<p class="msg" style="margin:0 0 18px">${busy?'Chwilka…':myPic?'Podoba się? Kliknij Gotowe ✓, dopiero wtedy pokaże się na TV.':'Zrób selfie z bliska, twarz na środku. Będzie na telewizorze jako głowa Twojej postaci.'}</p><label class="btn">📸 ${myPic?'Zrób jeszcze raz':'Zrób selfie'}<input type="file" accept="image/*" capture="user" id="cam" hidden></label>${myPic?'<button class="send" id="selfOk">Gotowe ✓</button>':'<button class="skip" id="skip">Nie chcę selfie</button>'}</div>`;
     if(window.cutPrep)cutPrep().catch(()=>{});
@@ -104,10 +126,26 @@ function draw(){
       const plain=()=>shrink(f,fin);if(!window.cutFace)return plain();
       Promise.race([cutFace(f),new Promise(r=>setTimeout(()=>r(null),25000))]).then(u=>u?fin(u):plain(),plain)};
     return}
-  $('#sub').textContent=(S.phase==='question'&&(c?.map||c?.vote||c?.num))?'':'Grasz jako '+my.name;
+  $('#sub').textContent=kind?'':'Grasz jako '+my.name;
   const bar=`<div class="whoBar" style="--c:${esc(my.color)}"><span>Odpowiadasz jako <b>${esc(my.name)}</b></span><button id="chg">To nie ja</button></div>`;
   const foot=`<p class="me"><a href="#" id="selfAgain">📸 Zmień selfie</a> · <a href="#" id="chg">To nie ja, zmień</a></p>`;
-  if(S.phase==='question'&&c?.map&&G){
+  if(gv){
+    const nk='gv'+K+me+Object.keys(rx.q===S.qId?rx.im:{}).length;if(app.dataset.k===nk&&$('.galP'))return;app.dataset.k=nk;const L=S.tg.ord.map((id,i)=>[id,i+1]).filter(([id])=>id!==me),mi=kind==='mina';
+    app.innerHTML=`${bar}<div class="step">🏆 ${mi?'Która mina najlepsza?':'Który rysunek najlepszy?'}</div><div class="q">${esc(q.text)}</div><div class="galP">${L.map(([id,n])=>{const p=P.find(x=>x.id===id),im=rx.q===S.qId&&rx.im[id];return `<button data-gto="${esc(id)}"${mi?` style="--c:${esc(p?.color)}"`:''}>${im?`<img src="${im}" alt=""${mi?' class="f"':''}>`:''}${n}. ${mi?esc(p?.name):'rysunek'}</button>`}).join('')}</div><p class="msg" style="font-size:15px">Numery są takie same jak na TV. Na siebie głosować nie można.</p>`;
+  }else if(kind==='mina'){
+    const nk='mi'+K+me+shotBusy+shotImg.length;if(app.dataset.k===nk&&$('#shotIn'))return;app.dataset.k=nk;
+    app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>😜 Zrób taką minę</div><div class="q">${esc(q.text)}</div>${shotImg?`<img class="shotP" src="${shotImg}" alt="">`:`<div class="shotP shotE">${shotBusy?'⏳':'😜'}</div>`}${shotImg?'<button class="send" id="shotOk" style="margin-bottom:12px">✓ Wyślij na TV</button>':''}<label class="btn">📸 ${shotImg?'Zrób jeszcze raz':'Zrób selfie z miną'}<input type="file" accept="image/*" capture="user" id="shotIn" hidden></label>${shotImg?'':'<p class="msg" style="font-size:15px">Nikt nie zobaczy zdjęcia, dopóki go nie wyślesz.</p>'}`;
+    $('#shotIn').onchange=e=>{const f=e.target.files?.[0];if(!f)return;shotBusy=true;draw();shrinkShot(f,d=>{shotBusy=false;shotImg=d;draw()})};
+  }else if(kind==='rys'){
+    const nk='ry'+K+me+rysOn;if(app.dataset.k===nk)return;app.dataset.k=nk;
+    if(!rysOn){app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>🎨 Narysuj</div><div class="q">${esc(q.text)}</div><button class="send" id="rysGo">✏️ Rysuję!</button><p class="msg" style="font-size:15px">Po kliknięciu masz 30 sekund. Potem rysunek wyśle się sam.</p>`;return}
+    app.innerHTML=`<div class="rysT" id="rysT">30</div><div class="q" style="font-size:18px;padding:10px;margin-bottom:10px">${esc(q.text)}</div><canvas id="pad" width="1600" height="900"></canvas><div class="dtools">${['#111111','#e11d2e','#2563eb','#16a34a','#f59e0b'].map(k=>`<button class="dcol${k===penC?' on':''}" data-col="${k}" aria-label="Kolor" style="background:${k}"></button>`).join('')}<button class="dclr" id="dClear">🗑️ Wyczyść</button></div><button class="send" id="rysOk" style="margin-top:14px">✓ Gotowe, wyślij</button>`;
+    padLocal=true;padInit();const tick=()=>{const l=Math.max(0,Math.ceil((rysEnd-Date.now())/1000)),t=$('#rysT');if(!t){clearInterval(rysI);return}t.textContent=l+' s';t.classList.toggle('low',l<=5);if(l<=0)padShot()};clearInterval(rysI);rysI=setInterval(tick,250);tick();
+  }else if(kind==='tele'){
+    const nk='te'+K+me;if(app.dataset.k===nk&&$('.wIn'))return;app.dataset.k=nk;
+    app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>🧠 Wpisz 3 słowa</div><div class="q">${esc(q.text)}</div>${[1,2,3].map(i=>`<input class="wIn" type="text" maxlength="40" autocomplete="off" autocapitalize="off" enterkeyhint="${i<3?'next':'done'}" placeholder="${i}. słowo" aria-label="Słowo ${i}">`).join('')}<button class="send" id="sendW">🧠 Wyślij</button><p class="msg" style="margin-top:10px;font-size:15px">Kolejność nie ma znaczenia. Wpisz to, co wpisze druga osoba.</p>`;
+    setTimeout(()=>$('.wIn')?.focus(),50);
+  }else if(S.phase==='question'&&c?.map&&G){
     let p='';if(pin){const [x,y]=G.xy(pin.lat,pin.lon);p=`<circle cx="${x}" cy="${y}" r="22" fill="${esc(my.color)}" stroke="#fff" stroke-width="6"/>`}
     app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>📍 Postaw pinezkę</div><div class="q">${esc(q.text)}</div><div class="map">${G.svg(p,'msvg')}</div>${pin?`<button class="send" id="send">📍 ${sent[S.qId]?'Zmień pinezkę':'Wyślij pinezkę'}</button>`:'<p class="msg" style="margin-top:6px">Dotknij mapy, żeby postawić pinezkę</p>'}${sent[S.qId]?'<p class="ok">Pinezka wysłana ✓ Możesz ją jeszcze przestawić</p>':''}`;
     $('#msvg').onclick=e=>{pin=G.pt(e,$('#msvg'));draw()};
@@ -121,18 +159,25 @@ function draw(){
     const v=(S.votes||{})[me]||mine[S.qId];
     app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>🗳️ Na kogo głosujesz?</div><div class="q">${esc(q.text)}</div><div class="list cast">${P.map(p=>`<button data-to="${esc(p.id)}" class="${v===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div>${v?'<p class="ok">Głos oddany ✓ Możesz go jeszcze zmienić</p>':''}`;
   }else if(S.phase==='answer'&&c?.vote){app.innerHTML=`<p class="msg">Wyniki są na telewizorze 📺</p>${foot}`}
-  else app.innerHTML=`<p class="msg">Czekaj na pytanie z głosowaniem, mapą albo liczbą.<br>Ten ekran sam się zmieni.</p>${foot}`;
+  else{app.dataset.k='';app.innerHTML=`<p class="msg">${S.phase==='answer'?'Patrz na telewizor 📺':'Czekaj, aż telefon będzie potrzebny.<br>Ten ekran sam się zmieni.'}</p>${foot}`}
 }
+function padShot(){const a=$('#pad');if(!a)return;padBuf=null;const c=document.createElement('canvas');c.width=800;c.height=450;c.getContext('2d').drawImage(a,0,0,800,450);sendShot(c.toDataURL('image/jpeg',.82))}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches?.('.wIn'))return;e.preventDefault();const L=[...document.querySelectorAll('.wIn')],i=L.indexOf(e.target);if(L[i+1])L[i+1].focus();else $('#sendW')?.click()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,#chg,#selfAgain');if(!b)return;
-  if(b.id==='chg'){e.preventDefault();me=null;pin=null;sent={};mine={};selfDone=false;myPic='';localStorage.removeItem('zq-voter-'+code);return draw()}
+  if(b.id==='chg'){e.preventDefault();me=null;shotImg='';rysOn=false;clearInterval(rysI);pin=null;sent={};mine={};selfDone=false;myPic='';localStorage.removeItem('zq-voter-'+code);return draw()}
   if(b.id==='selfAgain'){e.preventDefault();selfDone=false;return draw()}
   if(b.id==='selfOk'){const my=(S?.players||[]).find(p=>p.id===me);if(my&&myPic)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img:myPic}})}
   if(b.id==='skip'||b.id==='selfOk'){if(b.id==='skip'){const my=(S?.players||[]).find(p=>p.id===me);if(my)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,skip:1}})}selfDone=true;localStorage.setItem(SK(),'1');return draw()}
   if(b.dataset.me){me=b.dataset.me;localStorage.setItem('zq-voter-'+code,me);loadMe();return draw()}
   if(b.id==='iDraw'){drawing=true;return draw()}
   if(b.dataset.col){penC=b.dataset.col;document.querySelectorAll('.dcol').forEach(x=>x.classList.toggle('on',x===b));return}
-  if(b.id==='dClear'&&S){ch.send({type:'broadcast',event:'draw',payload:{q:S.qId,clear:1}});const cv=$('#pad'),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);return}
+  if(b.id==='dClear'&&S){if(!padLocal)ch.send({type:'broadcast',event:'draw',payload:{q:S.qId,clear:1}});const cv=$('#pad'),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);return}
+  if(b.id==='shotOk')return sendShot(shotImg);
+  if(b.id==='rysGo'){rysOn=true;rysEnd=Date.now()+30500;return draw()}
+  if(b.id==='rysOk')return padShot();
+  if(b.dataset.gto&&S){ch.send({type:'broadcast',event:'gvote',payload:{q:S.qId,from:me,to:b.dataset.gto}});return doneFor('Głos oddany ✓')}
+  if(b.id==='sendW'&&S){const L=[...document.querySelectorAll('.wIn')],w=L.map(x=>x.value.trim()),e=L.find(x=>!x.value.trim());if(e)return e.focus();ch.send({type:'broadcast',event:'words',payload:{q:S.qId,from:me,w}});return doneFor('Słowa wysłane ✓')}
   if(b.id==='sendNum'&&S){const v=parseFloat(String($('#numIn')?.value||'').replace(/\s/g,'').replace(',','.'));if(!isFinite(v)){$('#numIn').focus();return}ch.send({type:'broadcast',event:'guess',payload:{from:me,v}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Odpowiedź wysłana ✓';me=null;return draw()}
   if(b.id==='send'&&S&&pin){ch.send({type:'broadcast',event:'pin',payload:{from:me,lat:pin.lat,lon:pin.lon}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Pinezka wysłana ✓';me=null;pin=null;sent={};return draw()}
   if(b.dataset.to&&S){ch.send({type:'broadcast',event:'vote',payload:{from:me,to:b.dataset.to}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Głos oddany ✓';me=null;mine={};return draw()}
