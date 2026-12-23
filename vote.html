@@ -51,10 +51,10 @@ label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-g
 <img class="lew" src="lew.webp" alt=""><h1>Mocny Wieczór</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.148"></script>
+<script src="config.js?v=1.149"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.148"></script>
-<script src="cut.js?v=1.148"></script>
+<script src="geo.js?v=1.149"></script>
+<script src="cut.js?v=1.149"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -65,7 +65,7 @@ const cfg=window.ZQ_CONFIG,sb=window.supabase.createClient(cfg.url,cfg.key,{auth
 let doneBy={},flash='',S=null,me=localStorage.getItem('zq-voter-'+code),mine={},pin=null,sent={};const G=window.ZQ_GEO;
 const SK=()=>'zq-selfie-'+code+'-'+me,PK=()=>'zq-mypic-'+code+'-'+me;let selfDone=false,myPic='',busy=false;const loadMe=()=>{selfDone=!!me&&localStorage.getItem(SK())==='1';myPic=me&&localStorage.getItem(PK())||''};loadMe();
 const ch=sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
-ch.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){if(S&&payload.g===S.g&&(payload.v||0)<(S.v||0))return;if(S&&S.qId!==payload.qId){mine={};pin=null}S=payload;draw()}});
+ch.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){if(S&&payload.g===S.g&&(payload.v||0)<(S.v||0))return;if(S&&payload.g!==S.g&&(payload.gt||0)<(S.gt||0))return;if(S&&S.qId!==payload.qId){mine={};pin=null}S=payload;draw()}});
 ch.subscribe(st=>{if(st==='SUBSCRIBED')ch.send({type:'broadcast',event:'vhello',payload:{}})});
 let tries=0;const hi=setInterval(()=>{if(S){clearInterval(hi);return}tries++;ch.send({type:'broadcast',event:'vhello',payload:{}});if(tries===4)app.innerHTML='<p class="msg">Łączę z grą…<br><small>Sprawdź, czy telewizor jest włączony i pokazuje grę. Strona sama spróbuje dalej.</small></p>'},2500);
 function shrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),W=240,H=300,sw=Math.min(im.width,im.height*.8),sh=sw/.8;c.width=W;c.height=H;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)*.4,sw,sh,0,0,W,H);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.74))};im.onerror=()=>{busy=false;draw()};im.src=u}

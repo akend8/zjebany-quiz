@@ -60,3 +60,5 @@ body.game{background:#0b0c0f}
 /* numer wersji nie wchodzi na przycisk Menu */
 body.game:has(.pil) #zqVer{display:none!important}
 .verN{text-align:center;color:#6b6f7a;font-size:13px;margin:14px 0 0}
+.plist input.dup{border-color:#ff4d5e!important;box-shadow:0 0 0 2px rgba(255,77,94,.35)}
+.dupM{color:#ff9aa4;font-weight:700}

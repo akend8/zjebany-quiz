@@ -110,7 +110,7 @@ textarea.in{resize:vertical;min-height:70px;line-height:1.45}
 .zone{border:2px dashed #2f6b4c;border-radius:10px;padding:10px;text-align:center;color:#3ddc97;font-weight:800;background:rgba(61,220,151,.05)}
 .col.over{border-color:#3ddc97;box-shadow:0 0 0 1px #3ddc97}
 .newq{flex:0 0 260px;border:2px dashed var(--b);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--m);text-align:center;padding:20px;background:none;cursor:pointer}.newq b{font-size:40px;color:#555a66}.newq:hover{border-color:var(--r);color:#fff}
-.pens{flex:1;padding:22px;display:grid;grid-template-columns:.8fr 1.1fr 1fr 1.2fr;gap:18px;min-height:0}
+.pens{flex:1;padding:22px;display:grid;grid-template-columns:1.15fr 1fr .95fr 1.1fr;gap:18px;min-height:0}
 .pens .col{flex:1}.pens textarea{flex:none;min-height:160px;margin-bottom:10px}.pens .lbl{display:block;margin:8px 0 4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--r);color:#fff;font-weight:800;padding:10px 18px;border-radius:12px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 /* logowanie (ze store.js) */
@@ -207,3 +207,35 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 .pens [data-tpsel]:not(button){zoom:1.5}.pens [data-tpsel] .btn{min-height:28px;padding:2px 8px;zoom:.8}
 }
 .f .tl+.tl,.f .tl+.sum{margin-top:8px}
+
+/* V1.149 koło kary: stałe pola z punktami i wybór zadań */
+.penP{display:flex;flex-wrap:wrap;gap:6px}
+.penP span{min-width:46px;text-align:center;padding:7px 8px;border-radius:9px;background:#08080c;border:1px solid var(--b);color:#ff8a96;font:900 15px Montserrat}
+.penP .up{background:#f1c24b;border-color:#f1c24b;color:#2a1600}
+.penN{margin:12px 0 8px;padding:9px 12px;border-radius:10px;background:var(--p2);border:1px solid var(--b);font-weight:700;font-size:14px}
+.penN b{color:#ffd23f;font:900 17px Montserrat}.penN small{display:block;margin-top:2px;color:#a9adb9;font-size:12.5px;font-weight:600}
+.penN.full b{color:#3ddc97}
+.penL{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.penR{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 8px;border-radius:10px;background:var(--p2);border:1px solid var(--b)}
+.penR.on{border-color:rgba(61,220,151,.55)}
+.penR:not(.on) textarea{color:#8d92a0}
+.penC{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #5a5f6d;background:none;color:#06210f;font:900 14px/1 Montserrat;display:grid;place-items:center;padding:0}
+.penR.on .penC{background:#3ddc97;border-color:#3ddc97}
+.pens .penL textarea{flex:1;min-width:0;min-height:0;margin:0;padding:6px 4px;border:0;border-radius:6px;background:none;color:#f0f1f5;font:600 14px/1.35 Montserrat;resize:none;overflow:hidden}
+.pens .penL textarea:focus{background:#0c0d11;outline:2px solid var(--r)}
+.penX{flex:none;min-width:30px;height:30px;padding:0 6px;border:0;border-radius:8px;background:none;color:#7a7f8d;font-size:14px;font-weight:800}
+.penX:hover{color:#ff6b78}.penX.sure{background:var(--r);color:#fff}
+.pens #penNew{min-height:76px}
+/* V1.149 pytania, których nikt nie zobaczy */
+.cat.hidC{margin-bottom:12px;border:1px dashed #6b5a24;color:#ffd98a}.cat.hidC .n{color:#ffd23f}
+.hidG{margin:0 0 18px}.hidH{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px}.hidH>b{font-size:16px}
+.hidB{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.btn.yel{background:#ffd23f;border-color:#ffd23f;color:#1a1300}
+.tbl.hid .tr{grid-template-columns:60px minmax(0,1.4fr) minmax(0,1fr)}
+@media (max-width:759px){
+.penC{width:34px;height:34px;font-size:17px}.penX{min-width:44px;height:44px;font-size:17px}.pens .penL textarea{font-size:16px;padding:8px 4px}.pens .penL textarea,.pens #penNew{min-height:0}.pens #penNew{min-height:110px}
+.tbl.hid .tr{grid-template-columns:minmax(0,1fr) 60px}.tbl.hid .tr .qt{grid-column:1;grid-row:1}.tbl.hid .tr .qa{grid-column:1;grid-row:2}.tbl.hid .tr .thumb{grid-column:2;grid-row:1/3}
+.hidB .btn{min-height:44px;white-space:normal;text-align:left}
+}
+@media (min-width:760px){.tabs,.tabs button,.top>.btn,.top .more .btn{flex:none}#search{min-width:90px}}
+@media (min-width:760px) and (max-width:1250px){.top .logo small{display:none}}

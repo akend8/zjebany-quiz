@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.148';
+const VER='1.149';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -83,10 +83,10 @@ const ptsTxt=q=>{const ty=typeOf(q);if(ty==='zoom'||ty==='music'||ty==='rev')ret
 /* ---------- start ---------- */
 (async()=>{
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
-  db.collection('settings').onSnapshot(s=>{usageSoon();const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
+  db.collection('settings').onSnapshot(s=>{usageSoon();const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;penPk=d?.data().pick||null;penPkF=d?.data().pickFam||null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
   window.ZQfix?.();
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.c=1;render()},fail);
-  db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.q=1;render();usageSoon();window.ZQfixZoom?.(qs)},fail);
+  db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.q=1;render();usageSoon();window.ZQfixZoom?.(qs);revSoon()},fail);
 })();
 
 /* ---------- render ---------- */
@@ -98,15 +98,26 @@ function draw(){
   const keep=document.activeElement&&document.activeElement.closest('.right,.col,.pens')&&document.activeElement.matches('input,textarea,select');
   if(tab==='z')return drawQuizzes();
   if(tab==='p')return drawPens();
-  const T=tops();if(sel&&!catOf(sel))sel=null;if(!sel&&!search&&T.length)sel=T[0].id;
+  const T=tops();if(sel&&sel!==HID&&!catOf(sel))sel=null;if(!sel&&!search&&T.length)sel=T[0].id;
   let app=$('#app .main');
   if(!app){$('#app').innerHTML='<div class="main"><aside class="side" id="side"></aside><section class="center" id="center"></section><aside class="right" id="right"></aside></div>';app=$('#app .main')}
   drawSide(T);drawCenter();if(!keep&&rKey()!==lastRK)drawRight();
 }
+/* pytania, których nie pokaże żaden quiz: albo ich kategorii nie ma w żadnym quizie, albo są przypisane do quizu bez tej kategorii */
+const HID='*ukryte',zHas=(z,c)=>!z.cats||z.cats.includes(c.id)||z.cats.includes(c.parent);
+const isHid=q=>{const c=catOf(q.cat);return !c||!quizList().some(z=>zHas(z,c)&&inQz(q,z))};
+const hidQs=()=>qs.filter(isHid);
+function drawHid(){const L=hidQs(),Z=quizList(),G=new Map();for(const q of L){const t=catOf(q.cat)?q.cat:null;if(!G.has(t))G.set(t,[]);G.get(t).push(q)}
+  return `<div class="ch"><button type="button" class="btn mOnly" data-mback>‹ Kategorie</button><h1>🙈 Tych pytań nikt nie zobaczy</h1><span class="crumb">${L.length} pyt.</span></div>
+  ${L.length?'<p class="sum">Są zapisane, ale nie wylosuje ich żaden quiz. Kliknij żółty przycisk, żeby je włączyć, albo kliknij pytanie, żeby je zmienić.</p>':'<div class="empty"><b>👌</b>Każde pytanie jest w jakimś quizie.</div>'}
+  ${[...G].map(([t,Q])=>{const c=catOf(t),p=c&&catOf(c.parent),H=c?Z.filter(z=>zHas(z,c)):[];return `<div class="hidG"><div class="hidH"><b>${c?esc(catIcon(c))+' '+(p?esc(p.name)+' › ':'')+esc(c.name):'❓ Bez kategorii'}</b><span class="sum">${Q.length} pyt. ${!c?'Ich kategoria została usunięta. Otwórz pytanie i wybierz inną.':H.length?`Kategoria gra w: ${H.map(z=>esc(z.name)).join(', ')}, ale te pytania są tam wyłączone.`:'Tej kategorii nie ma w żadnym quizie.'}</span>
+    ${c?`<div class="hidB">${Z.map(z=>{const h=zHas(z,c);return `<button type="button" class="btn sm yel" data-hidfix="${h?'q':'c'}|${esc(t)}|${esc(z.id)}">${h?'Włącz te pytania w':'Dodaj kategorię do'}: ${qzIco(z)} ${esc(z.name)}</button>`}).join('')}</div>`:''}</div>
+    <div class="tbl hid">${Q.map(q=>`<div class="tr${q.id===selQ?' on':''}" data-q="${esc(q.id)}"><span class="thumb">${q.imageId?`<img src="${esc(ZQ.imgUrl(q.imageId))}" alt="" loading="lazy">`:esc(TY(typeOf(q)).i)}</span><span class="qt">${esc(q.text)}</span><span class="qa${q.answer?'':' miss'}">${q.answer?esc(q.answer):'brak odpowiedzi'}</span></div>`).join('')}</div></div>`}).join('')}`}
 function drawSide(T){
   const Z=quizList(),z=Z.find(x=>x.id===curQz);
   const row=(c,sub)=>{const n=qIn(c.id).filter(q=>inQz(q,z)).length;return `<div class="cat${sub?' sub':''}${c.id===sel&&!search?' on':''}" draggable="true" data-cat="${esc(c.id)}"><span class="h">⋮⋮</span><span class="ic">${esc(catIcon(c))}</span><span class="nm">${esc(c.name)}</span>${sub?'':catBadge(c)}<span class="n">${n}</span></div>`};
   $('#side').innerHTML=`<div class="lab">Quiz</div><select class="in" id="qzSel" style="margin:0 0 10px"><option value="">📚 Wszystkie pytania</option>${Z.map(x=>`<option value="${esc(x.id)}"${x.id===curQz?' selected':''}>${x.style==='family'?'👨‍👩‍👧':'🔞'} ${esc(x.name)}</option>`).join('')}</select>
+   ${hidQs().length?`<div class="cat hidC${sel===HID&&!search?' on':''}" data-cat="${HID}"><span class="ic">🙈</span><span class="nm">Nikt nie zobaczy</span><span class="n">${hidQs().length}</span></div>`:''}
    <div class="lab">Kategorie <span class="sum" style="margin-left:auto;letter-spacing:0;text-transform:none">przeciągaj ⋮⋮</span></div>
    ${T.map(c=>row(c,false)+kids(c.id).map(k=>row(k,true)).join('')).join('')||'<p class="sum" style="padding:8px">Brak kategorii w tym quizie.</p>'}
    <button type="button" class="addc" id="addCat">+ Nowa kategoria</button>
@@ -116,6 +127,7 @@ function visibleQs(){
   if(search){const s=search.toLowerCase();return qs.filter(q=>(q.text||'').toLowerCase().includes(s)||(q.answer||'').toLowerCase().includes(s)||(q.note||'').toLowerCase().includes(s))}
   if(!sel)return[];const c=catOf(sel),z=curZ();return (c?.parent?qs.filter(q=>q.cat===sel):qIn(sel)).filter(q=>inQz(q,z))}
 function drawCenter(){
+  if(sel===HID&&!search){checked.clear();$('#center').innerHTML=drawHid();return}
   const c=catOf(sel),L=visibleQs(),Z=quizList();
   for(const id of [...checked])if(!qs.some(q=>q.id===id))checked.delete(id);
   let h='';
@@ -261,7 +273,7 @@ document.addEventListener('dragend',()=>{drag=null;$$('.dragging,.dz-before,.dz-
 function dzClear(){$$('.dz-before,.dz-after,.dz-into,.over').forEach(x=>x.classList.remove('dz-before','dz-after','dz-into','over'))}
 function zoneFor(e){if(!drag)return null;
   if(drag.k==='z'){const col=e.target.closest('[data-zcol]');return col?{el:col,cls:'over'}:null}
-  const c=e.target.closest('.cat');const t=e.target.closest('.tr');
+  const c=e.target.closest('.cat:not(.hidC)');const t=e.target.closest('.tbl:not(.hid) .tr');
   if(drag.k==='q'){if(c)return{el:c,cls:'dz-into'};if(t&&!search&&t.dataset.q!==drag.id&&!drag.many){const b=t.getBoundingClientRect();return{el:t,cls:e.clientY<b.top+b.height/2?'dz-before':'dz-after'}}return null}
   if(drag.k==='c'&&c&&c.dataset.cat!==drag.id){const me=catOf(drag.id),tg=catOf(c.dataset.cat),b=c.getBoundingClientRect(),y=(e.clientY-b.top)/b.height;
     const canInto=!tg.parent&&!kids(drag.id).length&&me.parent!==tg.id;
@@ -301,12 +313,24 @@ function drawQuizzes(){const Z=quizList(),T=cats.filter(c=>!c.parent||!catOf(c.p
     ${L?L.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}" data-zfrom="${esc(z.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n" title="pytań w tym quizie">${nz(c.id,z)}</span><button type="button" class="x" data-zrm="${i}:${esc(c.id)}" title="Usuń z quizu">✕</button></div>`).join('')+`<div class="zone dOnly">Upuść tutaj, żeby dodać</div><select class="in" data-zadd="${i}"><option value="">+ Dodaj kategorię…</option>${T.filter(c=>!z.cats.includes(c.id)).map(c=>`<option value="${esc(c.id)}">${esc(catIcon(c))} ${esc(c.name)}</option>`).join('')}</select>`:'<div class="sum">Gra ze wszystkich kategorii. Odznacz, żeby wybrać ręcznie.</div>'}
     ${Z.length>1?`<button type="button" class="btn sm danger" data-zdel="${i}" style="margin-top:auto">🗑 Usuń quiz</button>`:''}</div>`}).join('')}
   <button type="button" class="newq" id="zNew"><b>+</b><span style="font:900 16px Montserrat;color:#cfd1d8">Nowy quiz</span><span class="sum">np. „Wigilia u babci” albo „Kawalerski Piotrka”</span></button></div>`}
+/* koło kary: 5 pól z punktami jest zawsze, do tego najwyżej 10 zadań z listy */
+const PEN_PTS=['+1','+3','−1','−3','−5'],PEN_MAX=10;let penF=false,penPk=null,penPkF=null;
+const penLst=()=>(penF?pensFam:pens)||[],penPck=()=>{const L=penLst(),k=penF?penPkF:penPk;return(k?L.filter(x=>k.includes(x)):L).slice(0,PEN_MAX)};
+const penTidy=x=>x.replace(/^\s*(?:[-–—•*]|\d{1,2}[.)])\s+/,'').trim();
+async function penSet(L,P){const o={list:pens||[],family:pensFam||[],pick:penPk,pickFam:penPkF};if(!L.length)P=null;if(penF){o.family=L;o.pickFam=P}else{o.list=L;o.pick=P}
+  try{await db.doc('settings/penalties').set(o);pens=o.list;pensFam=o.family;penPk=o.pick;penPkF=o.pickFam;render()}catch(err){fail(err)}}
+function penCol(){const L=penLst(),P=penPck(),n=P.length;
+  return `<h3>🎯 Koło kary</h3><div class="sum">Kręci nim ten, kto ma 2 pudła z rzędu. Koło ma najwyżej <b>15 pól</b>: 5 z punktami i do ${PEN_MAX} zadań z listy.</div>
+  <b class="lbl">Zawsze w kole (punkty dopisują się same)</b><div class="penP">${PEN_PTS.map(x=>`<span class="${x[0]==='+'?'up':''}">${x}</span>`).join('')}</div>
+  <div class="seg" style="margin-top:12px"><button type="button" data-penf="0" class="${penF?'':'on'}">🔞 Wulgarny</button><button type="button" data-penf="1" class="${penF?'on':''}">👨‍👩‍👧 Rodzinny</button></div>
+  <div class="penN${n>=PEN_MAX?' full':''}"><b>${n} z ${PEN_MAX}</b> zadań w kole<small>${!L.length?'Lista jest pusta, więc gra bierze gotowe zadania.':n>=PEN_MAX&&L.length>n?'Koło pełne. Żeby wstawić inne, najpierw coś odznacz.':n<PEN_MAX&&L.length>n?'Kliknij kółko przy zadaniu, żeby je wstawić.':n<PEN_MAX?`Jest miejsce na jeszcze ${PEN_MAX-n}.`:''}</small></div>
+  <div class="penL">${L.map((x,i)=>{const on=P.includes(x);return `<div class="penR${on?' on':''}"><button type="button" class="penC" data-pentog="${i}" aria-pressed="${on}" title="${on?'Jest w kole, kliknij, żeby wyjąć':'Kliknij, żeby wstawić do koła'}">${on?'✓':''}</button><textarea rows="1" data-pened="${i}" aria-label="Zadanie">${esc(x)}</textarea><button type="button" class="penX" data-pendel="${i}" title="Usuń z listy">✕</button></div>`}).join('')}</div>
+  <b class="lbl">Dodaj zadania</b><textarea class="in" id="penNew" placeholder="Każde zadanie w nowej linijce, możesz wkleić kilka naraz"></textarea><button type="button" class="btn red" id="penAdd">+ Dodaj do listy</button>`}
+const penGrow=()=>$$('.penL textarea').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});
 function tpQ(id){const z=bgm?.trapPicQ?.[id],L=quizList();if(!z||L.every(q=>z.includes(q.id)))return 'wszystkie';const n=L.filter(q=>z.includes(q.id)).map(q=>q.name||'Quiz');return n.length?n.join(', '):'żaden'}
 function drawPens(){
-  const old=[...document.querySelectorAll('.pens .col')].map(c=>c.scrollTop),pa=$('#penA')?.value,pb=$('#penB')?.value,ws=window.scrollY;
-  $('#app').innerHTML=`<div class="psec mOnly">${['🎯 Kary','🎶 Muzyka','🎡 Koło','🥃 Pułapka'].map((n,i)=>`<button type="button" data-psec="${i}" class="${i===pSec?'on':''}">${n}</button>`).join('')}</div><div class="pens" data-s="${pSec}"><div class="col"><h3>🎯 Koło kary</h3><div class="sum">Jedna kara w linijce. Kręci nim ten, kto ma 2 pudła z rzędu.</div>
-  <b class="lbl">🔞 Wulgarny quiz</b><textarea class="in" id="penA">${esc((pens||[]).join('\n'))}</textarea>
-  <b class="lbl">👨‍👩‍👧 Rodzinny quiz</b><textarea class="in" id="penB">${esc((pensFam||[]).join('\n'))}</textarea><button type="button" class="btn red" id="penSave">Zapisz kary</button></div>
+  const old=[...document.querySelectorAll('.pens .col')].map(c=>c.scrollTop),pn=$('#penNew')?.value,ws=window.scrollY;
+  $('#app').innerHTML=`<div class="psec mOnly">${['🎯 Kary','🎶 Muzyka','🎡 Koło','🥃 Pułapka'].map((n,i)=>`<button type="button" data-psec="${i}" class="${i===pSec?'on':''}">${n}</button>`).join('')}</div><div class="pens" data-s="${pSec}"><div class="col">${penCol()}</div>
   <div class="col"><h3>🎶 Muzyka w tle</h3><div class="sum">Leci cicho na TV przez całą grę, utwory po kolei w kółko. Cichnie tylko przy pytaniach z muzyką, filmikiem, karaoke, bombą i przy kołach.</div>
   ${ML().map((t,i,a)=>`<div class="f bgRow" data-bgi="${i}"><div class="tl"><span class="bgH" title="Przeciągnij, żeby zmienić kolejność" style="cursor:grab;padding:0 6px;font-size:1.3em;opacity:.7;user-select:none">⠿</span><b>${i+1}.</b><input data-bgnm="${i}" value="${esc(t.name||'Utwór')}" title="Nazwa widoczna na TV" style="flex:1;min-width:0"><button type="button" class="btn sm" data-bgmv="${i}:-1" ${i?'':'disabled'}>▲</button><button type="button" class="btn sm" data-bgmv="${i}:1" ${i<a.length-1?'':'disabled'}>▼</button><button type="button" class="btn sm danger" data-bgrm="${i}">✕</button></div><audio controls preload="none" src="${esc(ZQ.imgUrl(t.id))}" style="width:100%"></audio></div>`).join('')}
   <label class="btn ${ML().length?'':'red'}">🎵 Dodaj utwory (mp3)<input type="file" id="bgIn" accept="audio/*" multiple hidden></label>
@@ -326,8 +350,8 @@ function drawPens(){
   <div class="f" style="margin-top:10px"><b>W których quizach?</b><div class="tl" style="gap:6px;margin-top:6px;flex-wrap:wrap">${quizList().map(z=>{const on=!bgm?.trapPicQ?.[tpSel]||bgm.trapPicQ[tpSel].includes(z.id);return `<button type="button" class="btn sm${on?' on':''}" data-tpq="${esc(z.id)}">${on?'✓ ':''}${esc(z.name||'Quiz')}</button>`}).join('')}</div></div>
   <button type="button" class="btn sm" data-tpsel="" style="margin-top:6px">Gotowe</button></div>`})():''}
   <div class="f" style="margin-top:10px"><b>Gotowe dźwięki pułapki</b></div>${TRB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.trap?.id==='sfx/'+f+'.mp3'?' on':''}" data-trb="${f}" data-trn="${esc(n)}">${bgm?.trap?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}</div></div></div>`
-  document.querySelectorAll('.pens .col').forEach((c,i)=>{if(old[i])c.scrollTop=old[i]});
-  if(pa!=null&&$('#penA'))$('#penA').value=pa;if(pb!=null&&$('#penB'))$('#penB').value=pb;
+  penGrow();document.querySelectorAll('.pens .col').forEach((c,i)=>{if(old[i])c.scrollTop=old[i]});
+  if(pn&&$('#penNew'))$('#penNew').value=pn;
   window.scrollTo(0,ws);
   const miss=(bgm?.trapPics||[]).filter(id=>!bgm?.trapAR?.[id]);
   if(miss.length&&!arBusy){arBusy=true;Promise.all(miss.map(id=>new Promise(ok=>{const im=new Image();im.onload=()=>ok([id,+(im.naturalWidth/im.naturalHeight).toFixed(3)]);im.onerror=()=>ok(null);im.src=ZQ.imgUrl(id)})))
@@ -340,18 +364,20 @@ document.addEventListener('click',async e=>{
   if(!e.target.closest('.more'))$('#menu').hidden=true;
   if(!b)return;
   if(b.dataset.mback!==undefined){if(history.state?.zq&&mDepth)history.back();else{mUp();render()}return}
-  if(b.dataset.psec){pSec=+b.dataset.psec;$$('.psec button').forEach(x=>x.classList.toggle('on',x===b));$('.pens').dataset.s=pSec;scrollTo(0,0);return}
+  if(b.dataset.psec){pSec=+b.dataset.psec;$$('.psec button').forEach(x=>x.classList.toggle('on',x===b));$('.pens').dataset.s=pSec;penGrow();scrollTo(0,0);return}
   if(b.id==='mImport'){$('#impIn').click();$('#menu').hidden=true;return}
   if(b.dataset.tab){flush();ed=null;edC=null;rightMode=null;selQ=null;mCat=false;tab=b.dataset.tab;$('#app').innerHTML='';return render()}
   if(b.id==='moreBtn'){$('#menu').hidden=!$('#menu').hidden;return}
   if(b.id==='mLogout'){await ZQ.sb.auth.signOut();location.reload();return}
-  if(b.id==='mBackup'){const data=JSON.stringify({categories:cats,questions:qs,penalties:pens,penaltiesFamily:pensFam,quizzes},null,1),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='mocny-wieczor-kopia-'+new Date().toISOString().slice(0,10)+'.json';a.click();return}
+  if(b.id==='mBackup'){const data=JSON.stringify({uwaga:'W tym pliku są pytania, kategorie, quizy, kary i ustawienia (muzyka w tle, koło, pułapka). Zdjęcia, piosenki i filmy zostają na serwerze, tutaj są tylko ich numery.',categories:cats,questions:qs,penalties:pens,penaltiesFamily:pensFam,penaltiesPick:penPk,penaltiesPickFam:penPkF,quizzes,music:bgm},null,1),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='mocny-wieczor-kopia-'+new Date().toISOString().slice(0,10)+'.json';a.click();$('#menu').hidden=true;toast('Kopia pobrana. Zdjęcia, piosenki i filmy zostają na serwerze, w pliku ich nie ma.');return}
   if(b.dataset.cat&&!e.target.closest('.h')){sel=b.dataset.cat;mCat=true;search='';$('#search').value='';checked.clear();if(rightMode==='cat'){rightMode=null;edC=null}return render()}
   if(b.id==='addCat')return openCat(null);
   if(b.id==='editCat')return openCat(sel);
   if(b.id==='clrSearch'){search='';$('#search').value='';return render()}
   if(b.id==='addQ'||b.id==='addQ2'){const cat=sel;return pickType(cat,t=>newQ(t,cat))}
   if(b.id==='bulkImg'){$('#bulkIn').click();return}
+  if(b.dataset.hidfix){const [k,t,zid]=b.dataset.hidfix.split('|'),z=quizList().find(x=>x.id===zid);if(!z)return;b.disabled=true;const Q=hidQs().filter(q=>q.cat===t);
+    try{if(k==='c')await saveQuizzes(quizList().map(x=>x.id===zid?{...x,cats:x.cats?[...x.cats,t]:null}:x));const left=Q.filter(q=>!inQz(q,z)).map(q=>q.id);if(left.length)await setQz(left,L=>L.concat(zid));toast(`${Q.length} pyt. gra teraz w: ${z.name}`)}catch(err){fail(err)}return render()}
   if(b.dataset.memb){const z=quizzes&&quizzes.find(x=>x.id===b.dataset.memb),c=catOf(sel),top=c.parent?c.parent:c.id;if(!z)return;if(!z.cats)z.cats=cats.filter(x=>!x.parent).map(x=>x.id);if(z.cats.includes(top))z.cats=z.cats.filter(x=>x!==top);else z.cats.push(top);return saveQuizzes(quizzes)}
   if(b.dataset.q&&!e.target.closest('input,.h'))return openQ(b.dataset.q);
   if(b.id==='bNone'){checked.clear();return render()}
@@ -380,13 +406,21 @@ document.addEventListener('click',async e=>{
   if(b.dataset.zrm){const [i,id]=b.dataset.zrm.split(':'),Z=quizList();Z[+i].cats=Z[+i].cats.filter(x=>x!==id);return saveQuizzes(Z)}
   if(b.dataset.zdel){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Na pewno usunąć ten quiz?';return}const Z=quizList();Z.splice(+b.dataset.zdel,1);return saveQuizzes(Z)}
   if(b.id==='zNew'){const Z=quizList();Z.push({id:Math.random().toString(36).slice(2,10),name:'Nowy quiz',style:'family',cats:[]});await saveQuizzes(Z);setTimeout(()=>{const ins=$$('[data-zname]');ins[ins.length-1]?.select()},100);return}
-  if(b.id==='penSave'){const A=$('#penA').value.split('\n').map(x=>x.trim()).filter(Boolean),B=$('#penB').value.split('\n').map(x=>x.trim()).filter(Boolean);try{await db.doc('settings/penalties').set({list:A,family:B});pens=A;pensFam=B;toast('Kary zapisane: '+A.length+' + '+B.length)}catch(err){fail(err)}return}
+  if(b.dataset.penf!=null){penF=b.dataset.penf==='1';return drawPens()}
+  if(b.dataset.pentog!=null){const L=penLst(),x=L[+b.dataset.pentog],P=penPck();if(P.includes(x))return penSet(L,P.filter(y=>y!==x));if(P.length>=PEN_MAX)return toast('W kole zmieści się '+PEN_MAX+' zadań. Najpierw odznacz inne.');return penSet(L,[...P,x])}
+  if(b.dataset.pendel!=null){if(!b.classList.contains('sure')){$$('.penX.sure').forEach(x=>{x.classList.remove('sure');x.textContent='✕'});b.classList.add('sure');b.textContent='Usuń?';return}const L=penLst(),x=L[+b.dataset.pendel];return penSet(L.filter(y=>y!==x),penPck().filter(y=>y!==x))}
+  if(b.id==='penAdd'){const t=$('#penNew'),L=penLst(),P=penPck(),low=new Set(L.map(x=>x.toLowerCase())),N=[];let dup=0;for(const x of t.value.split('\n').map(penTidy)){if(!x)continue;if(low.has(x.toLowerCase())){dup++;continue}low.add(x.toLowerCase());N.push(x)}
+    if(!N.length)return toast(dup?'To zadanie już jest na liście':'Wpisz zadanie');const free=Math.max(0,PEN_MAX-P.length),into=N.slice(0,free);t.value='';await penSet([...L,...N],[...P,...into]);
+    return toast(`Dodane: ${N.length}${into.length<N.length?`. Do koła weszło ${into.length}, reszta czeka na liście`:''}${dup?`. Pominięte powtórki: ${dup}`:''}`)}
 });
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.pened!=null)return penGrow();
   if(t.id==='search'){search=t.value.trim();selQ=selQ;checked.clear();return render()}
   if(t.dataset.k&&ed){ed.d[t.dataset.k]=t.value;save();if(t.dataset.k==='text')tvPrev();return}
 });
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.pened!=null){e.preventDefault();e.target.blur()}});
 document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset.pened!=null){const L=penLst().slice(),i=+t.dataset.pened,x=L[i],v=t.value.replace(/\s+/g,' ').trim();if(x==null||v===x)return;if(!v||L.some((y,j)=>j!==i&&y.toLowerCase()===v.toLowerCase())){t.value=x;penGrow();return toast(v?'To zadanie już jest na liście':'Puste zadanie. Usuń je krzyżykiem.')}const P=penPck().map(y=>y===x?v:y);L[i]=v;await penSet(L,P);return toast('Zapisane')}
   if(t.id==='qzSel'){curQz=t.value;localStorage.setItem('zq-edit-quiz',curQz);sel=null;return render()}
   if(t.dataset.chk){t.checked?checked.add(t.dataset.chk):checked.delete(t.dataset.chk);return drawCenter()}
   if(t.id==='chkAll'){const L=visibleQs();if(t.checked)L.forEach(q=>checked.add(q.id));else checked.clear();return drawCenter()}
@@ -457,6 +491,24 @@ async function revPlay(dur){const id=ed?.d?.audioId,from=+ed?.d?.audioStart||0;i
     if(ed?.d?.audioId!==id)return;pvStop();
     const src=revCtx.createBufferSource();src.buffer=b;src.connect(revCtx.destination);revNode=src;src.start(0,Math.max(0,b.duration-from-dur),dur)}
   catch(e){console.error(e);toast('Nie udało się odtworzyć od tyłu')}}
+/* Piosenka od tyłu: osobny mały plik z 10 sekundami już puszczonymi od tyłu. TV nie musi wtedy przerabiać całej piosenki.
+   Oryginał (d.audioId) zostaje nietknięty, bo to on leci jako teledysk w odpowiedzi. */
+const isRev=q=>!!(q&&q.audioId&&(q.audioRev||cF(catOf(q.cat),'rev'))),revOK=q=>q.revClip&&q.revClip.a===q.audioId&&q.revClip.from===(+q.audioStart||0);
+function wavOf(b){const n=b.length,v=new DataView(new ArrayBuffer(44+n*2)),x=b.getChannelData(0),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([v.buffer],{type:'audio/wav'})}
+async function revCut(id,from){const f=await fetch(ZQ.imgUrl(id));if(!f.ok)throw new Error('plik '+f.status);const R=32000,b=await new OfflineAudioContext(1,1,R).decodeAudioData(await f.arrayBuffer());
+  const n=Math.min(b.length,10*b.sampleRate),a=Math.min(Math.round(from*b.sampleRate),b.length-n),o=new OfflineAudioContext(1,Math.max(1,Math.round(n/b.sampleRate*R)),R),t=o.createBuffer(b.numberOfChannels,n,b.sampleRate);
+  for(let c=0;c<b.numberOfChannels;c++)t.copyToChannel(b.getChannelData(c).slice(a,a+n).reverse(),c);const s=o.createBufferSource();s.buffer=t;s.connect(o.destination);s.start();return wavOf(await o.startRendering())}
+const revBad=new Map();let revBusy=false,revT=null;
+const revTodo=()=>qs.filter(q=>isRev(q)&&!revOK(q)&&(revBad.get(q.id+q.audioId)||0)<2&&(ed?.id===q.id||!isM()));
+function revSoon(ms=2500){clearTimeout(revT);revT=setTimeout(revRun,ms)}
+async function revRun(){if(revBusy||!db||!window.OfflineAudioContext)return;const q=revTodo()[0];if(!q)return;if(ed?.id===q.id&&ed.dirty)return revSoon();
+  revBusy=true;const a=q.audioId,from=+q.audioStart||0;
+  try{const up=await assets.upload(await revCut(a,from)),now=qs.find(x=>x.id===q.id);
+    if(now&&now.audioId===a&&(+now.audioStart||0)===from){const clip={id:up.id,a,from};if(ed?.id===q.id)ed.d.revClip=clip;const {id:_,...d}=now;await db.doc('questions/'+q.id).set({...d,revClip:clip});const left=revTodo().length;if(!left)toast('Piosenki od tyłu przygotowane dla TV ✓')}}
+  catch(e){console.error('Fragment od tyłu:',q.answer||q.id,e);const k=q.id+a;revBad.set(k,(revBad.get(k)||0)+1)}
+  revBusy=false;if(revTodo().length)revSoon(400)}
 // V1.088 przeciąganie utworów w tle
 document.addEventListener('mousedown',e=>{const h=e.target.closest('.bgH');if(h)h.closest('.bgRow').draggable=true});
 document.addEventListener('dragstart',e=>{const r=e.target.closest?.('.bgRow');if(!r)return;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/bgi',r.dataset.bgi);r.style.opacity='.4'});
@@ -483,8 +535,9 @@ $('#impIn').onchange=async e=>{
       if(imageData){const b=await (await fetch(imageData)).blob();const a=await assets.upload(b);d.imageId=a.id}
       await db.doc('questions/'+id).set(d);n++
     }
-    if(Array.isArray(J.penalties)&&J.penalties.length){await db.doc('settings/penalties').set({list:J.penalties,family:Array.isArray(J.penaltiesFamily)?J.penaltiesFamily:(pensFam||[])})}
+    if(Array.isArray(J.penalties)&&J.penalties.length){const full=Array.isArray(J.penaltiesFamily);await db.doc('settings/penalties').set({list:J.penalties,family:full?J.penaltiesFamily:(pensFam||[]),pick:Array.isArray(J.penaltiesPick)?J.penaltiesPick:null,pickFam:full?(Array.isArray(J.penaltiesPickFam)?J.penaltiesPickFam:null):penPkF})}
     if(Array.isArray(J.quizzes)&&J.quizzes.length){await db.doc('settings/quizzes').set({list:J.quizzes})}
+    if(J.music&&typeof J.music==='object'){const {id,name,...m}=J.music;await db.doc('settings/music').set(m)}
     toast(`Zaimportowane: ${n}`);
   }catch(err){console.error(err);toast('Import się nie udał')}};
 if(isM())$('#menu').prepend($('#usage'));
@@ -494,6 +547,7 @@ const LIMIT_MB=1000;let usageT=null;
 function usageSoon(){clearTimeout(usageT);usageT=setTimeout(usageCalc,800)}
 async function usageCalc(){const el=document.getElementById('usageTxt');if(!el)return;
   const ids=new Set();for(const q of qs)for(const k of ['imageId','answerImageId','audioId','videoId','ansVideoId'])if(q[k])ids.add(q[k]);
+  for(const q of qs)if(q.revClip?.id)ids.add(q.revClip.id);
   const m=bgm||{};for(const t of (m.list||[]))if(t?.id)ids.add(t.id);for(const x of [m.wheel?.id,m.trap?.id,m.id,...(m.trapPics||[])])if(x)ids.add(x);
   for(const x of [...ids])if(/^sfx\//.test(x))ids.delete(x);
   let cache={};try{cache=JSON.parse(localStorage.getItem('zq-sizes')||'{}')}catch{}

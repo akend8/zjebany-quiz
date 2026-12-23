@@ -140,8 +140,8 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
 .lerr{color:var(--pink)!important;font-weight:700;min-height:1.4em}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="game.css?v=1.148">
-<link rel="stylesheet" href="ui.css?v=1.148">
+<link rel="stylesheet" href="game.css?v=1.149">
+<link rel="stylesheet" href="ui.css?v=1.149">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0c0f">
 </head>
@@ -291,9 +291,9 @@ label.pic input{position:absolute;opacity:0;width:1px;height:1px}
   </form>
 </div>
 
-<script src="config.js?v=1.148"></script>
+<script src="config.js?v=1.149"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.148"></script>
+<script src="store.js?v=1.149"></script>
 <script>
 {
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -564,11 +564,11 @@ $('#impIn').onchange=async e=>{
 };
 $('#logout').onclick=async()=>{await ZQ.sb.auth.signOut();location.reload()};
 $('#backup').onclick=()=>{
-  const data=JSON.stringify({categories:cats,questions:qs,penalties:pens,penaltiesFamily:pensFam,quizzes},null,1),a=document.createElement('a');
+  const data=JSON.stringify({categories:cats,questions:qs,penalties:pens,penaltiesFamily:pensFam,penaltiesPick:penK.pick||null,penaltiesPickFam:penK.pickFam||null,quizzes,music:bgmSet},null,1),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='zjebany-quiz-kopia-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Kopia pobrana do Pobranych');
 };
-let pens=null,pensFam=null;const PEN_FAM=['Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz jak robot','10 pajacyków, już!','Opowiedz suchara','Komplement dla osoby po lewej','Zrób minę jak na zdjęciu do dowodu','Naśladuj zwierzę, reszta zgaduje jakie','Przez rundę mówisz o sobie w trzeciej osobie','Zatańcz 10 sekund','Powiedz łamaniec językowy 3 razy szybko'];const PEN_DEF=['Pijesz kolejkę','Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz z ruskim akcentem','10 pajacyków, już!','Opowiedz najgorszy suchar, jaki znasz','Pijesz z łokcia','Komplement dla osoby po lewej','Przez rundę mówisz o sobie w trzeciej osobie'];
+let pens=null,pensFam=null,penK={},bgmSet=null;const PEN_FAM=['Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz jak robot','10 pajacyków, już!','Opowiedz suchara','Komplement dla osoby po lewej','Zrób minę jak na zdjęciu do dowodu','Naśladuj zwierzę, reszta zgaduje jakie','Przez rundę mówisz o sobie w trzeciej osobie','Zatańcz 10 sekund','Powiedz łamaniec językowy 3 razy szybko'];const PEN_DEF=['Pijesz kolejkę','Zaśpiewaj refren dowolnej piosenki','Do końca rundy mówisz z ruskim akcentem','10 pajacyków, już!','Opowiedz najgorszy suchar, jaki znasz','Pijesz z łokcia','Komplement dla osoby po lewej','Przez rundę mówisz o sobie w trzeciej osobie'];
 $('#penBtn').onclick=()=>{$('#penTx').value=(pens&&pens.length?pens:PEN_DEF).join('\n');$('#penFam').value=(pensFam&&pensFam.length?pensFam:PEN_FAM).join('\n');$('#pSheet').hidden=false};
 let quizzes=null,zDraft=[];
 const zRender=()=>{const tops=cats.filter(c=>!c.parent);$('#zList').innerHTML=zDraft.map((z,i)=>`<div class="zq" data-i="${i}"><div class="zr"><input type="text" data-zn="${i}" value="${esc(z.name)}" placeholder="Nazwa quizu"><select data-zs="${i}"><option value="zjeb"${z.style!=='family'?' selected':''}>🔞 Zjeb (wulgarny)</option><option value="family"${z.style==='family'?' selected':''}>👨‍👩‍👧 Rodzinny (grzeczny)</option></select>${zDraft.length>1?`<button type="button" data-zdel="${i}">Usuń</button>`:''}</div><label class="zc"><input type="checkbox" data-zall="${i}"${!z.cats?' checked':''}> <b>Wszystkie kategorie</b></label>${z.cats?`<div class="zcs">${tops.map(c=>`<label class="zc"><input type="checkbox" data-zc="${i}" value="${esc(c.id)}"${z.cats.includes(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}</div>`:''}</div>`).join('')};
@@ -583,7 +583,7 @@ $('#zForm').onsubmit=async e=>{e.preventDefault();const list=zDraft.map(z=>({...
   try{await db.doc('settings/quizzes').set({list});quizzes=list;$('#zSheet').hidden=true;render();toast('Quizy zapisane: '+list.length)}catch(err){console.error(err);toast('Nie udało się zapisać')}};
 $('#pCancel').onclick=()=>$('#pSheet').hidden=true;
 $('#pForm').onsubmit=async e=>{e.preventDefault();const list=$('#penTx').value.split('\n').map(x=>x.trim()).filter(Boolean),family=$('#penFam').value.split('\n').map(x=>x.trim()).filter(Boolean);
-  try{await db.doc('settings/penalties').set({list,family});pens=list;pensFam=family;$('#pSheet').hidden=true;toast('Kary zapisane: '+list.length)}catch(err){console.error(err);toast('Nie udało się zapisać')}};
+  try{await db.doc('settings/penalties').set({list,family,...penK});pens=list;pensFam=family;$('#pSheet').hidden=true;toast('Kary zapisane: '+list.length)}catch(err){console.error(err);toast('Nie udało się zapisać')}};
 
 /* data */
 const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">Nie mogę jeszcze dosięgnąć zapisanych pytań. Sprawdź internet.</p>'},10000);
@@ -591,15 +591,15 @@ const timer=setTimeout(()=>{if(!loadedC)$('#view').innerHTML='<p class="status">
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
   if(!db){clearTimeout(timer);$('#view').innerHTML='<p class="status">Zaloguj się w Claude, żeby zapisywać pytania.</p>';return}
   const err=e=>{console.error(e);clearTimeout(timer);$('#view').innerHTML='<p class="status">Coś poszło nie tak z wczytaniem. Odśwież stronę za chwilę.</p>'};
-  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;render()},e=>console.error(e));
+  db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;penK=d?{pick:d.data().pick||null,pickFam:d.data().pickFam||null}:{};bgmSet=s.docs.find(x=>x.id==='music')?.data()||null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;render()},e=>console.error(e));
   window.ZQfix?.();
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){loadedC=true;clearTimeout(timer)}else if(cats.length)loadedC=true;render()},err);
   db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));loadedQ=true;render();usageSoon()},err);
 })();
 }
 </script>
-<script src="geo.js?v=1.148"></script>
-<script src="fixes.js?v=1.148"></script>
-<script src="game.js?v=1.148"></script>
+<script src="geo.js?v=1.149"></script>
+<script src="fixes.js?v=1.149"></script>
+<script src="game.js?v=1.149"></script>
 </body>
 </html>
