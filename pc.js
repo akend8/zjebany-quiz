@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.154';
+const VER='1.155';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -534,10 +534,9 @@ $('#impIn').onchange=async e=>{
   await importJSON(J)};
 async function importJSON(J){
   try{
-    let n=0;const fresh=[];
+    let n=0;
     for(const c of J.categories||[]){const {id,parentName,adopt,...d}=c;
       if(parentName){const p=cats.find(x=>!x.parent&&x.name.trim().toLowerCase()===parentName.trim().toLowerCase());if(!p){toast('Nie ma kategorii '+parentName);continue}d.parent=p.id}
-      if(!d.parent&&!cats.some(x=>x.id===id))fresh.push(id);
       await db.doc('categories/'+id).set(d);n++;
       if(adopt&&d.parent){for(const q of qs.filter(x=>x.cat===d.parent&&!x.lyrics)){const {id:qid,...qd}=q;await db.doc('questions/'+qid).set({...qd,cat:id})}}}
     const Q=J.questions||[];
@@ -552,8 +551,6 @@ async function importJSON(J){
     }
     if(Array.isArray(J.penalties)&&J.penalties.length){const full=Array.isArray(J.penaltiesFamily);await db.doc('settings/penalties').set({list:J.penalties,family:full?J.penaltiesFamily:(pensFam||[]),pick:Array.isArray(J.penaltiesPick)?J.penaltiesPick:null,pickFam:full?(Array.isArray(J.penaltiesPickFam)?J.penaltiesPickFam:null):penPkF})}
     if(Array.isArray(J.quizzes)&&J.quizzes.length){await db.doc('settings/quizzes').set({list:J.quizzes})}
-    // nowa kategoria z paczki od razu trafia do quizów, które mają własną listę kategorii (inaczej nikt by jej nie zobaczył)
-    else if(fresh.length&&quizzes?.some(z=>z.cats)){const Z=quizzes.map(z=>z.cats?{...z,cats:[...z.cats,...fresh.filter(id=>!z.cats.includes(id))]}:z);await db.doc('settings/quizzes').set({list:Z});quizzes=Z}
     if(J.music&&typeof J.music==='object'){const {id,name,...m}=J.music;await db.doc('settings/music').set(m)}
     toast(`Zaimportowane: ${n}`);return true;
   }catch(err){console.error(err);toast('Import się nie udał');return false}}
@@ -564,9 +561,9 @@ async function askPack(){const nm=packName;packName='';history.replaceState(hist
   let J;try{const r=await fetch(`paczki/${nm}.json`);if(!r.ok)throw Error(r.status);J=await r.json()}catch(err){console.error(err);return toast('Nie ma takiej paczki')}
   J.categories=(J.categories||[]).filter(c=>!cats.some(x=>x.id===c.id));const all=J.questions.length;J.questions=J.questions.filter(q=>!qs.some(x=>x.id===q.id));
   const first=J.categories[0]||catOf(J.questions[0]?.cat);if(!J.questions.length)return toast('Masz już całą tę paczkę');
-  const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="pk pack"><h2>${esc((first?.icon||'📦')+' '+(first?.name||'Gotowa paczka'))}</h2><p>Pytań do dodania: <b>${J.questions.length}</b>${J.questions.length<all?` (resztę już masz)`:''}. Trafią do wszystkich quizów, a potem możesz je normalnie zmieniać i usuwać.</p><div class="pkG">${J.questions.slice(0,8).map(q=>q.imageData?`<img src="${q.imageData}" alt="">`:'').join('')}</div><div class="foot"><button type="button" class="btn" data-pk="0">Nie teraz</button><button type="button" class="btn red" data-pk="1">Dodaj</button></div></div>`;
+  const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="pk pack"><h2>${esc((first?.icon||'📦')+' '+(first?.name||'Gotowa paczka'))}</h2><p>Pytań do dodania: <b>${J.questions.length}</b>${J.questions.length<all?` (resztę już masz)`:''}. ${J.categories.length?'Nie trafią do żadnego quizu. Po dodaniu klikniesz u góry, w którym quizie mają być.':'Trafią do kategorii, którą już masz.'}</p>${J.questions[0].imageData?`<div class="pkG">${J.questions.slice(0,8).map(q=>q.imageData?`<img src="${q.imageData}" alt="">`:'').join('')}</div>`:`<div class="pkT">${J.questions.slice(0,3).map(q=>`<div>${esc(q.text)}<b>${esc(q.answer)}</b></div>`).join('')}</div>`}<div class="foot"><button type="button" class="btn" data-pk="0">Nie teraz</button><button type="button" class="btn red" data-pk="1">Dodaj</button></div></div>`;
   document.body.append(o);o.onclick=async e=>{const b=e.target.closest('[data-pk]');if(!b)return;if(b.dataset.pk==='0')return o.remove();
-    o.querySelectorAll('button').forEach(x=>x.disabled=true);b.textContent='Dodaję…';const ok=await importJSON(J);o.remove();if(!ok)return;toast('Dodane pytania: '+J.questions.length);if(first){tab='q';sel=first.id;mCat=true;render()}}}
+    o.querySelectorAll('button').forEach(x=>x.disabled=true);b.textContent='Dodaję…';const ok=await importJSON(J);o.remove();if(!ok)return;toast('Dodane. Teraz wybierz u góry quiz');if(first){tab='q';sel=first.id;mCat=true;render()}}}
 if(isM())$('#menu').prepend($('#usage'));
 if(isM())$('.top>.btn.red').removeAttribute('target');
 // V1.094 licznik miejsca na pliki

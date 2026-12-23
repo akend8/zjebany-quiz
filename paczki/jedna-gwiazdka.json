@@ -1,0 +1,377 @@
+{
+ "categories": [
+  {
+   "id": "zq-gwiazdka",
+   "name": "Jedna gwiazdka",
+   "color": "#ffd23f",
+   "parent": "",
+   "icon": "⭐",
+   "quote": true,
+   "desc": "Ktoś się wkurzył i wystawił jedną gwiazdkę. Czytam opinię, a Ty zgadujesz, co mu się tak nie spodobało.",
+   "def": "★☆☆☆☆ Co dostało jedną gwiazdkę?",
+   "createdAt": 1798036000000
+  }
+ ],
+ "questions": [
+  {
+   "id": "zq-gw-1",
+   "cat": "zq-gwiazdka",
+   "text": "Krzywa.\nWłaściciel od 800 lat nic z tym nie robi.",
+   "answer": "Krzywa Wieża w Pizie",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000001
+  },
+  {
+   "id": "zq-gw-2",
+   "cat": "zq-gwiazdka",
+   "text": "Przyszedłem po jedną rzecz.\nWyszedłem po trzech godzinach z szafką, stu świeczkami i rozwodem.",
+   "answer": "IKEA",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000002
+  },
+  {
+   "id": "zq-gw-3",
+   "cat": "zq-gwiazdka",
+   "text": "Drogi nocleg, bez śniadania.\nNie pamiętam, żebym robił rezerwację.",
+   "answer": "Izba wytrzeźwień",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000003
+  },
+  {
+   "id": "zq-gw-4",
+   "cat": "zq-gwiazdka",
+   "text": "Obraz mały, ludzi od cholery.\nA baba nawet się porządnie nie uśmiechnęła.",
+   "answer": "Mona Lisa",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000004
+  },
+  {
+   "id": "zq-gw-5",
+   "cat": "zq-gwiazdka",
+   "text": "Ogród piękny, pogoda idealna.\nWywalili nas za jedno jabłko.",
+   "answer": "Raj (Adam i Ewa)",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000005
+  },
+  {
+   "id": "zq-gw-6",
+   "cat": "zq-gwiazdka",
+   "text": "Kolejka do krzyża dłuższa niż po karpia.\nA piwa na górze nie sprzedają.",
+   "answer": "Giewont",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000006
+  },
+  {
+   "id": "zq-gw-7",
+   "cat": "zq-gwiazdka",
+   "text": "Kajuta ładna, orkiestra grała do samego końca.\nLodu zdecydowanie za dużo.",
+   "answer": "Titanic",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000007
+  },
+  {
+   "id": "zq-gw-8",
+   "cat": "zq-gwiazdka",
+   "text": "Awizo w skrzynce, a ja cały dzień siedziałem w domu.\nNa miejscu kolejka, za to można kupić znicz i książkę o papieżu.",
+   "answer": "Poczta",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000008
+  },
+  {
+   "id": "zq-gw-9",
+   "cat": "zq-gwiazdka",
+   "text": "Pusto, zero atmosfery.\nOstatni goście byli pół wieku temu i zostawili śmieci.",
+   "answer": "Księżyc",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000009
+  },
+  {
+   "id": "zq-gw-10",
+   "cat": "zq-gwiazdka",
+   "text": "O trzeciej w nocy najlepsze miejsce na świecie.\nRano żałowałem każdego kęsa.",
+   "answer": "Kebab",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000010
+  },
+  {
+   "id": "zq-gw-11",
+   "cat": "zq-gwiazdka",
+   "text": "Pani stoi z podniesioną ręką od ponad stu lat.\nNikt jej nie udzielił głosu.",
+   "answer": "Statua Wolności",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000011
+  },
+  {
+   "id": "zq-gw-12",
+   "cat": "zq-gwiazdka",
+   "text": "Miła obsługa, sama zamyka drzwi na noc.\nWymeldowanie dopiero po ośmiu latach.",
+   "answer": "Więzienie",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000012
+  },
+  {
+   "id": "zq-gw-13",
+   "cat": "zq-gwiazdka",
+   "text": "Cała ulica zalana.\nNikt nawet nie zadzwonił po hydraulika.",
+   "answer": "Wenecja",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000013
+  },
+  {
+   "id": "zq-gw-14",
+   "cat": "zq-gwiazdka",
+   "text": "Prosiłem tylko o podcięcie końcówek.\nOd miesiąca chodzę w czapce.",
+   "answer": "Fryzjer",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000014
+  },
+  {
+   "id": "zq-gw-15",
+   "cat": "zq-gwiazdka",
+   "text": "Czterdzieści dni deszczu, zero balkonu.\nŚmierdziało, jakby pod pokładem trzymali zoo.",
+   "answer": "Arka Noego",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000015
+  },
+  {
+   "id": "zq-gw-16",
+   "cat": "zq-gwiazdka",
+   "text": "Woda lodowata, wiatr urywa dupę, ryba w cenie telewizora.\nZa rok jadę znowu.",
+   "answer": "Bałtyk",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000016
+  },
+  {
+   "id": "zq-gw-17",
+   "cat": "zq-gwiazdka",
+   "text": "Pani powiedziała, że brakuje jednego druczku.\nTrzeci raz.",
+   "answer": "Urząd",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000017
+  },
+  {
+   "id": "zq-gw-18",
+   "cat": "zq-gwiazdka",
+   "text": "Dach zdjęty, połowa ścian leży.\nBilety drogie, a remontu nie widać.",
+   "answer": "Koloseum",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000018
+  },
+  {
+   "id": "zq-gw-19",
+   "cat": "zq-gwiazdka",
+   "text": "Gorąco, duszno, wszyscy goli.\nI nikt się nie odzywa.",
+   "answer": "Sauna",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000019
+  },
+  {
+   "id": "zq-gw-20",
+   "cat": "zq-gwiazdka",
+   "text": "Dojazd tylko jednym pociągiem, schody same się ruszają.\nDyrekcja trzyma w piwnicy węża.",
+   "answer": "Hogwart",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000020
+  },
+  {
+   "id": "zq-gw-21",
+   "cat": "zq-gwiazdka",
+   "text": "Szedłem dwie godziny asfaltem, żeby zobaczyć jezioro.\nKonie patrzyły na mnie z politowaniem.",
+   "answer": "Morskie Oko",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000021
+  },
+  {
+   "id": "zq-gw-22",
+   "cat": "zq-gwiazdka",
+   "text": "Zapłaciłem za cały rok, byłem dwa razy.\nEfektów brak.",
+   "answer": "Siłownia",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000022
+  },
+  {
+   "id": "zq-gw-23",
+   "cat": "zq-gwiazdka",
+   "text": "Mnóstwo schodów, zero windy.\nW środku jeden stary dziad w bandażach.",
+   "answer": "Piramida w Egipcie",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000023
+  },
+  {
+   "id": "zq-gw-24",
+   "cat": "zq-gwiazdka",
+   "text": "Kolacja o siedemnastej: dwie kromki i plasterek szynki.\nO szóstej rano budzą, żeby sprawdzić, czy śpię.",
+   "answer": "Szpital",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000024
+  },
+  {
+   "id": "zq-gw-25",
+   "cat": "zq-gwiazdka",
+   "text": "Zapłaciłem 40 złotych za zdjęcie z misiem.\nMiś był facetem i śmierdział fajkami.",
+   "answer": "Krupówki w Zakopanem",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000025
+  },
+  {
+   "id": "zq-gw-26",
+   "cat": "zq-gwiazdka",
+   "text": "Cztery kasy, otwarta jedna.\nPoszedłem po mleko, wróciłem z wiertarką i pontonem.",
+   "answer": "Lidl",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000026
+  },
+  {
+   "id": "zq-gw-27",
+   "cat": "zq-gwiazdka",
+   "text": "Siedziałem nad wodą cały dzień, potwora brak.\nObsługa mówi, że wczoraj był.",
+   "answer": "Loch Ness",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000027
+  },
+  {
+   "id": "zq-gw-28",
+   "cat": "zq-gwiazdka",
+   "text": "Pan cały czas o coś pytał, a ja miałem w buzi jego ręce.\nI jeszcze za to zapłaciłem.",
+   "answer": "Dentysta",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000028
+  },
+  {
+   "id": "zq-gw-29",
+   "cat": "zq-gwiazdka",
+   "text": "Kamienie rozrzucone po polu.\nEkipa budowlana zniknęła kilka tysięcy lat temu.",
+   "answer": "Stonehenge",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000029
+  },
+  {
+   "id": "zq-gw-30",
+   "cat": "zq-gwiazdka",
+   "text": "Obiad dobry, rady gratis, choć nikt nie prosił.\nDowiedziałem się, że źle kroję chleb.",
+   "answer": "Teściowa",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000030
+  },
+  {
+   "id": "zq-gw-31",
+   "cat": "zq-gwiazdka",
+   "text": "Ciasno, ciemno i nie ma papieru.\nPoprzedni gość zostawił pamiątkę.",
+   "answer": "Toi toi",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000031
+  },
+  {
+   "id": "zq-gw-32",
+   "cat": "zq-gwiazdka",
+   "text": "Koperta pięćset złotych, a posadzili mnie z dziećmi.\nWujek znowu zdjął koszulę.",
+   "answer": "Wesele",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000032
+  },
+  {
+   "id": "zq-gw-33",
+   "cat": "zq-gwiazdka",
+   "text": "Kupa żelastwa za miliony.\nI tak nie dokończyli, bo ściany dziurawe.",
+   "answer": "Wieża Eiffla",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000033
+  },
+  {
+   "id": "zq-gw-34",
+   "cat": "zq-gwiazdka",
+   "text": "Miejsce siedzące było, tylko ktoś na nim siedział.\nWidoki piękne, zwłaszcza przez te trzy godziny w szczerym polu.",
+   "answer": "Pociąg",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000034
+  },
+  {
+   "id": "zq-gw-35",
+   "cat": "zq-gwiazdka",
+   "text": "Kanapka w cenie obiadu, kolana mam pod brodą.\nA ludzie klaszczą, jak kierowca wreszcie trafi w ziemię.",
+   "answer": "Samolot",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000035
+  },
+  {
+   "id": "zq-gw-36",
+   "cat": "zq-gwiazdka",
+   "text": "Pierogi jak u babci.\nPani za ladą krzyczy też jak babcia.",
+   "answer": "Bar mleczny",
+   "note": "",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000036
+  }
+ ]
+}

@@ -1,0 +1,486 @@
+{
+ "categories": [
+  {
+   "id": "zq-prawda",
+   "name": "Prawda czy pierdolenie",
+   "famName": "Prawda czy ściema",
+   "color": "#0f9d8a",
+   "parent": "",
+   "icon": "🤥",
+   "desc": "Czytam zdanie, a Ty mówisz: prawda czy pierdolenie. Im głupiej brzmi, tym bardziej uważaj.",
+   "famDesc": "Czytam zdanie, a Ty mówisz: prawda czy ściema. Im śmieszniej brzmi, tym bardziej uważaj.",
+   "def": "",
+   "createdAt": 1798036000100
+  }
+ ],
+ "questions": [
+  {
+   "id": "zq-pr-1",
+   "cat": "zq-prawda",
+   "text": "W Szwajcarii nie wolno trzymać jednej świnki morskiej.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Sama się smuci, więc trzeba mieć co najmniej dwie.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000101
+  },
+  {
+   "id": "zq-pr-2",
+   "cat": "zq-prawda",
+   "text": "Byk wścieka się na czerwony kolor.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Byk nie odróżnia czerwonego. Wkurza go machanie.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000102
+  },
+  {
+   "id": "zq-pr-3",
+   "cat": "zq-prawda",
+   "text": "Wikingowie nosili hełmy z rogami.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Rogi dorobili im artyści w XIX wieku.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000103
+  },
+  {
+   "id": "zq-pr-4",
+   "cat": "zq-prawda",
+   "text": "W Polsce jest wieś Niemyje-Ząbki.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Naprawdę, na Podlasiu.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000104
+  },
+  {
+   "id": "zq-pr-5",
+   "cat": "zq-prawda",
+   "text": "Kleopatra żyła bliżej czasów iPhone’a niż budowy Wielkiej Piramidy.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Piramida była dla niej starsza niż ona dla nas.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000105
+  },
+  {
+   "id": "zq-pr-6",
+   "cat": "zq-prawda",
+   "text": "Coca-Cola była kiedyś zielona.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Zielone były butelki.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000106
+  },
+  {
+   "id": "zq-pr-7",
+   "cat": "zq-prawda",
+   "text": "Wombat robi kupę w kształcie kostki.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "To taki zwierzak z Australii. Kostka się nie stacza, a on znaczy nią teren.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000107
+  },
+  {
+   "id": "zq-pr-8",
+   "cat": "zq-prawda",
+   "text": "Złota rybka ma pamięć trzech sekund.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Pamięta różne rzeczy przez wiele miesięcy.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000108
+  },
+  {
+   "id": "zq-pr-9",
+   "cat": "zq-prawda",
+   "text": "Australijskie wojsko wyszło z karabinami maszynowymi na strusie emu i przegrało.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Rok 1932. Emu były za szybkie.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000109
+  },
+  {
+   "id": "zq-pr-10",
+   "cat": "zq-prawda",
+   "text": "Połknięta guma siedzi w żołądku siedem lat.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Wychodzi po kilku dniach, jak wszystko inne.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000110
+  },
+  {
+   "id": "zq-pr-11",
+   "cat": "zq-prawda",
+   "text": "Człowiek używa tylko 10 procent mózgu.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Używa całego, chociaż po niektórych nie widać.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000111
+  },
+  {
+   "id": "zq-pr-12",
+   "cat": "zq-prawda",
+   "text": "Na Wenus dzień trwa dłużej niż rok.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Obrót trwa 243 nasze dni, a okrążenie Słońca 225.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000112
+  },
+  {
+   "id": "zq-pr-13",
+   "cat": "zq-prawda",
+   "text": "Leniwiec wstrzyma oddech dłużej niż delfin.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Leniwiec nawet 40 minut, delfin około 10.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000113
+  },
+  {
+   "id": "zq-pr-14",
+   "cat": "zq-prawda",
+   "text": "Napoleon był kurduplem.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Miał około 168 cm, na tamte czasy zupełnie normalnie.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000114
+  },
+  {
+   "id": "zq-pr-15",
+   "cat": "zq-prawda",
+   "text": "Narodowym zwierzęciem Szkocji jest jednorożec.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Jest w szkockim herbie od wieków.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000115
+  },
+  {
+   "id": "zq-pr-16",
+   "cat": "zq-prawda",
+   "text": "Wielki Mur Chiński widać z Księżyca.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Żaden astronauta go stamtąd nie widział.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000116
+  },
+  {
+   "id": "zq-pr-17",
+   "cat": "zq-prawda",
+   "text": "Najkrótsza wojna w historii trwała 38 minut.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Wielka Brytania kontra Zanzibar, rok 1896.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000117
+  },
+  {
+   "id": "zq-pr-18",
+   "cat": "zq-prawda",
+   "text": "Wódka rozgrzewa organizm.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Tylko tak się czujesz. Tak naprawdę tracisz ciepło.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000118
+  },
+  {
+   "id": "zq-pr-19",
+   "cat": "zq-prawda",
+   "text": "Honorowym burmistrzem miasteczka na Alasce był przez lata kot.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Nazywał się Stubbs, miasteczko to Talkeetna.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000119
+  },
+  {
+   "id": "zq-pr-20",
+   "cat": "zq-prawda",
+   "text": "Po goleniu włosy odrastają grubsze.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Są tylko tępo ścięte, więc tak się wydaje.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000120
+  },
+  {
+   "id": "zq-pr-21",
+   "cat": "zq-prawda",
+   "text": "W Finlandii są mistrzostwa świata w noszeniu żony.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Nagrodą jest tyle piwa, ile waży żona.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000121
+  },
+  {
+   "id": "zq-pr-22",
+   "cat": "zq-prawda",
+   "text": "Einstein oblewał matematykę.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Był w niej świetny od dziecka.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000122
+  },
+  {
+   "id": "zq-pr-23",
+   "cat": "zq-prawda",
+   "text": "Banan to jagoda, a truskawka nie.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Tak mówi botanika.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000123
+  },
+  {
+   "id": "zq-pr-24",
+   "cat": "zq-prawda",
+   "text": "Struś ze strachu chowa głowę w piasek.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Ucieka albo kładzie się płasko. Do dołka zagląda, żeby obrócić jajka.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000124
+  },
+  {
+   "id": "zq-pr-25",
+   "cat": "zq-prawda",
+   "text": "Krokodyl nie potrafi wystawić języka.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Ma go przyrośniętego do dna pyska.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000125
+  },
+  {
+   "id": "zq-pr-26",
+   "cat": "zq-prawda",
+   "text": "Nietoperze są ślepe.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Widzą całkiem dobrze, zwłaszcza po ciemku.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000126
+  },
+  {
+   "id": "zq-pr-27",
+   "cat": "zq-prawda",
+   "text": "Uniwersytet w Oksfordzie jest starszy niż państwo Azteków.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Uczono tam już w 1096 roku, stolica Azteków powstała w 1325.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000127
+  },
+  {
+   "id": "zq-pr-28",
+   "cat": "zq-prawda",
+   "text": "Od strzelania palcami dostaje się artretyzmu.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Badania nic takiego nie pokazały. Wkurza to tylko innych.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000128
+  },
+  {
+   "id": "zq-pr-29",
+   "cat": "zq-prawda",
+   "text": "LEGO robi najwięcej opon na świecie.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Małych, ale na sztuki bije wszystkich.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000129
+  },
+  {
+   "id": "zq-pr-30",
+   "cat": "zq-prawda",
+   "text": "Frankenstein to imię potwora.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Tak nazywał się doktor, który go zrobił.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000130
+  },
+  {
+   "id": "zq-pr-31",
+   "cat": "zq-prawda",
+   "text": "Ośmiornica ma trzy serca.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Dwa pracują dla skrzeli, trzecie dla reszty ciała.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000131
+  },
+  {
+   "id": "zq-pr-32",
+   "cat": "zq-prawda",
+   "text": "Piorun nigdy nie uderza dwa razy w to samo miejsce.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "W wieżowiec Empire State Building wali około 20 razy w roku.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000132
+  },
+  {
+   "id": "zq-pr-33",
+   "cat": "zq-prawda",
+   "text": "Flamingi są różowe od jedzenia.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Od glonów i skorupiaków. Młode są szare.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000133
+  },
+  {
+   "id": "zq-pr-34",
+   "cat": "zq-prawda",
+   "text": "Włosy i paznokcie rosną jeszcze po śmierci.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Skóra się kurczy i tylko tak to wygląda.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000134
+  },
+  {
+   "id": "zq-pr-35",
+   "cat": "zq-prawda",
+   "text": "W Polsce jest wieś Zimna Wódka.",
+   "answer": "Prawda",
+   "wrong": [
+    "Pierdolenie"
+   ],
+   "note": "Na Opolszczyźnie.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000135
+  },
+  {
+   "id": "zq-pr-36",
+   "cat": "zq-prawda",
+   "text": "Kameleon zmienia kolor głównie po to, żeby się schować.",
+   "answer": "Pierdolenie",
+   "wrong": [
+    "Prawda"
+   ],
+   "note": "Pokazuje tak nastrój i reguluje temperaturę.",
+   "points": 1,
+   "zoom": null,
+   "createdAt": 1798036000136
+  }
+ ]
+}

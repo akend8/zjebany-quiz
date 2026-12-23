@@ -252,3 +252,4 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 #chType{cursor:pointer}
 /* gotowa paczka z linku */
 .pack{width:min(560px,94vw)}.pkG{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}.pkG img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff}
+.pkT{display:grid;gap:8px;margin-bottom:18px}.pkT div{background:#0f1014;border:1px solid var(--b);border-radius:10px;padding:10px 12px;white-space:pre-line;font-weight:600}.pkT b{display:block;color:#3ddc97;margin-top:4px}
