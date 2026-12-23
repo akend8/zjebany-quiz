@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.152';
+const VER='1.153';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -45,6 +45,7 @@ const qzChips=(q,attr)=>quizList().map(z=>{const on=inQz(q,z);return `<button ty
 const TYPES=[
  {k:'text',i:'📝',n:'Zwykłe',d:'Pytanie i odpowiedź na głos'},
  {k:'img',i:'🖼️',n:'Obrazek',d:'Zdjęcie, po odpowiedzi może się obrócić w drugie'},
+ {k:'abcd',i:'🔠',n:'4 odpowiedzi',d:'Zdjęcie albo samo pytanie i odpowiedzi A, B, C, D'},
  {k:'zoom',i:'🔍',n:'Zbliżenie',d:'Zdjęcie od mocnego zbliżenia, 3→0 pkt'},
  {k:'music',i:'🎵',n:'Muzyczne',d:'Piosenka 1/3/5 s, potem teledysk'},
  {k:'rev',i:'🔄',n:'Od tyłu',d:'Piosenka puszczona od tyłu'},
@@ -65,7 +66,7 @@ const catMode=c=>CFLAGS.find(f=>c?.[f])||'';
 function typeOf(q){const c=catOf(q.cat);
   for(const f of ['map','num','vote','bomb','draw','lyrics','faces'])if(cF(c,f))return f;
   if(cF(c,'duel')||cF(c,'auc'))return'duel';
-  if(q.videoId)return'video';if(q.audioId)return(q.audioRev||cF(c,'rev'))?'rev':'music';if(q.zoom)return'zoom';if(q.imageId)return'img';return'text'}
+  if(Array.isArray(q.wrong))return'abcd';if(q.videoId)return'video';if(q.audioId)return(q.audioRev||cF(c,'rev'))?'rev':'music';if(q.zoom)return'zoom';if(q.imageId)return'img';return'text'}
 function suggestType(catId){const c=catOf(catId);
   for(const f of ['map','num','vote','bomb','draw','lyrics','faces','rev'])if(cF(c,f))return f;
   if(cF(c,'duel')||cF(c,'auc'))return'duel';if(cF(c,'zoom'))return'zoom';
@@ -158,10 +159,13 @@ function drawRight(){
   R.innerHTML=`<div class="empty" style="margin:auto"><b>👈</b>Kliknij pytanie, żeby je edytować${c?`,<br>albo dodaj nowe do „${esc(c.name)}”.<br><br><button type="button" class="btn red" id="addQ2">+ Pytanie</button>`:'.'}</div>`;
 }
 function newQ(type,cat){const c=catOf(cat),def=c?.def||'';
-  const d={cat,text:type==='music'||type==='rev'?(def||'Jaka to melodia?'):type==='video'?(def||'Co się stanie?'):def,answer:'',note:'',hint:'',points:type==='draw'?2:1,geo:null,zoom:type==='zoom'?{x:.5,y:.5}:null,imageId:null,answerImageId:null,audioId:null,audioRev:type==='rev',audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,quizzes:curZ()&&multiQ()?[curZ().id]:null,createdAt:Date.now()};
+  const d={cat,text:type==='music'||type==='rev'?(def||'Jaka to melodia?'):type==='video'?(def||'Co się stanie?'):def,answer:'',note:'',hint:'',points:type==='draw'?2:1,geo:null,zoom:type==='zoom'?{x:.5,y:.5}:null,imageId:null,answerImageId:null,audioId:null,audioRev:type==='rev',audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,wrong:type==='abcd'?['','','']:null,quizzes:curZ()&&multiQ()?[curZ().id]:null,createdAt:Date.now()};
   ed={id:null,type,d,saved:''};selQ=null;rightMode='q';render();drawRight();if(!isM())setTimeout(()=>$('#fText')?.focus(),50)}
-const QDEF={text:'',answer:'',note:'',hint:'',points:1,geo:null,zoom:null,imageId:null,answerImageId:null,audioId:null,audioRev:false,audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,quizzes:null};
+const QDEF={text:'',answer:'',note:'',hint:'',points:1,geo:null,zoom:null,imageId:null,answerImageId:null,audioId:null,audioRev:false,audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,wrong:null,quizzes:null};
 function openQ(id){flush();const q=qs.find(x=>x.id===id);if(!q)return;const {id:_,...d}=q;ed={id,type:typeOf(q),d:{...QDEF,...JSON.parse(JSON.stringify(d))},saved:'ok'};selQ=id;rightMode='q';render();drawRight()}
+// zmiana rodzaju: plik, którego nowy rodzaj nie używa, znika z pytania; po powrocie do poprzedniego rodzaju wraca
+const T_FILES={text:[],img:['imageId'],abcd:['imageId'],zoom:['imageId'],music:['audioId'],rev:['audioId'],video:['videoId']};
+function swapMedia(t){const K=T_FILES[t];if(!K)return;const M=ed.stash=ed.stash||{};for(const k of ['imageId','audioId','videoId']){if(!K.includes(k)){if(ed.d[k]){M[k]=ed.d[k];ed.d[k]=null}}else if(!ed.d[k]&&M[k])ed.d[k]=M[k]}}
 function pickType(cat,cb){const rec=suggestType(cat);const o=document.createElement('div');o.className='ov';
   o.innerHTML=`<div class="pk"><h2>Jakie pytanie dodajesz?</h2><p>Formularz pokaże tylko to, co potrzebne. Podpowiadam rodzaj pasujący do kategorii „${esc(catOf(cat)?.name||'')}”.</p><div class="types">${TYPES.map(t=>`<button type="button" class="ty${t.k===rec?' rec':''}" data-ty="${t.k}">${t.k===rec?'<span class="tag">PODPOWIEDŹ</span>':''}<b>${t.i}</b><h4>${esc(t.n)}</h4><span>${esc(t.d)}</span></button>`).join('')}</div><div style="text-align:right;margin-top:14px"><button type="button" class="btn" data-ty="">Anuluj</button></div></div>`;
   o.onclick=e=>{const b=e.target.closest('[data-ty]');if(e.target===o||b){o.remove();document.removeEventListener('keydown',k);if(b?.dataset.ty)cb(b.dataset.ty)}};
@@ -185,6 +189,7 @@ function drawQForm(R){
   const ty=ed.type;
   if(ty==='text')h+=F.text('Pytanie')+F.ans()+F.pts()+F.img('answerImageId','Obrazek po odpowiedzi <small>(opcjonalnie)</small>')+F.note();
   else if(ty==='img')h+=F.img('imageId','Zdjęcie')+F.text('Pytanie')+F.ans()+F.pts()+F.img('answerImageId','Obrazek po odpowiedzi <small>(np. aktualny herb, obróci się)</small>')+F.note();
+  else if(ty==='abcd')h+=F.img('imageId','Zdjęcie <small>(opcjonalnie)</small>')+F.text('Pytanie')+F.ans('Dobra odpowiedź','<small>(litery A, B, C, D gra miesza sama)</small>')+`<div class="f"><div class="l">Złe odpowiedzi <small>(od jednej do trzech)</small></div>${[0,1,2].map(i=>`<input class="in" style="margin-bottom:6px" data-w="${i}" aria-label="Zła odpowiedź ${i+1}" value="${esc((d.wrong||[])[i]||'')}">`).join('')}</div>`+F.pts()+F.img('answerImageId','Obrazek po odpowiedzi <small>(opcjonalnie, np. ta rzecz w użyciu)</small>')+F.note();
   else if(ty==='zoom')h+=F.img('imageId','Zdjęcie <small>(kliknij na zdjęciu, od którego miejsca ma być zbliżenie)</small>',true)+(d.imageId&&d.zoom?`<div class="f"><div class="l">Dokładnie tak pokaże TV: 3, 2, 1, 0 pkt</div><div class="zlv">${[[14,3],[7,2],[3.5,1],[1,0]].map(([s,p])=>`<div><div class="w"><img src="${esc(ZQ.imgUrl(d.imageId))}" data-z="${s}" alt=""></div>${p} pkt</div>`).join('')}</div></div>`:'')+F.text('Pytanie')+F.ans()+F.img('answerImageId','Obrazek po odpowiedzi <small>(opcjonalnie)</small>')+F.note();
   else if(ty==='music'||ty==='rev')h+=F.file('audioId','Piosenka <small>(mp3, albo mp4 z teledyskiem)</small>','audio/*,video/*,.mp4','Kliknij albo upuść tu mp3 / mp4')+(d.audioId?`<div class="f"><div class="l">Fragment pytania</div><div class="tl"><button type="button" class="btn sm" data-mark="audioStart">⏱ Start tutaj</button><b>od ${mm1(d.audioStart)}</b></div><div class="tl">Tak zagra TV: ${(ty==='rev'?[3,5,10]:[1,3,5]).map(n=>ty==='rev'?`<button type="button" class="btn sm" data-revplay="${n}">🔄 ${n} s</button>`:`<button type="button" class="btn sm" data-clip="audioStart|${n}">▶ ${n} s</button>`).join('')}${ty==='rev'?`<button type="button" class="btn sm" data-clip="audioStart|10">▶ To samo normalnie</button>`:''}</div>${ty==='rev'?`<div class="sum">TV bierze kawałek od ${mm1(d.audioStart)} i puszcza go od tyłu: 3, 5 albo 10 sekund.</div>`:''}</div>${d.ansVideoId?'':`<div class="f"><div class="l">${d.audioVideo?'Po odpowiedzi leci teledysk z tego pliku':'Po odpowiedzi leci piosenka (20 s)'}</div><div class="tl"><button type="button" class="btn sm" data-mark="audioAnsStart">⏱ Odpowiedź od tutaj</button><b>od ${mm1(d.audioVideo?d.audioAnsStart:d.audioAnsStart||d.audioStart)}</b><button type="button" class="btn sm" data-clip="audioAnsStart|8">▶ Odsłuchaj</button></div></div>`}`:'')+F.ans('Odpowiedź','<small>(wpisze się sama z nazwy pliku)</small>','Wykonawca – Tytuł')+`<div class="f"><div class="l">Punkty</div><div class="sum">${ty==='rev'?'Od tyłu: 3 s = 3 pkt, 5 s = 2 pkt, 10 s = 1 pkt':'1 s = 3 pkt, 3 s = 2 pkt, 5 s = 1 pkt'} (ustawiasz na pilocie w trakcie gry)</div></div>`+(d.audioVideo?'':F.file('ansVideoId','Teledysk po odpowiedzi <small>(opcjonalnie, osobny plik mp4)</small>','video/*','Kliknij albo upuść tu mp4')+(d.ansVideoId?`<div class="tl"><button type="button" class="btn sm" data-mark="ansVideoStart">⏱ Teledysk od tutaj</button><b>od ${mm1(d.ansVideoStart)}</b><button type="button" class="btn sm" data-clip="ansVideoStart|8">▶ Odsłuchaj</button></div>`:''))+F.img('answerImageId','Okładka po odpowiedzi <small>(opcjonalnie)</small>')+`<div class="f"><label for="fText">Tekst na TV <small>(np. Jaka to melodia?)</small></label><input class="in" id="fText" data-k="text" value="${esc(d.text)}"></div>`+F.note();
   else if(ty==='lyrics')h+=F.text('Fragment tekstu','<small>(każda linijka osobno, pokaże się jak cytat)</small>')+F.ans('Odpowiedź','','Wykonawca – Tytuł')+`<div class="f"><label for="fHint">Podpowiedź słowna <small>(−1 pkt)</small></label><input class="in" id="fHint" data-k="hint" value="${esc(d.hint)}" placeholder="Np. Wokalista ma ksywę od ptaka"></div>`+F.file('audioId','Piosenka <small>(podpowiedź „1 s utworu” −1 pkt, i leci po odpowiedzi)</small>','audio/*,video/*,.mp4','Kliknij albo upuść tu mp3 / mp4')+(d.audioId?`<div class="tl"><button type="button" class="btn sm" data-mark="audioStart">⏱ Podpowiedź od tutaj</button><b>od ${mm1(d.audioStart)}</b><button type="button" class="btn sm" data-clip="audioStart|1">▶ 1 s</button></div><div class="f"><div class="l">Po odpowiedzi piosenka leci w tle (30 s)</div><div class="tl"><button type="button" class="btn sm" data-mark="audioAnsStart">⏱ Odpowiedź od tutaj</button><b>od ${mm1(d.audioAnsStart||d.audioStart)}</b><button type="button" class="btn sm" data-clip="audioAnsStart|8">▶ Odsłuchaj</button></div></div>`:'')+`<div class="sum">Czytasz Ty, a słowa pojawiają się na TV. Za 3 pkt od razu, każda podpowiedź −1 pkt. Pudło = minus tyle, ile było do wzięcia.</div>`+F.note();
@@ -215,7 +220,7 @@ function zoomFit(root){
 }
 function tvPrev(){const p=$('#tvp');if(!p||!ed)return;const d=ed.d,ty=ed.type;
   const img=d.imageId?`<div class="pim"><img src="${esc(ZQ.imgUrl(d.imageId))}" alt="" ${ty==='zoom'&&d.zoom?'data-z="14"':''}></div>`:'';
-  p.innerHTML=`<span class="lb">PODGLĄD NA TV${ty==='zoom'?' · start 3 pkt':''}</span>${ty==='music'||ty==='rev'?'<div style="font-size:46px">💿</div>':ty==='video'?'<div style="font-size:46px">🎬</div>':img}<div class="q">${esc(ty==='lyrics'?(d.text||'').split('\n').map(l=>'„'+l+'”').join('\n'):d.text||'…')}</div>`;zoomFit(p);
+  p.innerHTML=`<span class="lb">PODGLĄD NA TV${ty==='zoom'?' · start 3 pkt':''}</span>${ty==='music'||ty==='rev'?'<div style="font-size:46px">💿</div>':ty==='video'?'<div style="font-size:46px">🎬</div>':img}<div class="q">${esc(ty==='lyrics'?(d.text||'').split('\n').map(l=>'„'+l+'”').join('\n'):d.text||'…')}</div>${ty==='abcd'?`<div class="po">${[d.answer,...(d.wrong||[])].filter((x,i)=>i<2||String(x||'').trim()).map((x,i)=>`<i class="${i?'':'ok'}">${esc(x||'…')}</i>`).join('')}</div>`:''}`;zoomFit(p);
   // długi tekst: mniejsza czcionka, żeby podgląd nie ucinał końca
   const q=p.querySelector('.q');for(let f=16;f>6&&q.scrollHeight>q.clientHeight+1;f-=.5)q.style.fontSize=f+'px'}
 
@@ -228,6 +233,7 @@ function save(now){if(!ed)return;clearTimeout(sT);if(!now){ed.dirty=true;sT=setT
   if(ty==='rev')d.audioRev=true;else if(ty==='music')d.audioRev=false;
   if(ty!=='zoom')d.zoom=null;else if(!d.zoom)d.zoom={x:.5,y:.5};
   if(ty!=='map')d.geo=null;
+  if(ty!=='abcd')d.wrong=null;else if(!Array.isArray(d.wrong))d.wrong=['','',''];
   if(!d.audioId){d.audioVideo=false;d.audioStart=0;d.audioAnsStart=0}
   if(!d.videoId){d.videoStart=0;d.videoStop=0}if(!d.ansVideoId)d.ansVideoStart=0;
   const isNew=!ed.id;if(isNew){ed.id=db.collection('questions').doc().id;selQ=ed.id}
@@ -363,7 +369,7 @@ let arBusy=false;
 
 /* ---------- kliknięcia ---------- */
 document.addEventListener('click',async e=>{
-  const b=e.target.closest('button,[data-q],[data-cat],[data-memb],label.drop');
+  const b=e.target.closest('button,[data-q],[data-cat],[data-memb],label.drop,#chType');
   if(!e.target.closest('.more'))$('#menu').hidden=true;
   if(!b)return;
   if(b.dataset.mback!==undefined){if(history.state?.zq&&mDepth)history.back();else{mUp();render()}return}
@@ -387,7 +393,7 @@ document.addEventListener('click',async e=>{
   if(b.id==='bDup'){for(const id of checked){const q=qs.find(x=>x.id===id);if(!q)continue;const {id:_,...d}=q;d.createdAt=Date.now()+Math.random();await db.collection('questions').doc().set(d)}toast('Zduplikowane: '+checked.size);checked.clear();return render()}
   if(b.id==='bDel'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Na pewno usunąć '+checked.size+'?';return}for(const id of checked)await db.doc('questions/'+id).delete();toast('Usunięte: '+checked.size);if(ed&&checked.has(ed.id)){ed=null;rightMode=null}checked.clear();return render()}
   /* panel pytania */
-  if(b.id==='chType'){return pickType(ed.d.cat,t=>{ed.type=t;if((t==='music'||t==='rev')&&!ed.d.text)ed.d.text='Jaka to melodia?';save();drawRight()})}
+  if(b.id==='chType'){return pickType(ed.d.cat,t=>{ed.type=t;swapMedia(t);if((t==='music'||t==='rev')&&!ed.d.text)ed.d.text='Jaka to melodia?';save();drawRight()})}
   if(b.dataset.qtog){const qid=b.closest('.tr').dataset.q,zid=b.dataset.qtog;await setQz([qid],L=>L.includes(zid)?L.filter(x=>x!==zid):L.concat(zid));return render()}
   if(b.dataset.edqz){const zid=b.dataset.edqz,all=quizList().map(z=>z.id);let L=ed.d.quizzes?ed.d.quizzes.slice():all.slice();L=L.includes(zid)?L.filter(x=>x!==zid):L.concat(zid);if(!L.length)return toast('Pytanie musi być w co najmniej jednym quizie');ed.d.quizzes=L.length===all.length?null:all.filter(x=>L.includes(x));save(true);return drawRight()}
   if(b.dataset.p){ed.d.points=+b.dataset.p;save();return drawRight()}
@@ -419,7 +425,8 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.pened!=null)return penGrow();
   if(t.id==='search'){search=t.value.trim();selQ=selQ;checked.clear();return render()}
-  if(t.dataset.k&&ed){ed.d[t.dataset.k]=t.value;save();if(t.dataset.k==='text')tvPrev();return}
+  if(t.dataset.w&&ed){const W=[0,1,2].map(i=>(ed.d.wrong||[])[i]||'');W[+t.dataset.w]=t.value;ed.d.wrong=W;save();tvPrev();return}
+  if(t.dataset.k&&ed){ed.d[t.dataset.k]=t.value;save();if(t.dataset.k==='text'||ed.type==='abcd')tvPrev();return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.pened!=null){e.preventDefault();e.target.blur()}});
 document.addEventListener('change',async e=>{const t=e.target;

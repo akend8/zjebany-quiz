@@ -244,3 +244,9 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 }
 @media (min-width:760px){.tabs,.tabs button,.top>.btn,.top .more .btn{flex:none}#search{min-width:90px}}
 @media (min-width:760px) and (max-width:1250px){.top .logo small{display:none}}
+/* podgląd odpowiedzi A, B, C, D (dobra na zielono) */
+.tvp .po{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:92%;flex:none}
+.tvp .po i{font:800 10px/1.2 Montserrat;color:#fff;background:#3a0f1a;border:1px solid #c8902f;border-radius:6px;padding:4px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvp .po i.ok{background:#128043}
+.tvp:has(.po) .pim{width:38%}
+#chType{cursor:pointer}

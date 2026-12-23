@@ -58,6 +58,16 @@ function playable(){if(V())return V().avail.map(a=>({c:catOf(a.id),n:a.n})).filt
 const MUS=[[1,3],[3,2],[5,1]],MUSR=[[3,3],[5,2],[10,1]];const MZ=q=>(q?.audioRev||cFlag(catOf(q?.cat),'rev'))?MUSR:MUS;const MUSMAX=MUS.length-1;
 const gfxOf=()=>S?.gfx==='lite'||(!S?.gfx&&S?.lite)?'lite':'norm';
 const nHints=()=>(S?.hints?.sec?1:0)+(S?.hints?.txt?1:0);
+// Pytanie z odpowiedziami A, B, C, D: dobra odpowiedź + złe. Kolejność liter wynika z pytania i gry, więc pilot i TV widzą to samo, a w następnej grze jest inna.
+const OPT_NO=['duel','auc','vote','num','map','bomb','draw','lyrics','faces'];
+function optsOf(q){
+  if(!q?.answer||!Array.isArray(q.wrong))return null;const c=catOf(q.cat);if(OPT_NO.some(k=>cFlag(c,k)))return null;
+  const ok=String(q.answer).trim(),L=[ok,...q.wrong.map(x=>String(x||'').trim()).filter(Boolean).slice(0,3)];if(L.length<2)return null;
+  let h=2166136261;for(const ch of q.id+'|'+(S?.g||''))h=Math.imul(h^ch.charCodeAt(0),16777619);
+  const I=L.map((_,i)=>i);for(let i=I.length-1;i>0;i--){h=Math.imul(h^(h>>>15),2246822519)>>>0;const j=h%(i+1);[I[i],I[j]]=[I[j],I[i]]}
+  if(L.length===2)I.sort((a,b)=>/^(prawda|tak)$/i.test(L[b])-/^(prawda|tak)$/i.test(L[a]));
+  return{L:I.map(i=>L[i]),ok:I.indexOf(0)};
+}
 const qValue=q=>cFlag(catOf(q?.cat),'lyrics')?Math.max(1,3-nHints()):q?.audioId?MZ(q)[Math.min(S.zoomStep||0,MUSMAX)][1]:q?.zoom?ZL[Math.min(S.zoomStep||0,3)][1]:(+q?.points||1);
 const qLoss=q=>q?.zoom||q?.audioId||cFlag(catOf(q?.cat),'lyrics')?Math.max(1,qValue(q)):(+q?.points||1);
 
@@ -174,8 +184,8 @@ function preIds(cur){
   return ids.slice(0,40);
 }
 const CR=(p,to)=>[new RegExp('(?<![\\p{L}])'+p+'(?![\\p{L}])','giu'),to],L='\\p{L}*';
-const CENS=[CR('s?kurw'+L,'kurczę'),CR('(?:wy|s|za|po|od|roz|przy|na)?pierd'+L,'kurczę'),CR('zajeb'+L,'super'),CR('zjeban'+L,'zakręcony'),CR('zjeb(?:ów|y|ami|om|ach)','gamoni'),CR('zjeb'+L,'gamoń'),CR('pojeb'+L,'szalony'),CR(L+'jeb'+L,'***'),CR(L+'chuj'+L,'***'),CR('pizd'+L,'***'),CR('dup(a|y|ie|ę|ą|ach|om)','pup$1'),CR('dup(?:ek|ka|ki|kiem|ku|ków)','gamoń'),CR('sra(?:ć|m|sz|ł|ła|li|ją|nie)?','***'),CR('cip'+L,'***'),CR('suk(?:a|i|o)','***'),CR('po pijaku','na wesoło'),CR('kielon'+L,'soczek')];
-const clean=t=>typeof t==='string'?CENS.reduce((a,[re,to])=>a.replace(re,to),t):t;
+const CENS=[CR('s?kurw'+L,'kurczę'),CR('pierdoleni[ea]','ściema'),CR('(?:wy|s|za|po|od|roz|przy|na)?pierd'+L,'kurczę'),CR('zajeb'+L,'super'),CR('zjeban'+L,'zakręcony'),CR('zjeb(?:ów|y|ami|om|ach)','gamoni'),CR('zjeb'+L,'gamoń'),CR('pojeb'+L,'szalony'),CR(L+'jeb'+L,'***'),CR(L+'chuj'+L,'***'),CR('pizd'+L,'***'),CR('dup(a|y|ie|ę|ą|ach|om)','pup$1'),CR('dup(?:ek|ka|ki|kiem|ku|ków)','gamoń'),CR('sra(?:ć|m|sz|ł|ła|li|ją|nie)?','***'),CR('cip'+L,'***'),CR('suk(?:a|i|o)','***'),CR('po pijaku','na wesoło'),CR('kielon'+L,'soczek')];
+const clean=t=>typeof t==='string'?CENS.reduce((a,[re,to])=>a.replace(re,(m,g)=>{const x=to.replace('$1',typeof g==='string'?g:'');return m[0]!==m[0].toLowerCase()?x[0].toUpperCase()+x.slice(1):x}),t):t;
 // ikonka kategorii: własna z edytora albo dobrana automatycznie
 function catIcon(c){if(!c)return'';if(c.icon)return c.icon;const p=catOf(c.parent);
   const f=k=>cFlag(c,k);if(f('map'))return'🗺️';if(f('vote'))return'🗳️';if(f('num'))return'🔢';if(f('auc'))return'💰';if(f('bomb'))return'💣';if(f('draw'))return'✏️';if(f('duel'))return'⚔️';if(f('lyrics'))return'🎤';if(f('rev'))return'🔄';if(f('faces'))return'🤪';if(f('quote'))return'💬';
@@ -188,6 +198,7 @@ const ALLPLAY=c=>['auc','num','map','vote','bomb'].some(k=>cFlag(c,k));
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
   if(q){vq={preAI:q.answerImageId||null,preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),revId:q.revClip&&q.revClip.a===q.audioId&&q.revClip.from===(+q.audioStart||0)?q.revClip.id:null,hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,audioAnsStart:+q.audioAnsStart||0,lyr:!!cFlag(catOf(q.cat),'lyrics'),videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
+  const O=q&&optsOf(q);if(O){vq.opts=fam()?O.L.map(clean):O.L;if(S.phase==='answer')vq.optOk=O.ok}
   if(fam()&&vq)for(const k of ['text','answer','note','hint'])if(vq[k])vq[k]=clean(vq[k]);
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
   return{cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,tpp:(bgMus?.trapPics||[]).filter(id=>{const z=bgMus?.trapPicQ?.[id];return !z||z.includes(S?.quiz?.id)}),tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},tpar:bgMus?.trapAR||{},wh:bgMus?.wheel?.id||null};
@@ -362,7 +373,8 @@ function pilRender(){
       if(q?.zoom&&st<3)tools.push(B('zoomOut','🔍 Oddal zdjęcie','alt'));
       if(tools.length)h+=`<div class="box"><div class="lab">Na TV</div><div class="act">${tools.join('')}</div></div>`;
       const bad=B('wrong',(qc?.faces?'✗ Żadnej':'✗ Źle')+`<small>${firstTry?'bez kary':'−'+loss+' pkt'}</small>`,'bad');
-      bar=qc?.faces?`<p>Ile twarzy odgadł?</p><div class="b5">${[4,3,2,1].map(k=>B('faces',`${k}<small>+${k-1}</small>`,'ok',` data-n="${k}"`)).join('')}${bad}</div>`:B('right',`✓ Dobrze<small>+${val} pkt</small>`,'ok')+bad;
+      const OP=optsOf(q);
+      bar=OP?`<p>Co powiedział gracz?</p><div class="bO">${OP.L.map((t,i)=>`<button type="button" data-a="opt" data-n="${i}"><b>${'ABCD'[i]}</b><span>${esc(fam()?clean(t):t)}</span></button>`).join('')}</div>${B('wrong','✗ Nie wie','alt sl')}`:qc?.faces?`<p>Ile twarzy odgadł?</p><div class="b5">${[4,3,2,1].map(k=>B('faces',`${k}<small>+${k-1}</small>`,'ok',` data-n="${k}"`)).join('')}${bad}</div>`:B('right',`✓ Dobrze<small>+${val} pkt</small>`,'ok')+bad;
     }else{
       const nx=S.last==='ok'?esc(who?.name)+' wybiera dalej':S.picker?esc(pk?.name)+' wybiera ponownie':'znowu koło fortuny',due=S.penDue&&!S.pen,PN=S.pen;if(canUndo())bk=['undoA','Cofnij wynik'];
       if(due)h=`<div class="box penBox"><div class="lab">Czas na karę</div><div class="val">${esc(pl(S.penDue)?.name)} kręci kołem kary</div><div class="mini">${B('next','Bez kary, dalej','alt')}</div></div>`+h;
@@ -421,7 +433,7 @@ function pilClick(e){
   if(a==='folderUp')return act(n=>{n.catParent=null});
   if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
     if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=pickQ(qs.filter(x=>x.cat===id&&!used.has(x.id)&&qOK(x)),id);
-      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
+      if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.optPick=null;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc'})}
   if(a==='castGo')return castGo();
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
@@ -456,7 +468,7 @@ function pilClick(e){
   if(a==='draw'){
     const used=new Set(S.used||[]),L=qs.filter(q=>q.cat===S.catId&&!used.has(q.id)&&qOK(q));
     if(!L.length)return toast('Brak pytań w tej kategorii');
-    const q=pickQ(L,S.catId);return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
+    const q=pickQ(L,S.catId);return act(n=>{n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.zoomStep=0;n.optPick=null;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)});
   }
   if(a==='duelGo')return act(n=>{n.duel.tid=uid();n.duel.t0=Date.now()});
   if(a==='duelOk')return act(n=>{const D=n.duel;D.n++;D.turn=D.turn===D.a?D.b:D.a;D.tid=uid();D.t0=Date.now()});
@@ -486,8 +498,9 @@ function pilClick(e){
   if(a==='longer')return act(n=>{n.zoomStep=Math.min(MUSMAX,(n.zoomStep||0)+1);n.play={id:uid(),step:n.zoomStep}});
   if(a==='zoomOut')return act(n=>{n.zoomStep=Math.min(3,(n.zoomStep||0)+1)});
   if(a==='faces'){const k=+b.dataset.n,v=k-1;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';rec(n,p.id,true);n.fx={id:uid(),type:'ok',p:p.id,d:v,faces:k}})}
-  if(a==='right'){const q=qOf(S.qId),v=qValue(q);return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';rec(n,p.id,true);n.fx={id:uid(),type:'ok',p:p.id,d:v}})}
-  if(a==='wrong'){const q=qOf(S.qId),l=S.picker?(S.selfPick?2:1)*qLoss(q):0;return act(n=>{const p=n.players.find(x=>x.id===n.current);p.score-=l;n.last='bad';n.phase='answer';rec(n,p.id,false);n.fx={id:uid(),type:'bad',p:p.id,d:-l,txt:rnd(fam()?MOCK_FAM:MOCK)}})}
+  const OP=a==='opt'?optsOf(qOf(S.qId)):null,ok=OP?+b.dataset.n:null;
+  if(a==='right'||OP&&ok===OP.ok){const q=qOf(S.qId),v=qValue(q);return act(n=>{n.optPick=ok;const p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';rec(n,p.id,true);n.fx={id:uid(),type:'ok',p:p.id,d:v}})}
+  if(a==='wrong'||OP){const q=qOf(S.qId),l=S.picker?(S.selfPick?2:1)*qLoss(q):0;return act(n=>{n.optPick=ok;const p=n.players.find(x=>x.id===n.current);p.score-=l;n.last='bad';n.phase='answer';rec(n,p.id,false);n.fx={id:uid(),type:'bad',p:p.id,d:-l,txt:rnd(fam()?MOCK_FAM:MOCK)}})}
   if(a==='mock')return act(n=>{const p=n.players.find(x=>x.id===n.current);if(!p)return;p.score-=1;n.fx={id:uid(),type:'mock',p:p.id,d:-1,txt:rnd(fam()?MOCK_FAM:MOCK)}});
   if(a==='next'){
     // „Bez kary, dalej” kasuje karę na dobre i liczenie pudeł zaczyna się od nowa
@@ -639,11 +652,14 @@ function crownUpd(quiet){
   const z=e.getBoundingClientRect(),t=document.createElement('div');t.className='ldrMsg';t.textContent=`👑 ${pl(n)?.name} na prowadzeniu!`;
   t.style.left=z.left+z.width/2+'px';t.style.bottom=innerHeight-z.top+innerHeight*.045+'px';document.body.append(t);sfx.whoosh();setTimeout(()=>t.remove(),2800);
 }
+// Do wejścia banera tablica pokazuje stary wynik, żeby nie zdradzała, czy odpowiedź była dobra
+let fxHold=null;
+const scoreOf=p=>{const f=S.fx;return fxBootDone&&f&&f.d&&S.phase==='answer'&&(f.type==='ok'||f.type==='bad')&&(f.id!==seenFx||f.id===fxHold)&&[f.p,...(f.also||[])].includes(p.id)?p.score-f.d:p.score};
 function tvScore(){
   const el=$('#tvScore');if(!el)return;
   const show=S?.players&&!['setup','ready','intro','end'].includes(S.phase);
   el.hidden=!show;if(!show)return;el.classList.toggle('many',S.players.length>6);
-  el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}<span class="sNm">${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+  el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}<span class="sNm">${esc(p.name)}</span><b>${scoreOf(p)}</b></div>`).join('');
   if(crownG!==S.g){crownG=S.g;crownHold=0;crownId=leadId()}
   const wait=Date.now()<crownHold||(fxBootDone&&S.fx&&S.fx.id!==seenFx);
   if(wait){const e=crownId&&$(`#tvScore [data-p="${CSS.escape(crownId)}"]`);if(e){e.classList.add('ldr');e.insertAdjacentHTML('afterbegin','<u class="crw">👑</u>')}}
@@ -870,10 +886,11 @@ function tvRender(){
       const q=qOf(S.qId),c=catOf(q?.cat);
       st.innerHTML=`${c?.lyrics?kNotes():''}<div class="qWrap"><div class="qTop${(catLabel(c)+(c?.all||c?.duel?'':who?.name||'')).length+(S.selfPick?10:0)+(c?.faces?10:0)+(q?.audioId?14:0)>45?' sm':''}"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span>${c?.duel?'<span class="tag w">Pojedynek 1 na 1</span>':c?.auc?'<span class="tag w">Licytacja dla wszystkich</span>':c?.all?'<span class="tag w">Grają wszyscy</span>':`<span class="tag w">${c?.draw?'Rysuje: '+esc((pl(ph==='answer'?S.drawBy:null)||who)?.name):'Odpowiada: '+esc(who?.name)}</span>${S.selfPick&&!c?.draw?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}`}<span class="tag y" id="qpts"></span></div>
       ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
-      <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div></div>`;
+      <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div>${q?.opts?optHTML(q):''}</div>`;
       clipOff()?.pause();revStop();au.pause();if(q?.videoId)tvVidInit(q);
       if(q?.audioId&&(window.ZQ_CAST||q.preAV!==q.audioId)){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revSeg(q).catch(e=>console.error(e))}
-      if(!q?.imageId&&(!q?.audioId||c?.lyrics)&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows='auto auto';w.style.alignContent='center'}
+      if(!q?.imageId&&(!q?.audioId||c?.lyrics)&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows=q?.opts?'auto auto auto auto':'auto auto';w.style.alignContent='center'}
+      if(q?.opts)st.querySelector('.qWrap').classList.add('abcd',q.imageId||q.videoId||q.audioId?'side':'full');
       const im=$('#qimg');if(im){im.onload=()=>tvZoom();im.onerror=()=>{im.style.opacity=1};if(im.complete)tvZoom()}
     }
     else if(ph==='end'){
@@ -1206,15 +1223,23 @@ function ansWarmLater(){clearTimeout(aWt);if(S.phase!=='question')return;const i
 // „Cofnij wynik”: wszystko, co odpowiedź zdążyła zaplanować albo pokazać, znika od razu
 let ansTok=0;
 function ansAbort(){ansTok++;fxCancel();clipOff()?.pause();au.pause();const v=document.getElementById('avid');if(v){v.pause();v.remove()}tvScore()}
+// Odpowiedzi A, B, C, D na TV: najpierw podświetla się wybrana, potem dobra na zielono (sama przezroczystość i gotowe warstwy)
+function optHTML(q){const m=Math.max(...q.opts.map(t=>t.length));return `<div class="opts n${q.opts.length}${m>42?' o3':m>26?' o2':m>16?' o1':''}" id="opts">${q.opts.map((t,i)=>`<div class="opt" style="--i:${i}"><b>${'ABCD'[i]}</b><span>${esc(t)}</span></div>`).join('')}</div>`}
+const OPT_T=1500;
+function optReveal(q,live){
+  const L=[...document.querySelectorAll('#opts .opt')];if(!L.length||q.optOk==null)return;const k=S.optPick;
+  if(k!=null&&L[k]){L[k].classList.add('pick');sfx.tick?.()}
+  setTimeout(()=>{if(!live())return;L.forEach((e,i)=>{e.classList.add(i===q.optOk?'ok':i===k?'no':'dim')})},k!=null?OPT_T:300);
+}
 function tvAnswer(){
   const slot=$('#ansSlot');if(!slot)return;
   if(S.phase!=='answer'){slot.innerHTML='';slot.dataset.q='';return}
   if(slot.dataset.q===S.qId)return;
-  slot.dataset.q=S.qId;const q=qOf(S.qId),tok=++ansTok,live=()=>ansTok===tok&&S?.qId===q?.id&&S.phase==='answer';clipStop();revStop();lockBox(q);
+  slot.dataset.q=S.qId;const q=qOf(S.qId),tok=++ansTok,live=()=>ansTok===tok&&S?.qId===q?.id&&S.phase==='answer';clipStop();revStop();lockBox(q);if(q?.opts)optReveal(q,live);
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   setTimeout(()=>{if(!live())return;
   lockBox(q);
-  const gc=catOf(q?.cat);const aDel=q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0;slot.innerHTML=((gc?.duel||gc?.auc||gc?.vote||gc?.bomb)||q?.answerImageId)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${esc(q?.answer||'Mówi prowadzący')}</div>`;
+  const gc=catOf(q?.cat);const aDel=Math.max(q?.opts?(S.optPick!=null?OPT_T:300)/1000:0,q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0);slot.innerHTML=((gc?.duel||gc?.auc||gc?.vote||gc?.bomb)||q?.answerImageId)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${q?.opts&&q.optOk!=null?'ABCD'[q.optOk]+': ':''}${esc(q?.answer||'Mówi prowadzący')}</div>`;
   {const qt=document.querySelector('.tv .qText'),a=slot.querySelector('.ans'),med=q?.ansVideoId||q?.videoId||q?.preAV||q?.audioVideo||q?.audioId,wait=med?Math.max(aDel,S.last==='bad'?7:5.5):aDel;
    if(qt&&a&&!q?.ytId&&(!med||document.querySelector('.tv .qWrap')?.dataset.lock)&&!qt.classList.contains('emo')&&!gc?.num&&!gc?.draw){a.remove();a.style.animationDelay='0s';setTimeout(()=>{if(live()&&qt.isConnected)qt.replaceWith(a)},wait*1000)}}
   if(gc?.num){const m=String(q?.answer||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/),val=m?parseFloat(m[0].replace(',','.')):null,unit=String(q?.answer||'').replace(/[-\d\s.,]+/,'').trim(),dec=m&&/[.,]/.test(m[0])?m[0].split(/[.,]/)[1].length:0;
@@ -1257,13 +1282,13 @@ function tvAnswer(){
 // timery banera i lecących punktów, żeby dało się je skasować przy cofnięciu wyniku
 const fxTm=new Set();
 const fxSet=(f,ms)=>{const t=setTimeout(()=>{fxTm.delete(t);f()},ms);fxTm.add(t);return t};
-function fxCancel(){fxTm.forEach(clearTimeout);fxTm.clear();fxW=null;crownHold=0;document.querySelectorAll('.verdict,.pFly,.ptSp,.ldrMsg').forEach(e=>e.remove());$('#stage')?.classList.remove('trapHold')}
+function fxCancel(){fxHold=null;fxTm.forEach(clearTimeout);fxTm.clear();fxW=null;crownHold=0;document.querySelectorAll('.verdict,.pFly,.ptSp,.ldrMsg').forEach(e=>e.remove());$('#stage')?.classList.remove('trapHold')}
 function tvFx(){
   if(!S)return;const f=S.fx;
   if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
   if(!f||f.id===seenFx)return;seenFx=f.id;
-  const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(qOf(S.qId)?.answerImageId?3600:2800):0;
-  crownHold=Date.now()+W+3500;fxSet(()=>showFx(f),W);
+  const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(qOf(S.qId)?.answerImageId||qOf(S.qId)?.opts?3600:2800):0;
+  crownHold=Date.now()+W+3500;fxHold=W?f.id:null;fxSet(()=>showFx(f),W);
   if(W)fxSet(()=>fxWarm(f),W-900);
 }
 // Baner Dobrze/Źle powstaje niemal niewidoczny chwilę przed wejściem. TV ma go już narysowanego i tylko przesuwa gotowy obrazek.
@@ -1282,6 +1307,7 @@ function fxBanner(f,low){
 function fxChip(f,low){const n=+f.d,c=document.createElement('div');c.className='pFly vPre '+(n<0?'neg':'pos')+(low?' low':'');c.textContent=(n>0?'+':'−')+Math.abs(n);return c}
 function fxWarm(f){if(seenFx!==f.id||!NOWE)return;const low=f.type!=='vote'&&fxLow();fxW={id:f.id,v:low?null:fxBanner(f),ch:f.d?fxChip(f,low):null};if(fxW.v)document.body.append(fxW.v);if(fxW.ch)document.body.append(fxW.ch);const w=fxW;setTimeout(()=>{if(fxW===w)fxW=null;if(w.v?.classList.contains('vPre'))w.v.remove();if(w.ch?.classList.contains('vPre'))w.ch.remove()},5000)}
 function showFx(f){
+  fxHold=null;
   const p=pl(f.p),st=$('#stage');
   const el=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);
   const bump=()=>{const e=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(e){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}};
@@ -1289,7 +1315,8 @@ function showFx(f){
   // punkty lecą na tablicę: do czasu przylotu tablica pokazuje stary wynik
   const fly=(f.type==='ok'||f.type==='bad')&&f.d&&el;
   const cells=()=>[f.p,...(f.also||[])].map(id=>$(`#tvScore [data-p="${CSS.escape(id||'')}"]`)).filter(Boolean);
-  if(fly)cells().forEach(c=>{const b=c.querySelector('b');if(b){b.dataset.n=b.textContent;b.textContent=(+b.textContent||0)-(+f.d||0)}});
+  if(fly)cells().forEach(c=>{const b=c.querySelector('b');if(b){const n=pl(c.dataset.p)?.score??0;b.dataset.n=n;b.textContent=n-(+f.d||0)}});
+  else tvScore();
   const cq=S.phase==='answer'?qOf(S.qId):null,low=fxLow(),pre=fxW?.id===f.id?fxW:null;
   const v=NOWE&&(f.type==='ok'||f.type==='bad')||f.type==='vote'?pre?.v||fxBanner(f,low):Object.assign(document.createElement('div'),{className:'verdict'});
   if(f.type==='ok'){fxSet(()=>confetti(),220);sfx.ok()}
