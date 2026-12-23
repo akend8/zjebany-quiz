@@ -141,7 +141,8 @@ textarea.in{resize:vertical;min-height:70px;line-height:1.45}
 .h{touch-action:none}
 @media (max-width:760px){
 .mOnly{display:inline-flex!important}.dOnly{display:none!important}
-body{font-size:15px;height:100dvh}
+/* bez dvh: w aplikacji z ekranu głównego Chrome dolicza do dvh pasek adresu (56 px), którego tam nie ma, i ucina dół */
+body{font-size:15px;position:fixed;inset:0;height:auto}
 .in,select.in,textarea.in,#search,.bulk select,.bgRow input{font-size:16px!important;min-height:46px}
 .btn{min-height:44px;padding:8px 14px}.btn.sm{min-height:40px;font-size:13px;padding:6px 12px}
 .seg button{min-height:44px}
@@ -151,7 +152,7 @@ body{font-size:15px;height:100dvh}
 #search{order:3;width:100%;flex:1 0 100%;margin:0}
 body:not([data-mv=side]):not(.srch) #search,.logo small{display:none}
 body[data-mv=right] .top{display:none}
-.menu{min-width:min(300px,88vw);top:48px;max-height:calc(100dvh - 76px);overflow:auto;overscroll-behavior:contain}.menu .usage{margin:4px;order:-1}.menu button,.menu a{min-height:46px}
+.menu{min-width:min(300px,88vw);top:48px;max-height:calc(100vh - 140px);overflow:auto;overscroll-behavior:contain}.menu .usage{margin:4px;order:-1}.menu button,.menu a{min-height:46px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;gap:0;background:#121318;border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button,.tabs button.on{flex:1;flex-direction:column;gap:2px;justify-content:center;min-height:58px;padding:6px 4px;border:0;border-radius:0;background:none;box-shadow:none;font-size:18px;color:var(--m)}
 .tabs button span{font-size:11.5px}.tabs button.on{color:#fff;box-shadow:inset 0 3px 0 var(--r)}
@@ -187,7 +188,7 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 .right .foot{position:sticky;bottom:0;background:#121318;margin:auto -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--b);z-index:6;flex-wrap:wrap}
 .colors button{width:40px;height:40px}
 .drop{padding:22px 14px}
-.ov{align-items:flex-end}.pk{width:100%;max-height:90dvh;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.ov{align-items:flex-end}.pk{width:100%;max-height:90%;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
 .types{grid-template-columns:1fr 1fr;gap:8px}.ty{padding:12px}.ty .tag{top:8px;right:8px;font-size:9px}
 .qz{flex-direction:column;overflow:auto;padding:12px;gap:12px}
 .col,.newq{flex:none;width:100%}.card{min-height:46px;font-size:15px}.card .h{display:none}.card .x{min-width:40px;min-height:40px;font-size:17px}
