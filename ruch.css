@@ -1,0 +1,57 @@
+/* Wejścia kategorii (wejscia.js) i żywy lew (lew.js). Rusza się tylko transform i opacity, nic nie wystaje poza ekran. */
+.tv .catFx{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;contain:strict}
+.tv .catFx.fr{z-index:7}
+.catFx i,.catFx img{position:absolute;display:block;will-change:transform}
+.tv .catPick.wxHit{overflow:hidden}
+/* Filmy: kurtyna */
+.wxK{top:0;left:0;width:50.5vw;height:100vh;transform-origin:0 0;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 26% 74%,rgba(0,0,0,.55)),repeating-linear-gradient(90deg,#3a0610 0,#7d1122 1.7vw,#b9263b 2.7vw,#8d1527 3.6vw,#4c0813 5.2vw,#3a0610 5.8vw)}
+.wxK::after{content:"";position:absolute;right:0;top:0;width:1.1vw;height:100%;background:linear-gradient(90deg,#7d5312,#ffe9a8 45%,#c8902f)}
+.wxK.r{left:auto;right:0;transform-origin:100% 0}
+.wxK.r::after{right:auto;left:0}
+.wxV{left:0;top:0;width:100vw;height:17vh;background:radial-gradient(ellipse 50% 100% at 50% 0,#a01c30 0 86%,#ffd978 87% 95%,#9c6a1c 96% 99%,transparent 100%) 0 0/12.5vw 100%}
+.wxV::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.34) 0,transparent 1.6vw 3.2vw,rgba(0,0,0,.34) 4.8vw);height:55%}
+/* MUZZA: płyta i nuty */
+.wxP{left:50vw;top:46vh;width:94vh;height:94vh;margin:-47vh 0 0 -47vh}
+.wxP img{inset:0;width:100%;height:100%}
+.wxP::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 6%,rgba(255,255,255,.2) 12%,transparent 18% 56%,rgba(255,255,255,.16) 62%,transparent 68%)}
+.wxN{top:100vh;font:900 13vh/1 Montserrat,sans-serif;color:#ffd978;font-style:normal}
+/* Bomba: lont, iskra, wybuch, dym */
+.wxM{left:50vw;top:46vh;width:92vh;height:92vh;margin:-46vh 0 0 -46vh}
+.wxM img{inset:0;width:100%;height:100%}
+.wxL{left:0;top:0;width:3.4vh;height:1.5vh;margin:-.75vh 0 0 -1.7vh;border-radius:1vh;background:linear-gradient(180deg,#fff1cf,#c9a267 55%,#7a5a30)}
+.wxI{left:0;top:0;width:22vh;height:22vh;margin:-11vh 0 0 -11vh}
+.wxI::before,.wxI::after{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#fff 0 9%,#ffe27a 16%,rgba(255,140,30,.55) 34%,transparent 72%)}
+.wxI::after{inset:12%;clip-path:polygon(50% 0,56% 40%,90% 14%,62% 48%,100% 58%,62% 58%,80% 96%,52% 64%,30% 100%,40% 60%,0 66%,36% 50%,10% 18%,44% 40%);background:#fff6cf;animation:wxTw .16s steps(2) infinite}
+@keyframes wxTw{50%{transform:rotate(38deg) scale(.7)}}
+.wxF{inset:0;background:radial-gradient(circle at 50% 46%,#fffbe6 0 12%,#ffd34d 30%,#ff8a1f 55%,#b8320c 82%,#5a1206)}
+.wxD{width:46vh;height:46vh;margin:-23vh 0 0 -23vh;background:radial-gradient(closest-side,rgba(150,128,112,.6),rgba(112,94,84,.35) 55%,transparent)}
+/* Piłka nożna */
+.wxT{left:0;bottom:0;width:100vw;height:17vh;background:linear-gradient(180deg,rgba(255,255,255,.5) 0 .5vh,transparent .5vh),linear-gradient(180deg,transparent,rgba(0,0,0,.45)),repeating-linear-gradient(90deg,#1f8a3d 0 10vw,#27a04a 10vw 20vw)}
+.wxB{left:0;top:0;width:44vh;height:44vh;margin:-22vh 0 0 -22vh}
+.wxB img{inset:0;width:100%;height:100%}
+.wxC{left:0;top:0;width:38vh;height:7vh;margin:-3.5vh 0 0 -19vh;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
+.wxU{left:50vw;top:46vh;width:52vh;height:52vh;margin:-26vh 0 0 -26vh;background:#ffe9a8;clip-path:polygon(50% 0,57% 34%,82% 10%,68% 40%,100% 42%,71% 56%,92% 84%,60% 68%,52% 100%,42% 69%,12% 90%,30% 58%,0 50%,32% 41%,16% 12%,43% 33%)}
+/* Focus: celownik i migawka */
+.wxR{left:50vw;top:46vh;width:15vh;height:15vh;margin:-7.5vh 0 0 -7.5vh;border:0 solid #fff;border-width:1vh 0 0 1vh;border-radius:1vh 0 0 0}
+.wxR.b{border-width:1vh 1vh 0 0;border-radius:0 1vh 0 0}.wxR.c{border-width:0 0 1vh 1vh;border-radius:0 0 0 1vh}.wxR.d{border-width:0 1vh 1vh 0;border-radius:0 0 1vh 0}
+.wxZ{left:0;width:100vw;height:50.5vh;background:linear-gradient(180deg,#050506,#17181c)}
+.wxZ.a{top:0;border-bottom:.5vh solid #34363d}.wxZ.b{bottom:0;border-top:.5vh solid #34363d;background:linear-gradient(0deg,#050506,#17181c)}
+.wxW{inset:0;background:#fff}
+.wxO{left:0;bottom:17.6vh;width:100vw;text-align:center;font:800 3.6vh/1 Montserrat,sans-serif;font-style:normal;letter-spacing:.35vh;color:#fff}
+.wxO b{color:#ffd23f;margin:0 5vh}
+/* Pojedynek: dwie połowy i miecze */
+.wxH{top:0;height:100vh;width:56vw}
+.wxH.l{left:0;clip-path:polygon(0 0,100% 0,78.57% 100%,0 100%);background:linear-gradient(100deg,#4a0913,#a81c31 60%,#d63a4e)}
+.wxH.r{right:0;clip-path:polygon(21.43% 0,100% 0,100% 100%,0 100%);background:linear-gradient(-100deg,#0a1c46,#1c4aa0 60%,#3a78da)}
+.wxH::after{content:"";position:absolute;top:0;height:100%;width:1.3vw;background:#f0c55a;transform:skewX(-12.05deg)}
+.wxH.l::after{right:5.4vw}.wxH.r::after{left:5.4vw}
+.wxG{left:50vw;top:0;width:19.6vh;height:98vh;margin-left:-9.8vh}
+/* Żywy lew */
+.tv .krolP.lew{object-fit:unset}
+.lew img{position:absolute;display:block;max-width:none}
+.lew .lwK,.lew .lwO,.lew .lwP{will-change:transform}
+.lew .lwK{transform-origin:6.6% 89.5%}
+.lew .lwP{transform:scaleY(0);transform-origin:50% 0}
+.lwX{position:absolute;left:60%;top:60%;width:26%;height:26%;margin:-13% 0 0 -13%;opacity:0;background:radial-gradient(closest-side,rgba(255,246,207,.95),rgba(255,210,90,.4) 40%,transparent);will-change:transform}
+/* kawałki lontu stoją, gaśnie tylko opacity */
+.catFx i.wxL{will-change:opacity}

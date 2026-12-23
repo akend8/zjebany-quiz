@@ -781,6 +781,8 @@ function catPick(st){
   const inn=w.firstChild,bd=w.querySelector('.board');bd.style.cssText=b.style.cssText+';max-height:none';bd.append(x);
   inn.style.cssText=`--dx:${(r.left+r.width/2-innerWidth/2).toFixed(1)}px;--dy:${(r.top+r.height/2-innerHeight*.46).toFixed(1)}px;--ds:${(1/k).toFixed(4)}`;
   document.querySelector('.tv').append(w);t.style.visibility='hidden';scr.classList.add('catOut');sfx.whoosh();
+  // Wejście kategorii (wejscia.js): na razie tylko w podglad.html?ruch, TV gry tego pliku nie wczytuje
+  if(gfxOf()!=='lite')window.ZQ_CATFX?.({w,c,top:catOf(c.parent)},{T0,osc,noise,on:()=>!!mix()});
   setTimeout(catPickEnd,PICK_MS);return PICK_MS+330;
 }
 function catPickEnd(){const w=document.querySelector('.catPick');if(!w||w.classList.contains('bye'))return;w.classList.add('bye');setTimeout(()=>w.remove(),480)}
