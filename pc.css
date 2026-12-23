@@ -126,8 +126,8 @@ textarea.in{resize:vertical;min-height:70px;line-height:1.45}
 .right>*{flex:none}.tvp{width:100%}
 .tbl.mq .th,.tbl.mq .tr{grid-template-columns:24px 20px 34px 60px minmax(0,1.3fr) minmax(0,1fr) 54px 130px 84px}
 .qzs{display:flex;gap:4px;flex-wrap:wrap}
-.qzc{border:1px solid var(--b);background:var(--p2);border-radius:8px;padding:3px 6px;font-size:14px;opacity:.35;filter:grayscale(1)}
-.qzc.on{opacity:1;filter:none;border-color:#2f6b4c;background:rgba(61,220,151,.1)}
+.qzc{border:1px solid var(--b);background:var(--p2);border-radius:8px;padding:3px 6px;font-size:14px;opacity:.6;filter:grayscale(1);border-style:dashed}
+.qzc.on{opacity:1;filter:none;border-style:solid;border-color:#2f6b4c;background:rgba(61,220,151,.1)}
 .qzs.big .qzc{font-size:13px;font-weight:800;padding:7px 10px;color:#fff}
 .center>*,.side>*,.col>*{flex:none}
 .pens .col{overflow:auto;min-height:0}
@@ -253,3 +253,8 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 /* gotowa paczka z linku */
 .pack{width:min(560px,94vw)}.pkG{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}.pkG img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff}
 .pkT{display:grid;gap:8px;margin-bottom:18px}.pkT div{background:#0f1014;border:1px solid var(--b);border-radius:10px;padding:10px 12px;white-space:pre-line;font-weight:600}.pkT b{display:block;color:#3ddc97;margin-top:4px}
+
+/* V1.156 pytania włączane do quizów po jednym */
+.chip .cnt{font-weight:800;margin-left:4px;color:#ffd23f}.chip.off .cnt{color:inherit}
+#qzNone.sure{background:#7a1f2b;border-color:#c23a4b;color:#fff}
+.desc.pickQ{border-color:#8a6d1c;background:rgba(255,210,63,.08)}
