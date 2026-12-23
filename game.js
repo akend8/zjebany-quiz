@@ -607,11 +607,11 @@ function tailMedia(){
   if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.classList.remove('castV');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
   clipOff();if(!au.paused)fadeKill(au,false)
 }
-// Płyta przy pytaniu z muzyką. Nowa (gramofon) na razie tylko w podglad.html?ruch, włącza ją ZQ_PLYTA2.
+// Płyta przy pytaniu z muzyką: gramofon z ramieniem (style w ruch.css). W trybie lekkim zostaje prosta płyta.
 function discHTML(){
-  if(!window.ZQ_PLYTA2||gfxOf()==='lite')return '<div id="qimg" class="vinyl"><i></i></div>';
+  if(gfxOf()==='lite')return '<div id="qimg" class="vinyl"><i></i></div>';
   const R=(a,b)=>(a+Math.random()*(b-a)).toFixed(2),eq=Array.from({length:14},(_,i)=>`<i style="--d:${R(.28,.5)}s;--o:-${R(0,.5)}s;--a:${R(.45,.95)};--b:${R(.35,.8)}"></i>`).join('');
-  return `<div id="qimg" class="vinyl v2"><i class="vE">${eq}</i><i class="vT"><i class="vG"></i><i class="vD"><img src="fx/plyta2.svg" alt=""><img class="vL" src="lew.webp" alt=""></i><i class="vS"></i><img class="vA" src="fx/ramie.svg" alt=""></i>${[[9,'♪',-4],[84,'♫',4],[19,'♫',-6]].map(([x,z,d],i)=>`<i class="vN" style="left:${x}%;--o:${(i*.85).toFixed(2)}s;--x:${d}vh">${z}</i>`).join('')}</div>`}
+  return `<div id="qimg" class="vinyl v2"><i class="vE">${eq}</i><i class="vT"><i class="vG"></i><i class="vD"><img src="fx/gramofon.webp" alt=""></i><i class="vS"></i><img class="vA" src="fx/ramie.svg" alt=""></i>${[[9,'♪',-4],[84,'♫',4],[19,'♫',-6]].map(([x,z,d],i)=>`<i class="vN" style="left:${x}%;--o:${(i*.85).toFixed(2)}s;--x:${d}vh">${z}</i>`).join('')}</div>`}
 // Imiona z pilota na ekranie startowym: wskakują po kolei, a lew wita każde kuflem
 let setNames=[];
 const lewToast=()=>{if(!window.__menu)window.ZQ_LEW?.toast(()=>sfx.clink())};
@@ -626,7 +626,7 @@ function tvInit(){
   const ub=$('#unBtn');ub.focus();
   const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove();removeEventListener('keydown',unlock,true);try{tvBg()}catch{}};
   $('#unlock').onclick=unlock;addEventListener('keydown',unlock,true);
-  tvPhaseKey='';tvRender();if(!window.__menu)window.ZQ_LEW?.start();
+  tvPhaseKey='';tvRender();if(!window.__menu){window.ZQ_LEW?.start();['fx/gramofon.webp','fx/ramie.svg'].forEach(s=>{(new Image()).src=s})}
   if(window.ZQ_CAST&&window.cast?.framework){
     $('#unlock')?.remove();try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{}
     const ctx=cast.framework.CastReceiverContext.getInstance();
@@ -973,7 +973,7 @@ function tvRender(){
     }
     else if(ph==='desc'){
       const c=catOf(S.catId);
-      if(NOWE)st.innerHTML=descHTML(c,who);else st.innerHTML=`${bgDots()}<div class="catHero" style="--c:${esc(c?.color)}"><h2>${esc(c?.name)}</h2><p>${esc(c?.desc||autoDesc(c))}</p>${S.selfPick?'<div class="risk">'+esc(who?.name)+' gra o podwójną stawkę!</div>':''}</div>`;
+      if(NOWE)st.innerHTML=descHTML(c,who)+(c?.kind==='music'&&!c.lyrics&&gfxOf()!=='lite'?'<div class="discW" aria-hidden="true"><img src="fx/gramofon.webp" alt=""><img src="fx/ramie.svg" alt=""></div>':'');else st.innerHTML=`${bgDots()}<div class="catHero" style="--c:${esc(c?.color)}"><h2>${esc(c?.name)}</h2><p>${esc(c?.desc||autoDesc(c))}</p>${S.selfPick?'<div class="risk">'+esc(who?.name)+' gra o podwójną stawkę!</div>':''}</div>`;
       sfx.whoosh();
     }
     else if(ph==='question'||ph==='answer'){

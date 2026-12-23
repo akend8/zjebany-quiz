@@ -104,7 +104,6 @@
 @keyframes v2Gl{from{opacity:.25}to{opacity:.8}}
 .tv .v2 .vD{left:10%;top:0;width:66.667%;height:100%}
 .tv .v2 .vD img{inset:0;width:100%;height:100%}
-.tv .v2 .vD .vL{left:35.6%;top:35.6%;width:28.8%;height:28.8%;border-radius:50%;object-fit:cover}
 .tv .v2.spin .vD{animation:v2Sp 1.8s linear infinite;will-change:transform}
 .tv .v2.spin.rev .vD{animation-direction:reverse}
 @keyframes v2Sp{to{transform:rotate(360deg)}}
@@ -116,7 +115,10 @@
 @keyframes v2Nt{0%{opacity:0;transform:translate(0,0) rotate(-14deg)}18%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),-34vh) rotate(16deg)}}
 .tv .v2.warp .vD{animation:v2Wa 1s cubic-bezier(.5,0,.8,.4) forwards;will-change:transform,opacity}
 @keyframes v2Wa{to{transform:rotate(1440deg) scale(1.25);opacity:0}}
-.tv .v2.warp .vS,.tv .v2.warp .vE,.tv .v2.warp .vN{opacity:0;transition:opacity .3s}
+.tv .v2.warp .vS,.tv .v2.warp .vE,.tv .v2.warp .vN,.tv .v2.warp .vG{opacity:0;transition:opacity .3s}
+/* Płyta narysowana niewidocznie już przy zasadach, żeby pytanie weszło bez przycięcia */
+.tv .discW{position:fixed;left:20vw;top:8vh;width:58vh;height:58vh;opacity:.004;pointer-events:none;animation:none!important}
+.tv .discW img{position:absolute;left:0;top:0;height:100%}
 /* Imiona wpisywane na pilocie, ekran z kodem */
 .tv #setN:empty{display:none}
 .tv .catPick .tile{background-color:#170a0c!important}
