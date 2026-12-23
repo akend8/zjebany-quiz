@@ -145,7 +145,7 @@
 .tv .wheelBox.many h2{font-size:5vh;margin:0}
 .tv .wheelBox.many .wheel.neo{width:46vh;height:46vh;margin:6vh 0 4vh}
 .tv .wheelBox.many .win{font-size:6vh}
-.nowe .tv .wheelBox.many .rider .fc{--h:19vh}
+.nowe .tv .wheelBox.many .rider .fc{--h:19vh;margin:-9.5vh 0 0 -9.5vh}
 .tv .wheelBox.many .hubLew{transform:scale(.85)}
 .tv .score.many{gap:1vh;padding:1.2vh 1.5vw 1.6vh}
 .tv .score .sNm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -181,3 +181,15 @@
 .penRes div.plus{background:linear-gradient(180deg,#f7d98a,#c98a1b);color:#2a1503;box-shadow:0 0 0 .5vh #fff,0 0 8vh #e9b949}
 .penRes div small{display:block;margin-top:.8vh;font:800 2.8vh Montserrat;opacity:.9}
 .tv .ds p,.tv .catHero p{text-wrap:balance}
+/* Banery nigdy nie wystają poza ekran: przeglądarka na przystawce TV rozpychała wtedy cały obraz */
+html.nowe,html.nowe body.game{overflow:hidden}
+.nowe body.game .verdict{position:fixed;overflow:hidden}
+.nowe body.game .verdict.fx .trap{will-change:transform,opacity;box-shadow:0 0 0 .6vh rgba(255,255,255,.88),0 1.4vh 2.4vh rgba(0,0,0,.45);animation:fxIn .45s cubic-bezier(.2,1.35,.4,1) both,vOut .4s 2.5s forwards}
+/* Koło fortuny: miejsce na „Zaczyna” jest od początku, więc koło stoi w miejscu */
+.tv .wheelBox{gap:0}
+.tv .wheelBox h2{margin:0}
+.tv .wheelBox .wheel.neo{margin:8.5vh 0 5.5vh}
+.tv #wres{height:11vh;display:grid;place-items:center}
+.tv #wres .win{line-height:1.15;white-space:nowrap}
+.tv .wheelBox.many #wres{height:7.5vh}
+.penRes.vPre{position:absolute;left:0;right:0;top:50vh}

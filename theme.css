@@ -202,14 +202,16 @@ body.game .verdict.low .mockT{font-size:3.4vh;padding:1.2vh 3vh;max-width:70vw}
 /* pułapka */
 body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);color:#2a1300}
 /* koło kary */
-.penOv{position:fixed;inset:0;z-index:7;display:grid;place-items:center;align-content:center;gap:3vh;background:rgba(6,7,9,.88);animation:pIn .4s both}
+.penOv{position:fixed;inset:0;z-index:7;display:grid;place-items:center;align-content:center;gap:3vh;background:rgba(6,7,9,.88);animation:penFade .35s ease-out both}
+@keyframes penFade{from{opacity:0}}
 .penOv h2{margin:0;font:900 6vh Montserrat;color:#fff}.penOv h2 em{font-style:normal;color:var(--ac)}
-.penW{position:relative;width:56vh;height:56vh}
-.penW svg{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 1.2vh var(--ac),0 0 8vh rgba(var(--gl),.5);transition:transform 5.2s cubic-bezier(.12,.8,.2,1)}
+.penW{position:relative;width:56vh;height:56vh;will-change:transform;animation:penWIn .45s cubic-bezier(.2,1,.3,1) both}
+@keyframes penWIn{from{transform:scale(.86)}}
+.penW svg{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 1.2vh var(--ac),0 0 8vh rgba(var(--gl),.5);transition:transform 4.95s .25s cubic-bezier(.12,.8,.2,1)}
 .penPtr{position:absolute;left:50%;top:-3vh;translate:-50% 0;z-index:2;border:2.6vh solid transparent;border-top:5vh solid #fff;filter:drop-shadow(0 .5vh 1vh #000)}
-.penRes div{font:900 6vh Montserrat;color:#fff;background:linear-gradient(180deg,#fb7185,#be123c);padding:2vh 6vh;border-radius:2vh;box-shadow:0 0 0 .5vh #fff,0 0 8vh #be123c;animation:vIn .55s cubic-bezier(.2,1.4,.4,1) both;max-width:80vw;text-align:center}
-.penOv.done .penW{animation:penShrink .6s forwards}
-@keyframes penShrink{to{width:30vh;height:30vh;opacity:.6}}
+.penRes div{font:900 6vh Montserrat;color:#fff;background:linear-gradient(180deg,#fb7185,#be123c);padding:2vh 6vh;border-radius:2vh;box-shadow:0 0 0 .5vh #fff,0 0 8vh #be123c;will-change:transform,opacity;animation:penRIn .5s cubic-bezier(.2,1.3,.4,1) both;max-width:80vw;text-align:center}
+@keyframes penRIn{from{opacity:0;transform:translateY(5vh) scale(.72)}}
+.penOv.done .penW{animation:none;margin:-13vh 0;transform:scale(.536);opacity:.6}
 /* odwrócona płyta */
 .tv .vinyl.spin.rev{animation-direction:reverse}
 /* nagrody na koniec */
@@ -370,10 +372,10 @@ body.game .verdict .trap{background:linear-gradient(180deg,#ff9aa2,#d97706);colo
 @keyframes kIn{from{transform:translateX(-70vw)}}
 @keyframes kKick{0%,100%{transform:none}40%{transform:rotate(-22deg) translateX(10%)}}
 @keyframes kFly{0%{transform:none}100%{transform:translate(95vw,-75vh) rotate(760deg)}}
-@keyframes boom{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes dBoom{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1.8)}}
 .dude.kicker{animation:kIn .8s cubic-bezier(.2,.8,.3,1) both}.dude.kicker .dIn{animation:kKick .35s .8s both}
 .dude.kicked .dIn{animation:kFly 1.3s 1s cubic-bezier(.25,.5,.4,1) forwards}
-.dude.kicked .boom{animation:boom .5s .95s both}
+.dude.kicked .boom{animation:dBoom .5s .95s both}
 .dude.kicked .aL{animation:aWaveL .12s 1s infinite alternate}.dude.kicked .aR{animation:aWaveR .12s 1s infinite alternate}
 @keyframes rIn{0%{transform:translateX(-90vw)}70%{transform:translateX(4vw)}85%{transform:translateX(-1vw)}100%{transform:none}}
 @keyframes bob{50%{transform:translateY(-4%)}}
