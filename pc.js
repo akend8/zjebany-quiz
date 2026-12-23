@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.149';
+const VER='1.150';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -23,6 +23,7 @@ function mSync(){document.body.dataset.mv=['side','center','right'][mLevel()];do
 function mUp(){if(rightMode||ed){flush();ed=null;edC=null;selQ=null;rightMode=null}else if(search){search='';$('#search').value=''}else mCat=false}
 addEventListener('popstate',()=>{if(!isM())return;if(mSkip){mSkip=false;return}const o=$('.ov');if(o){o.remove();history.pushState({zq:mDepth},'');return}
   mDepth=Math.max(0,mDepth-1);if(mLevel()>mDepth){mUp();render()}});
+addEventListener('focusin',e=>document.body.classList.toggle('kb',e.target.matches?.('textarea,input:not([type=checkbox]):not([type=file]):not([type=range])')));addEventListener('focusout',()=>document.body.classList.remove('kb'));
 MQ.addEventListener('change',()=>{mDepth=0;$('#app').innerHTML='';lastRK='';render()});
 let edC=null; // edytowana kategoria {id|null,d}
 
@@ -172,7 +173,7 @@ const F={
  pts:(L=[1,2,3,5])=>`<div class="f"><div class="l">Punkty</div><div class="seg" id="fPts">${L.map(p=>`<button type="button" data-p="${p}" class="${(+ed.d.points||1)===p?'on':''}">${p}</button>`).join('')}</div></div>`,
  note:()=>`<div class="f"><label for="fNote">Notatka dla Ciebie <small>(żart, podpowiedź, TV jej nie pokazuje)</small></label><input class="in" id="fNote" data-k="note" value="${esc(ed.d.note)}"></div>`,
  img:(k='imageId',l='Zdjęcie',zoom=false)=>`<div class="f"><div class="l">${l}</div>${ed.d[k]?`<div class="media" ${zoom?'id="zImg" style="cursor:crosshair"':''}><img src="${esc(ZQ.imgUrl(ed.d[k]))}" alt="">${zoom&&ed.d.zoom?'<i class="zpin" hidden></i>':''}<button type="button" class="btn sm x" data-rm="${k}">✕ Usuń</button></div>`:`<label class="drop" data-drop="${k}">Kliknij albo upuść tu zdjęcie<input type="file" accept="image/*" data-file="${k}" hidden></label>`}</div>`,
- file:(k,l,acc,hint)=>`<div class="f"><div class="l">${l}</div>${ed.d[k]?`<div class="media"><video id="v_${k}" src="${esc(ZQ.imgUrl(ed.d[k]))}" controls preload="metadata" style="${/audio/.test(acc)&&!ed.d.audioVideo?'max-height:60px':''}"></video><button type="button" class="btn sm x" data-rm="${k}">✕ Usuń</button></div>`:`<label class="drop" data-drop="${k}">${hint}<input type="file" accept="${acc}" data-file="${k}" hidden></label>`}</div>`,
+ file:(k,l,acc,hint)=>`<div class="f"><div class="l">${l}</div>${ed.d[k]?`<div class="media${/audio/.test(acc)&&!ed.d.audioVideo?' au':''}"><video id="v_${k}" src="${esc(ZQ.imgUrl(ed.d[k]))}" controls preload="metadata" style="${/audio/.test(acc)&&!ed.d.audioVideo?'max-height:60px':''}"></video><button type="button" class="btn sm x" data-rm="${k}">✕ Usuń</button></div>`:`<label class="drop" data-drop="${k}">${hint}<input type="file" accept="${acc}" data-file="${k}" hidden></label>`}</div>`,
 };
 function drawQForm(R){
   const t=TY(ed.type),d=ed.d,c=catOf(d.cat),q=ed.id?qs.find(x=>x.id===ed.id):null;
@@ -214,7 +215,9 @@ function zoomFit(root){
 }
 function tvPrev(){const p=$('#tvp');if(!p||!ed)return;const d=ed.d,ty=ed.type;
   const img=d.imageId?`<div class="pim"><img src="${esc(ZQ.imgUrl(d.imageId))}" alt="" ${ty==='zoom'&&d.zoom?'data-z="14"':''}></div>`:'';
-  p.innerHTML=`<span class="lb">PODGLĄD NA TV${ty==='zoom'?' · start 3 pkt':''}</span>${ty==='music'||ty==='rev'?'<div style="font-size:46px">💿</div>':ty==='video'?'<div style="font-size:46px">🎬</div>':img}<div class="q">${esc(ty==='lyrics'?(d.text||'').split('\n').map(l=>'„'+l+'”').join('\n'):d.text||'…')}</div>`;zoomFit(p)}
+  p.innerHTML=`<span class="lb">PODGLĄD NA TV${ty==='zoom'?' · start 3 pkt':''}</span>${ty==='music'||ty==='rev'?'<div style="font-size:46px">💿</div>':ty==='video'?'<div style="font-size:46px">🎬</div>':img}<div class="q">${esc(ty==='lyrics'?(d.text||'').split('\n').map(l=>'„'+l+'”').join('\n'):d.text||'…')}</div>`;zoomFit(p);
+  // długi tekst: mniejsza czcionka, żeby podgląd nie ucinał końca
+  const q=p.querySelector('.q');for(let f=16;f>6&&q.scrollHeight>q.clientHeight+1;f-=.5)q.style.fontSize=f+'px'}
 
 /* zapis pytania */
 let sT=0;
