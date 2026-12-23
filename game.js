@@ -844,7 +844,7 @@ function tvRender(){
       st.innerHTML=`<div class="wheelBox${S.players.length>6?' many':''}"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubLew"></div><div class="ptr"></div></div><div id="wres"></div></div>`;
       seenSpin=null;
     }
-    else if(ph==='pick'){st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards${S.players.length>6?' many':''}${S.players.length>8?' xs':''}" style="--k:${Math.ceil(S.players.length/2)}">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${NOWE?faceHTML(p):AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?(S.lastSelf===p.id?'siebie już nie':'siebie = ryzyko x2'):p.score+' pkt'}</small></div>`).join('')}</div></div>`;preCat(1000)}
+    else if(ph==='pick'){st.innerHTML=`<div><p class="big"><em>${esc(pk?.name)}</em> wybiera, kto teraz odpowiada</p><div class="cards${S.players.length>5?' many':''}${S.players.length>8?' xs':''}" style="--k:${Math.ceil(S.players.length/2)}">${S.players.map((p,i)=>`<div class="card" style="--c:${esc(p.color)};animation-delay:${i*90}ms">${NOWE?faceHTML(p):AV(p,'c')}${esc(p.name)}<small>${p.id===S.picker?(S.lastSelf===p.id?'siebie już nie':'siebie = ryzyko x2'):p.score+' pkt'}</small></div>`).join('')}</div></div>`;preCat(1000)}
     else if(ph==='category'){
       const M=catModel(),pre=st.querySelector(':scope>.catPre');let w=pre?.dataset.sig===M.sig?pre:null;
       if(w)[...st.children].forEach(x=>{if(x!==w)x.remove()});

@@ -134,7 +134,7 @@
 
 /* ---------- V1.149 ---------- */
 /* większe grupy: od 7 osób karty w dwóch rzędach, koło i pasek punktów trochę mniejsze */
-.nowe .tv .cards.many{gap:1.8vh 1.8vh;width:min(94vw,calc(var(--k)*30vh));margin-top:2.4vh}
+.nowe .tv .cards.many{gap:1.8vh 1.8vh;width:min(94vw,calc(var(--k)*30vh));margin:2.4vh auto 0}
 .nowe .tv .cards.many .card{box-sizing:border-box;min-width:0;flex:0 0 calc((100% - (var(--k) - 1)*1.8vh)/var(--k));padding:1.3vh 1vh 1.2vh;font-size:3.4vh;line-height:1.1;overflow-wrap:anywhere;align-content:start}
 .nowe .tv .cards.many .card .fc{--h:12.5vh;margin:.6vh 0 .8vh}
 .nowe .tv .cards.many .card small{font-size:2.2vh}
@@ -164,7 +164,7 @@
 .tv .vote .vres.mres.two .vrow{font-size:2.5vh}
 /* za małe napisy */
 .tv .qTop.sm .tag{font-size:2.15vh;letter-spacing:.02em;padding-left:1.5vh;padding-right:1.5vh}
-.tv .tile .tAll{font-size:max(1.9vh,calc(1.9vh*var(--fz,1)));letter-spacing:.01em;padding:.3vh 1.2vh}
+.tv .tile .tAll{font-size:max(2.1vh,calc(2.1vh*var(--fz,1)));letter-spacing:.01em;padding:.3vh 1.2vh}
 .tv .board .tile small{font-size:max(2vh,calc(2.4vh*var(--fz,1)))}
 .tv .endScr .awards b{font-size:2vh}.tv .endScr .awards small{font-size:2.2vh}
 /* selfie: szerzej i pełne imiona */
