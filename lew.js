@@ -20,11 +20,12 @@ function toast(snd){
  snd?.();setTimeout(()=>{busy=0;if(q){q=0;toast(snd)}},d+80);
 }
 async function start(){
- const old=document.getElementById('krolP');if(!old||el)return;
+ const old=document.getElementById('krolP');if(!old||el?.isConnected)return;
  await Promise.all(['lew-tlo',...Object.values(L).map(v=>v[0])].map(n=>{const i=new Image();i.src=src(n);return i.decode().catch(()=>{})}));
  const d=document.createElement('div');d.className=old.className+' lew';d.id='krolP';
  d.innerHTML=`<img src="${src('lew-tlo')}" alt="" style="inset:0;width:100%;height:100%">${im('lwPl','lwP l')}${im('lwPp','lwP p')}${im('lwO','lwO')}${im('lwK','lwK')}<i class="lwX"></i>`;
  el=d;old.replaceWith(d);
+ if(start.t)return;start.t=1;
  const next=()=>{setTimeout(()=>{if(on()&&!busy)blink();next()},2600+Math.random()*2800)};next();
  setInterval(()=>{if(on()&&!busy)sway()},8200);
 }

@@ -55,3 +55,68 @@
 .lwX{position:absolute;left:60%;top:60%;width:26%;height:26%;margin:-13% 0 0 -13%;opacity:0;background:radial-gradient(closest-side,rgba(255,246,207,.95),rgba(255,210,90,.4) 40%,transparent);will-change:transform}
 /* kawałki lontu stoją, gaśnie tylko opacity */
 .catFx i.wxL{will-change:opacity}
+/* Pozostałe kategorie */
+.catFx svg{display:block;width:100%;height:100%}
+.wxQ{overflow:hidden}.wxQ>i{inset:0}
+.wxJ{left:calc(50vw - 24vh);top:31vh;width:96vh;height:49vh;transform-origin:95% 49%}
+.wxJ img,.wxE img,.wxS img,.wxpn img,.wxkl img,.wxkz img,.wxgw img,.wxmi img,.wxhd img{inset:0;width:100%;height:100%}
+.wxU.big{width:120vh;height:90vh;margin:-45vh 0 0 -60vh}
+.wxY{left:0;top:0;width:8vh;height:8vh;margin:-4vh 0 0 -4vh;border-radius:50%;background:radial-gradient(circle,#ffe9a8 0 38%,#c8902f 42% 50%,#ffd23f 54% 78%,#9c6a1c 84%)}
+.wxA{inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 40%,rgba(70,34,12,.42)),linear-gradient(90deg,transparent 7vw,rgba(214,58,78,.5) 7vw 7.3vw,transparent 7.3vw),repeating-linear-gradient(180deg,#fbf6e8 0 6.4vh,#b9cfe4 6.4vh 6.7vh)}
+.wxE{left:0;top:0;width:12vh;height:70vh;margin:-70vh 0 0 -6vh;transform-origin:50% 100%}
+.wxS{left:0;top:0;width:58vh;height:33.1vh;margin:-16.5vh 0 0 -29vh}
+.wxX{top:0;width:20.05vw;height:100vh;overflow:hidden;background:#f6ead0;border-left:.35vw solid #7d5312;border-right:.35vw solid #c8902f}
+.wxX>i{left:0;top:0;width:100%}
+.wxX b{display:grid;place-items:center;height:50vh;font:900 44vh/1 Montserrat,sans-serif;color:#7a1020}
+.wxX::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,14,8,.85),transparent 32% 66%,rgba(40,14,8,.85))}
+.wxmp{top:0;width:50.05vw;height:100vh;background:url(fx/mapa.svg) 0 0/100vw 100vh no-repeat}
+.wxmp.l{left:0;transform-origin:0 0}.wxmp.r{right:0;transform-origin:100% 0;background-position:100% 0}
+.wxmp::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 30% 70%,rgba(0,0,0,.3))}
+.wxpn{left:0;top:0;width:24vh;height:36vh;margin:-35.5vh 0 0 -12vh;transform-origin:50% 98%}
+.wxrg{left:0;top:0;width:48vh;height:48vh;margin:-24vh 0 0 -24vh;border-radius:50%;border:2.6vh solid #a31d33}
+.wxrg.v{border:2vh solid #c79bff;margin-top:-24vh}
+.wxkl{top:0;width:33.4vh;height:100vh}
+.wxcy{font:900 52vh/1 Georgia,serif;font-style:normal;color:#ffd978;height:40vh}
+.wxD.wh{background:radial-gradient(closest-side,rgba(240,232,220,.75),rgba(230,220,206,.35) 55%,transparent)}
+.wxgw{left:0;top:0;width:19vh;height:19vh;margin:-9.5vh 0 0 -9.5vh}
+.wxwk{inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 40%,rgba(70,34,12,.42)),repeating-linear-gradient(90deg,rgba(214,58,78,.28) 0 .2vh,transparent .2vh 5vh),repeating-linear-gradient(180deg,rgba(214,58,78,.28) 0 .2vh,transparent .2vh 5vh),#fbf1e2}
+.wxhd{top:12vh;width:60vh;height:69vh;margin-left:-30vh;transform-origin:50% 100%}
+.wxbk{left:50vw;top:46vh;display:grid!important;place-content:center;justify-items:center;border-radius:3vh;border:.7vh solid #e9b949;background:linear-gradient(180deg,#a31d33,#4a0913);font-style:normal}
+.wxbk b{font-size:25vh;line-height:1.1}.wxbk u{text-decoration:none;font:900 8vh/1.1 Montserrat,sans-serif;color:#ffe9a8}
+.wxsn{left:50vw;top:46vh;width:96vh;height:96vh;margin:-48vh 0 0 -48vh;border-radius:50%;background:repeating-conic-gradient(rgba(233,185,73,.5) 0 9deg,transparent 9deg 18deg)}
+.wxdr{top:0;width:50.1vw;height:100vh;overflow:hidden;background:linear-gradient(90deg,#3a0610,#7d1122 50%,#4c0813)}
+.wxdr.l{left:0}.wxdr.r{right:0}
+.wxdr>i{inset:4vh 2.2vw;border:.9vh solid #c8902f;border-radius:2vh;outline:.3vh solid #ffe2a0;outline-offset:-2.2vh}
+.wxdr.l::after,.wxdr.r::after{content:"";position:absolute;top:0;width:1vw;height:100%;background:linear-gradient(90deg,#7d5312,#ffe9a8 50%,#c8902f)}
+.wxdr.l::after{right:0}.wxdr.r::after{left:0}
+.wxdr img{top:18vh;width:56vh;height:56vh;object-fit:cover;border-radius:50%;border:1vh solid #e9b949}
+.wxdr.l img{right:-28vh}.wxdr.r img{left:-28vh}
+/* Płyta przy pytaniu z muzyką: gramofon z ramieniem, złote słupki i nuty. Rusza się tylko, gdy muzyka gra (klasa spin). */
+.tv .vinyl.v2,.tv .vinyl.v2.spin,.tv .vinyl.v2.warp{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;display:block;overflow:hidden;box-shadow:none;animation:none;background:radial-gradient(ellipse at 45% 45%,#5a1a20,#2a0c10 62%,#140507)}
+.tv .v2 i,.tv .v2 img{position:absolute;display:block;width:auto;height:auto;aspect-ratio:auto;border:0;border-radius:0;background:none}
+.tv .v2 .vE{left:0;right:0;bottom:0;height:56%;display:flex;align-items:flex-end;gap:1.1%;padding:0 1.5%}
+.tv .v2 .vE i{position:static;flex:1;height:100%;border-radius:.6vh .6vh 0 0;background:linear-gradient(180deg,#ffe9a8,#e0a82e 45%,#8a3a1a);opacity:.5;transform:scaleY(.05);transform-origin:50% 100%}
+.tv .v2.spin .vE i{animation:v2Eq var(--d) var(--o) ease-in-out infinite alternate;will-change:transform}
+@keyframes v2Eq{0%{transform:scaleY(.12)}35%{transform:scaleY(var(--a))}60%{transform:scaleY(.3)}100%{transform:scaleY(var(--b))}}
+.tv .v2 .vT{left:50%;top:50%;height:93%;aspect-ratio:1.5;transform:translate(-46%,-50%)}
+.tv .v2 .vG{left:3.3%;top:-10%;width:80%;height:120%;background:radial-gradient(closest-side,rgba(255,210,90,.75) 78%,rgba(233,120,40,.28) 89%,transparent);opacity:.2}
+.tv .v2.spin .vG{animation:v2Gl .52s ease-in-out infinite alternate;will-change:opacity}
+@keyframes v2Gl{from{opacity:.25}to{opacity:.8}}
+.tv .v2 .vD{left:10%;top:0;width:66.667%;height:100%}
+.tv .v2 .vD img{inset:0;width:100%;height:100%}
+.tv .v2 .vD .vL{left:35.6%;top:35.6%;width:28.8%;height:28.8%;border-radius:50%;object-fit:cover}
+.tv .v2.spin .vD{animation:v2Sp 1.8s linear infinite;will-change:transform}
+.tv .v2.spin.rev .vD{animation-direction:reverse}
+@keyframes v2Sp{to{transform:rotate(360deg)}}
+.tv .v2 .vS{left:10%;top:0;width:66.667%;height:100%;border-radius:50%;background:radial-gradient(circle,#0b0708 0 1.2%,transparent 1.4%),conic-gradient(from 18deg,transparent 0 5%,rgba(255,255,255,.26) 11%,transparent 17% 55%,rgba(255,255,255,.2) 61%,transparent 67%)}
+.tv .v2 .vA{left:86%;top:8%;width:8%;height:80%;transform-origin:50% 8.3%;transform:rotate(4deg);transition:transform .45s cubic-bezier(.3,0,.2,1)}
+.tv .v2.spin .vA{transform:rotate(31deg)}
+.tv .v2 .vN{top:62%;font:900 7vh/1 Montserrat,sans-serif;font-style:normal;color:#ffd978;opacity:0}
+.tv .v2.spin .vN{animation:v2Nt 2.6s var(--o) ease-out infinite;will-change:transform,opacity}
+@keyframes v2Nt{0%{opacity:0;transform:translate(0,0) rotate(-14deg)}18%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),-34vh) rotate(16deg)}}
+.tv .v2.warp .vD{animation:v2Wa 1s cubic-bezier(.5,0,.8,.4) forwards;will-change:transform,opacity}
+@keyframes v2Wa{to{transform:rotate(1440deg) scale(1.25);opacity:0}}
+.tv .v2.warp .vS,.tv .v2.warp .vE,.tv .v2.warp .vN{opacity:0;transition:opacity .3s}
+/* Imiona wpisywane na pilocie, ekran z kodem */
+.tv #setN:empty{display:none}
+.tv .catPick .tile{background-color:#170a0c!important}

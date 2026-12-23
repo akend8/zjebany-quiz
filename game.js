@@ -180,7 +180,7 @@ function pilJoin(code){
   if(chan){ZQ.sb.removeChannel(chan);chan=null}
   chanCode=code;tvOnline=false;tvSeen=0;localStorage.setItem('zq-code',code);
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false,ack:false}}});
-  chan.on('broadcast',{event:'hello'},()=>{tvOnline=true;send();sendPics();draw()});
+  chan.on('broadcast',{event:'hello'},()=>{tvOnline=true;send();sendPics();draw();namesSend(true)});
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(savePic(v?.name,v?.img))draw()});
   chan.on('broadcast',{event:'vhello'},()=>send());
   chan.on('broadcast',{event:'tvat'},({payload:t})=>tvAt(t));
@@ -257,6 +257,7 @@ function tvConnect(forced){
   chan.on('broadcast',{event:'bgNext'},({payload})=>window.__bgNext?.(payload?.d||1));
   chan.on('broadcast',{event:'slide'},({payload})=>{if(S?.phase==='intro')window.__slGo?.(payload?.d||1)});
   chan.on('broadcast',{event:'announce'},()=>{if(mode==='tv')tvAnnounce()});
+  chan.on('broadcast',{event:'names'},({payload:v})=>{if(mode==='tv'&&Array.isArray(v?.n)&&(S?.phase||'setup')==='setup'){if(!tvOnline){tvOnline=true;tvRender()}setNamesShow(v.n.slice(0,20).map(x=>String(x||'').trim().slice(0,40)),true)}});
   chan.on('broadcast',{event:'picsClear'},()=>{PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}tvPhaseKey='';tvRender()});
   chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>chan?.send({type:'broadcast',event:'state',payload:S}),300)});
   chan.on('broadcast',{event:'ping'},()=>{tvOnline=true;tvRender();chan.send({type:'broadcast',event:'hello',payload:{}})});
@@ -329,7 +330,7 @@ function pilRender(){
     <label>${draftMode==='team'?'Drużyny':'Gracze'}</label>
     <div class="plist">${draftPlayers.map((n,i)=>`<div><input type="text" data-i="${i}" value="${esc(n)}" placeholder="${draftMode==='team'?'Nazwa drużyny':'Imię'} ${i+1}"><button type="button" data-rm="${i}">Usuń</button></div>`).join('')}</div><p class="hint dupM" id="dupM" hidden></p>
     <div class="act">${B('addp','+ Dodaj '+(draftMode==='team'?'drużynę':'gracza'),'alt')}</div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`;
-    bar=B('go','Start gry!');
+    bar=B('go','Start gry!');setTimeout(namesSend,300);
   }else if(ph==='ready'){
     h=`<h2>Gotowi?</h2><p class="lead">Na TV wisi ekran ${esc(APP)}. Jak wszyscy siedzą, odpal show: ruszy powitanie i muzyka.</p>`;
     bar=B('startShow','▶ Start');
@@ -479,7 +480,7 @@ function pilClick(e){
   const a=b.dataset.a;
   if(b.dataset.qz){draftQuiz=b.dataset.qz;return pilRender()}
   if(b.dataset.m){draftMode=b.dataset.m;return pilRender()}
-  if(b.dataset.rm){draftPlayers.splice(+b.dataset.rm,1);return pilRender()}
+  if(b.dataset.rm){draftPlayers.splice(+b.dataset.rm,1);namesSend();return pilRender()}
   if(b.dataset.adj){const d=+b.dataset.adj,id=b.dataset.p;return act(n=>{const p=n.players.find(x=>x.id===id);p.score+=d;n.fx={id:uid(),type:d>0?'plus':'minus',p:id,d}})}
   if(b.dataset.who){const id=b.dataset.who;if(id===S.picker&&S.lastSelf===id){toast('Siebie nie można wybrać drugi raz z rzędu');return}return act(n=>{n.prevSelf=n.lastSelf||null;n.lastSelf=id===n.picker?id:null;if(id===n.picker){const p=n.players.find(x=>x.id===id);if(p)(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).self++}n.current=id;n.catParent=null;n.selfPick=id===n.picker;n.phase='category'})}
   if(b.dataset.duel){const id=b.dataset.duel;return act(n=>{n.duel={a:n.current,b:id,turn:n.current,tid:null,n:0}})}
@@ -590,7 +591,11 @@ function pilClick(e){
 }
 document.addEventListener('click',pilClick);
 document.addEventListener('change',e=>{const id=e.target?.dataset?.selfie;if(mode!=='pilot'||!id||!e.target.files?.[0])return;const p=pl(id);shrinkPic(e.target.files[0],img=>{if(p&&savePic(p.name,img)){chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img}});toast('Selfie '+p.name+' zapisane');draw()}})});
-document.addEventListener('input',e=>{if(mode==='pilot'&&e.target.matches('.plist input')){draftPlayers[+e.target.dataset.i]=e.target.value;saveDraft();dupCheck()}});
+document.addEventListener('input',e=>{if(mode==='pilot'&&e.target.matches('.plist input')){draftPlayers[+e.target.dataset.i]=e.target.value;saveDraft();dupCheck();clearTimeout(nmT);nmT=setTimeout(namesSend,1500)}});
+// Wpisane imię leci na TV po wyjściu z pola, dodaniu gracza albo chwili przerwy w pisaniu
+let nmT=0,nmL='';
+function namesSend(all){clearTimeout(nmT);if(mode!=='pilot'||!chan||!draftPlayers||(S?.phase||'setup')!=='setup')return;const n=draftPlayers.map(x=>String(x||'').trim()),k=S?.g+JSON.stringify(n);if(all!==true&&k===nmL)return;nmL=k;chan.send({type:'broadcast',event:'names',payload:{n}})}
+document.addEventListener('focusout',e=>{if(e.target.matches?.('.plist input'))setTimeout(namesSend,60)});
 
 /* ---------------- TV ---------------- */
 let actx=null,tvPhaseKey='',lastTvPh=null;
@@ -602,12 +607,26 @@ function tailMedia(){
   if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.classList.remove('castV');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
   clipOff();if(!au.paused)fadeKill(au,false)
 }
+// Płyta przy pytaniu z muzyką. Nowa (gramofon) na razie tylko w podglad.html?ruch, włącza ją ZQ_PLYTA2.
+function discHTML(){
+  if(!window.ZQ_PLYTA2||gfxOf()==='lite')return '<div id="qimg" class="vinyl"><i></i></div>';
+  const R=(a,b)=>(a+Math.random()*(b-a)).toFixed(2),eq=Array.from({length:14},(_,i)=>`<i style="--d:${R(.28,.5)}s;--o:-${R(0,.5)}s;--a:${R(.45,.95)};--b:${R(.35,.8)}"></i>`).join('');
+  return `<div id="qimg" class="vinyl v2"><i class="vE">${eq}</i><i class="vT"><i class="vG"></i><i class="vD"><img src="fx/plyta2.svg" alt=""><img class="vL" src="lew.webp" alt=""></i><i class="vS"></i><img class="vA" src="fx/ramie.svg" alt=""></i>${[[9,'♪',-4],[84,'♫',4],[19,'♫',-6]].map(([x,z,d],i)=>`<i class="vN" style="left:${x}%;--o:${(i*.85).toFixed(2)}s;--x:${d}vh">${z}</i>`).join('')}</div>`}
+// Imiona z pilota na ekranie startowym: wskakują po kolei, a lew wita każde kuflem
+let setNames=[];
+const lewToast=()=>{if(!window.__menu)window.ZQ_LEW?.toast(()=>sfx.clink())};
+function setNamesShow(n,hi){
+  const b=$('#setN'),old=setNames;if(n)setNames=n;if(!b)return;
+  const L=setNames.map((x,i)=>[x,i]).filter(x=>x[0]);[...b.children].slice(L.length).forEach(e=>e.remove());
+  L.forEach(([x,i],k)=>{let e=b.children[k];if(!e){e=document.createElement('span');if(!hi)e.style.animation='none';b.append(e)}e.style.setProperty('--c',PCOL[i%PCOL.length]);if(e.textContent!==x)e.textContent=x});
+  if(hi&&setNames.some((x,i)=>x&&!old[i]))lewToast();
+}
 function tvInit(){
   root.innerHTML=`<div class="tv"><img class="krolP" id="krolP" src="krol.webp" alt=""><div class="stage" id="stage"></div><div class="score" id="tvScore"></div><div class="nowP" id="nowP"><i class="vinyl"></i><span><small class="npL">Teraz gra</small><b id="nowPt"></b></span></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
   const ub=$('#unBtn');ub.focus();
   const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove();removeEventListener('keydown',unlock,true);try{tvBg()}catch{}};
   $('#unlock').onclick=unlock;addEventListener('keydown',unlock,true);
-  tvPhaseKey='';tvRender();
+  tvPhaseKey='';tvRender();if(!window.__menu)window.ZQ_LEW?.start();
   if(window.ZQ_CAST&&window.cast?.framework){
     $('#unlock')?.remove();try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{}
     const ctx=cast.framework.CastReceiverContext.getInstance();
@@ -638,6 +657,7 @@ const sfx={
   boom(){const t=T0();if(!mix())return;noise(t,1.6,{vol:.6,bp:120,q:.5,to:60});osc(55,t,1.2,{type:'sawtooth',vol:.15,lp:300,slide:30})},
   btick(){const t=T0();if(!mix())return;osc(1100,t,.07,{vol:.32,slide:700});osc(2200,t,.03,{type:'square',vol:.12})},
   bboom(){const t=T0();if(!mix())return;noise(t,2.2,{vol:1,bp:110,q:.4,to:50});noise(t,.35,{vol:.7,bp:1800,q:.7,to:400});osc(48,t,1.8,{type:'sawtooth',vol:.4,lp:300,slide:25});osc(70,t,.6,{vol:.6,slide:30})},
+  clink(){const t=T0()+.8;if(!mix())return;[2093,3136,4699].forEach((f,i)=>osc(f,t,1.1-i*.25,{vol:.08-i*.02}))},
   whoosh(){const t=T0();if(!mix())return;noise(t,.45,{vol:.18,bp:300,q:.8,to:3500})},
 };
 function confetti(n=36){if(mode==='tv')return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fr=document.createDocumentFragment(),all=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');fr.append(b);all.push(b)}document.body.append(fr);setTimeout(()=>all.forEach(b=>b.remove()),1700)}
@@ -781,7 +801,7 @@ function catPick(st){
   const inn=w.firstChild,bd=w.querySelector('.board');bd.style.cssText=b.style.cssText+';max-height:none';bd.append(x);
   inn.style.cssText=`--dx:${(r.left+r.width/2-innerWidth/2).toFixed(1)}px;--dy:${(r.top+r.height/2-innerHeight*.46).toFixed(1)}px;--ds:${(1/k).toFixed(4)}`;
   document.querySelector('.tv').append(w);t.style.visibility='hidden';scr.classList.add('catOut');sfx.whoosh();
-  // Wejście kategorii (wejscia.js): na razie tylko w podglad.html?ruch, TV gry tego pliku nie wczytuje
+  // Wejście kategorii (wejscia.js), w trybie lekkim wyłączone
   if(gfxOf()!=='lite')window.ZQ_CATFX?.({w,c,top:catOf(c.parent)},{T0,osc,noise,on:()=>!!mix()});
   setTimeout(catPickEnd,PICK_MS);return PICK_MS+330;
 }
@@ -891,8 +911,8 @@ function tvRender(){
     tvPhaseKey=key;catPickEnd();st.classList.remove('sceneIn','sceneOut','rdyOut');if(!keep)st.classList.add('scenePre');
     // wejście rusza dopiero, gdy nowy ekran jest policzony i narysowany
     {const go=()=>{if(!st.classList.contains('scenePre'))return;st.classList.remove('scenePre');void st.offsetWidth;st.classList.add('sceneIn')};requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));clearTimeout(window.__preT);window.__preT=setTimeout(go,700)}
-    if(ph==='ready')rdySwap(st,`${bgDots()}<div class="rdy"><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">Zaraz zaczynamy…</p><div class="readyP">${(S.players||[]).map((p,i)=>`<span style="--c:${esc(p.color)};animation-delay:${.4+i*.12}s">${esc(p.name)}</span>`).join('')}</div></div></div>`,keep);
-    else if(ph==='setup')rdySwap(st,`${bgDots()}<div class="rdy"><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'':`<div class="code">${esc(chanCode||'')}</div>`}</div></div>`,keep);
+    if(ph==='ready')rdySwap(st,`${bgDots()}<div class="rdy"><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">Zaraz zaczynamy…</p><div class="readyP">${(S.players||[]).map((p,i)=>`<span style="--c:${esc(p.color)};animation-delay:${.4+i*.12}s">${esc(p.name)}</span>`).join('')}</div></div></div>`,keep),setNames.some(Boolean)||setTimeout(lewToast,900),setNames=[];
+    else if(ph==='setup')rdySwap(st,`${bgDots()}<div class="rdy"><div class="rdyT"><h1 class="logo readyLogo">${esc(APP)}</h1>${S?.quiz?.name?`<p class="appSub">${esc(S.quiz.name)}</p>`:''}<p class="sub">${tvOnline?'Prowadzący wpisuje graczy na telefonie…':'Wpisz ten kod w telefonie prowadzącego:'}</p>${tvOnline?'<div class="readyP" id="setN"></div>':`<div class="code">${esc(chanCode||'')}</div>`}</div></div>`,keep),setNamesShow();
     else if(ph==='intro'&&NOWE)rulesShow(st);
     else if(ph==='intro'){
       const t=TX('Siema zjeby!','Witajcie!');
@@ -959,7 +979,7 @@ function tvRender(){
     else if(ph==='question'||ph==='answer'){
       const q=qOf(S.qId),c=catOf(q?.cat);
       st.innerHTML=`${c?.lyrics?kNotes():''}<div class="qWrap"><div class="qTop${(catLabel(c)+(c?.all||c?.duel?'':who?.name||'')).length+(S.selfPick?10:0)+(c?.faces?10:0)+(q?.audioId?14:0)>45?' sm':''}"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span>${c?.duel?'<span class="tag w">Pojedynek 1 na 1</span>':c?.auc?'<span class="tag w">Licytacja dla wszystkich</span>':c?.all?'<span class="tag w">Grają wszyscy</span>':c?.tele?'<span class="tag w">Gra we dwoje</span>':`<span class="tag w">${c?.tylem?'Zgaduje: '+esc(who?.name):c?.draw?'Rysuje: '+esc((pl(ph==='answer'?S.drawBy:null)||who)?.name):'Odpowiada: '+esc(who?.name)}</span>${S.selfPick&&!c?.draw?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}`}<span class="tag y" id="qpts"></span></div>
-      ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox"><div id="qimg" class="vinyl"><i></i></div><img id="aimg" alt="" hidden></div>`:'<div></div>'}
+      ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox">${discHTML()}<img id="aimg" alt="" hidden></div>`:'<div></div>'}
       <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${!c?.tylem&&(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!c?.tylem&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.tylem?'Tłumaczcie, ale nie mówcie hasła ani jego części!':c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div>${q?.opts?optHTML(q):''}</div>`;
       clipOff()?.pause();revStop();au.pause();if(q?.videoId)tvVidInit(q);
       if(q?.audioId&&(window.ZQ_CAST||q.preAV!==q.audioId)){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revSeg(q).catch(e=>console.error(e))}
