@@ -22,7 +22,7 @@ const S={
  pudlo(){const q={...Q,id:'pudlo'};send({phase:'question',qId:q.id},q);at(2200,()=>send({phase:'answer',qId:q.id,last:'bad',fx:{id:'f'+v,type:'bad',p:'p2',d:-3,txt:'Mózg poszedł po piwo i nie wrócił'},players:P.map(p=>p.id==='p2'?{...p,score:-1}:p)},{...q,answer:'Król wieczoru'}))},
  podium(){send({phase:'end'})}};
 const T=[['hiZ','Powitanie 18+'],['hiR','Powitanie rodzinne'],['zasady','Zasady'],['selfie','Selfie'],['gracze','Przedstawienie graczy'],['kolo','Koło'],['gracz','Wybór gracza'],['kategoria','Kategoria'],['dobrze','Dobrze!'],['pudlo','Pudło'],['podium','Podium']];
-const go=k=>{tm.forEach(clearTimeout);tm=[];document.querySelectorAll('.verdict,.pFly,.ptSp,.catFx,.catPick').forEach(e=>e.remove());document.getElementById('annc')?.remove();if(['hiZ','hiR','podium','zasady','selfie','gracze'].includes(k))g++;S[k]()};window.__pgGo=go;
+const go=k=>{tm.forEach(clearTimeout);tm=[];document.querySelectorAll('.verdict,.pFly,.ptSp,.catFx,.catPick').forEach(e=>e.remove());document.getElementById('annc')?.remove();document.querySelector('.tv #stage')?.classList.remove('trapHold');if(['hiZ','hiR','podium','zasady','selfie','gracze'].includes(k))g++;S[k]()};window.__pgGo=go;
 // Menu kategorii dla edytora: dostaje prawdziwe kategorie i pytania, a kafelek z podkategoriami da się otworzyć
 if(window.__menu){
   let D=null,sub=null;const show=()=>{const o={phase:'category',catParent:sub,players:P,picker:'p1',current:'p2'},qz={id:D.z.id,name:D.z.name,style:D.z.style,cats:D.z.cats||null},view=window.ZQ_PV(D.cats,D.qs,qz,o);
@@ -58,7 +58,10 @@ if(window.__wyg){
   const wh=3,zap=(v,f)=>{window.ZQ_ZAPV=v;const pl={players:P.slice(0,wh)};send({phase:'intro',introSelfie:true,...z,...pl});at(900,()=>window.__pg.announce?.({payload:{}}));at(900+(.4+wh*4.8)*1000+2900,()=>send({phase:'wheel',wheel:null,picker:null,...z,...pl}))};
   const L=['Pijesz do dna','Pokazujesz ostatnie zdjęcie z galerii, bez przewijania','Dzwonisz do mamy i mówisz, że ją kochasz','Tańczysz 20 sekund bez muzyki','+1','Mówisz komplement każdemu przy stole','−1','Robisz 10 pompek','Opowiadasz swój największy obciach','+3','Zamieniasz się koszulką z sąsiadem','−3','Śpiewasz refren ulubionej piosenki','Szot z zamkniętymi oczami','−5'],pt=L.map(t=>/^[+−]\d$/.test(t)?+t.replace('−','-'):0);
   let kk=1;
-  Object.assign(S,{z1(){zap('krol')},z2(){zap('karta')},z3(){zap('galeria')},z0(){zap('galeria')},
+  // pułapka: zdjęcia są tu narysowane, w grze lecą zdjęcia z edytora
+  const FT=[1,2,3,4].map(i=>`fx/foto${i}.svg`),pul=w=>{window.ZQ_PULV=w;const q=qs('w','Pytanie z pułapką');const o={phase:'question',qId:q.id,catId:'c',current:'p1',picker:'p2',...z};
+    window.__pg.state({payload:{g:'pg'+g,v:++v,players:P,used:[],...o,fx:{id:'t'+v,type:'trap',p:'p1'},view:{...V(q),tpp:FT,tpar:{[FT[0]]:1.5,[FT[1]]:.727,[FT[2]]:1.5,[FT[3]]:1.5}}}})};
+  Object.assign(S,{p1(){pul('krol')},p2(){pul('list')},p3(){pul('piwo')},p0(){pul('')},z1(){zap('krol')},z2(){zap('karta')},z3(){zap('galeria')},z0(){zap('galeria')},
     w15(){send({phase:'category',catParent:'f',...cur,...z})},
     w16(){send({phase:'question',qId:'wdu',catId:'du',...cur,...z},qs('du','Wymieniajcie stadiony piłkarskie'))},
     w16b(){const q=qs('li','Kluby w Ekstraklasie',{points:3}),o={phase:'question',qId:q.id,catId:'li',...cur,...z};send({...o,auc:{}},q);at(4500,()=>send({...o,auc:{bid:5,who:'p3'}},q));at(6500,()=>send({...o,auc:{bid:7,who:'p1'}},q))},
@@ -68,12 +71,13 @@ if(window.__wyg){
       at(4500,()=>send({...o,phase:'answer',last:'ok',pins,mapRes:R},{...q,answer:'Pcim'}))},
     w19(){send({phase:'end',...z})},
     w20(){send({phase:'question',qId:'wmp',catId:'mp',...cur,...z},qs('mp','Gdzie leży Pcim?',{geo}));at(700,()=>{kk=kk===1?4:kk===4?10:1;send({phase:'question',qId:'wmp',catId:'mp',...cur,...z,pen:{id:'k'+v,p:'p2',list:L,pt,k:kk,d:pt[kk]}},qs('mp','Gdzie leży Pcim?',{geo}))})}});
-  const A=[['z1','🎭 1. Wejście króla','kurtyna, reflektor i korona'],['z2','🃏 2. Karta postaci','karta ze statystykami'],['z3','🖼️ 3. Galeria królewska','wybrana, już w grze']],
+  const U=[['p1','👑 1. Rozkaz króla','król wydaje wyrok'],['p2','📜 2. List gończy','plakat i pieczątka'],['p3','🍺 3. Zalewa nas piwo','ekran jak kufel']],
+    A=[['z1','🎭 1. Wejście króla','kurtyna, reflektor i korona'],['z2','🃏 2. Karta postaci','karta ze statystykami'],['z3','🖼️ 3. Galeria królewska','wybrana, już w grze']],
     W=[['w15','15. Podkategorie'],['w16','16. Wybór rywala'],['w16b','16. Licytacja'],['w17','17. Pojedynek'],['w17b','17. Tyłem do TV'],['w18','18. Mapa'],['w19','19. Podium'],['w20','20. Koło kary']],
     bt=([k,t,d])=>`<button type="button" data-k="${k}">${t}${d?`<small>${d}</small>`:''}</button>`;
-  document.body.insertAdjacentHTML('beforeend',`<div id="wyM"><h1>Przedstawienie graczy, trzy wersje</h1><div class="g">${A.map(bt).join('')}</div><h1>Nowe ekrany, już w grze</h1><div>${W.map(bt).join('')}</div></div><div class="wyC" hidden><button type="button" data-m>☰ Menu</button><button type="button" data-t></button></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div id="wyM"><h1>Pułapka: wybierz wersję</h1><div class="g">${U.map(bt).join('')}</div><h1>Przedstawienie graczy, trzy wersje</h1><div class="g">${A.map(bt).join('')}</div><h1>Nowe ekrany, już w grze</h1><div>${W.map(bt).join('')}</div></div><div class="wyC" hidden><button type="button" data-m>☰ Menu</button><button type="button" data-t></button></div>`);
   const M=document.getElementById('wyM'),K=document.querySelector('.wyC');let last=null,now=false;
-  const play=()=>{window.ZQ_W3=!now;document.documentElement.classList.toggle('w3',!now);K.querySelector('[data-t]').textContent=now?'✨ Pokaż nowe':'↺ Pokaż, jak było';document.getElementById('penOv')?.remove();document.querySelector('.tv #stage')?.replaceChildren();g++;go(now&&last[0]==='z'?'z0':last)};
+  const play=()=>{window.ZQ_W3=!now;document.documentElement.classList.toggle('w3',!now);K.querySelector('[data-t]').textContent=now?'✨ Pokaż nowe':'↺ Pokaż, jak było';document.getElementById('penOv')?.remove();document.querySelector('.tv #stage')?.replaceChildren();g++;go(now&&last[0]==='z'?'z0':now&&last[0]==='p'?'p0':last)};
   M.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;document.getElementById('unBtn')?.click();last=b.dataset.k;now=false;M.hidden=true;K.hidden=false;play();if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})});
   K.addEventListener('click',e=>{if(e.target.closest('[data-m]')){tm.forEach(clearTimeout);tm=[];document.getElementById('annc')?.remove();document.getElementById('penOv')?.remove();M.hidden=false;K.hidden=true}else if(e.target.closest('[data-t]')){now=!now;play()}});
 }

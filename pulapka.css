@@ -1,0 +1,49 @@
+/* Pułapka, trzy wersje (pulapka.js). W środku są tylko <span>, bo stare style banera działają na każdy <div>. */
+.nowe body.game .verdict.pul{display:block;padding:0;z-index:60;background:#0f0a08;animation:puIn .3s ease-out both;font-family:Montserrat;overflow:hidden}
+@keyframes puIn{from{opacity:0}}
+.nowe body.game .verdict.pul.puOut{opacity:0;transition:opacity .5s;animation:none}
+.pul span,.pul b,.pul em,.pul strong{font-style:normal}.pul b,.pul strong{font-weight:900;line-height:1.05;white-space:nowrap}
+.pul .puW{position:absolute;inset:0}
+.pul .puF{position:absolute;box-sizing:border-box;opacity:0;will-change:transform,opacity;overflow:hidden}
+.pul .puF img{display:block;width:100%;height:100%;object-fit:cover;background:#0b0b0d}
+.pul .puB{position:absolute;left:50%;bottom:4vh;z-index:12;opacity:0;transform:translate(-50%,0);display:flex;align-items:center;gap:2.4vh;padding:1.6vh 5vh 1.6vh 2.6vh;border-radius:99vh;background:linear-gradient(180deg,#ffe9b8,#d9a23a 55%,#a8701d);box-shadow:0 0 0 .5vh #5d3b0d,0 1.6vh 3vh rgba(0,0,0,.6);will-change:transform,opacity}
+.nowe .pul .puB .fc{--h:13vh;margin:-2.4vh 0}.pul .puB b{color:#34090f}
+/* 1. Rozkaz króla */
+.puK .puW{background:radial-gradient(ellipse at 28% 110%,rgba(150,20,38,.6),transparent 60%),#0f0a08 url(tlo.jpg?v=1) center/cover}
+.puK .puL{position:absolute;right:0;bottom:0;width:100vh;height:100vh;will-change:transform,opacity}
+.puK .puL img{position:absolute;will-change:transform}.puK .puL img:first-child{inset:0;width:100%;height:100%}.puK .kuf{transform-origin:30% 90%}
+.puK .puP{position:absolute;left:7vw;top:9vh;width:76vh;height:82vh;will-change:transform,opacity}
+.puK .pap{position:absolute;left:3vh;right:3vh;top:4vh;height:74vh;transform-origin:50% 0;background:radial-gradient(ellipse at 50% 45%,rgba(255,248,225,.75),transparent 70%),linear-gradient(90deg,#c79a55,#efd9a6 9%,#f4e3b8 50%,#efd9a6 91%,#c79a55)}
+.puK .wal{position:absolute;left:0;right:0;height:7vh;border-radius:9vh;background:linear-gradient(180deg,#fff0c4,#d9a23a 40%,#8a5d16);box-shadow:0 0 0 .4vh #5d3b0d,0 1.4vh 2vh rgba(0,0,0,.45);z-index:2}
+.puK .wal.g{top:0}.puK .wal.d{top:75vh}
+.puK .tx{position:absolute;inset:8vh 5vh 8vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5a0d1a;text-align:center}
+.nowe body.game .puK .tx small{font:800 3.8vh Montserrat;letter-spacing:.5vh;text-transform:uppercase;color:#8a5d16}
+.puK .tx strong{font-size:10.7vh;color:#8e1526;margin:.6vh 0 2vh}
+.nowe .puK .tx .fc{--h:22vh;margin-bottom:1.4vh}.puK .tx b{color:#34090f}.puK .tx em{font:900 7vh/1 Montserrat;color:#8e1526}
+.puK .pie{position:absolute;right:-5vh;bottom:.5vh;width:19vh;height:19vh;border-radius:50%;z-index:3;opacity:0;background:url(lew.webp) center/74% no-repeat,radial-gradient(circle at 38% 32%,#d8344c,#9a1428 62%,#6d0c1b);box-shadow:inset 0 0 0 1vh #8a1123,inset 0 0 0 1.4vh #c4283f,0 1vh 2vh rgba(0,0,0,.5)}
+.puF.zl{padding:1.5vh;border-radius:.8vh;background:linear-gradient(135deg,#ffe2a0,#a8701d 26%,#f2c866 50%,#8a5d16 74%,#ffe2a0);box-shadow:0 0 0 .4vh #4a2c08,0 2vh 3.4vh rgba(0,0,0,.55);transform-origin:50% -4vh}
+.puF.zl img{box-shadow:0 0 0 .4vh #4a2c08}
+/* 2. List gończy */
+.puG .puW{background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 70%,rgba(0,0,0,.5)),repeating-linear-gradient(90deg,#2a1509 0,#2a1509 .3vw,#5b3417 .4vw,#6d411e 5vw,#5a3316 9vw,#6a3f1d 12.4vw,#2a1509 12.5vw)}
+.puG .puP{position:absolute;left:50%;top:4vh;width:70vh;height:91vh;margin-left:-35vh;box-sizing:border-box;padding:4.4vh 4vh 3vh;display:flex;flex-direction:column;align-items:center;will-change:transform,opacity;opacity:0;color:#3a1c08;text-align:center;background:radial-gradient(ellipse at 50% 42%,rgba(255,244,214,.8),transparent 72%),linear-gradient(180deg,#e0bd7c,#efd6a0 20%,#ecd09a 78%,#cfa35c);box-shadow:inset 0 0 0 .5vh rgba(90,45,10,.55),inset 0 0 0 1.2vh #e6c78c,inset 0 0 0 1.5vh rgba(90,45,10,.4),0 2.6vh 5vh rgba(0,0,0,.6)}
+.puG .gw{position:absolute;top:2.2vh;width:2.6vh;height:2.6vh;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4f4f4,#6b6b6b 60%,#2b2b2b);box-shadow:0 .6vh .8vh rgba(0,0,0,.5)}.puG .gw.l{left:2.4vh}.puG .gw.r{right:2.4vh}
+.nowe body.game .puG .puP small{font:900 7.6vh/1 Montserrat;letter-spacing:.1vh;text-transform:uppercase;color:#3a1c08;border-bottom:.6vh solid #3a1c08;padding-bottom:1.6vh;margin-bottom:2.6vh}
+.nowe .puG .puP .fc{--h:34vh;margin-bottom:1.6vh}
+.verdict.puG .puP .fcR{border-radius:.6vh;border:1vh solid #3a1c08;box-shadow:none;background:linear-gradient(180deg,#a5713a,#6d411e)}
+.verdict.puG .puP .fcF{border-radius:0;inset:1vh}.verdict.puG .puP .fcF.cut{inset:1.6vh 1vh 1vh}
+.puG .puP em{font:800 3.7vh/1.2 Montserrat;margin-top:1vh}
+.puG .puP strong{position:absolute;right:-10vh;bottom:2.4vh;font-size:12.6vh;color:#c1121f;border:1.1vh solid #c1121f;border-radius:2vh;padding:.6vh 2.6vh;opacity:0;background:rgba(244,227,184,.86)}
+.puF.po{padding:1.1vh 1.1vh 3vh;background:#f7f2e6;box-shadow:0 1.6vh 3vh rgba(0,0,0,.6);overflow:visible}
+.puF.po::after{content:"";position:absolute;left:50%;top:-1.2vh;width:3.2vh;height:3.2vh;margin-left:-1.6vh;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a96,#c1121f 55%,#6d0c1b);box-shadow:0 .9vh 1vh rgba(0,0,0,.45)}
+/* 3. Zalewa nas piwo (w rodzinnym: kompot) */
+.puZ{--l1:#ffcf4a;--l2:#f0a11c;--l3:#b8650c;--pi:#fff6dc}
+.puZ.kom{--l1:#f2506a;--l2:#c81f42;--l3:#7d0f28;--pi:#ffd9df}
+.puZ .puW{background:radial-gradient(ellipse at 50% 0,rgba(233,185,73,.22),transparent 60%),#0f0a08 url(tlo.jpg?v=1) center/cover}
+.puZ>strong{position:absolute;left:0;right:0;top:6vh;text-align:center;font-size:19vh;color:#ffe2a0;text-shadow:0 .7vh 0 #7a4d10,0 1.8vh 3vh rgba(0,0,0,.7);opacity:0}
+.puZ .puN{position:absolute;left:0;top:0;width:100vw;height:122vh;will-change:transform}
+.puZ .puN svg{position:absolute;left:-1vw;top:0;width:102vw;height:14vh;fill:var(--pi)}
+.puZ .ply{position:absolute;left:0;right:0;top:13.4vh;bottom:0;background:linear-gradient(180deg,var(--pi),var(--l1) 5vh,var(--l2) 46vh,var(--l3))}
+.puZ .bb{position:absolute;top:22vh;width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 .3vh rgba(255,255,255,.9);opacity:0;will-change:transform,opacity}
+.puZ .puP{position:absolute;left:50%;top:36vh;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2.6vh;opacity:0;will-change:transform,opacity}
+.nowe .puZ .puP .fc{--h:32vh}.puZ .puP b{color:#34090f;padding:1.4vh 5vh 1.6vh;border-radius:99vh;background:linear-gradient(180deg,#ffe9b8,#d9a23a 55%,#a8701d);box-shadow:0 0 0 .5vh #5d3b0d,0 1.6vh 3vh rgba(0,0,0,.4)}
+.puF.ba{padding:1vh;border-radius:2.4vh;background:#fff6dc;box-shadow:0 1.8vh 3vh rgba(60,20,0,.5)}.puF.ba img{border-radius:1.6vh}
