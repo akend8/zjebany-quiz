@@ -11,7 +11,7 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 @keyframes drift{50%{transform:translate(3vw,-4vh) scale(1.2)}}
 .logo{font-size:12vh;text-align:center;color:#ffd23f;text-shadow:0 .08em 0 #ff4d6d,0 .16em 0 #000;animation:logo 2.4s ease-in-out infinite}
 @keyframes logo{50%{transform:rotate(-2deg) scale(1.04)}}
-.sub{font-size:3.4vh;color:#a9c9c7;text-align:center;margin-top:2vh}
+.sub{font-size:3.4vh;color:#f0d9a8;text-align:center;margin-top:2vh}
 .hello{font-size:16vh;color:#ff4d6d;text-align:center;text-shadow:0 .07em 0 #000}
 .hello span{display:inline-block;animation:bounceIn .7s cubic-bezier(.3,1.8,.5,1) both}
 @keyframes bounceIn{from{transform:translateY(-60vh) rotate(-30deg);opacity:0}}
@@ -52,7 +52,7 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .qImg img{width:100%;height:100%;object-fit:contain;transition:transform 1.4s cubic-bezier(.3,1,.3,1);display:block}
 .zpts{position:absolute;top:2vh;right:2vh;background:#ffd23f;color:#2a1e00;font:800 4vh "Baloo 2";padding:.6vh 2.4vh;border-radius:99vh;animation:zoomIn .4s both}
 .ans{font:800 7vh "Baloo 2";color:#ffd23f;text-align:center;animation:zoomIn .6s both}
-.ans small{display:block;font:700 3vh Nunito;color:#a9c9c7}
+.ans small{display:block;font:700 3vh Nunito;color:#f0d9a8}
 .verdict{will-change:opacity;position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
 .verdict div{font:800 18vh "Baloo 2";padding:2vh 6vh;border-radius:4vh;transform:rotate(-6deg);animation:stamp .5s cubic-bezier(.3,1.8,.5,1) both,fadeOut .6s 2.2s forwards;box-shadow:0 2vh 0 #000}
 .verdict .ok{background:#3ddc97;color:#062a1a}
@@ -75,7 +75,7 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .podium div{width:20vw;background:var(--c);color:#14080c;border-radius:2vh 2vh 0 0;text-align:center;font:800 4vh "Baloo 2";padding-top:2vh;animation:grow 1.2s cubic-bezier(.3,1.4,.5,1) both}
 .podium div b{display:block;font-size:7vh}
 @keyframes grow{from{height:0!important}}
-.rest{font-size:3vh;color:#a9c9c7;text-align:center;margin-top:2vh}
+.rest{font-size:3vh;color:#f0d9a8;text-align:center;margin-top:2vh}
 .unlock{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,14,16,.85);z-index:20}
 .unlock button{font:800 4vh "Baloo 2";background:#ffd23f;color:#2a1e00;border-radius:99vh;padding:2vh 6vh;min-height:0}
 .unlock button:focus{outline:1vh solid #fff}
@@ -181,21 +181,21 @@ google-cast-launcher{width:44px;height:44px;flex:none;cursor:pointer;--connected
 /* pojedynek / licytacja */
 .gbox{display:grid;place-items:center;align-content:center;gap:3vh;width:100%;min-height:0}
 .gmsg{font:800 6vh/1.15 "Baloo 2";text-align:center;animation:zoomIn .5s both}
-.gmsg.small{font-size:4vh;color:#a9c9c7}
+.gmsg.small{font-size:4vh;color:#f0d9a8}
 .duel{display:grid;grid-template-columns:1fr auto 1fr;gap:4vw;align-items:center;width:min(90vw,150vh)}
 .dcard{border-radius:3vh;padding:5vh 3vw;text-align:center;background:rgba(255,255,255,.07);border:.6vh solid transparent;transition:transform .35s cubic-bezier(.2,1.4,.4,1),background .3s,border-color .3s,opacity .3s;opacity:.55}
 .dcard b{font:800 7vh "Baloo 2";color:var(--c)}
 .dcard.on{opacity:1;transform:scale(1.08);border-color:var(--c);background:rgba(255,255,255,.12)}
 .dcard.win{opacity:1;transform:scale(1.12);border-color:#ffd23f;background:rgba(255,210,63,.15)}
 .vs{font:800 9vh "Baloo 2";color:#ff4d6d;text-align:center;line-height:1}
-.vs small{display:block;font-size:3vh;color:#a9c9c7}
+.vs small{display:block;font-size:3vh;color:#f0d9a8}
 .timer{--p:100%;width:22vh;height:22vh;border-radius:50%;display:grid;place-items:center;font:800 10vh "Baloo 2";background:radial-gradient(closest-side,#0d2b30 78%,transparent 80% 100%),conic-gradient(#ffd23f var(--p),rgba(255,255,255,.1) 0)}
 .timer.hurry{color:#ff4d6d;animation:pulse .5s infinite alternate}
 .timer.over{font-size:6vh;color:#ff4d6d}
 @keyframes pulse{to{transform:scale(1.08)}}
 .auc{display:grid;justify-items:center;gap:2vh}
 .acount{font:800 20vh/1 "Baloo 2";color:#ffd23f;display:flex;align-items:baseline;gap:2vw}
-.acount span{font-size:8vh;color:#a9c9c7}
+.acount span{font-size:8vh;color:#f0d9a8}
 .stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px}
 .stepper button{width:56px;height:56px;font-size:28px;border-radius:50%}
 .stepper b{font:800 40px "Baloo 2";color:#ffd23f;min-width:2ch;text-align:center}
