@@ -774,16 +774,24 @@ function crownUpd(quiet){
 // Do wejścia banera tablica pokazuje stary wynik, żeby nie zdradzała, czy odpowiedź była dobra
 let fxHold=null;
 const scoreOf=p=>{const f=S.fx;return fxBootDone&&f&&f.d&&S.phase==='answer'&&(f.type==='ok'||f.type==='bad')&&(f.id!==seenFx||f.id===fxHold)&&[f.p,...(f.also||[])].includes(p.id)?p.score-f.d:p.score};
+// Pasek wyników: gdy imiona nie wchodzą w jeden rząd, najpierw się zwęża, a potem dzieli na dwa równe rzędy, żeby nikt nie został sam w drugim
+let scSig='',scLvl=0;
 function tvScore(){
   const el=$('#tvScore');if(!el)return;
   const show=S?.players&&!['setup','ready','intro','end'].includes(S.phase);
-  el.hidden=!show;if(!show)return;el.classList.toggle('many',S.players.length>6);
-  el.innerHTML=[...S.players].map(p=>`<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}<span class="sNm">${esc(p.name)}</span><b>${scoreOf(p)}</b></div>`).join('');
+  el.hidden=!show;if(!show)return;
+  const draw=()=>{const k=scLvl===3?Math.ceil(S.players.length/2):99;el.classList.toggle('many',scLvl>0);el.classList.toggle('tight',scLvl===2);el.classList.toggle('r2',scLvl===3);el.style.setProperty('--k',k);
+  el.innerHTML=[...S.players].map((p,i)=>`${i===k?'<s class="brk"></s>':''}<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}<span class="sNm">${esc(p.name)}</span><b>${scoreOf(p)}</b></div>`).join('')};
+  const sig=JSON.stringify([innerWidth,innerHeight,document.fonts?.status,S.players.map(p=>[p.name,!!picOf(p)])]);
+  if(sig===scSig)draw();
+  else for(scSig=sig,scLvl=S.players.length>6?1:0;;scLvl++){draw();const d=el.querySelectorAll('div');if(scLvl===3||!d.length||d[0].offsetTop===d[d.length-1].offsetTop)break}
   if(crownG!==S.g){crownG=S.g;crownHold=0;crownId=leadId()}
   const wait=Date.now()<crownHold||(fxBootDone&&S.fx&&S.fx.id!==seenFx);
   if(wait){const e=crownId&&$(`#tvScore [data-p="${CSS.escape(crownId)}"]`);if(e){e.classList.add('ldr');e.insertAdjacentHTML('afterbegin','<u class="crw">👑</u>')}}
   else crownUpd(crownId===leadId()||!fxBootDone);
 }
+// po odświeżeniu TV litery dochodzą chwilę później i są innej szerokości, więc rzędy trzeba policzyć jeszcze raz
+document.fonts?.addEventListener?.('loadingdone',()=>{scSig='';if($('#tvScore')&&S&&!document.querySelector('.verdict,.pFly'))tvScore()});
 // powtórzone kolory kategorii dostają na TV wolny kolor z palety
 function tileCols(L){const u=new Set();return L.map(x=>{let c=x.c.color;if(!c||u.has(c.toLowerCase()))c=PCOL.find(k=>!u.has(k)&&!L.some(y=>y.c.color===k))||c||PCOL[0];u.add(c.toLowerCase());return {...x,col:c}})}
 const catTile=(x,inF)=>`<div class="tile${inF?'':x.sub?' fold':''}" data-c="${esc(x.c.id)}" style="--c:${esc(x.col||x.c.color)}"><span class="tIco">${esc(x.c.icon||'🎯')}</span><span class="tName">${esc(x.name)}</span><span class="tMeta">${x.c.all?'<span class="tAll">👥 Grają wszyscy</span>':''}<small>${x.sub?'▸ '+esc(x.sub)+' · ':''}${x.n} pyt.</small></span></div>`;
@@ -1017,7 +1025,7 @@ function tvRender(){
       const q=qOf(S.qId),c=catOf(q?.cat);
       st.innerHTML=`${c?.lyrics?kNotes():''}<div class="qWrap"><div class="qTop${(catLabel(c)+(c?.all||c?.duel?'':who?.name||'')).length+(S.selfPick?10:0)+(q?.audioId?14:0)>45?' sm':''}"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span>${c?.duel?'<span class="tag w">Pojedynek 1 na 1</span>':c?.auc?'<span class="tag w">Licytacja dla wszystkich</span>':c?.all?'<span class="tag w">Grają wszyscy</span>':c?.tele?'<span class="tag w">Gra we dwoje</span>':`<span class="tag w">${c?.tylem?'Zgaduje: '+esc(who?.name):c?.draw?'Rysuje: '+esc((pl(ph==='answer'?S.drawBy:null)||who)?.name):'Odpowiada: '+esc(who?.name)}</span>${S.selfPick&&!c?.draw?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}`}<span class="tag y" id="qpts"></span></div>
       ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox">${discHTML()}<img id="aimg" alt="" hidden></div>`:'<div></div>'}
-      <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${!c?.tylem&&(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!c?.tylem&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.tylem?'Tłumaczcie, ale nie mówcie hasła ani jego części!':c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div>${q?.opts?optHTML(q):''}</div>`;
+      <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${!c?.tylem&&(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!c?.tylem&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.tylem?'Tłumaczcie, ale nie mówcie hasła<br>ani jego części!':c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div>${q?.opts?optHTML(q):''}</div>`;
       clipOff()?.pause();revStop();au.pause();if(q?.videoId)tvVidInit(q);
       if(q?.audioId&&(window.ZQ_CAST||q.preAV!==q.audioId)){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revSeg(q).catch(e=>console.error(e))}
       if(!q?.imageId&&(!q?.audioId||c?.lyrics)&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows=q?.opts?'auto auto auto auto':'auto auto';w.style.alignContent='center'}
@@ -1490,6 +1498,13 @@ function fxBanner(f,low){
 }
 // Baner nie zasłania poprawnej odpowiedzi: staje nad nią albo pod nią, a gdy miejsca jest mało, jest trochę mniejszy
 function fxPlace(v,low){
+  // galeria min i rysunków: na zdjęciach widać zwycięzcę, więc baner staje pod nimi, w miejscu hasła
+  const gal=!low&&S.phase==='answer'&&tgGal(tgK(qOf(S.qId)))&&document.querySelector('.tv .galV');
+  if(gal){
+    v.querySelector('.dRow')?.remove();const vh=innerHeight/100,e=v.querySelector('.ok'),sc=$('#tvScore'),top=gal.getBoundingClientRect().bottom+vh,end=(sc&&!sc.hidden?sc.getBoundingClientRect().top:innerHeight)-vh;
+    if(e){const h=e.offsetHeight,k=Math.min(1,Math.max(.5,(end-top)/h));e.style.zoom=k.toFixed(3);e.style.boxSizing='border-box';e.style.minWidth=((document.querySelector('.tv .qWrap .qText')?.offsetWidth||0)/k).toFixed(0)+'px';v.style.cssText+=`;align-content:start;padding:${(top+Math.max(0,end-top-h*k)/2).toFixed(0)}px 0 0`}
+    return;
+  }
   const q=S.phase==='answer'?qOf(S.qId):null,a=document.querySelector('.tv .qWrap .ans:not(.numc)');if(!a||!q||low||document.querySelector('.tv #stage .qImg'))return;
   const vh=innerHeight/100,K=[...v.children],A=a.getBoundingClientRect(),sc=$('#tvScore'),end=(sc&&!sc.hidden?sc.getBoundingClientRect().top:innerHeight)-vh;
   const t=Math.min(...K.map(e=>e.offsetTop)),b=Math.max(...K.map(e=>e.offsetTop+e.offsetHeight));

@@ -50,9 +50,9 @@
 .w3 .tv .endScr .awards.a3 small{font:700 2.7vh/1.1 Montserrat;color:#ffeccb}
 .w3 .tv .endScr .awards.a3:is(.n3,.n4)>div{padding:1.4vh 1.8vh;gap:1.6vh}
 .nowe.w3 .tv .awards.a3:is(.n3,.n4) .fc{--h:11vh}
-.w3 .tv .endScr .awards.a3:is(.n3,.n4) b{font-size:1.95vh;letter-spacing:0}.w3 .tv .endScr .awards.a3:is(.n3,.n4) em{font-size:3.6vh}.w3 .tv .endScr .awards.a3:is(.n3,.n4) small{font-size:2.2vh}
+.w3 .tv .endScr .awards.a3:is(.n3,.n4) b{font-size:2.5vh;letter-spacing:0}.w3 .tv .endScr .awards.a3.n4 b{font-size:2.25vh}.w3 .tv .endScr .awards.a3:is(.n3,.n4) em{font-size:3.6vh}.w3 .tv .endScr .awards.a3:is(.n3,.n4) small{font-size:2.5vh}
 .w3 .a3:is(.n3,.n4) .bdg{font-size:4.6vh}
-.w3 .tv .endScr .awards.a3.n4>div{flex:1 1 0}.w3 .a3 .aT{min-width:0}
+.w3 .tv .endScr .awards.a3.n4{padding:0;gap:1.4vh}.w3 .tv .endScr .awards.a3.n4>div{flex:1 1 0;padding:1.2vh 1vh 1.2vh 1.4vh;gap:1.3vh}.w3 .tv .endScr .awards.a3.n4 small{font-size:2.25vh}.w3 .a3 .aT{min-width:0}
 /* 20 koło kary jak koło fortuny */
 .penOv.p3{background:#0f0a08 url(tlo.jpg?v=1) center/cover no-repeat;gap:6.4vh}
 .p3 h2{text-shadow:0 .4vh 1.2vh rgba(0,0,0,.7)}

@@ -40,8 +40,8 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .catHero{text-align:center;max-width:84vw}
 .catHero h2{font-size:13vh;color:var(--c);animation:zoomIn .6s both;text-shadow:0 .06em 0 #000}
 .catHero p{font-size:4vh;margin:4vh 0 0;white-space:pre-wrap;animation:slideL .7s .3s both}
-.risk{display:inline-block;background:#ff4d6d;color:#1b0610;font:800 3.6vh "Baloo 2";padding:.6vh 3vh;border-radius:99vh;margin-top:3vh;animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.08)}}
+.risk{display:inline-block;background:#ff4d6d;color:#1b0610;font:800 3.6vh "Baloo 2";padding:.6vh 3vh;border-radius:99vh;margin-top:3vh;animation:pulseIO 1s ease-in-out infinite}
+@keyframes pulseIO{50%{transform:scale(1.08)}}
 .qWrap{position:absolute;inset:3vh 4vw;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:2.5vh;justify-items:center}
 .qTop{display:flex;gap:2vh;align-items:center;flex-wrap:wrap;justify-content:center}
 .tag{background:var(--c);color:#14080c;font:800 3vh "Baloo 2";padding:.6vh 2.4vh;border-radius:99vh}
@@ -139,7 +139,8 @@ body.game>header,body.game>main,body.game>.fab{display:none!important}
 .sc .cur{outline:2px solid #ffd23f}
 .note{font-size:14px;color:#a9c9c7;margin-top:10px}
 @media(prefers-reduced-motion:reduce){.tv *,.tv *::before{animation:none!important;transition:none!important}}
-.code{font:800 22vh/1 "Baloo 2",sans-serif;color:#fff;letter-spacing:.08em;margin-top:2vh;text-shadow:0 .06em 0 #ff4d6d,0 .12em 0 #000;animation:pulse 2s ease-in-out infinite}
+.code{font:800 22vh/1 "Baloo 2",sans-serif;color:#fff;letter-spacing:.08em;margin-top:2vh;text-shadow:0 .06em 0 #ff4d6d,0 .12em 0 #000;animation:codeIO 2.6s ease-in-out infinite}
+@keyframes codeIO{50%{transform:scale(1.05)}}
 
 .qWrap{perspective:1400px}
 #aimg{width:100%;height:100%;object-fit:contain;display:block}
