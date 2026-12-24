@@ -1,4 +1,4 @@
-/* Pułapka, trzy wersje (pulapka.js). W środku są tylko <span>, bo stare style banera działają na każdy <div>. */
+/* Pułapka (pulapka.js), w grze działa Rozkaz króla (.puK). W środku są tylko <span>, bo stare style banera działają na każdy <div>. */
 .nowe body.game .verdict.pul{display:block;padding:0;z-index:60;background:#0f0a08;animation:puIn .3s ease-out both;font-family:Montserrat;overflow:hidden}
 @keyframes puIn{from{opacity:0}}
 .nowe body.game .verdict.pul.puOut{opacity:0;transition:opacity .5s;animation:none}

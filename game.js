@@ -1460,8 +1460,14 @@ function tvAnswer(){
 const fxTm=new Set();
 const fxSet=(f,ms)=>{const t=setTimeout(()=>{fxTm.delete(t);f()},ms);fxTm.add(t);return t};
 function fxCancel(){fxHold=null;fxTm.forEach(clearTimeout);fxTm.clear();fxW=null;crownHold=0;document.querySelectorAll('.verdict,.pFly,.ptSp,.ldrMsg').forEach(e=>e.remove());$('#stage')?.classList.remove('trapHold')}
+// nowa pułapka zasłania cały ekran, więc kończy się od razu, gdy gra poszła dalej (odpowiedź albo powrót do kategorii)
+function trapEnd(v){v.classList.add('puOut');setTimeout(()=>v.remove(),520);clearTimeout(window.__trapT);
+  const st=$('#stage');if(st){st.classList.remove('trapHold','sceneIn');void st.offsetWidth;st.classList.add('sceneIn')}
+  if(!trA.paused){clearInterval(trT);const t0=Date.now(),v0=trA.volume;trT=setInterval(()=>{const k=1-(Date.now()-t0)/600;if(k<=0){trA.pause();clearInterval(trT)}else trA.volume=v0*k},50)}
+  if(V()?.trs){duckUntil=0;tvBg()}}
 function tvFx(){
-  if(!S)return;const f=S.fx;
+  if(!S)return;const f=S.fx,tr=document.querySelector('.verdict.pul:not(.puOut)');
+  if(tr&&(S.phase!=='question'||S.qId!==tr.dataset.q))trapEnd(tr);
   if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
   if(!f||f.id===seenFx)return;seenFx=f.id;
   const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(tgK(qOf(S.qId))==='mina'||tgK(qOf(S.qId))==='rys'?4200:qOf(S.qId)?.answerImageId||qOf(S.qId)?.opts?3600:2800):0;
@@ -1513,7 +1519,7 @@ function showFx(f){
   else if(f.type==='trap'){const TP=V()?.tpp||[],pk=trapPick(TP,4),ph=pk.length?1:0,dur=trapDur();
     const SL=trapLayout(pk.map(id=>V()?.tpfit?.[id]==='contain'?1.6:(+V()?.tpar?.[id]||1.5)));
     const PU=window.ZQ_PUL?.[window.ZQ_PULV];
-    if(PU){v.classList.add('pul');PU({v,p,fam:fam(),dur,esc,sfx,face:faceHTML,at:(ms,f)=>fxSet(()=>v.isConnected&&f(),ms),ph:pk.map((id,i)=>{const all=V()?.tpfit?.[id]==='contain',[x,y,w,h]=SL[i];return{src:img(id),x,y,w,h,all,pos:all?'50% 50%':(V()?.tpf?.[id]||[50,35]).join('% ')+'%'}})});fxSet(()=>v.classList.add('puOut'),dur-550)}
+    if(PU){v.classList.add('pul');v.dataset.q=S.qId||'';PU({v,p,fam:fam(),dur,esc,sfx,face:faceHTML,at:(ms,f)=>fxSet(()=>v.isConnected&&f(),ms),ph:pk.map((id,i)=>{const all=V()?.tpfit?.[id]==='contain',[x,y,w,h]=SL[i];return{src:img(id),x,y,w,h,all,pos:all?'50% 50%':(V()?.tpf?.[id]||[50,35]).join('% ')+'%'}})});fxSet(()=>v.classList.add('puOut'),dur-550)}
     else{v.innerHTML=`${ph?`<div class="trapPile">${pk.map((id,i)=>{const sd=Math.random()<.5?-1:1;return `<img class="trapPic" src="${esc(img(id))}" alt="" style="width:${SL[i][2]}vw;height:${SL[i][3]}vh;object-position:${(V()?.tpf?.[id]||[50,35]).join('% ')}%;${V()?.tpfit?.[id]==='contain'?'object-fit:contain!important;object-position:50% 50%!important;background:#0b0b0d;':''}--x:${(SL[i][0]+Math.random()*4-2).toFixed(1)}vw;--y:${(SL[i][1]+Math.random()*4-2).toFixed(1)}vh;--r:${(Math.random()*6-3).toFixed(1)}deg;--fx:${(sd*(70+Math.random()*20)).toFixed(0)}vw;--fy:${(Math.random()*80-40).toFixed(0)}vh;--fr:${(sd*(40+Math.random()*60)).toFixed(0)}deg;--d:${(5+i*.9).toFixed(1)}s">`}).join('')}</div>`:''}<div class="trap">🥃 PUŁAPKA!<small>${esc(p?.name)} pije!</small></div>`;v.classList.add('long');if(dur>5000)v.classList.add('trapL');if(dur<20000)v.classList.add('trapS');if(ph)v.classList.add('withPic');}
     if(V()?.trs)trapSnd(dur/1000);else{sfx.bad();fxSet(()=>sfx.ok(),500)}confetti(80);
     if(ph&&!PU)pk.forEach((_,i)=>fxSet(()=>{if(v.isConnected)sfx.whoosh?.()},(5+i*.9)*1000+300));

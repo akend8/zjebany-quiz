@@ -1,4 +1,4 @@
-// Pułapka: trzy wersje ekranu. Która działa, decyduje ZQ_PULV (krol, list, piwo), pusto = dotychczasowy baner.
+// Pułapka. W grze działa Rozkaz króla (ZQ_PULV w tv.html), list i piwo są tylko na stronie z przykładami. Pusto = stary baner.
 // Rusza się tylko położenie, rozmiar i przezroczystość gotowych warstw. Czas całości i chwila wejścia zdjęć są takie jak dotąd, bo gra do nich dźwięk.
 (()=>{
 const OUT='cubic-bezier(.3,.7,.2,1)',POP='cubic-bezier(.2,1.35,.4,1)',IO='cubic-bezier(.45,0,.2,1)';
@@ -66,5 +66,7 @@ function piwo(c){const {v,p,esc,at,sfx,ph}=c;v.classList.add('puZ');if(c.fam)v.c
   each(c,(e,i,dl)=>go(e,[{opacity:Z,transform:`translateY(80vh) rotate(${i%2?9:-9}deg)`},{opacity:1,offset:.15},{opacity:1,transform:`rotate(${[-1.6,1.4,1.2,-1.4][i%4]}deg)`}],{delay:dl,duration:950,easing:'cubic-bezier(.2,.9,.3,1.06)'}));
   showPlate(c,T0+ph.length*GAP);
 }
+// obrazki króla czekają w pamięci, także po odświeżeniu TV w środku gry
+if(window.ZQ_TV)setTimeout(()=>['lew-tlo','lew-okulary','lew-kufel'].forEach(n=>{const i=new Image();i.src=`fx/${n}.webp`;(window.__puI=window.__puI||[]).push(i);i.decode?.().catch(()=>{})}),4000);
 window.ZQ_PUL={krol,list,piwo};
 })();
