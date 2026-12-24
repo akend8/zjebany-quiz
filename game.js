@@ -38,7 +38,14 @@ const inQuiz=(c,qz)=>{qz=qz===undefined?S?.quiz:qz;if(!qz?.cats)return true;retu
 function rec(n,pid,ok){const p=n.players?.find(x=>x.id===pid);if(!p)return;const t=p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0});
   if(ok){t.ok++;t.row++;t.best=Math.max(t.best,t.row);t.brow=0}else{t.bad++;t.row=0;t.brow++;if(t.brow>=2)n.penDue=pid}}
 // pułapka odpala się raz na pytanie, także po cofnięciu i ponownym wejściu
-function trapCheck(n,qid){n.trapHit=null;if((n.traps||[]).includes(qid)&&!(n.trapDone||[]).includes(qid)){n.trapDone=[...(n.trapDone||[]),qid];n.trapHit=qid;const p=n.players.find(x=>x.id===n.current);if(p){(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).trap++}n.fx={id:uid(),type:'trap',p:n.current}}}
+// Pułapka nie wyskakuje w pierwszych 3 pytaniach gry ani na pierwszym pytaniu z kategorii: przenosi się wtedy na jedno z następnych z tej samej kategorii
+function trapMove(n,qid){
+  const q=qOf(qid),c=catOf(q?.cat),used=new Set(n.used||[]);if(!c||(used.size>3&&(n.used||[]).some(id=>id!==qid&&qOf(id)?.cat===q.cat)))return;
+  const free=qs.filter(x=>x.id!==qid&&!used.has(x.id)&&!n.traps.includes(x.id)&&qOK(x,n.quiz)&&inQuiz(catOf(x.cat),n.quiz)),same=free.filter(x=>x.cat===q.cat);
+  const to=rnd(same.length?same:c.parent?free.filter(x=>x.cat===c.parent||catOf(x.cat)?.parent===c.parent):[]);
+  n.traps=[...n.traps.filter(id=>id!==qid),...(to?[to.id]:[])];
+}
+function trapCheck(n,qid){n.trapHit=null;if((n.traps||[]).includes(qid)&&!(n.trapDone||[]).includes(qid))trapMove(n,qid);if((n.traps||[]).includes(qid)&&!(n.trapDone||[]).includes(qid)){n.trapDone=[...(n.trapDone||[]),qid];n.trapHit=qid;const p=n.players.find(x=>x.id===n.current);if(p){(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).trap++}n.fx={id:uid(),type:'trap',p:n.current}}}
 function catGroups(){
   const P=playable(),G=new Map();
   for(const x of P){const top=x.c.parent||x.c.id;if(!G.has(top))G.set(top,{c:catOf(top)||x.c,n:0,kids:[]});const g=G.get(top);g.n+=x.n;g.kids.push(x)}
@@ -739,10 +746,10 @@ function tvPen(){
   const svg=$('#psvg');penRot=Math.ceil(penRot/360)*360+360*6+(360-(P.k+.5)*a)+(Math.random()-.5)*a*.5;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{svg.style.transform=`rotate(${penRot}deg)`}));
   wheelSnd(5);
-  // wynik powstaje niewidoczny w trakcie kręcenia, na koniec tylko się pokazuje
+  // wynik powstaje niewidoczny pod koniec kręcenia, gdy i tak widać już, gdzie koło stanie, na koniec tylko się pokazuje
   const r=o.querySelector('#penRes');
   setTimeout(()=>{if(!o.isConnected)return;const p=pl(P.p),sc=(p?.score||0)+(d&&!S.pen?.done?d:0);r.classList.add('vPre');
-    r.innerHTML=`${window.DUDE?DU(p,'drink','<i class="glass">'+(d>0?'🎉':d<0?'💸':fam()?'🥤':'🥃')+'</i>'):''}<div class="${d>0?'plus':''}">${d?(d>0?'+':'−')+Math.abs(d)+' '+odm(d,'punkt','punkty','punktów')+`<small>${esc(p?.name)} ma teraz ${sc<0?'−':''}${Math.abs(sc)} pkt</small>`:esc(L[P.k]||'')}</div>`},2600);
+    r.innerHTML=`${window.DUDE?DU(p,'drink','<i class="glass">'+(d>0?'🎉':d<0?'💸':fam()?'🥤':'🥃')+'</i>'):''}<div class="${d>0?'plus':''}">${d?(d>0?'+':'−')+Math.abs(d)+' '+odm(d,'punkt','punkty','punktów')+`<small>${esc(p?.name)} ma teraz ${sc<0?'−':''}${Math.abs(sc)} pkt</small>`:esc(L[P.k]||'')}</div>`},4300);
   setTimeout(()=>{if(!o.isConnected)return;
     const mv=[o.querySelector('h2'),o.querySelector('.penW')],y0=mv.map(e=>{const b=e.getBoundingClientRect();return b.top+b.height/2});
     r.classList.remove('vPre');o.classList.add('done');
@@ -1400,6 +1407,8 @@ function ansWarm(q){
   const id=q?.answerImageId||q?.preAI,box=document.querySelector('.tv .qImg'),ai=$('#aimg');if(!id||!box||!ai||ai.dataset.id===id)return;
   ai.dataset.id=id;const src=img(id);ai.src=src;ai.decode?.().catch(()=>{});
   if(!catOf(q.cat)?.faces)return;
+  // zasłona: gotowe twarze leżą pod czarną płytą i pod zdjęciem z pytania. Samo „prawie przezroczyste” było widać na TV pod kątem
+  if($('#qimg')){box.classList.add('zasl');box.insertAdjacentHTML('beforeend','<i class="plyta"></i>')}
   ai.classList.add('vPre');ai.hidden=false;
   box.insertAdjacentHTML('beforeend',`<div class="strips vPre">${Array.from({length:STRIPS},(_,i)=>`<div class="strip" style="left:${i*100/STRIPS}%;width:${100/STRIPS}%;animation-delay:${i*.18}s"><img src="${esc(src)}" alt="" style="left:${-i*100}%;width:${STRIPS*100}%"></div>`).join('')}</div>`);
 }
@@ -1454,7 +1463,7 @@ function tvAnswer(){
   const box=document.querySelector('.qImg'),ai=$('#aimg');
   if(q?.answerImageId&&box&&ai){
     ansWarm(q);
-    const swap=()=>{if(!live())return;const o=$('#qimg');if(o)o.hidden=true;ai.hidden=false;ai.classList.remove('vPre');confetti(60)},wrap=box.querySelector('.strips');
+    const swap=()=>{if(!live())return;const o=$('#qimg');if(o)o.hidden=true;box.querySelector('.plyta')?.remove();box.classList.remove('zasl');ai.hidden=false;ai.classList.remove('vPre');confetti(60)},wrap=box.querySelector('.strips');
     if(wrap){
       setTimeout(()=>{if(!live())return;sfx.whoosh();wrap.classList.remove('vPre');$('#qimg')?.classList.add('peel');
         setTimeout(()=>{if(!live())return;swap();setTimeout(()=>wrap.remove(),60)},STRIPS*180+900)},500);

@@ -126,6 +126,7 @@
 @keyframes rowIn{from{opacity:0;transform:translateY(5vh)}}
 /* Zdjęcie z odpowiedzią i paski twarzy: gotowe warstwy, animuje się tylko ruch i przezroczystość (bez rozmycia i cieni) */
 .tv .qImg #aimg.vPre{position:absolute;inset:0;will-change:opacity}
+.tv .qImg .plyta{position:absolute;inset:0;z-index:1;background:#02040f}.tv .qImg.zasl .strips.vPre,.tv .qImg.zasl #aimg.vPre{z-index:0}.tv .qImg.zasl #qimg{position:relative;z-index:2}.tv .qImg.zasl .zpts{z-index:4}
 .tv .strip{will-change:transform,opacity;backface-visibility:hidden}
 .tv #qimg.peel{transition:opacity .7s ease-out;transform:none!important;filter:none;opacity:.3!important}
 .tv .qImg.flipOut{animation-name:flOut}
