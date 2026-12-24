@@ -309,7 +309,7 @@ const dudeBody=p=>{const L=S?.players||[],i=L.findIndex(x=>x.id===p?.id);return 
 // Nowy wygląd: zamiast ludzików twarz w złotej ramce
 const NOWE=!!window.ZQ_NOWE;if(NOWE)document.documentElement.classList.add('nowe');
 const faceHTML=(p,cls='',extra='')=>`<span class="fc ${cls}" style="--c:${esc(p?.color)}"><i class="fcW"></i><i class="fcR"></i><span class="fcF${isCut(picOf(p))?' cut':''}">${AV(p,'fa')}</span>${extra}</span>`;
-// W3: nowe wersje kilku ekranów, na razie włączane tylko na stronie z przykładami
+// W3 (od V1.164): duże podkategorie, twarze przy rywalu i licytacji, mapa na całą wysokość, jaśniejsze podium, złote koło kary. Style w wyglad3.css
 const W3=()=>!!window.ZQ_W3,bigAV=p=>W3()?faceHTML(p):AV(p,'c');
 const faceRow=(L,cls=()=>'',extra=()=>'')=>{const n=L.length,per=n>7?Math.ceil(n/2):n||1,h=Math.min(n>7?13:n>5?18:22,150/per-4.5),cw=Math.min(150/per,h+9),fs=t=>Math.min(3.6,(cw-1.6)/Math.max(...String(t).split(/\s+/).map(txtW))).toFixed(2);return `<div class="fRow" style="--n:${n};--k:${per};--fh:${h.toFixed(1)}vh;--cw:${cw.toFixed(1)}vh">${L.map((p,i)=>`<span class="${cls(p)}" style="--c:${esc(p.color)};--i:${i}">${faceHTML(p,'',extra(p))}<b style="font-size:${fs(p.name)}vh">${esc(p.name)}</b></span>`).join('')}</div>`};
 const DU=(p,cls,extra,body)=>NOWE?faceHTML(p,cls,extra):window.DUDE?window.DUDE(p,cls,extra,body??dudeBody(p),AV):AV(p,'vd');
@@ -714,11 +714,11 @@ const fitMem=new Map();
 addEventListener('resize',()=>{if(mode==='tv')fitBoard()});
 let seenPen=null,penRot=0;
 // Koło kary w stylu koła fortuny: złota obręcz z lampkami, lew w środku, bordowe pola, cały tekst zadania w dwóch lub trzech wierszach
-function penSVG3(L,pt){const n=L.length||1,a=360/n,R=50,C=n%2?['#7a1628','#2a1210','#4c0f1c']:['#7a1628','#2a1210'],r0=13.4,r1=48.4,W=r1-r0;
+function penSVG3(L,pt){const tw=txtW,n=L.length||1,a=360/n,R=50,C=n%2?['#7a1628','#2a1210','#4c0f1c']:['#7a1628','#2a1210'],r0=13.4,r1=48.4,W=r1-r0;
   const segs=L.map((t,i)=>{const v=pt[i]||0,s0=(i*a-90)*Math.PI/180,e=((i+1)*a-90)*Math.PI/180,m=(i+.5)*a-90,col=v>0?'#e9b949':v<0?'#0b0707':C[n%2&&i===n-1?2:i%2],P=(r,t)=>`${(50+r*Math.cos(t)).toFixed(2)} ${(50+r*Math.sin(t)).toFixed(2)}`;
     let tx;if(v)tx=[(v>0?'+':'−')+Math.abs(v)+' pkt'];
     // najkrótszy podział na wiersze, w którym litery są największe, a wiersze mieszczą się w klinie
-    let fs=v?5:0;if(!v){const w=String(t).split(/\s+/);for(let k=1;k<=3;k++){const lim=Math.max(...w.map(txtW),txtW(t)/k*1.12),ln=[];for(const x of w){const y=ln.length?ln[ln.length-1]+' '+x:x;if(ln.length&&txtW(y)<=lim)ln[ln.length-1]=y;else ln.push(x)}
+    let fs=v?5:0;if(!v){const w=String(t).split(/\s+/),wd=new Map(),txtW=x=>{let y=wd.get(x);if(y==null)wd.set(x,y=tw(x));return y};for(let k=1;k<=3;k++){const lim=Math.max(...w.map(txtW),txtW(t)/k*1.12),ln=[];for(const x of w){const y=ln.length?ln[ln.length-1]+' '+x:x;if(ln.length&&txtW(y)<=lim)ln[ln.length-1]=y;else ln.push(x)}
       const f=Math.min(3.5,W/Math.max(...ln.map(txtW)),2*(r0+W*.34)*Math.sin(Math.min(a,90)*Math.PI/360)*.96/(ln.length*1.08));if(f>fs){fs=f;tx=ln}}}
     const x=50+r1-(v?9.6:.6),an=v?'middle':'end';
     return `<path d="M50 50 L${P(R,s0)} A${R} ${R} 0 ${a>180?1:0} 1 ${P(R,e)}Z" fill="${col}" stroke="#e9b949" stroke-width=".45"/><g transform="rotate(${m.toFixed(2)} 50 50)" font-family="Montserrat" font-weight="${v?900:800}" font-size="${fs.toFixed(2)}" fill="${v>0?'#2a1503':v<0?'#ff9a9a':'#fff3d6'}" text-anchor="${an}">${tx.map((l,j)=>`<text x="${x}" y="${(50+(j-(tx.length-1)/2)*fs*1.08).toFixed(2)}" dominant-baseline="central">${esc(l)}</text>`).join('')}</g>`}).join('');
@@ -749,11 +749,14 @@ function tvPen(){
     mv.forEach((e,i)=>{const b=e.getBoundingClientRect(),y=y0[i]-(b.top+b.height/2);e.animate([{transform:`translateY(${y}px) scale(1)`,opacity:1},{}],{duration:600,easing:'cubic-bezier(.3,.7,.3,1)'})});
     if(d>0)sfx.ok();else{sfx.bad();setTimeout(()=>{if(o.isConnected)sfx.mock()},600)}},5300);
 }
+// miejsca od 4 w dół: gdy nie mieszczą się w jednym rzędzie, idą mniejszą czcionką, żeby nagrody nie wyszły poza ekran
+const restMany=L=>L.reduce((s,p)=>s+26.6+3*txtW(p.name),0)>166;
 function awardsHTML(off=0){
   const P=S.players||[],st=p=>p.st||{},best=(k,min=1)=>{let m=null;for(const p of P)if((st(p)[k]||0)>=min&&(!m||(st(p)[k]||0)>(st(m)[k]||0)))m=p;return m};
   const A=[[TX('💩','😅'),TX('Największy Zjeb wieczoru','Pechowiec wieczoru'),best('bad'),p=>st(p).bad+' '+odm(st(p).bad,'zła odpowiedź','złe odpowiedzi','złych odpowiedzi')],['🧠','Geniusz',best('best',2),p=>'seria '+st(p).best+' z rzędu'],['🎲','Hazardzista',best('self'),p=>st(p).self+'× wybrał siebie'],['🥃','Król kielonków',fam()?null:best('trap'),p=>st(p).trap+' '+odm(st(p).trap,'pułapka','pułapki','pułapek')]].filter(x=>x[2]);
   if(!A.length)return'';
-  if(W3())return `<div class="awards a3 n${A.length}">${A.map((x,i)=>`<div style="--c:${esc(x[2].color)};animation-delay:${off+3+i*1.2}s">${faceHTML(x[2],'',`<i class="bdg">${x[0]}</i>`)}<span class="aT"><b>${x[1]}</b><em>${esc(x[2].name)}</em><small>${esc(x[3](x[2]))}</small></span></div>`).join('')}</div>`;
+  const nf=t=>{const n=A.length,[m,w]=n>3?[3.6,18.5]:n>2?[3.6,36]:[5,54];return Math.min(m,w/Math.max(...String(t).split(/\s+/).map(txtW))).toFixed(2)};// najdłuższe słowo imienia ma się zmieścić w karcie
+  if(W3())return `<div class="awards a3 n${A.length}">${A.map((x,i)=>`<div style="--c:${esc(x[2].color)};animation-delay:${off+3+i*1.2}s">${faceHTML(x[2],'',`<i class="bdg">${x[0]}</i>`)}<span class="aT"><b>${x[1]}</b><em style="font-size:${nf(x[2].name)}vh">${esc(x[2].name)}</em><small>${esc(x[3](x[2]))}</small></span></div>`).join('')}</div>`;
   return `<div class="awards">${A.map((x,i)=>`<div style="--c:${esc(x[2].color)};animation-delay:${off+3+i*1.2}s">${i===0&&window.DUDE&&best('bad')===x[2]?DU(x[2],'baby','<i class="bottle">🍼</i>',7):`<span>${x[0]}</span>`}<b>${x[1]}</b><em>${esc(x[2].name)}</em><small>${esc(x[3](x[2]))}</small></div>`).join('')}</div>`;
 }
 // Korona lidera: zmienia właściciela dopiero, gdy punkty dolecą na tablicę
@@ -1026,7 +1029,7 @@ function tvRender(){
       const fresh=window.__endG!==S.g;if(fresh){window.__endG=S.g;window.__endT0=Date.now()}const el=(Date.now()-(window.__endT0||0))/1000,rv=el<9,DL={2:1-el,1:2.8-el,0:6.2-el},WIN=6.2-el;
       st.innerHTML=`<div class="endScr${rv?' reveal':''}" style="text-align:center;width:100%;--win:${WIN.toFixed(2)}s;--el:${(-el).toFixed(2)}s;--t1o:${(5.9-el).toFixed(2)}s"><h1 class="endT"><span class="t1">${TX('A zjebem wieczoru… znaczy mistrzem zostaje…','A zwycięzcą zostaje…')}</span><span class="t2" style="font-size:${Math.min(9,240/Math.max(1,endT.length)).toFixed(1)}vh">${esc(endT)}</span></h1>
       ${rv?'<i class="spot"></i>':''}<div class="podium">${top.map(p=>{const r=R.indexOf(p),k=rk(p);return `<div class="${k===0?'first':k===2?'th':'sd'}${p.name.length>10?' ln':''}" data-r="${k+1}" style="--c:${esc(p.color)};height:${H[r]};animation-delay:${rv?DL[r].toFixed(2):(2-r)*.5}s">${window.DUDE?DU(p,k===0?'win':'',k===0?'<i class="crown">👑</i><i class="troph">🏆</i>':''):AV(p,'pod')}${esc(p.name)}<b>${p.score} <small>pkt</small></b></div>`}).join('')}</div>
-      ${R.length>3&&W3()?`<div class="rest r3">${R.slice(3).map(p=>`<span style="--c:${esc(p.color)}"><i>${rk(p)+1}</i>${faceHTML(p)}<b>${esc(p.name)}</b><em>${p.score} pkt</em></span>`).join('')}</div>`:R.length>3?`<p class="rest">${R.slice(3).map((p,i)=>`${rk(p)+1}. ${esc(p.name)} (${p.score})`).join(' · ')}</p>`:''}${awardsHTML(rv?5-el:0)}</div>`;
+      ${R.length>3&&W3()?`<div class="rest r3${restMany(R.slice(3))?' many':''}">${R.slice(3).map(p=>`<span style="--c:${esc(p.color)}"><i>${rk(p)+1}</i>${faceHTML(p)}<b>${esc(p.name)}</b><em>${p.score} pkt</em></span>`).join('')}</div>`:R.length>3?`<p class="rest">${R.slice(3).map((p,i)=>`${rk(p)+1}. ${esc(p.name)} (${p.score})`).join(' · ')}</p>`:''}${awardsHTML(rv?5-el:0)}</div>`;
       if(fresh){sfx.drum(6);[1,2.8].forEach(x=>setTimeout(()=>sfx.whoosh(),x*1000));setTimeout(()=>{confetti(180);sfx.win()},6300);setTimeout(()=>confetti(120),7600)}else setTimeout(()=>{confetti(140);sfx.win()},1200);
     }
   }

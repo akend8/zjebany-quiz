@@ -9,11 +9,13 @@
 <link rel="apple-touch-icon" href="icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=1.163">
-<link rel="stylesheet" href="theme.css?v=1.163">
-<link rel="stylesheet" href="royal.css?v=1.163">
-<link rel="stylesheet" href="nowe.css?v=1.163">
-<link rel="stylesheet" href="ruch.css?v=1.163">
+<link rel="stylesheet" href="game.css?v=1.164">
+<link rel="stylesheet" href="theme.css?v=1.164">
+<link rel="stylesheet" href="royal.css?v=1.164">
+<link rel="stylesheet" href="nowe.css?v=1.164">
+<link rel="stylesheet" href="ruch.css?v=1.164">
+<link rel="stylesheet" href="zapowiedz.css?v=1.164">
+<link rel="stylesheet" href="wyglad3.css?v=1.164">
 <meta name="theme-color" content="#0d2b30">
 <style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#0d2b30;color:#f4fbfa;font-family:Nunito,sans-serif}button{font:inherit;border:0;cursor:pointer}</style>
 </head>
@@ -29,25 +31,25 @@ if(new URLSearchParams(location.search).has('ruch')){window.__ruch=1;document.ti
 document.head.insertAdjacentHTML('beforeend','<style>.pgB{opacity:1!important;gap:.7vh;max-width:98vw;overflow-x:auto}.pgB button{font-size:max(11px,2.1vh);flex:none}.pgB button.on{background:#fff}.pgB button.lw{background:#e8506a;color:#fff}.tv .score{visibility:hidden}.obr{display:none;position:fixed;inset:0;z-index:2000;background:#12090a;color:#ffe2a0;font:800 22px/1.4 Montserrat,sans-serif;text-align:center;place-items:center;padding:10vw}@media(orientation:portrait){.obr{display:grid}}</style>');
 addEventListener('DOMContentLoaded',()=>document.body.insertAdjacentHTML('beforeend','<div class="obr"><div>🔄<br>Obróć telefon bokiem</div></div>'))}
 // ?wyglad: trzy wersje przedstawienia graczy i nowe wersje ekranów 15 do 20, z menu na start i przełącznikiem Teraz / Nowe
-if(new URLSearchParams(location.search).has('wyglad')){window.__wyg=1;window.ZQ_W3=true;document.documentElement.classList.add('w3');document.title='Przykłady: przedstawienie graczy i nowy wygląd';
-document.head.insertAdjacentHTML('beforeend','<link rel="stylesheet" href="zapowiedz.css?v=1.163"><link rel="stylesheet" href="wyglad3.css?v=1.163"><style>.pgB{display:none!important}#wyM{position:fixed;inset:0;z-index:1500;overflow:auto;background:#12090a url(tlo.jpg) center/cover fixed;display:grid;align-content:center;gap:12px;padding:16px max(16px,6vw);font-family:Montserrat,sans-serif}#wyM[hidden]{display:none!important}#wyM h1{margin:0;font-size:clamp(17px,4vh,44px);color:#ffe2a0}#wyM div{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(170px,21%),1fr));gap:10px}#wyM button,.wyC button{font:800 clamp(14px,2.9vh,32px)/1.2 Montserrat,sans-serif;color:#fff3d6;background:linear-gradient(180deg,#6d1424,#2a0c10);border:2px solid #c8902f;border-radius:14px;padding:14px 12px;cursor:pointer}#wyM .g button{color:#241800;background:linear-gradient(180deg,#ffe2a0,#d18b12)}#wyM small{display:block;font-weight:600;font-size:.78em;opacity:.85;margin-top:3px}.wyC{position:fixed;left:10px;top:10px;z-index:1400;display:grid;gap:6px;justify-items:start}.wyC[hidden]{display:none!important}.wyC button{padding:8px 14px;font-size:clamp(11px,1.8vh,17px);opacity:.9}.obr{display:none;position:fixed;inset:0;z-index:2000;background:#12090a;color:#ffe2a0;font:800 22px/1.4 Montserrat,sans-serif;text-align:center;place-items:center;padding:10vw}@media(orientation:portrait){.obr{display:grid}}</style>');
+if(new URLSearchParams(location.search).has('wyglad')){window.__wyg=1;document.title='Przykłady: przedstawienie graczy i nowy wygląd';
+document.head.insertAdjacentHTML('beforeend','<style>.pgB{display:none!important}#wyM{position:fixed;inset:0;z-index:1500;overflow:auto;background:#12090a url(tlo.jpg) center/cover fixed;display:grid;align-content:center;gap:12px;padding:16px max(16px,6vw);font-family:Montserrat,sans-serif}#wyM[hidden]{display:none!important}#wyM h1{margin:0;font-size:clamp(17px,4vh,44px);color:#ffe2a0}#wyM div{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(170px,21%),1fr));gap:10px}#wyM button,.wyC button{font:800 clamp(14px,2.9vh,32px)/1.2 Montserrat,sans-serif;color:#fff3d6;background:linear-gradient(180deg,#6d1424,#2a0c10);border:2px solid #c8902f;border-radius:14px;padding:14px 12px;cursor:pointer}#wyM .g button{color:#241800;background:linear-gradient(180deg,#ffe2a0,#d18b12)}#wyM small{display:block;font-weight:600;font-size:.78em;opacity:.85;margin-top:3px}.wyC{position:fixed;left:10px;top:10px;z-index:1400;display:grid;gap:6px;justify-items:start}.wyC[hidden]{display:none!important}.wyC button{padding:8px 14px;font-size:clamp(11px,1.8vh,17px);opacity:.9}.obr{display:none;position:fixed;inset:0;z-index:2000;background:#12090a;color:#ffe2a0;font:800 22px/1.4 Montserrat,sans-serif;text-align:center;place-items:center;padding:10vw}@media(orientation:portrait){.obr{display:grid}}</style>');
 addEventListener('DOMContentLoaded',()=>document.body.insertAdjacentHTML('beforeend','<div class="obr"><div>🔄<br>Obróć telefon bokiem</div></div>'))}
 // Podgląd na zmyślonych graczach: bez logowania, bez bazy i bez łączenia z prawdziwą grą
-window.ZQ_TV=true;window.ZQ_NOWE=true;window.ZQ_CONFIG={url:'https://podglad.invalid',key:'x'};window.__pg={};
+window.ZQ_TV=true;window.ZQ_NOWE=true;window.ZQ_ZAPV='galeria';window.ZQ_W3=true;document.documentElement.classList.add('w3');window.ZQ_CONFIG={url:'https://podglad.invalid',key:'x'};window.__pg={};
 window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
 from(){const q={select:()=>q,eq:()=>q,order:()=>q,then:r=>Promise.resolve({data:[],error:null}).then(r)};return q},
 storage:{from:()=>({getPublicUrl:id=>({data:{publicUrl:id}})})},
 channel(){const m={state:'joined',on(t,{event},f){window.__pg[event]=f;return m},subscribe(cb){setTimeout(()=>cb('SUBSCRIBED'),5);return m},send:()=>Promise.resolve('ok')};return m},removeChannel(){}})};
 </script>
-<script src="store.js?v=1.163"></script>
+<script src="store.js?v=1.164"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="geo.js?v=1.163"></script>
-<script src="dudes.js?v=1.163"></script>
-<script src="wejscia.js?v=1.163"></script>
-<script src="lew.js?v=1.163"></script>
-<script src="game.js?v=1.163"></script>
-<script src="zapowiedz.js?v=1.163"></script>
+<script src="geo.js?v=1.164"></script>
+<script src="dudes.js?v=1.164"></script>
+<script src="wejscia.js?v=1.164"></script>
+<script src="lew.js?v=1.164"></script>
+<script src="game.js?v=1.164"></script>
+<script src="zapowiedz.js?v=1.164"></script>
 <div class="pgB" id="pgB"></div>
-<script src="podglad.js?v=1.163"></script>
+<script src="podglad.js?v=1.164"></script>
 </body>
 </html>

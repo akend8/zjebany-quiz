@@ -58,7 +58,7 @@ if(window.__wyg){
   const wh=3,zap=(v,f)=>{window.ZQ_ZAPV=v;const pl={players:P.slice(0,wh)};send({phase:'intro',introSelfie:true,...z,...pl});at(900,()=>window.__pg.announce?.({payload:{}}));at(900+(.4+wh*4.8)*1000+2900,()=>send({phase:'wheel',wheel:null,picker:null,...z,...pl}))};
   const L=['Pijesz do dna','Pokazujesz ostatnie zdjęcie z galerii, bez przewijania','Dzwonisz do mamy i mówisz, że ją kochasz','Tańczysz 20 sekund bez muzyki','+1','Mówisz komplement każdemu przy stole','−1','Robisz 10 pompek','Opowiadasz swój największy obciach','+3','Zamieniasz się koszulką z sąsiadem','−3','Śpiewasz refren ulubionej piosenki','Szot z zamkniętymi oczami','−5'],pt=L.map(t=>/^[+−]\d$/.test(t)?+t.replace('−','-'):0);
   let kk=1;
-  Object.assign(S,{z1(){zap('krol')},z2(){zap('karta')},z3(){zap('galeria')},z0(){zap(null)},
+  Object.assign(S,{z1(){zap('krol')},z2(){zap('karta')},z3(){zap('galeria')},z0(){zap('galeria')},
     w15(){send({phase:'category',catParent:'f',...cur,...z})},
     w16(){send({phase:'question',qId:'wdu',catId:'du',...cur,...z},qs('du','Wymieniajcie stadiony piłkarskie'))},
     w16b(){const q=qs('li','Kluby w Ekstraklasie',{points:3}),o={phase:'question',qId:q.id,catId:'li',...cur,...z};send({...o,auc:{}},q);at(4500,()=>send({...o,auc:{bid:5,who:'p3'}},q));at(6500,()=>send({...o,auc:{bid:7,who:'p1'}},q))},
@@ -68,12 +68,12 @@ if(window.__wyg){
       at(4500,()=>send({...o,phase:'answer',last:'ok',pins,mapRes:R},{...q,answer:'Pcim'}))},
     w19(){send({phase:'end',...z})},
     w20(){send({phase:'question',qId:'wmp',catId:'mp',...cur,...z},qs('mp','Gdzie leży Pcim?',{geo}));at(700,()=>{kk=kk===1?4:kk===4?10:1;send({phase:'question',qId:'wmp',catId:'mp',...cur,...z,pen:{id:'k'+v,p:'p2',list:L,pt,k:kk,d:pt[kk]}},qs('mp','Gdzie leży Pcim?',{geo}))})}});
-  const A=[['z1','🎭 1. Wejście króla','kurtyna, reflektor i korona'],['z2','🃏 2. Karta postaci','karta ze statystykami'],['z3','🖼️ 3. Galeria królewska','portrety na ścianie']],
+  const A=[['z1','🎭 1. Wejście króla','kurtyna, reflektor i korona'],['z2','🃏 2. Karta postaci','karta ze statystykami'],['z3','🖼️ 3. Galeria królewska','wybrana, już w grze']],
     W=[['w15','15. Podkategorie'],['w16','16. Wybór rywala'],['w16b','16. Licytacja'],['w17','17. Pojedynek'],['w17b','17. Tyłem do TV'],['w18','18. Mapa'],['w19','19. Podium'],['w20','20. Koło kary']],
     bt=([k,t,d])=>`<button type="button" data-k="${k}">${t}${d?`<small>${d}</small>`:''}</button>`;
-  document.body.insertAdjacentHTML('beforeend',`<div id="wyM"><h1>Przedstawienie graczy: wybierz wersję</h1><div class="g">${A.map(bt).join('')}</div><h1>Nowe wersje ekranów z raportu</h1><div>${W.map(bt).join('')}</div></div><div class="wyC" hidden><button type="button" data-m>☰ Menu</button><button type="button" data-t></button></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div id="wyM"><h1>Przedstawienie graczy, trzy wersje</h1><div class="g">${A.map(bt).join('')}</div><h1>Nowe ekrany, już w grze</h1><div>${W.map(bt).join('')}</div></div><div class="wyC" hidden><button type="button" data-m>☰ Menu</button><button type="button" data-t></button></div>`);
   const M=document.getElementById('wyM'),K=document.querySelector('.wyC');let last=null,now=false;
-  const play=()=>{window.ZQ_W3=!now;document.documentElement.classList.toggle('w3',!now);K.querySelector('[data-t]').textContent=now?'✨ Pokaż nowe':'↺ Pokaż, jak jest teraz';document.getElementById('penOv')?.remove();document.querySelector('.tv #stage')?.replaceChildren();g++;go(now&&last[0]==='z'?'z0':last)};
+  const play=()=>{window.ZQ_W3=!now;document.documentElement.classList.toggle('w3',!now);K.querySelector('[data-t]').textContent=now?'✨ Pokaż nowe':'↺ Pokaż, jak było';document.getElementById('penOv')?.remove();document.querySelector('.tv #stage')?.replaceChildren();g++;go(now&&last[0]==='z'?'z0':last)};
   M.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;document.getElementById('unBtn')?.click();last=b.dataset.k;now=false;M.hidden=true;K.hidden=false;play();if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})});
   K.addEventListener('click',e=>{if(e.target.closest('[data-m]')){tm.forEach(clearTimeout);tm=[];document.getElementById('annc')?.remove();document.getElementById('penOv')?.remove();M.hidden=false;K.hidden=true}else if(e.target.closest('[data-t]')){now=!now;play()}});
 }

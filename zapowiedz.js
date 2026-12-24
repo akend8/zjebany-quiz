@@ -1,4 +1,4 @@
-// Przedstawienie graczy: trzy wersje do wyboru. Rusza się tylko położenie, rozmiar i przezroczystość gotowych warstw.
+// Przedstawienie graczy. W grze działa galeria (ZQ_ZAPV w tv.html), krol i karta są tylko na stronie z przykładami. Rusza się tylko położenie, rozmiar i przezroczystość gotowych warstw.
 // Każda wersja dostaje { el, P, tag, D, t0, esc, face, TX, sfx, at } i sama buduje swój ekran. Czas na gracza (D) jest wspólny, bo pilot liczy z niego długość całości.
 (()=>{
 const E='cubic-bezier(.3,.7,.2,1)',POP='cubic-bezier(.2,1.35,.4,1)';
@@ -58,6 +58,8 @@ function galeria(c){const {el,P,tag,D,t0,esc,face,at,sfx}=c,n=P.length,G=60;el.c
     if(i<n){go(x.querySelector('.zLs'),[{opacity:0},{opacity:1,offset:.12},{opacity:.35,offset:.2},{opacity:1,offset:.32},{opacity:1}],{delay:st(i)+900,duration:700});
       go(x.querySelector('.zTb'),[{opacity:0,transform:'translateY(3vh)'},{opacity:1,transform:'none'}],{delay:st(i)+1250,duration:450,easing:E});
       at(st(i),()=>sfx.whoosh());at(st(i)+950,()=>sfx.tick());at(st(i)+1300,()=>sfx.ok())}});
+  // napis końcowy nie wystaje z boku przy ostatnim graczu, pojawia się dopiero w drodze
+  go(el.querySelector('.anGo'),[{opacity:0},{opacity:1}],{delay:(t0+n*D)*1000+150,duration:450});
   for(let k=0;k<=n;k++)setTimeout(()=>{if(W.isConnected&&!el.dataset.stop)go(W,[{transform:'none'},{transform:`translateX(-${G}vw)`}],{duration:mv,easing:'cubic-bezier(.45,0,.2,1)'})},(t0+k*D)*1000);
 }
 window.ZQ_ZAP={krol,karta,galeria};

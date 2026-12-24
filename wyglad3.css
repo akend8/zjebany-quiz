@@ -1,4 +1,4 @@
-/* Nowe wersje ekranów z raportu, punkty 15 do 20. Działają tylko z klasą w3 na <html>. */
+/* Ekrany z raportu, punkty 15 do 20, w grze od V1.164 (klasa w3 na <html>, ustawiana w tv.html). */
 /* 15 podkategorie: dwa, trzy kafelki są duże i stoją na środku */
 .w3 .tv .catScr .catR .folderT{font-size:7.4vh;margin:0 0 1vh}
 .w3 .tv .catScr .board.few .tile{--tn:calc(6.4vh*var(--fz,1));padding:calc(5vh*var(--fz,1)) 2vh!important;gap:3vh}
@@ -38,6 +38,8 @@
 .w3 .r3>span{display:flex;align-items:center;gap:1.1vh;padding:.5vh 2vh .5vh 1.4vh;border-radius:9vh;background:linear-gradient(180deg,rgba(74,20,30,.96),rgba(28,12,12,.96));border:.3vh solid #c8902f;color:#fff;font:800 3vh/1 Montserrat}
 .w3 .r3 i{font-style:normal}.w3 .r3>span>i{color:#ffd76a;font-weight:900;font-size:3.6vh}
 .nowe.w3 .tv .r3 .fc{--h:5vh;margin:0}.w3 .r3 em{font-style:normal;color:#ffe2a0;font-weight:900}
+.w3 .tv .endScr .rest.r3.many{gap:.7vh 1vh;margin-top:1.2vh}.w3 .r3.many>span{gap:.7vh;padding:.25vh 1.2vh .25vh .9vh;border-width:.2vh;font-size:2.3vh}.w3 .r3.many>span>i{font-size:2.6vh}.nowe.w3 .tv .r3.many .fc{--h:3.6vh}
+.w3 .tv .endScr .many+.awards.a3{margin-top:1.4vh}
 .w3 .tv .endScr .awards.a3{gap:2vh;margin-top:2.4vh;flex-wrap:nowrap;padding:0 3vw}
 .w3 .tv .endScr .awards.a3>div{display:flex;align-items:center;gap:2.4vh;flex:0 1 auto;min-width:0;padding:1.6vh 3.4vh 1.6vh 2.4vh;border:.45vh solid #e9b949;border-radius:2vh;background:linear-gradient(180deg,#6d1424,#260c0e)}
 .nowe.w3 .tv .awards.a3 .fc{--h:14vh;margin:0;flex:none}
@@ -50,6 +52,7 @@
 .nowe.w3 .tv .awards.a3:is(.n3,.n4) .fc{--h:11vh}
 .w3 .tv .endScr .awards.a3:is(.n3,.n4) b{font-size:1.95vh;letter-spacing:0}.w3 .tv .endScr .awards.a3:is(.n3,.n4) em{font-size:3.6vh}.w3 .tv .endScr .awards.a3:is(.n3,.n4) small{font-size:2.2vh}
 .w3 .a3:is(.n3,.n4) .bdg{font-size:4.6vh}
+.w3 .tv .endScr .awards.a3.n4>div{flex:1 1 0}.w3 .a3 .aT{min-width:0}
 /* 20 koło kary jak koło fortuny */
 .penOv.p3{background:#0f0a08 url(tlo.jpg?v=1) center/cover no-repeat;gap:6.4vh}
 .p3 h2{text-shadow:0 .4vh 1.2vh rgba(0,0,0,.7)}
