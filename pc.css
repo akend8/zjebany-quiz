@@ -275,3 +275,8 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 .ptL{display:grid;gap:8px;margin-bottom:16px}.ptR{display:flex;align-items:center;gap:12px;background:#0f1014;border:1px solid var(--b);border-radius:12px;padding:10px 12px}.ptR>span:first-child{flex:1;min-width:0}.ptR b{display:block}.ptR small{color:#a9acb6}.ptR i{font-style:normal;color:#ffd23f}.ptR .seg{flex:none;flex-wrap:nowrap}.ptR .seg button{min-width:42px}
 @media(max-width:520px){.ptR{flex-direction:column;align-items:stretch;gap:8px}.ptR .seg button{flex:1}}
 .pack .foot{position:sticky;bottom:0;background:#15161b;padding-top:8px}.pack .btn[disabled]{opacity:.45}
+
+/* pytania z wierszami: 100 zjebów, Co zniknęło, Więcej czy mniej, Po nitce */
+.itL{display:grid;gap:6px}.itR{display:grid;gap:6px;align-items:center}.itR>i{font:800 12px Montserrat;color:var(--m);text-align:right}.itR .in{min-width:0;padding-left:9px;padding-right:9px}
+.tvp .po i{display:flex;align-items:center;justify-content:center;gap:6px}.tvp .po i b{margin-left:auto;color:#ffd23f}
+.tvp .p-ank{grid-template-columns:1fr;width:78%}.tvp .p-znik{grid-template-columns:repeat(4,1fr);gap:3px}.tvp .p-znik i{flex-direction:column;gap:0;font-size:8px;padding:2px;background:none;border:0}.tvp .p-znik u{font-size:17px;line-height:1.15;text-decoration:none}

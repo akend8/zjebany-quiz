@@ -1,4 +1,4 @@
-// Cztery nowe kategorie do wypróbowania (podglad.html?cztery): na dole przyciski jak na pilocie. W prawdziwej grze jeszcze ich nie ma.
+// Cztery nowe kategorie do wypróbowania (podglad.html?cztery): na dole przyciski jak na pilocie. W grze są od V1.171.
 (()=>{
 if(!window.__czt)return;
 const N=[['p1','Mocny','#ff4d6d','😎'],['p2','Natka','#ffd23f','🤪'],['p3','Piter','#3ddc97','🥴'],['p4','Kinga','#4cc9f0','🤠']];

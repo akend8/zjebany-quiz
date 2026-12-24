@@ -65,3 +65,9 @@ body.game:has(.pil) #zqVer{display:none!important}
 
 /* V1.157 telepatia na pilocie */
 .tgM{margin:10px 0 14px}.tgM>b{display:block;margin-bottom:6px}.tgM .pick{grid-template-columns:repeat(3,minmax(0,1fr))}.tgM .pick button{padding:12px 6px;font-size:15px;min-height:48px;overflow-wrap:anywhere;text-align:center;border-left:0}.tgM .pick button.on{background:#e9b949;color:#24140c}
+/* Pytaliśmy 100 zjebów: odpowiedzi z tablicy do klikania */
+.box .c4L{gap:8px;margin:8px 0 0}
+.box .c4L button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:8px 14px;font-size:17px;text-align:left;background:#2c2f37;color:#f4f4f6;border-radius:14px}
+.c4L button span{min-width:0;overflow-wrap:anywhere}.c4L button small{flex:none;margin:0;color:#ffd23f;opacity:1}
+.c4L button.on{background:#17402a;opacity:.75}
+.mini:has(>button+button){display:flex;flex-wrap:wrap;gap:10px}

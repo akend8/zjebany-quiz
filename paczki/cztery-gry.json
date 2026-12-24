@@ -1,0 +1,2674 @@
+{
+"name": "Cztery nowe gry",
+"icon": "🎯",
+"categories": [
+{
+"id": "zq-ank",
+"name": "Pytaliśmy 100 zjebów",
+"famName": "Pytaliśmy 100 osób",
+"icon": "📊",
+"color": "#e9b949",
+"ank": true,
+"desc": "Zadaliśmy głupie pytanie, a Wy zgadujecie, co ludzie odpowiadali. Każdy po kolei rzuca jedną odpowiedź.\nNajczęstsza = 3 pkt · Druga = 2 · Reszta = 1 · Trzy X i koniec",
+"famDesc": "Zadaliśmy proste pytanie, a Wy zgadujecie, co ludzie odpowiadali. Każdy po kolei podaje jedną odpowiedź.\nNajczęstsza = 3 pkt · Druga = 2 · Reszta = 1 · Trzy X i koniec",
+"parent": "",
+"createdAt": 1798160000000,
+"def": ""
+},
+{
+"id": "zq-znik",
+"name": "Co zniknęło?",
+"icon": "👀",
+"color": "#38bdf8",
+"znik": true,
+"desc": "Patrzysz na stół przez 10 sekund. Potem coś z niego zniknie, jak wypłata po weekendzie. Powiedz co.\n15 sekund na odpowiedź · Dobrze = 2 pkt",
+"famDesc": "Patrzysz na stół przez 10 sekund. Potem jedna rzecz zniknie, a reszta zmieni miejsca. Powiedz, czego brakuje.\n15 sekund na odpowiedź · Dobrze = 2 pkt",
+"parent": "",
+"createdAt": 1798160000001,
+"def": ""
+},
+{
+"id": "zq-wiem",
+"name": "Więcej czy mniej",
+"icon": "⚖️",
+"color": "#3ddc97",
+"wiem": true,
+"desc": "Mówisz, czy następna rzecz ma więcej czy mniej. Możesz grać dalej albo spierdalać z punktami.\nEtap 1 = 1 pkt · Etap 5 = 5 pkt · Pudło zabiera tyle samo",
+"famDesc": "Mówisz, czy następna rzecz ma więcej czy mniej. Możesz grać dalej albo zabrać punkty.\nEtap 1 = 1 pkt · Etap 5 = 5 pkt · Pudło zabiera tyle samo",
+"parent": "",
+"createdAt": 1798160000002,
+"def": ""
+},
+{
+"id": "zq-nitka",
+"name": "Po nitce do kłębka",
+"icon": "🧶",
+"color": "#e8394b",
+"nitka": true,
+"desc": "Cztery podpowiedzi, jedna odpowiedź. Im dłużej czekasz, tym mniej dostajesz, jak w małżeństwie.\nKolejno za 4, 3, 2 i 1 pkt · Pudło zabiera tyle samo",
+"famDesc": "Cztery podpowiedzi, jedna odpowiedź. Im szybciej zgadniesz, tym więcej punktów.\nKolejno za 4, 3, 2 i 1 pkt · Pudło zabiera tyle samo",
+"parent": "",
+"createdAt": 1798160000003,
+"def": "Co to jest?"
+}
+],
+"questions": [
+{
+"id": "zq-ank-01",
+"cat": "zq-ank",
+"text": "Co robisz na kacu?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160001000,
+"items": [
+[
+"Leżę i umieram",
+"34"
+],
+[
+"Piję colę",
+"25"
+],
+[
+"Jem coś tłustego",
+"18"
+],
+[
+"Przysięgam, że już nie piję",
+"14"
+],
+[
+"Szukam telefonu",
+"9"
+]
+]
+},
+{
+"id": "zq-ank-02",
+"cat": "zq-ank",
+"text": "Co mówisz policji przy kontroli?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160002000,
+"items": [
+[
+"Nic nie piłem",
+"38"
+],
+[
+"Dzień dobry, panie władzo",
+"24"
+],
+[
+"Spieszę się do domu",
+"17"
+],
+[
+"Nie widziałem znaku",
+"13"
+],
+[
+"Żona rodzi",
+"8"
+]
+]
+},
+{
+"id": "zq-ank-03",
+"cat": "zq-ank",
+"text": "Co rano znajdujesz w kieszeni po imprezie?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160003000,
+"items": [
+[
+"Paragon z Żabki",
+"33"
+],
+[
+"Cudza zapalniczka",
+"26"
+],
+[
+"Drobne",
+"18"
+],
+[
+"Numer bez imienia",
+"13"
+],
+[
+"Resztki kebaba",
+"10"
+]
+]
+},
+{
+"id": "zq-ank-04",
+"cat": "zq-ank",
+"text": "Gdzie jest kolega, który „już jedzie”?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160004000,
+"items": [
+[
+"W domu, w gaciach",
+"41"
+],
+[
+"Pod prysznicem",
+"22"
+],
+[
+"W Żabce",
+"16"
+],
+[
+"Jeszcze w łóżku",
+"12"
+],
+[
+"Na innej imprezie",
+"9"
+]
+]
+},
+{
+"id": "zq-ank-05",
+"cat": "zq-ank",
+"text": "Co robi pijany wujek na weselu?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160005000,
+"items": [
+[
+"Tańczy z krawatem na głowie",
+"36"
+],
+[
+"Opowiada o wojsku",
+"23"
+],
+[
+"Śpi na stole",
+"18"
+],
+[
+"Śpiewa",
+"14"
+],
+[
+"Szuka marynarki",
+"9"
+]
+]
+},
+{
+"id": "zq-ank-06",
+"cat": "zq-ank",
+"text": "Co piszesz do ex o trzeciej w nocy?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160006000,
+"items": [
+[
+"„Śpisz?”",
+"44"
+],
+[
+"„Tęsknię”",
+"19"
+],
+[
+"Serduszko",
+"16"
+],
+[
+"Link do smutnej piosenki",
+"12"
+],
+[
+"Coś, czego żałuję rano",
+"9"
+]
+]
+},
+{
+"id": "zq-ank-07",
+"cat": "zq-ank",
+"text": "Czego szukasz w nocy w lodówce?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160007000,
+"items": [
+[
+"Kabanosa",
+"31"
+],
+[
+"Sera",
+"25"
+],
+[
+"Zimnej coli",
+"19"
+],
+[
+"Resztek z obiadu",
+"15"
+],
+[
+"Sensu życia",
+"10"
+]
+]
+},
+{
+"id": "zq-ank-08",
+"cat": "zq-ank",
+"text": "Dlaczego spóźniłeś się do roboty?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160008000,
+"items": [
+[
+"Korki",
+"37"
+],
+[
+"Budzik nie zadzwonił",
+"28"
+],
+[
+"Autobus uciekł",
+"15"
+],
+[
+"Kac",
+"12"
+],
+[
+"Nie chciało mi się",
+"8"
+]
+]
+},
+{
+"id": "zq-ank-09",
+"cat": "zq-ank",
+"text": "Co cię wkurwia u sąsiada?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160009000,
+"items": [
+[
+"Wiertarka w niedzielę",
+"39"
+],
+[
+"Szczekający pies",
+"21"
+],
+[
+"Głośna muzyka",
+"17"
+],
+[
+"Parkuje na moim miejscu",
+"14"
+],
+[
+"Że istnieje",
+"9"
+]
+]
+},
+{
+"id": "zq-ank-10",
+"cat": "zq-ank",
+"text": "Po czym poznasz, że impreza się udała?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160010000,
+"items": [
+[
+"Nikt nie pamięta końca",
+"35"
+],
+[
+"Przyjechała policja",
+"24"
+],
+[
+"Ktoś śpi w wannie",
+"18"
+],
+[
+"Zginął czyjś but",
+"13"
+],
+[
+"Sąsiad się nie odzywa",
+"10"
+]
+]
+},
+{
+"id": "zq-ank-11",
+"cat": "zq-ank",
+"text": "Co kupujesz w Żabce po północy?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160011000,
+"items": [
+[
+"Hot doga",
+"36"
+],
+[
+"Piwo",
+"29"
+],
+[
+"Chipsy",
+"15"
+],
+[
+"Papierosy",
+"12"
+],
+[
+"Wodę na rano",
+"8"
+]
+]
+},
+{
+"id": "zq-ank-12",
+"cat": "zq-ank",
+"text": "Co robisz, gdy coś się zepsuje?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160012000,
+"items": [
+[
+"Walę w to pięścią",
+"34"
+],
+[
+"Klnę",
+"27"
+],
+[
+"Mówię „zaraz to zrobię”",
+"17"
+],
+[
+"Dzwonię do szwagra",
+"13"
+],
+[
+"Udaję, że nie widzę",
+"9"
+]
+]
+},
+{
+"id": "zq-ank-13",
+"cat": "zq-ank",
+"text": "Co zabierasz na wakacje nad morze?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160013000,
+"items": [
+[
+"Krem do opalania",
+"32"
+],
+[
+"Kanapki na drogę",
+"26"
+],
+[
+"Klapki",
+"19"
+],
+[
+"Parawan",
+"14"
+],
+[
+"Sweter, bo Bałtyk",
+"9"
+]
+]
+},
+{
+"id": "zq-ank-14",
+"cat": "zq-ank",
+"text": "Co mówi mama, gdy wychodzisz z domu?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160014000,
+"items": [
+[
+"Załóż czapkę",
+"40"
+],
+[
+"Zadzwoń, jak dojedziesz",
+"25"
+],
+[
+"O której wrócisz?",
+"17"
+],
+[
+"Jadłeś coś?",
+"11"
+],
+[
+"Wynieś śmieci",
+"7"
+]
+]
+},
+{
+"id": "zq-ank-15",
+"cat": "zq-ank",
+"text": "Co robi babcia, gdy przyjeżdżasz?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160015000,
+"items": [
+[
+"Daje jeść",
+"48"
+],
+[
+"Mówi, że schudłeś",
+"21"
+],
+[
+"Wciska pieniądze",
+"16"
+],
+[
+"Pokazuje zdjęcia",
+"9"
+],
+[
+"Narzeka na kolana",
+"6"
+]
+]
+},
+{
+"id": "zq-ank-16",
+"cat": "zq-ank",
+"text": "Co ginie w każdym domu?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160016000,
+"items": [
+[
+"Skarpetka",
+"35"
+],
+[
+"Pilot",
+"28"
+],
+[
+"Klucze",
+"19"
+],
+[
+"Nożyczki",
+"11"
+],
+[
+"Długopis",
+"7"
+]
+]
+},
+{
+"id": "zq-ank-17",
+"cat": "zq-ank",
+"text": "Co leży na dnie torebki?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160017000,
+"items": [
+[
+"Paragony",
+"30"
+],
+[
+"Chusteczki",
+"25"
+],
+[
+"Klucze",
+"20"
+],
+[
+"Guma do żucia",
+"14"
+],
+[
+"Okruchy",
+"11"
+]
+]
+},
+{
+"id": "zq-ank-18",
+"cat": "zq-ank",
+"text": "Dlaczego dziecko nie chce spać?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160018000,
+"items": [
+[
+"Chce mu się pić",
+"34"
+],
+[
+"Boi się potworów",
+"25"
+],
+[
+"Prosi o jeszcze jedną bajkę",
+"20"
+],
+[
+"Musi siku",
+"13"
+],
+[
+"Właśnie sobie coś przypomniało",
+"8"
+]
+]
+},
+{
+"id": "zq-ank-19",
+"cat": "zq-ank",
+"text": "Co robisz, gdy dzwoni nieznany numer?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160019000,
+"items": [
+[
+"Nie odbieram",
+"45"
+],
+[
+"Sprawdzam go w internecie",
+"22"
+],
+[
+"Odbieram i milczę",
+"14"
+],
+[
+"Oddzwaniam później",
+"12"
+],
+[
+"Daję komuś do odebrania",
+"7"
+]
+]
+},
+{
+"id": "zq-ank-20",
+"cat": "zq-ank",
+"text": "Co robi Polak na grillu?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160020000,
+"items": [
+[
+"Pilnuje kiełbasy",
+"37"
+],
+[
+"Narzeka na pogodę",
+"22"
+],
+[
+"Macha tekturą nad węglem",
+"17"
+],
+[
+"Siedzi na plastikowym krześle",
+"14"
+],
+[
+"Ucieka przed osą",
+"10"
+]
+]
+},
+{
+"id": "zq-ank-21",
+"cat": "zq-ank",
+"text": "Czego boją się ludzie?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160021000,
+"items": [
+[
+"Pająków",
+"31"
+],
+[
+"Dentysty",
+"24"
+],
+[
+"Wysokości",
+"20"
+],
+[
+"Ciemności",
+"14"
+],
+[
+"Poniedziałku",
+"11"
+]
+]
+},
+{
+"id": "zq-ank-22",
+"cat": "zq-ank",
+"text": "Co robisz, gdy się nudzisz?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160022000,
+"items": [
+[
+"Siedzę w telefonie",
+"42"
+],
+[
+"Zaglądam do lodówki",
+"23"
+],
+[
+"Oglądam seriale",
+"17"
+],
+[
+"Śpię",
+"11"
+],
+[
+"Sprzątam",
+"7"
+]
+]
+},
+{
+"id": "zq-ank-23",
+"cat": "zq-ank",
+"text": "Co mówisz, gdy prezent ci się nie podoba?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160023000,
+"items": [
+[
+"Nie trzeba było",
+"36"
+],
+[
+"O, jaki ładny!",
+"27"
+],
+[
+"Przyda się",
+"18"
+],
+[
+"Skąd wiedziałeś?",
+"11"
+],
+[
+"Masz paragon?",
+"8"
+]
+]
+},
+{
+"id": "zq-ank-24",
+"cat": "zq-ank",
+"text": "Bez czego nie ma Wigilii?",
+"answer": "",
+"note": "",
+"points": 3,
+"createdAt": 1798160024000,
+"items": [
+[
+"Barszcz",
+"31"
+],
+[
+"Karp",
+"27"
+],
+[
+"Pierogi",
+"20"
+],
+[
+"Opłatek",
+"14"
+],
+[
+"Kevin w telewizji",
+"8"
+]
+]
+},
+{
+"id": "zq-znik-01",
+"cat": "zq-znik",
+"text": "Stół po imprezie",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160025000,
+"items": [
+[
+"🍺",
+"Piwo"
+],
+[
+"🍕",
+"Pizza"
+],
+[
+"🔑",
+"Klucze"
+],
+[
+"📱",
+"Telefon"
+],
+[
+"🎤",
+"Mikrofon"
+],
+[
+"🦆",
+"Kaczka"
+],
+[
+"🧦",
+"Skarpeta"
+],
+[
+"🍋",
+"Cytryna"
+],
+[
+"🥒",
+"Ogórek"
+],
+[
+"👠",
+"Szpilka"
+],
+[
+"🎲",
+"Kostka"
+],
+[
+"🚬",
+"Papieros"
+]
+]
+},
+{
+"id": "zq-znik-02",
+"cat": "zq-znik",
+"text": "Wesele",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160026000,
+"items": [
+[
+"💐",
+"Bukiet"
+],
+[
+"💍",
+"Obrączka"
+],
+[
+"🎂",
+"Tort"
+],
+[
+"🥂",
+"Szampan"
+],
+[
+"🎺",
+"Trąbka"
+],
+[
+"👞",
+"But"
+],
+[
+"💌",
+"Koperta"
+],
+[
+"🕺",
+"Wujek"
+],
+[
+"🐓",
+"Kogut"
+],
+[
+"🥒",
+"Ogórek"
+],
+[
+"🎈",
+"Balon"
+],
+[
+"🚌",
+"Autobus"
+]
+]
+},
+{
+"id": "zq-znik-03",
+"cat": "zq-znik",
+"text": "Biurko w poniedziałek",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160027000,
+"items": [
+[
+"☕",
+"Kawa"
+],
+[
+"💻",
+"Laptop"
+],
+[
+"📎",
+"Spinacz"
+],
+[
+"📅",
+"Kalendarz"
+],
+[
+"🍌",
+"Banan"
+],
+[
+"💊",
+"Tabletka"
+],
+[
+"🔋",
+"Bateria"
+],
+[
+"🧯",
+"Gaśnica"
+],
+[
+"😴",
+"Kolega"
+],
+[
+"📞",
+"Telefon"
+],
+[
+"🌵",
+"Kaktus"
+],
+[
+"🍩",
+"Pączek"
+]
+]
+},
+{
+"id": "zq-znik-04",
+"cat": "zq-znik",
+"text": "Plecak na festiwal",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160028000,
+"items": [
+[
+"⛺",
+"Namiot"
+],
+[
+"🥫",
+"Konserwa"
+],
+[
+"🧻",
+"Papier"
+],
+[
+"🔦",
+"Latarka"
+],
+[
+"🎫",
+"Bilet"
+],
+[
+"👙",
+"Bikini"
+],
+[
+"🧴",
+"Krem"
+],
+[
+"🎸",
+"Gitara"
+],
+[
+"🍻",
+"Piwo"
+],
+[
+"☔",
+"Parasol"
+],
+[
+"🦟",
+"Komar"
+],
+[
+"😎",
+"Okulary"
+]
+]
+},
+{
+"id": "zq-znik-05",
+"cat": "zq-znik",
+"text": "Bagażnik Janusza",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160029000,
+"items": [
+[
+"🔧",
+"Klucz"
+],
+[
+"🥔",
+"Ziemniaki"
+],
+[
+"🎣",
+"Wędka"
+],
+[
+"🐕",
+"Pies"
+],
+[
+"🧰",
+"Narzędzia"
+],
+[
+"⚽",
+"Piłka"
+],
+[
+"🔨",
+"Młotek"
+],
+[
+"🧤",
+"Rękawice"
+],
+[
+"🧹",
+"Miotła"
+],
+[
+"🍉",
+"Arbuz"
+],
+[
+"📻",
+"Radio"
+],
+[
+"🥾",
+"But"
+]
+]
+},
+{
+"id": "zq-znik-06",
+"cat": "zq-znik",
+"text": "Lodówka babci",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160030000,
+"items": [
+[
+"🥚",
+"Jajko"
+],
+[
+"🧀",
+"Ser"
+],
+[
+"🥛",
+"Mleko"
+],
+[
+"🥕",
+"Marchewka"
+],
+[
+"🍅",
+"Pomidor"
+],
+[
+"🍎",
+"Jabłko"
+],
+[
+"🥩",
+"Mięso"
+],
+[
+"🥦",
+"Brokuł"
+],
+[
+"🍰",
+"Ciasto"
+],
+[
+"🐟",
+"Ryba"
+],
+[
+"🍯",
+"Miód"
+],
+[
+"🍋",
+"Cytryna"
+]
+]
+},
+{
+"id": "zq-znik-07",
+"cat": "zq-znik",
+"text": "Pokój dziecka",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160031000,
+"items": [
+[
+"🧸",
+"Miś"
+],
+[
+"🚂",
+"Pociąg"
+],
+[
+"🦖",
+"Dinozaur"
+],
+[
+"🎨",
+"Farby"
+],
+[
+"📚",
+"Książki"
+],
+[
+"🥁",
+"Bęben"
+],
+[
+"🤖",
+"Robot"
+],
+[
+"🚀",
+"Rakieta"
+],
+[
+"🧩",
+"Puzzle"
+],
+[
+"🛴",
+"Hulajnoga"
+],
+[
+"👑",
+"Korona"
+],
+[
+"⚽",
+"Piłka"
+]
+]
+},
+{
+"id": "zq-znik-08",
+"cat": "zq-znik",
+"text": "Walizka na wakacje",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160032000,
+"items": [
+[
+"😎",
+"Okulary"
+],
+[
+"🧴",
+"Krem"
+],
+[
+"📷",
+"Aparat"
+],
+[
+"👒",
+"Kapelusz"
+],
+[
+"🎧",
+"Słuchawki"
+],
+[
+"👕",
+"Koszulka"
+],
+[
+"📖",
+"Książka"
+],
+[
+"🔌",
+"Ładowarka"
+],
+[
+"🐚",
+"Muszelka"
+],
+[
+"🏓",
+"Paletka"
+],
+[
+"👙",
+"Bikini"
+],
+[
+"💊",
+"Tabletki"
+]
+]
+},
+{
+"id": "zq-znik-09",
+"cat": "zq-znik",
+"text": "Na wsi",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160033000,
+"items": [
+[
+"🐄",
+"Krowa"
+],
+[
+"🐖",
+"Świnia"
+],
+[
+"🐓",
+"Kogut"
+],
+[
+"🦆",
+"Kaczka"
+],
+[
+"🐑",
+"Owca"
+],
+[
+"🐴",
+"Koń"
+],
+[
+"🚜",
+"Traktor"
+],
+[
+"🌻",
+"Słonecznik"
+],
+[
+"🌽",
+"Kukurydza"
+],
+[
+"🐈",
+"Kot"
+],
+[
+"🥚",
+"Jajko"
+],
+[
+"🐝",
+"Pszczoła"
+]
+]
+},
+{
+"id": "zq-znik-10",
+"cat": "zq-znik",
+"text": "Warsztat taty",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160034000,
+"items": [
+[
+"🔨",
+"Młotek"
+],
+[
+"🔩",
+"Śruba"
+],
+[
+"🔦",
+"Latarka"
+],
+[
+"🧰",
+"Skrzynka"
+],
+[
+"🔋",
+"Bateria"
+],
+[
+"🧲",
+"Magnes"
+],
+[
+"🔌",
+"Wtyczka"
+],
+[
+"💡",
+"Żarówka"
+],
+[
+"🧱",
+"Cegła"
+],
+[
+"🔧",
+"Klucz"
+],
+[
+"📻",
+"Radio"
+],
+[
+"📏",
+"Linijka"
+]
+]
+},
+{
+"id": "zq-znik-11",
+"cat": "zq-znik",
+"text": "Święta",
+"answer": "",
+"note": "",
+"points": 2,
+"createdAt": 1798160035000,
+"items": [
+[
+"🎄",
+"Choinka"
+],
+[
+"🎁",
+"Prezent"
+],
+[
+"⭐",
+"Gwiazda"
+],
+[
+"🐟",
+"Karp"
+],
+[
+"🥟",
+"Pierogi"
+],
+[
+"🍞",
+"Chleb"
+],
+[
+"🔔",
+"Dzwonek"
+],
+[
+"🦌",
+"Renifer"
+],
+[
+"⛄",
+"Bałwan"
+],
+[
+"🍊",
+"Mandarynka"
+],
+[
+"🧣",
+"Szalik"
+],
+[
+"🍪",
+"Ciastko"
+]
+]
+},
+{
+"id": "zq-wiem-01",
+"cat": "zq-wiem",
+"text": "Co ma więcej procent alkoholu?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160036000,
+"unit": "%",
+"about": true,
+"items": [
+[
+"🍺",
+"Piwo",
+"5"
+],
+[
+"🧪",
+"Spirytus",
+"95"
+],
+[
+"🦌",
+"Jägermeister",
+"35"
+],
+[
+"🍹",
+"Aperol",
+"11"
+],
+[
+"🥛",
+"Baileys",
+"17"
+],
+[
+"🍷",
+"Wino",
+"12"
+]
+]
+},
+{
+"id": "zq-wiem-02",
+"cat": "zq-wiem",
+"text": "Co ma więcej kalorii?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160037000,
+"unit": "kcal",
+"about": true,
+"items": [
+[
+"🥃",
+"Kieliszek wódki",
+"110"
+],
+[
+"🍫",
+"Tabliczka czekolady",
+"535"
+],
+[
+"🥔",
+"Duża paczka chipsów",
+"750"
+],
+[
+"🍔",
+"Big Mac",
+"500"
+],
+[
+"🍷",
+"Lampka wina",
+"125"
+],
+[
+"🍺",
+"Duże piwo",
+"215"
+]
+]
+},
+{
+"id": "zq-wiem-03",
+"cat": "zq-wiem",
+"text": "Co ma więcej metrów wysokości?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160038000,
+"unit": "m",
+"about": false,
+"items": [
+[
+"🏙️",
+"Burdż Chalifa",
+"828"
+],
+[
+"🏛️",
+"Krzywa Wieża w Pizie",
+"56"
+],
+[
+"🏢",
+"Pałac Kultury",
+"237"
+],
+[
+"🗼",
+"Wieża Eiffla",
+"330"
+],
+[
+"🌉",
+"Most Golden Gate",
+"227"
+],
+[
+"🗽",
+"Statua Wolności",
+"93"
+]
+]
+},
+{
+"id": "zq-wiem-04",
+"cat": "zq-wiem",
+"text": "Co ma więcej kalorii w 100 g?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160039000,
+"unit": "kcal",
+"about": true,
+"items": [
+[
+"🥒",
+"Ogórek",
+"15"
+],
+[
+"🍫",
+"Czekolada mleczna",
+"535"
+],
+[
+"🍌",
+"Banan",
+"90"
+],
+[
+"🍕",
+"Pizza",
+"265"
+],
+[
+"🧀",
+"Żółty ser",
+"355"
+],
+[
+"🍟",
+"Frytki",
+"310"
+]
+]
+},
+{
+"id": "zq-wiem-05",
+"cat": "zq-wiem",
+"text": "Która rzeka ma więcej kilometrów?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160040000,
+"unit": "km",
+"about": true,
+"items": [
+[
+"🐊",
+"Nil",
+"6650"
+],
+[
+"🎻",
+"Dunaj",
+"2850"
+],
+[
+"🛶",
+"Odra",
+"854"
+],
+[
+"🐍",
+"Amazonka",
+"6400"
+],
+[
+"🧜‍♀️",
+"Wisła",
+"1047"
+],
+[
+"🏰",
+"Ren",
+"1230"
+]
+]
+},
+{
+"id": "zq-wiem-06",
+"cat": "zq-wiem",
+"text": "Która góra ma więcej metrów?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160041000,
+"unit": "m",
+"about": false,
+"items": [
+[
+"🌨️",
+"Śnieżka",
+"1603"
+],
+[
+"🦁",
+"Kilimandżaro",
+"5895"
+],
+[
+"🏔️",
+"Mount Everest",
+"8849"
+],
+[
+"⛰️",
+"Giewont",
+"1895"
+],
+[
+"🧗",
+"Elbrus",
+"5642"
+],
+[
+"🗻",
+"Mont Blanc",
+"4806"
+]
+]
+},
+{
+"id": "zq-wiem-07",
+"cat": "zq-wiem",
+"text": "Które miasto ma więcej mieszkańców?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160042000,
+"unit": "tys.",
+"about": true,
+"items": [
+[
+"🏙️",
+"Warszawa",
+"1862"
+],
+[
+"⚔️",
+"Radom",
+"195"
+],
+[
+"🐉",
+"Kraków",
+"805"
+],
+[
+"🌉",
+"Wrocław",
+"674"
+],
+[
+"⚓",
+"Gdańsk",
+"487"
+],
+[
+"🧵",
+"Łódź",
+"650"
+]
+]
+},
+{
+"id": "zq-wiem-08",
+"cat": "zq-wiem",
+"text": "Który kraj ma więcej mieszkańców?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160043000,
+"unit": "mln",
+"about": true,
+"items": [
+[
+"🍺",
+"Czechy",
+"11"
+],
+[
+"🐘",
+"Indie",
+"1476"
+],
+[
+"🥨",
+"Niemcy",
+"84"
+],
+[
+"🥟",
+"Polska",
+"37"
+],
+[
+"💃",
+"Hiszpania",
+"49"
+],
+[
+"🍝",
+"Włochy",
+"59"
+]
+]
+},
+{
+"id": "zq-wiem-09",
+"cat": "zq-wiem",
+"text": "Co waży więcej?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160044000,
+"unit": "kg",
+"about": true,
+"items": [
+[
+"🐘",
+"Słoń afrykański",
+"6000"
+],
+[
+"🐈",
+"Kot",
+"4"
+],
+[
+"🐄",
+"Krowa",
+"650"
+],
+[
+"🦛",
+"Hipopotam",
+"1500"
+],
+[
+"🦁",
+"Lew",
+"190"
+],
+[
+"🐻",
+"Niedźwiedź brunatny",
+"300"
+]
+]
+},
+{
+"id": "zq-wiem-10",
+"cat": "zq-wiem",
+"text": "Co ma więcej kilometrów na godzinę?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160045000,
+"unit": "km/h",
+"about": true,
+"items": [
+[
+"🏃",
+"Usain Bolt",
+"44"
+],
+[
+"🏎️",
+"Bolid F1",
+"370"
+],
+[
+"✈️",
+"Samolot pasażerski",
+"900"
+],
+[
+"🦅",
+"Sokół w locie nurkowym",
+"320"
+],
+[
+"🚄",
+"Pendolino w Polsce",
+"200"
+],
+[
+"🐆",
+"Gepard",
+"110"
+]
+]
+},
+{
+"id": "zq-wiem-11",
+"cat": "zq-wiem",
+"text": "Który film trwa więcej minut?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160046000,
+"unit": "min",
+"about": false,
+"items": [
+[
+"💍",
+"Władca Pierścieni 3",
+"201"
+],
+[
+"🏠",
+"Kevin sam w domu",
+"103"
+],
+[
+"👹",
+"Shrek",
+"90"
+],
+[
+"🏃",
+"Forrest Gump",
+"142"
+],
+[
+"🚢",
+"Titanic",
+"194"
+],
+[
+"🌿",
+"Avatar",
+"162"
+]
+]
+},
+{
+"id": "zq-wiem-12",
+"cat": "zq-wiem",
+"text": "Kto ma więcej centymetrów wzrostu?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160047000,
+"unit": "cm",
+"about": true,
+"items": [
+[
+"🎬",
+"Danny DeVito",
+"147"
+],
+[
+"🏀",
+"Shaquille O'Neal",
+"216"
+],
+[
+"👟",
+"Cristiano Ronaldo",
+"187"
+],
+[
+"⛹️",
+"Marcin Gortat",
+"211"
+],
+[
+"⚽",
+"Robert Lewandowski",
+"185"
+],
+[
+"🐐",
+"Leo Messi",
+"170"
+]
+]
+},
+{
+"id": "zq-wiem-13",
+"cat": "zq-wiem",
+"text": "Czyja ciąża trwa więcej dni?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160048000,
+"unit": "dni",
+"about": true,
+"items": [
+[
+"🐈",
+"Kot",
+"64"
+],
+[
+"🐹",
+"Chomik",
+"16"
+],
+[
+"🐘",
+"Słoń",
+"670"
+],
+[
+"🤰",
+"Człowiek",
+"270"
+],
+[
+"🐴",
+"Koń",
+"336"
+],
+[
+"🐫",
+"Wielbłąd",
+"390"
+]
+]
+},
+{
+"id": "zq-wiem-14",
+"cat": "zq-wiem",
+"text": "Co ma więcej stopni?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160049000,
+"unit": "°C",
+"about": true,
+"items": [
+[
+"🧍",
+"Ciało człowieka",
+"36,6"
+],
+[
+"🧖",
+"Sauna",
+"90"
+],
+[
+"🥇",
+"Topnienie złota",
+"1064"
+],
+[
+"☀️",
+"Powierzchnia Słońca",
+"5500"
+],
+[
+"🔩",
+"Topnienie żelaza",
+"1538"
+],
+[
+"🌋",
+"Lawa",
+"1100"
+]
+]
+},
+{
+"id": "zq-wiem-15",
+"cat": "zq-wiem",
+"text": "Co ma większą średnicę?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160050000,
+"unit": "tys. km",
+"about": true,
+"items": [
+[
+"☀️",
+"Słońce",
+"1390"
+],
+[
+"🌍",
+"Ziemia",
+"12,8"
+],
+[
+"🟠",
+"Jowisz",
+"143"
+],
+[
+"🌙",
+"Księżyc",
+"3,5"
+],
+[
+"🔴",
+"Mars",
+"6,8"
+],
+[
+"🌑",
+"Merkury",
+"4,9"
+]
+]
+},
+{
+"id": "zq-wiem-16",
+"cat": "zq-wiem",
+"text": "Czego dorosły człowiek ma więcej?",
+"answer": "",
+"note": "Chromosomy liczone w jednej komórce",
+"points": 5,
+"createdAt": 1798160051000,
+"unit": "",
+"about": false,
+"items": [
+[
+"🍖",
+"Żebra",
+"24"
+],
+[
+"💇",
+"Włosy na głowie (średnio)",
+"100000"
+],
+[
+"🦴",
+"Kości",
+"206"
+],
+[
+"🦷",
+"Zęby",
+"32"
+],
+[
+"🧬",
+"Chromosomy",
+"46"
+],
+[
+"🧍",
+"Kręgi",
+"33"
+]
+]
+},
+{
+"id": "zq-wiem-17",
+"cat": "zq-wiem",
+"text": "Kto żyje więcej lat?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160052000,
+"unit": "lat",
+"about": true,
+"items": [
+[
+"🐢",
+"Żółw olbrzymi",
+"150"
+],
+[
+"🐕",
+"Pies",
+"12"
+],
+[
+"🐹",
+"Chomik",
+"2"
+],
+[
+"🐴",
+"Koń",
+"28"
+],
+[
+"🦍",
+"Goryl",
+"40"
+],
+[
+"🐘",
+"Słoń",
+"65"
+]
+]
+},
+{
+"id": "zq-wiem-18",
+"cat": "zq-wiem",
+"text": "Kto strzelił więcej goli dla Polski?",
+"answer": "",
+"note": "",
+"points": 5,
+"createdAt": 1798160053000,
+"unit": "",
+"about": false,
+"items": [
+[
+"🦊",
+"Zbigniew Boniek",
+"24"
+],
+[
+"🎯",
+"Ernest Pohl",
+"39"
+],
+[
+"⚽",
+"Włodzimierz Lubański",
+"48"
+],
+[
+"🥅",
+"Andrzej Szarmach",
+"32"
+],
+[
+"👟",
+"Grzegorz Lato",
+"45"
+],
+[
+"🏆",
+"Kazimierz Deyna",
+"41"
+]
+]
+},
+{
+"id": "zq-nitka-01",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Żabka",
+"note": "",
+"points": 4,
+"createdAt": 1798160054000,
+"items": [
+"Jest bliżej, niż myślisz",
+"Świeci na zielono",
+"Ratuje po północy",
+"Sprzedaje hot dogi i piwo"
+]
+},
+{
+"id": "zq-nitka-02",
+"cat": "zq-nitka",
+"text": "Kto to jest?",
+"answer": "Szef",
+"note": "",
+"points": 4,
+"createdAt": 1798160055000,
+"items": [
+"Jego drzwi są zawsze otwarte. Podobno",
+"Śmiejesz się z jego żartów",
+"Za szybko wraca z urlopu",
+"Daje ci wypłatę"
+]
+},
+{
+"id": "zq-nitka-03",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Poniedziałek",
+"note": "",
+"points": 4,
+"createdAt": 1798160056000,
+"items": [
+"Wraca co tydzień",
+"Nikt na niego nie czeka",
+"Od niego zaczynasz dietę",
+"Jest zaraz po niedzieli"
+]
+},
+{
+"id": "zq-nitka-04",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Bimber",
+"note": "",
+"points": 4,
+"createdAt": 1798160057000,
+"items": [
+"Powstaje w tajemnicy przed żoną",
+"Nie widział akcyzy",
+"Mieszka w butelce po wodzie",
+"Pędzi go wujek w piwnicy"
+]
+},
+{
+"id": "zq-nitka-05",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Mandat",
+"note": "",
+"points": 4,
+"createdAt": 1798160058000,
+"items": [
+"Psuje całą podróż",
+"Zawsze trafia na niewinnego",
+"Wypisuje go facet w mundurze",
+"Dostajesz go za prędkość"
+]
+},
+{
+"id": "zq-nitka-06",
+"cat": "zq-nitka",
+"text": "Kto to jest?",
+"answer": "Była dziewczyna",
+"note": "",
+"points": 4,
+"createdAt": 1798160059000,
+"items": [
+"Zna wszystkie twoje wady",
+"Zabrała kota i telewizor",
+"Piszesz do niej po pijaku",
+"Kiedyś była obecna"
+]
+},
+{
+"id": "zq-nitka-07",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Papier toaletowy",
+"note": "",
+"points": 4,
+"createdAt": 1798160060000,
+"items": [
+"Doceniasz go, gdy się skończy",
+"W 2020 był na wagę złota",
+"Ma dwie, trzy albo cztery warstwy",
+"Wisi obok kibla"
+]
+},
+{
+"id": "zq-nitka-08",
+"cat": "zq-nitka",
+"text": "Kto to jest?",
+"answer": "Janusz",
+"note": "",
+"points": 4,
+"createdAt": 1798160061000,
+"items": [
+"Zajmuje leżaki o szóstej rano",
+"Zna się na wszystkim",
+"Nosi skarpety do sandałów",
+"Jego żona to Grażyna"
+]
+},
+{
+"id": "zq-nitka-09",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Korkociąg",
+"note": "",
+"points": 4,
+"createdAt": 1798160062000,
+"items": [
+"Nigdy go nie ma, gdy trzeba",
+"Najpierw wkręca, potem ciągnie",
+"W akademiku zastępuje go but",
+"Otwiera wino"
+]
+},
+{
+"id": "zq-nitka-10",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Kredyt",
+"note": "",
+"points": 4,
+"createdAt": 1798160063000,
+"items": [
+"Wierniejszy niż niejedna żona",
+"Zostaje z tobą na 30 lat",
+"Karmisz go co miesiąc",
+"Bierzesz go w banku"
+]
+},
+{
+"id": "zq-nitka-11",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Prezerwatywa",
+"note": "",
+"points": 4,
+"createdAt": 1798160064000,
+"items": [
+"Mieści się w portfelu",
+"Kupujesz i patrzysz w podłogę",
+"Lepiej mieć i nie użyć",
+"Chroni przed 800 plus"
+]
+},
+{
+"id": "zq-nitka-12",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Budzik",
+"note": "",
+"points": 4,
+"createdAt": 1798160065000,
+"items": [
+"Codziennie obrywa po głowie",
+"Prosisz go o jeszcze pięć minut",
+"Nienawidzisz go w tygodniu",
+"Dzwoni rano"
+]
+},
+{
+"id": "zq-nitka-13",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Dieta",
+"note": "",
+"points": 4,
+"createdAt": 1798160066000,
+"items": [
+"Zaczyna się od jutra",
+"Kończy się wieczorem",
+"Nie lubi się z pizzą",
+"Dzięki niej chudniesz"
+]
+},
+{
+"id": "zq-nitka-14",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Pilot do telewizora",
+"note": "",
+"points": 4,
+"createdAt": 1798160067000,
+"items": [
+"Kto go ma, ten rządzi",
+"Mieszka w kanapie",
+"Umiera, gdy padną baterie",
+"Zmienia kanały"
+]
+},
+{
+"id": "zq-nitka-15",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Skarpetka",
+"note": "",
+"points": 4,
+"createdAt": 1798160068000,
+"items": [
+"Ma bliźniaka",
+"Znika w praniu",
+"Najgorzej, gdy jest mokra",
+"Nosisz ją na stopie"
+]
+},
+{
+"id": "zq-nitka-16",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Parasol",
+"note": "",
+"points": 4,
+"createdAt": 1798160069000,
+"items": [
+"Najczęściej zostaje w autobusie",
+"Wiatr wywija go na lewą stronę",
+"Śpi, kiedy świeci słońce",
+"Chroni przed deszczem"
+]
+},
+{
+"id": "zq-nitka-17",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Lodówka",
+"note": "",
+"points": 4,
+"createdAt": 1798160070000,
+"items": [
+"Otwierasz ją z nudów",
+"Świeci, gdy do niej zajrzysz",
+"Nosi magnesy z wakacji",
+"W środku ma zimno"
+]
+},
+{
+"id": "zq-nitka-18",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Cień",
+"note": "",
+"points": 4,
+"createdAt": 1798160071000,
+"items": [
+"Chodzi za tobą i nic nie mówi",
+"Nic nie waży",
+"Wieczorem robi się długi",
+"Znika, gdy zgasisz światło"
+]
+},
+{
+"id": "zq-nitka-19",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Echo",
+"note": "",
+"points": 4,
+"createdAt": 1798160072000,
+"items": [
+"Zawsze ma ostatnie słowo",
+"Zna każdy język",
+"Mieszka w górach i w studni",
+"Powtarza to, co krzykniesz"
+]
+},
+{
+"id": "zq-nitka-20",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Bocian",
+"note": "",
+"points": 4,
+"createdAt": 1798160073000,
+"items": [
+"Zimuje w Afryce",
+"Potrafi stać na jednej nodze",
+"Mieszka na słupie",
+"Podobno przynosi dzieci"
+]
+},
+{
+"id": "zq-nitka-21",
+"cat": "zq-nitka",
+"text": "Kto to jest?",
+"answer": "Święty Mikołaj",
+"note": "",
+"points": 4,
+"createdAt": 1798160074000,
+"items": [
+"Pracuje jedną noc w roku",
+"Nie używa drzwi",
+"Wie, kto był niegrzeczny",
+"Ma brodę i renifery"
+]
+},
+{
+"id": "zq-nitka-22",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Dziura w drodze",
+"note": "",
+"points": 4,
+"createdAt": 1798160075000,
+"items": [
+"Im więcej z niej zabierzesz, tym większa",
+"Najwięcej jest ich po zimie",
+"Kierowcy omijają ją slalomem",
+"Drogowcy łatają ją co roku"
+]
+},
+{
+"id": "zq-nitka-23",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Rosół",
+"note": "",
+"points": 4,
+"createdAt": 1798160076000,
+"items": [
+"Ma oczka, ale nie widzi",
+"Rządzi w niedzielę",
+"Leczy przeziębienie",
+"Pływa w nim makaron"
+]
+},
+{
+"id": "zq-nitka-24",
+"cat": "zq-nitka",
+"text": "Kto to jest?",
+"answer": "Adam Małysz",
+"note": "",
+"points": 4,
+"createdAt": 1798160077000,
+"items": [
+"Bułka z bananem",
+"Cały kraj wstrzymywał przez niego oddech",
+"Miał słynny wąs",
+"Latał na nartach"
+]
+},
+{
+"id": "zq-nitka-25",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Hasło do Wi-Fi",
+"note": "",
+"points": 4,
+"createdAt": 1798160078000,
+"items": [
+"Goście pytają o nie od progu",
+"Nikt nie zna go na pamięć",
+"Jest na naklejce pod pudełkiem",
+"Bez niego nie masz internetu"
+]
+},
+{
+"id": "zq-nitka-26",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Komar",
+"note": "",
+"points": 4,
+"createdAt": 1798160079000,
+"items": [
+"Śpiewa ci w nocy do ucha",
+"Klaszczesz, żeby go dorwać",
+"Zostawia swędzącą pamiątkę",
+"Mały, a pije krew"
+]
+},
+{
+"id": "zq-nitka-27",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Cebula",
+"note": "",
+"points": 4,
+"createdAt": 1798160080000,
+"items": [
+"Ma warstwy, tak jak ogry",
+"Pasuje do śledzia",
+"Siedzi w ziemi",
+"Kroisz ją i płaczesz"
+]
+},
+{
+"id": "zq-nitka-28",
+"cat": "zq-nitka",
+"text": "Kto to jest?",
+"answer": "Robert Lewandowski",
+"note": "",
+"points": 4,
+"createdAt": 1798160081000,
+"items": [
+"Jego żona trenowała karate",
+"Raz wystarczyło mu 9 minut",
+"Grał w Poznaniu i w Monachium",
+"Strzelił najwięcej goli dla Polski"
+]
+},
+{
+"id": "zq-nitka-29",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Winda",
+"note": "",
+"points": 4,
+"createdAt": 1798160082000,
+"items": [
+"Wszyscy w niej milczą",
+"Ma lustro, żeby się nie nudziło",
+"Jeździ, ale nigdy w bok",
+"Wozi cię na piętro"
+]
+},
+{
+"id": "zq-nitka-30",
+"cat": "zq-nitka",
+"text": "Co to jest?",
+"answer": "Choinka",
+"note": "",
+"points": 4,
+"createdAt": 1798160083000,
+"items": [
+"Ma igły, ale nie szyje",
+"Raz w roku mieszka w salonie",
+"Śmieci na dywan",
+"Pod nią leżą prezenty"
+]
+}
+]
+}
