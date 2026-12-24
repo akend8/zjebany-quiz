@@ -55,7 +55,7 @@ if(window.__wyg){
   C.push(...[['fs','Emoji film','#38bdf8','😀',{parent:'f'}],['fz','Film z obrazka','#f59e0b','🖼️',{parent:'f'}],['du','Pojedynek','#ef4444','⚔️',{duel:true}],['li','Licytacja','#eab308','🔨',{auc:true}],['ty','Tyłem do TV','#38bdf8','🙈',{tylem:true}],['mp','Gdzie to jest?','#22c55e','🗺️',{all:true,map:true}]].map(([id,name,color,icon,o])=>({id,name,color,icon,parent:'',...o})));
   const cur={current:'p1',picker:'p2'},z={quiz:{style:'zjeb',name:'Mocny Wieczór'}},qs=(cat,text,o)=>({id:'w'+cat,cat,text,points:2,...o});
   const geo={lat:49.67,lon:19.98},pins={p1:{lat:49.95,lon:20.05},p2:{lat:49.8,lon:20.45},p3:{lat:50.05,lon:20.3},p4:{lat:49.85,lon:19.6},p5:{lat:52.2,lon:21},p6:{lat:53.6,lon:18.2}};
-  const wh=3,zap=(v,f)=>{window.ZQ_ZAPV=v;const pl={players:P.slice(0,wh)};send({phase:'intro',introSelfie:true,...z,...pl});at(900,()=>window.__pg.announce?.({payload:{}}));at(900+(.4+wh*4.8)*1000+2900,()=>send({phase:'wheel',wheel:null,picker:null,...z,...pl}))};
+  const wh=3,zap=(v,f)=>{window.ZQ_ZAPV=v;const pl={players:P.slice(0,wh)};send({phase:'intro',introSelfie:true,...z,...pl});at(900,()=>window.__pg.announce?.({payload:{}}));at(900+(1+wh*4.8)*1000+2900,()=>send({phase:'wheel',wheel:null,picker:null,...z,...pl}))};
   const L=['Pijesz do dna','Pokazujesz ostatnie zdjęcie z galerii, bez przewijania','Dzwonisz do mamy i mówisz, że ją kochasz','Tańczysz 20 sekund bez muzyki','+1','Mówisz komplement każdemu przy stole','−1','Robisz 10 pompek','Opowiadasz swój największy obciach','+3','Zamieniasz się koszulką z sąsiadem','−3','Śpiewasz refren ulubionej piosenki','Szot z zamkniętymi oczami','−5'],pt=L.map(t=>/^[+−]\d$/.test(t)?+t.replace('−','-'):0);
   let kk=1;
   // pułapka: zdjęcia są tu narysowane, w grze lecą zdjęcia z edytora

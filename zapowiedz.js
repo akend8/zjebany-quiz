@@ -49,17 +49,23 @@ function karta(c){const {el,P,tag,D,t0,esc,face,at,sfx}=c,n=P.length;el.classLis
 // 3. Galeria królewska: kamera jedzie wzdłuż ściany i staje przy każdym portrecie
 function galeria(c){const {el,P,tag,D,t0,esc,face,at,sfx}=c,n=P.length,G=60;el.classList.add('zG');
   el.innerHTML=`<div class="zWl">${'<i></i>'.repeat(3)}</div>${P.map((p,i)=>`<div class="zO" style="--c:${esc(p.color)}"><i class="zLp"></i><i class="zLs"></i><div class="zRm">${face(p,'zF')}</div><div class="zTb"><small>${intro(i,n)}</small><b style="font-size:${fs(p.name,8,62)}">${esc(p.name)}</b><em>${esc(tag[i])}</em></div></div>`).join('')}<div class="zO zEn"><div class="anGo">${esc(c.end)}</div></div>`;
-  const W=el.querySelector('.zWl'),mv=1000;
+  const W=el.querySelector('.zWl'),mv=1000,PRE=350;
   [...el.querySelectorAll('.zO')].forEach((x,i)=>{
     // portret żyje przez cztery przystanki: za ekranem, obok, na środku, obok
+    // w ruchu tylko położenie: z widocznością w tych samych klatkach przeglądarka liczyłaby portret sama, a ścianę karta graficzna, i szarpałoby
     const st=k=>(t0+k*D)*1000;
-    [[2,1,i-1],[1,0,i],[0,-1,i+1],[-1,-2,i+2]].forEach(([a,b,k])=>{if(k<0||k>n)return;const f=()=>x.isConnected&&!el.dataset.stop&&go(x,[{transform:`translateX(${a*G}vw)`,visibility:'visible'},{transform:`translateX(${b*G}vw)`,visibility:b===-2?'hidden':'visible'}],{duration:mv,easing:'cubic-bezier(.45,0,.2,1)'});setTimeout(f,st(k))});
-    x.style.transform=`translateX(${Math.min(2,i+1)*G}vw)`;if(i>1)x.style.visibility='hidden';
+    [[2,1,i-1],[1,0,i],[0,-1,i+1],[-1,-2,i+2]].forEach(([a,b,k])=>{if(k<0||k>n)return;const f=()=>{if(!x.isConnected||el.dataset.stop)return;const m=go(x,[{transform:`translateX(${a*G}vw)`},{transform:`translateX(${b*G}vw)`}],{duration:mv,easing:'cubic-bezier(.45,0,.2,1)'});if(b===-2)m.onfinish=()=>{x.style.visibility='hidden'}};setTimeout(f,st(k))});
+    // portret najpierw się maluje, leżąc na środku prawie niewidoczny (dwa pierwsze zanim ekran się pojawi, kolejne w czasie postoju), potem czeka z boku
+    const s=i>1?st(i-1)-2200:0,put=(o,v,k)=>{if(x.isConnected&&!el.dataset.stop){x.style.opacity=o;x.style.visibility=v;x.style.transform=`translateX(${k*G}vw)`}};
+    if(i>1){put('','hidden',2);setTimeout(()=>put('.004','visible',0),s)}else put('.004','visible',0);
+    setTimeout(()=>put('','visible',Math.min(2,i+1)),s+PRE);
     if(i<n){go(x.querySelector('.zLs'),[{opacity:0},{opacity:1,offset:.12},{opacity:.35,offset:.2},{opacity:1,offset:.32},{opacity:1}],{delay:st(i)+900,duration:700});
       go(x.querySelector('.zTb'),[{opacity:0,transform:'translateY(3vh)'},{opacity:1,transform:'none'}],{delay:st(i)+1250,duration:450,easing:E});
       at(st(i),()=>sfx.whoosh());at(st(i)+950,()=>sfx.tick());at(st(i)+1300,()=>sfx.ok())}});
   // napis końcowy nie wystaje z boku przy ostatnim graczu, pojawia się dopiero w drodze
   go(el.querySelector('.anGo'),[{opacity:0},{opacity:1}],{delay:(t0+n*D)*1000+150,duration:450});
+  // ściana powtarza się co G, więc przesunięta wygląda tak samo: jej druga połowa maluje się, zanim ruszy kamera
+  W.style.transform=`translateX(-${G}vw)`;setTimeout(()=>{W.style.transform=''},PRE);
   for(let k=0;k<=n;k++)setTimeout(()=>{if(W.isConnected&&!el.dataset.stop)go(W,[{transform:'none'},{transform:`translateX(-${G}vw)`}],{duration:mv,easing:'cubic-bezier(.45,0,.2,1)'})},(t0+k*D)*1000);
 }
 window.ZQ_ZAP={krol,karta,galeria};

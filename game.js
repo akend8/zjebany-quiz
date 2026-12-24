@@ -1091,23 +1091,23 @@ function lkSync(q){const key=S.phase!=='question'?'':S.lek?.q===q.id?q.id+'|'+S.
   const step=()=>{const w=W();if(i>=w.length){w[i-1]?.classList.remove('now');return}w[i-1]?.classList.remove('now');w[i].classList.add('on','now');lkT=setTimeout(step,D[i]||450);i++};
   const wait=()=>{if(document.querySelector('.tv .trapHold')||document.querySelector('.tv .verdict.trapV'))lkT=setTimeout(wait,400);else step()};
   lkT=setTimeout(wait,300)}
-const AND=4.8,anTotal=n=>(.4+n*AND)*1000+2900;
+const AND=4.8,ANT0=1,anTotal=n=>(ANT0+n*AND)*1000+2900; // ANT0: ekran najpierw spokojnie się pojawia, potem rusza kamera
 // Pominięcie z pilota: zapowiedź zasłania ekran, aż koło będzie gotowe pod spodem, i dopiero gaśnie
-function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},750)}
-function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);
+function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);document.querySelector('.tv')?.classList.remove('zapOn');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},750)}
+function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');
   const TG=fam()?['Mistrz kanapy','Król pilota','Ekspert od pierogów','Zawsze ma rację','Spec od krzyżówek','Gwiazda wieczoru','Niepokonany w chińczyka','Pogromca sałatek','Legenda rodzinnych zdjęć','Mistrz drzemki']
     :['Mistrz wymówek','Pije za trzech','Zna odpowiedź, ale nie powie','Król pudła','Legenda osiedla','Ekspert od wszystkiego','Waga ciężka, mózg lekki','Niepokonany w kłótniach','Zawsze ostatni do baru','Postrach Wikipedii','Mózg jak sito, wątroba jak stal','Specjalista od zgadywania'];
   const tg=[...TG].sort(()=>Math.random()-.5),P=[...S.players].sort(()=>Math.random()-.5),D=AND;
   const el=document.createElement('div');el.id='annc';el.className='annc';
   const live=f=>()=>{if(el.isConnected&&!el.dataset.stop)f()},Z=window.ZQ_ZAP?.[window.ZQ_ZAPV];
-  if(Z){el.classList.add('z3');tv.append(el);Z({el,P,tag:P.map((_,i)=>tg[i%tg.length]),D,t0:.4,esc,face:faceHTML,fam:fam(),end:TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!'),sfx,at:(ms,f)=>setTimeout(live(f),ms)})}
+  if(Z){el.classList.add('z3');tv.append(el);Z({el,P,tag:P.map((_,i)=>tg[i%tg.length]),D,t0:ANT0,esc,face:faceHTML,fam:fam(),end:TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!'),sfx,at:(ms,f)=>setTimeout(live(f),ms)});setTimeout(live(()=>tv.classList.add('zapOn')),850)}
   else{
   el.innerHTML=`<i class="anBeam"></i>${P.map((p,i)=>`<div class="anP ${i%2?'r':'l'}" style="--d:${(.4+i*D).toFixed(2)}s;--hold:${(D-.35).toFixed(2)}s;--c:${esc(p.color)}"><span class="anHd">${NOWE?faceHTML(p):AV(p,'anA')}</span><span class="anTx"><small>${i===0?'W narożniku numer jeden…':i===P.length-1?'I na koniec…':'Przed państwem…'}</small><b>${esc(p.name)}</b><em>${esc(tg[i%tg.length])}</em></span></div>`).join('')}<div class="anGo" style="--d:${(.4+P.length*D).toFixed(2)}s">${TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!')}</div>`;
   tv.append(el);
   P.forEach((p,i)=>{const t=(.4+i*D)*1000;setTimeout(live(()=>sfx.whoosh()),t);setTimeout(live(()=>sfx.stamp()),t+350);setTimeout(live(()=>sfx.ok()),t+500)});}
-  const end=(.4+P.length*D)*1000;setTimeout(live(()=>{sfx.win();confetti(120)}),end+200);
+  const end=((Z?ANT0:.4)+P.length*D)*1000;setTimeout(live(()=>{sfx.win();confetti(120)}),end+200);
   // zostaje na ekranie, aż pod spodem stanie koło (anStop); samo znika tylko, gdy pilot zamilknie
-  window.__anT=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},end+9000)}
+  window.__anT=setTimeout(()=>{tv.classList.remove('zapOn');el.classList.add('out');setTimeout(()=>el.remove(),600)},end+9000)}
 function trapLayout(A){const R=innerWidth/innerHeight||16/9,W=100*R,H=92,g=-1,n=A.length,I=[...A.keys()];
   if(n===4&&A.filter(a=>a<1).length===1){const p=A.findIndex(a=>a<1),L=I.filter(i=>i!==p),o=[];o[p]=[-33,0,33,90];o[L[0]]=[17,-22,56,44];o[L[1]]=[1,22,32,42];o[L[2]]=[34,22,32,42];return o}
   const parts=[];(function go(rest,acc){if(!rest.length){parts.push(acc);return}const [f,...o]=rest;go(o,[...acc,[f]]);o.forEach((x,k)=>go(o.filter((_,j)=>j!==k),[...acc,[f,x]]))})(I,[]);
