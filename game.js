@@ -309,6 +309,9 @@ const dudeBody=p=>{const L=S?.players||[],i=L.findIndex(x=>x.id===p?.id);return 
 // Nowy wygląd: zamiast ludzików twarz w złotej ramce
 const NOWE=!!window.ZQ_NOWE;if(NOWE)document.documentElement.classList.add('nowe');
 const faceHTML=(p,cls='',extra='')=>`<span class="fc ${cls}" style="--c:${esc(p?.color)}"><i class="fcW"></i><i class="fcR"></i><span class="fcF${isCut(picOf(p))?' cut':''}">${AV(p,'fa')}</span>${extra}</span>`;
+// W3: nowe wersje kilku ekranów, na razie włączane tylko na stronie z przykładami
+const W3=()=>!!window.ZQ_W3,bigAV=p=>W3()?faceHTML(p):AV(p,'c');
+const faceRow=(L,cls=()=>'',extra=()=>'')=>{const n=L.length,per=n>7?Math.ceil(n/2):n||1,h=Math.min(n>7?13:n>5?18:22,150/per-4.5),cw=Math.min(150/per,h+9),fs=t=>Math.min(3.6,(cw-1.6)/Math.max(...String(t).split(/\s+/).map(txtW))).toFixed(2);return `<div class="fRow" style="--n:${n};--k:${per};--fh:${h.toFixed(1)}vh;--cw:${cw.toFixed(1)}vh">${L.map((p,i)=>`<span class="${cls(p)}" style="--c:${esc(p.color)};--i:${i}">${faceHTML(p,'',extra(p))}<b style="font-size:${fs(p.name)}vh">${esc(p.name)}</b></span>`).join('')}</div>`};
 const DU=(p,cls,extra,body)=>NOWE?faceHTML(p,cls,extra):window.DUDE?window.DUDE(p,cls,extra,body??dudeBody(p),AV):AV(p,'vd');
 function paradeSync(){const pr=document.getElementById('parade');if(!pr||!window.DUDE)return;for(const p of S?.players||[]){if(!picOf(p))continue;const ex=pr.querySelector(`[data-pp="${CSS.escape(p.id)}"]`);if(ex){const im=ex.querySelector('.dHead img');if(im&&im.getAttribute('src')!==picOf(p)){im.src=picOf(p);im.classList.toggle('cut',isCut(picOf(p)));im.parentNode.classList.toggle('cut',isCut(picOf(p)))}else if(!im){const h=ex.querySelector('.dHead');if(h){h.innerHTML=AV(p,'dh')+(h.querySelector('.curl')?.outerHTML||'');h.classList.toggle('cut',isCut(picOf(p)))}}continue}pr.insertAdjacentHTML('beforeend',`<span data-pp="${esc(p.id)}">${DU(p,'run')}</span>`)}}
 function selfieChips(){return (S?.players||[]).map(p=>{const h=!!picOf(p),k=!h&&SKIP[pkey(p.name)];return `<div class="sch${h?' has':k?' skip':''}"><i class="sQ" style="--c:${esc(p.color)}">${h?'📸':k?'–':'?'}</i><span>${esc(p.name)}</span><em>${h?'✓ jest':k?'bez selfie':'⏳ czeka'}</em></div>`}).join('')}
@@ -710,6 +713,17 @@ function fitBoard(){const b=document.querySelector('.tv #stage .board');if(b)for
 const fitMem=new Map();
 addEventListener('resize',()=>{if(mode==='tv')fitBoard()});
 let seenPen=null,penRot=0;
+// Koło kary w stylu koła fortuny: złota obręcz z lampkami, lew w środku, bordowe pola, cały tekst zadania w dwóch lub trzech wierszach
+function penSVG3(L,pt){const n=L.length||1,a=360/n,R=50,C=n%2?['#7a1628','#2a1210','#4c0f1c']:['#7a1628','#2a1210'],r0=13.4,r1=48.4,W=r1-r0;
+  const segs=L.map((t,i)=>{const v=pt[i]||0,s0=(i*a-90)*Math.PI/180,e=((i+1)*a-90)*Math.PI/180,m=(i+.5)*a-90,col=v>0?'#e9b949':v<0?'#0b0707':C[n%2&&i===n-1?2:i%2],P=(r,t)=>`${(50+r*Math.cos(t)).toFixed(2)} ${(50+r*Math.sin(t)).toFixed(2)}`;
+    let tx;if(v)tx=[(v>0?'+':'−')+Math.abs(v)+' pkt'];
+    // najkrótszy podział na wiersze, w którym litery są największe, a wiersze mieszczą się w klinie
+    let fs=v?5:0;if(!v){const w=String(t).split(/\s+/);for(let k=1;k<=3;k++){const lim=Math.max(...w.map(txtW),txtW(t)/k*1.12),ln=[];for(const x of w){const y=ln.length?ln[ln.length-1]+' '+x:x;if(ln.length&&txtW(y)<=lim)ln[ln.length-1]=y;else ln.push(x)}
+      const f=Math.min(3.5,W/Math.max(...ln.map(txtW)),2*(r0+W*.34)*Math.sin(Math.min(a,90)*Math.PI/360)*.96/(ln.length*1.08));if(f>fs){fs=f;tx=ln}}}
+    const x=50+r1-(v?9.6:.6),an=v?'middle':'end';
+    return `<path d="M50 50 L${P(R,s0)} A${R} ${R} 0 ${a>180?1:0} 1 ${P(R,e)}Z" fill="${col}" stroke="#e9b949" stroke-width=".45"/><g transform="rotate(${m.toFixed(2)} 50 50)" font-family="Montserrat" font-weight="${v?900:800}" font-size="${fs.toFixed(2)}" fill="${v>0?'#2a1503':v<0?'#ff9a9a':'#fff3d6'}" text-anchor="${an}">${tx.map((l,j)=>`<text x="${x}" y="${(50+(j-(tx.length-1)/2)*fs*1.08).toFixed(2)}" dominant-baseline="central">${esc(l)}</text>`).join('')}</g>`}).join('');
+  const led=(k,c)=>`<svg class="pLed ${c}" viewBox="0 0 100 100">${Array.from({length:12},(_,i)=>{const t=(i*2+k)*15*Math.PI/180;return `<circle cx="${(50+47.9*Math.cos(t)).toFixed(2)}" cy="${(50+47.9*Math.sin(t)).toFixed(2)}" r="1.05"/>`}).join('')}</svg>`;
+  return `<i class="pRim"></i>${led(0,'bg')}${led(1,'bg')}${led(0,'la')}${led(1,'lb')}<svg viewBox="0 0 100 100" id="psvg">${segs}</svg><i class="pHub"></i><i class="pPtr"></i>`}
 function tvPen(){
   const P=S?.pen;let o=$('#penOv');
   if(!P){o?.remove();seenPen=null;return}
@@ -718,8 +732,9 @@ function tvPen(){
   const pt=P.pt||[],d=P.d||0;let ci=0;
   const segs=L.map((t,i)=>{const v=pt[i]||0,s0=(i*a-90)*Math.PI/180,e=((i+1)*a-90)*Math.PI/180,m=(i+.5)*a-90,lab=v?(v>0?'+':'−')+Math.abs(v)+' pkt':t.length>16?t.slice(0,15)+'…':t;
     return `<path d="M50 50 L${50+R*Math.cos(s0)} ${50+R*Math.sin(s0)} A${R} ${R} 0 ${a>180?1:0} 1 ${50+R*Math.cos(e)} ${50+R*Math.sin(e)}Z" fill="${v>0?'#f2c14e':v<0?'#0c0a09':cols[ci++%cols.length]}" stroke="#fff" stroke-opacity=".5" stroke-width=".4"/><text x="${50+R*.58}" y="50" transform="rotate(${m} 50 50)" text-anchor="middle" dominant-baseline="middle" font-family="Montserrat" font-weight="${v?900:800}" font-size="${v?5:3}" fill="${v>0?'#2a1503':v<0?'#ff8f8f':'#fff'}">${esc(lab)}</text>`}).join('');
-  o=document.createElement('div');o.id='penOv';o.className='penOv';
+  o=document.createElement('div');o.id='penOv';o.className='penOv'+(W3()?' p3':'');
   o.innerHTML=`<h2>🎡 Koło kary: <em>${esc(pl(P.p)?.name)}</em></h2><div class="penW"><i class="penPtr"></i><svg viewBox="0 0 100 100" id="psvg">${segs}<circle cx="50" cy="50" r="7" fill="#f5c542" stroke="#7a5a00" stroke-width=".8"/></svg></div><div class="penRes" id="penRes"></div>`;
+  if(W3()){o.querySelector('.penW').innerHTML=penSVG3(L,pt);let k=0;const t=setInterval(()=>{const w=document.querySelector('.p3 .penW');if(!w||++k>60)return clearInterval(t);w.classList.toggle('ledB')},250)}
   document.body.append(o);
   const svg=$('#psvg');penRot=Math.ceil(penRot/360)*360+360*6+(360-(P.k+.5)*a)+(Math.random()-.5)*a*.5;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{svg.style.transform=`rotate(${penRot}deg)`}));
@@ -738,6 +753,7 @@ function awardsHTML(off=0){
   const P=S.players||[],st=p=>p.st||{},best=(k,min=1)=>{let m=null;for(const p of P)if((st(p)[k]||0)>=min&&(!m||(st(p)[k]||0)>(st(m)[k]||0)))m=p;return m};
   const A=[[TX('💩','😅'),TX('Największy Zjeb wieczoru','Pechowiec wieczoru'),best('bad'),p=>st(p).bad+' '+odm(st(p).bad,'zła odpowiedź','złe odpowiedzi','złych odpowiedzi')],['🧠','Geniusz',best('best',2),p=>'seria '+st(p).best+' z rzędu'],['🎲','Hazardzista',best('self'),p=>st(p).self+'× wybrał siebie'],['🥃','Król kielonków',fam()?null:best('trap'),p=>st(p).trap+' '+odm(st(p).trap,'pułapka','pułapki','pułapek')]].filter(x=>x[2]);
   if(!A.length)return'';
+  if(W3())return `<div class="awards a3 n${A.length}">${A.map((x,i)=>`<div style="--c:${esc(x[2].color)};animation-delay:${off+3+i*1.2}s">${faceHTML(x[2],'',`<i class="bdg">${x[0]}</i>`)}<span class="aT"><b>${x[1]}</b><em>${esc(x[2].name)}</em><small>${esc(x[3](x[2]))}</small></span></div>`).join('')}</div>`;
   return `<div class="awards">${A.map((x,i)=>`<div style="--c:${esc(x[2].color)};animation-delay:${off+3+i*1.2}s">${i===0&&window.DUDE&&best('bad')===x[2]?DU(x[2],'baby','<i class="bottle">🍼</i>',7):`<span>${x[0]}</span>`}<b>${x[1]}</b><em>${esc(x[2].name)}</em><small>${esc(x[3](x[2]))}</small></div>`).join('')}</div>`;
 }
 // Korona lidera: zmienia właściciela dopiero, gdy punkty dolecą na tablicę
@@ -777,7 +793,7 @@ function catModel(){
 }
 function catFrame({F,rows}){
   const fd=F&&(F.c.desc||((F.c.duel||F.c.auc)?autoDesc(F.c):''));
-  return `<div class="catPre"><div class="catScr" style="text-align:center"><div class="catHd"></div><div class="catR">${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board" style="--cols:${Math.max(...rows)};--rows:${rows.length}">${rows.map((_,i)=>`<div class="bRow" style="--i:${i}"></div>`).join('')}</div></div></div></div>`;
+  return `<div class="catPre"><div class="catScr" style="text-align:center"><div class="catHd"></div><div class="catR">${F?`<p class="folderT" style="--c:${esc(F.c.color)}">${esc(F.c.name)}</p>${fd?`<p class="folderD">${esc(fd)}</p>`:''}`:''}<div class="board${W3()&&rows.reduce((a,b)=>a+b,0)<4?' few':''}" style="--cols:${Math.max(...rows)};--rows:${rows.length}">${rows.map((_,i)=>`<div class="bRow" style="--i:${i}"></div>`).join('')}</div></div></div></div>`;
 }
 const catHead=(who,pk,risk)=>`${NOWE&&who?faceHTML(who,'hero'):AV(who,'hero')}<p class="big">Odpowiada <em>${esc(who?.name)}</em>${pk&&pk.id!==who?.id?`<span class="dot"> · </span>kategorię wybiera <em>${esc(pk.name)}</em>`:''}</p>${risk?'<div class="risk">Ryzyko x2!</div>':''}`;
 let preT=0,ledT=0;
@@ -1010,7 +1026,7 @@ function tvRender(){
       const fresh=window.__endG!==S.g;if(fresh){window.__endG=S.g;window.__endT0=Date.now()}const el=(Date.now()-(window.__endT0||0))/1000,rv=el<9,DL={2:1-el,1:2.8-el,0:6.2-el},WIN=6.2-el;
       st.innerHTML=`<div class="endScr${rv?' reveal':''}" style="text-align:center;width:100%;--win:${WIN.toFixed(2)}s;--el:${(-el).toFixed(2)}s;--t1o:${(5.9-el).toFixed(2)}s"><h1 class="endT"><span class="t1">${TX('A zjebem wieczoru… znaczy mistrzem zostaje…','A zwycięzcą zostaje…')}</span><span class="t2" style="font-size:${Math.min(9,240/Math.max(1,endT.length)).toFixed(1)}vh">${esc(endT)}</span></h1>
       ${rv?'<i class="spot"></i>':''}<div class="podium">${top.map(p=>{const r=R.indexOf(p),k=rk(p);return `<div class="${k===0?'first':k===2?'th':'sd'}${p.name.length>10?' ln':''}" data-r="${k+1}" style="--c:${esc(p.color)};height:${H[r]};animation-delay:${rv?DL[r].toFixed(2):(2-r)*.5}s">${window.DUDE?DU(p,k===0?'win':'',k===0?'<i class="crown">👑</i><i class="troph">🏆</i>':''):AV(p,'pod')}${esc(p.name)}<b>${p.score} <small>pkt</small></b></div>`}).join('')}</div>
-      ${R.length>3?`<p class="rest">${R.slice(3).map((p,i)=>`${rk(p)+1}. ${esc(p.name)} (${p.score})`).join(' · ')}</p>`:''}${awardsHTML(rv?5-el:0)}</div>`;
+      ${R.length>3&&W3()?`<div class="rest r3">${R.slice(3).map(p=>`<span style="--c:${esc(p.color)}"><i>${rk(p)+1}</i>${faceHTML(p)}<b>${esc(p.name)}</b><em>${p.score} pkt</em></span>`).join('')}</div>`:R.length>3?`<p class="rest">${R.slice(3).map((p,i)=>`${rk(p)+1}. ${esc(p.name)} (${p.score})`).join(' · ')}</p>`:''}${awardsHTML(rv?5-el:0)}</div>`;
       if(fresh){sfx.drum(6);[1,2.8].forEach(x=>setTimeout(()=>sfx.whoosh(),x*1000));setTimeout(()=>{confetti(180);sfx.win()},6300);setTimeout(()=>confetti(120),7600)}else setTimeout(()=>{confetti(140);sfx.win()},1200);
     }
   }
@@ -1065,9 +1081,12 @@ function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players
     :['Mistrz wymówek','Pije za trzech','Zna odpowiedź, ale nie powie','Król pudła','Legenda osiedla','Ekspert od wszystkiego','Waga ciężka, mózg lekki','Niepokonany w kłótniach','Zawsze ostatni do baru','Postrach Wikipedii','Mózg jak sito, wątroba jak stal','Specjalista od zgadywania'];
   const tg=[...TG].sort(()=>Math.random()-.5),P=[...S.players].sort(()=>Math.random()-.5),D=AND;
   const el=document.createElement('div');el.id='annc';el.className='annc';
+  const live=f=>()=>{if(el.isConnected&&!el.dataset.stop)f()},Z=window.ZQ_ZAP?.[window.ZQ_ZAPV];
+  if(Z){el.classList.add('z3');tv.append(el);Z({el,P,tag:P.map((_,i)=>tg[i%tg.length]),D,t0:.4,esc,face:faceHTML,fam:fam(),end:TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!'),sfx,at:(ms,f)=>setTimeout(live(f),ms)})}
+  else{
   el.innerHTML=`<i class="anBeam"></i>${P.map((p,i)=>`<div class="anP ${i%2?'r':'l'}" style="--d:${(.4+i*D).toFixed(2)}s;--hold:${(D-.35).toFixed(2)}s;--c:${esc(p.color)}"><span class="anHd">${NOWE?faceHTML(p):AV(p,'anA')}</span><span class="anTx"><small>${i===0?'W narożniku numer jeden…':i===P.length-1?'I na koniec…':'Przed państwem…'}</small><b>${esc(p.name)}</b><em>${esc(tg[i%tg.length])}</em></span></div>`).join('')}<div class="anGo" style="--d:${(.4+P.length*D).toFixed(2)}s">${TX('ZACZYNAMY, ZJEBY!','ZACZYNAMY!')}</div>`;
-  tv.append(el);const live=f=>()=>{if(el.isConnected&&!el.dataset.stop)f()};
-  P.forEach((p,i)=>{const t=(.4+i*D)*1000;setTimeout(live(()=>sfx.whoosh()),t);setTimeout(live(()=>sfx.stamp()),t+350);setTimeout(live(()=>sfx.ok()),t+500)});
+  tv.append(el);
+  P.forEach((p,i)=>{const t=(.4+i*D)*1000;setTimeout(live(()=>sfx.whoosh()),t);setTimeout(live(()=>sfx.stamp()),t+350);setTimeout(live(()=>sfx.ok()),t+500)});}
   const end=(.4+P.length*D)*1000;setTimeout(live(()=>{sfx.win();confetti(120)}),end+200);
   // zostaje na ekranie, aż pod spodem stanie koło (anStop); samo znika tylko, gdy pilot zamilknie
   window.__anT=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},end+9000)}
@@ -1243,12 +1262,12 @@ let tylSeen='';
 function tgTv(k,q,g){const T=S.tg||{},ask=S.phase==='question',vh=innerHeight/100,cur=pl(S.current);
   if(k==='tylem'){const W=qLines(q);
     if(!ask)return{html:`<div class="tylR">${W.map((t,i)=>`<div class="${T.ok?.includes(i)?'ok':'no'}" style="animation-delay:${(.2+i*.25).toFixed(2)}s"><i>${T.ok?.includes(i)?'✓':'✗'}</i>${esc(t)}</div>`).join('')}</div>`};
-    if(!T.run)return{html:`<div class="tylS">${AV(cur,'c')}<div class="gmsg"><b style="color:${esc(cur?.color)}">${esc(cur?.name)}</b><br>siada tyłem do telewizora!</div><div class="gmsg small">${TYL_S} sekund, ${W.length} ${W.length===1?'hasło':W.length<5?'hasła':'haseł'}. Każde to 1 punkt.</div></div>`};
+    if(!T.run)return{html:`<div class="tylS">${bigAV(cur)}<div class="gmsg"><b style="color:${esc(cur?.color)}">${esc(cur?.name)}</b><br>siada tyłem do telewizora!</div><div class="gmsg small">${TYL_S} sekund, ${W.length} ${W.length===1?'hasło':W.length<5?'hasła':'haseł'}. Każde to 1 punkt.</div></div>`};
     const w=W[T.ord[0]]||'',lw=Math.max(...w.split(/\s+/).map(x=>x.length),1),fs=Math.min(17,118/(.74*lw),w.length>17?12:17),sg=T.run+T.ok.length;
     if(tylSeen!==sg){if(tylSeen.startsWith(T.run)&&T.ok.length)sfx.ok();else sfx.whoosh();tylSeen=sg}
     return{html:`<div class="tyl"><div class="tylW" style="font-size:${fs.toFixed(1)}vh">${esc(w)}</div><div class="tylT"><div class="timer" id="tvTimer"></div><div class="tylD">${W.map((_,i)=>`<i class="${i<T.ok.length?'ok':''}">${i<T.ok.length?'✓':''}</i>`).join('')}</div></div></div>`,run:T.run}}
   if(k==='tele'){if(!T.b)return{html:`<div class="gmsg">${esc(cur?.name)} wybiera, z kim ma telepatię…</div>`};
-    const B=pl(T.b),card=p=>`<div class="dcard" data-tgp="${esc(p?.id)}" style="--c:${esc(p?.color)}">${AV(p,'c')}<b>${esc(p?.name)}</b><small class="t0">myśli…</small><small class="t1">✓ gotowe</small></div>`;
+    const B=pl(T.b),card=p=>`<div class="dcard" data-tgp="${esc(p?.id)}" style="--c:${esc(p?.color)}">${bigAV(p)}<b>${esc(p?.name)}</b><small class="t0">myśli…</small><small class="t1">✓ gotowe</small></div>`;
     if(ask)return{html:`<div class="duel tele">${card(cur)}<div class="vs"><div class="qr" id="vqr"></div><small>Wpiszcie po 3 słowa.<br>Bez podglądania!</small></div>${card(B)}</div>`,cnt:' '};
     const A=T.words?.[S.current],C=T.words?.[T.b],n=tgHits(T),end=`<div class="gmsg teleN">${n?`Wspólne słowa: <b>${n}</b>`:'Zero wspólnych. Gadajcie ze sobą częściej!'}</div>`;if(!A||!C||T.n!=null)return{html:end};
     const u=new Set(T.m.filter(x=>x>=0)),rest=C.map((_,j)=>j).filter(j=>!u.has(j)),R=A.map((w,i)=>T.m[i]>=0?[w,C[T.m[i]],1]:null).filter(Boolean).concat(A.map((w,i)=>T.m[i]>=0?null:w).filter(w=>w!=null).map((w,i)=>[w,C[rest[i]]??'',0]));
@@ -1264,6 +1283,14 @@ function tgTv(k,q,g){const T=S.tg||{},ask=S.phase==='question',vh=innerHeight/10
   if(!win.some(id=>im[id]))return{html:`<div class="gmsg">🏆 ${win.map(id=>`<b style="color:${esc(pl(id).color)}">${esc(pl(id).name)}</b>`).join(' i ')}</div>`};
   const hw=O.length?W*(win.length>1?.62:.48):W,hf=galFit(win.length,asp,hw,H-2*vh,gap,6*vh),of=O.length?galFit(O.length,asp,W-Math.min(hw,hf.w*Math.min(hf.c,win.length)+gap*(hf.c-1))-5*vh,H,gap*.8,4.4*vh):null;
   return{html:`<div class="galV"><div class="gal" style="gap:${gap.toFixed(0)}px;grid-template-columns:repeat(${hf.c},auto)">${win.map((id,i)=>tile(id,i,hf.w,{name:1,v:v(id),cls:'win'})).join('')}</div>${of?`<div class="gal rest" style="gap:${(gap*.8).toFixed(0)}px;grid-template-columns:repeat(${of.c},auto)">${O.map((id,i)=>tile(id,i+2,Math.min(of.w,hf.w*.7),{name:1,sm:1,v:v(id)})).join('')}</div>`:''}</div>`}}
+// Podpisy pinezek na mapie: każdy szuka wolnego miejsca wokół swojej kropki, dalsze dostają kreskę
+const PFS=40;
+function pinLabels(L,gx,gy){const hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3],box=(x,y,w,h)=>[x-w/2,y-h/2,x+w/2,y+h/2];
+  const T=[box(gx,gy,70,70),...L.filter(Boolean).map(l=>box(l[0],l[1],44,44))],out=[];
+  L.forEach((l,i)=>{if(!l)return;const [x,y,t]=l,w=txtW(t)*PFS+18,h=PFS+8;let b=null;
+    for(const d of [0,46,92,140,190]){for(const [ux,uy] of [[0,-1],[0,1],[1,0],[-1,0],[.8,-.8],[-.8,-.8],[.8,.8],[-.8,.8]]){const cx=x+ux*(28+d+(ux?w/2:0)),cy=y+uy*(28+d+h/2),q=box(cx,cy,w,h);if(q[0]<-6||q[1]<-6||q[2]>1006||q[3]>960||T.some(z=>hit(q,z)))continue;b={x:cx,y:cy,far:d>0,q};break}if(b)break}
+    b||={x,y:y-28-h/2,q:box(x,y-28-h/2,w,h)};T.push(b.q);out[i]=b});return out}
+const pinSVG=(p,x,y,gx,gy,i,l)=>`<g class="pinA" style="animation-delay:${(.3+i*.35).toFixed(2)}s"><line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${gx.toFixed(0)}" y2="${gy.toFixed(0)}" stroke="${esc(p.color)}" stroke-width="4" stroke-dasharray="10 8" opacity=".7"/>${l.far?`<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${l.x.toFixed(0)}" y2="${l.y.toFixed(0)}" stroke="#fff" stroke-width="3" opacity=".75"/>`:''}<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="17" fill="${esc(p.color)}" stroke="#fff" stroke-width="5"/><text x="${l.x.toFixed(0)}" y="${l.y.toFixed(0)}" text-anchor="middle" dominant-baseline="central" font-family="Montserrat" font-weight="900" font-size="${PFS}" fill="#fff" stroke="#1a0709" stroke-width="10" stroke-linejoin="round" paint-order="stroke">${esc(p.name)}</text></g>`;
 function tvGame(){
   const q=qOf(S?.qId),c=catOf(q?.cat);const duel=c?.duel,auc=c?.auc;
   const vote=c?.vote,map=c?.map,G=window.ZQ_GEO,num=c?.num,bomb=c?.bomb,drw=c?.draw;
@@ -1271,17 +1298,18 @@ function tvGame(){
   if(num&&S.phase!=='question'&&!(S.numRes||[]).length)return;
   const w=document.querySelector('.qWrap');if(!w)return;
   let g=$('#gbox');if(!g){g=document.createElement('div');g.id='gbox';g.className='gbox';w.insertBefore(g,w.children[1]);w.children[2]?.tagName==='DIV'&&!w.children[2].className&&!w.children[2].children.length&&w.children[2].remove();w.style.gridTemplateRows='auto minmax(0,1fr) auto';w.style.alignContent=''}
-  let html='',tk=null,len=0,tgCnt='';w.classList.toggle('qHide',!!duel&&!S.duel?.b||tg==='tele'&&!S.tg?.b);w.classList.toggle('tgAns',tg==='tylem'&&S.phase==='answer');w.classList.toggle('drAns',!!drw&&S.phase==='answer');
+  let html='',tk=null,len=0,tgCnt='';w.classList.toggle('qHide',!!duel&&!S.duel?.b||tg==='tele'&&!S.tg?.b);w.classList.toggle('tgAns',tg==='tylem'&&S.phase==='answer');w.classList.toggle('mapB',W3()&&!!map);w.classList.toggle('drAns',!!drw&&S.phase==='answer');
   if(tg){const X=tgTv(tg,q,g);html=X.html;tgCnt=X.cnt||'';if(X.run){tk=X.run;len=TYL_S}}
   else if(duel){const D=S.duel;
-    if(!D?.b)html=`<div class="gmsg">${esc(pl(S.current)?.name)} wybiera rywala…</div>`;
-    else{const A=pl(D.a),B=pl(D.b);const card=(p,on)=>`<div class="dcard${on?' on':''}${D.winner===p?.id?' win':''}" style="--c:${esc(p?.color)}">${AV(p,'c')}<b>${esc(p?.name)}</b></div>`;
+    if(!D?.b)html=`<div class="gmsg">${W3()?`<b style="color:${esc(pl(S.current)?.color)}">${esc(pl(S.current)?.name)}</b>`:esc(pl(S.current)?.name)} wybiera rywala…</div>${W3()?faceRow(S.players.filter(p=>p.id!==S.current),()=>'los'):''}`;
+    else{const A=pl(D.a),B=pl(D.b);const card=(p,on)=>`<div class="dcard${on?' on':''}${D.winner===p?.id?' win':''}" style="--c:${esc(p?.color)}">${bigAV(p)}<b>${esc(p?.name)}</b></div>`;
       html=`<div class="duel">${card(A,D.turn===D.a&&!D.winner)}<div class="vs">VS<small>${D.n} podanych</small>${D.winner?'':D.tid?'<div class="timer" id="tvTimer"></div>':`<div class="timer">${DUEL_S}</div>`}</div>${card(B,D.turn===D.b&&!D.winner)}</div>${D.winner?`<div class="gmsg">Wygrywa ${esc(pl(D.winner)?.name)}!</div>`:''}`;
       if(!D.winner&&D.tid){tk=D.tid;len=DUEL_S}}
   }else if(map){const np=Object.keys(S.pins||{}).length,url=new URL('vote.html#'+chanCode,location.href).href;
     if(S.phase==='question')html=`<div class="vote"><div class="mapq">${G.svg()}</div><div class="vinfo"><div class="qr" id="vqr"></div><b>Postawcie pinezki!</b><span>Zeskanuj kod telefonem</span><div class="vcnt">${np} / ${S.players.length} pinezek</div></div></div>`;
     else{const g=q?.geo,R=S.mapRes||[];if(g){const [gx,gy]=G.xy(g.lat,g.lon);
-      const pins=R.map((r,i)=>{const ll=S.pins[r.p],p=pl(r.p);if(!ll||!p)return'';const [x,y]=G.xy(ll.lat,ll.lon);return `<g class="pinA" style="animation-delay:${(.3+i*.35).toFixed(2)}s"><line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${gx.toFixed(0)}" y2="${gy.toFixed(0)}" stroke="${esc(p.color)}" stroke-width="4" stroke-dasharray="10 8" opacity=".8"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="16" fill="${esc(p.color)}" stroke="#fff" stroke-width="4"/><text x="${x.toFixed(0)}" y="${(y-26).toFixed(0)}" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="34" fill="#fff" stroke="#04071d" stroke-width="8" paint-order="stroke">${esc(p.name)}</text></g>`}).join('');
+      const LB=W3()?pinLabels(R.map(r=>S.pins[r.p]&&pl(r.p)?[...G.xy(S.pins[r.p].lat,S.pins[r.p].lon),pl(r.p).name]:null),gx,gy):[];
+      const pins=R.map((r,i)=>{const ll=S.pins[r.p],p=pl(r.p);if(!ll||!p)return'';const [x,y]=G.xy(ll.lat,ll.lon);if(W3())return pinSVG(p,x,y,gx,gy,i,LB[i]);return `<g class="pinA" style="animation-delay:${(.3+i*.35).toFixed(2)}s"><line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${gx.toFixed(0)}" y2="${gy.toFixed(0)}" stroke="${esc(p.color)}" stroke-width="4" stroke-dasharray="10 8" opacity=".8"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="16" fill="${esc(p.color)}" stroke="#fff" stroke-width="4"/><text x="${x.toFixed(0)}" y="${(y-26).toFixed(0)}" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="34" fill="#fff" stroke="#04071d" stroke-width="8" paint-order="stroke">${esc(p.name)}</text></g>`}).join('');
       const star=`<g class="pinStar"><circle cx="${gx.toFixed(0)}" cy="${gy.toFixed(0)}" r="26" fill="#f5c542" stroke="#fff" stroke-width="6"/><text x="${gx.toFixed(0)}" y="${(gy+12).toFixed(0)}" text-anchor="middle" font-size="34">⭐</text></g>`;
       html=`<div class="vote"><div class="mapq">${G.svg(pins+star)}</div><div class="vres mres${two(R)}">${R.map((r,i)=>`<div class="vrow${r.km===R[0].km?' win':''}" style="--c:${esc(pl(r.p)?.color)};animation-delay:${(.3+i*.35).toFixed(2)}s">${AV(pl(r.p),'s')}<span>${esc(pl(r.p)?.name)}</span><b>${r.km} km</b></div>`).join('')}</div></div>`}}
   }else if(drw){if(drawS.q!==S.qId)drawS={q:S.qId,st:[]};
@@ -1299,7 +1327,8 @@ function tvGame(){
     else{const cnt={};for(const t of Object.values(V))cnt[t]=(cnt[t]||0)+1;const mx=Math.max(1,...Object.values(cnt));
       html=`<div class="vres${two(S.players)}">${[...S.players].sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)).map((p,i)=>`<div class="vrow${(S.vwin||[]).includes(p.id)?' win':''}" style="--c:${esc(p.color)};--w:${((cnt[p.id]||0)/mx*100).toFixed(0)}%;animation-delay:${(i*.25).toFixed(2)}s">${AV(p,'s')}<span>${esc(p.name)}</span><i></i><b>${cnt[p.id]||0}</b></div>`).join('')}</div>`}
   }else{const A=S.auc||{};
-    if(!A.run&&!A.done)html=`<div class="gmsg">Licytacja!${A.who&&A.bid?`<br><b style="color:${esc(pl(A.who)?.color)}">${esc(pl(A.who)?.name)}</b> wymieni <b>${A.bid}</b>`:A.bid?`<br>Stawka: <b>${A.bid}</b>`:'<br>Kto wymieni więcej?'}</div>`;
+    if(!A.run&&!A.done&&W3())html=`<div class="gmsg">${A.who&&A.bid?`<b style="color:${esc(pl(A.who)?.color)}">${esc(pl(A.who)?.name)}</b> wymieni <b class="gd">${A.bid}</b>`:A.bid?`Stawka: <b class="gd">${A.bid}</b>`:'Licytacja! Kto wymieni więcej?'}</div>${faceRow(S.players,p=>A.who?p.id===A.who?'on':'off':'hop',p=>p.id===A.who&&A.bid?`<i class="bid">${A.bid}</i>`:'')}`;
+    else if(!A.run&&!A.done)html=`<div class="gmsg">Licytacja!${A.who&&A.bid?`<br><b style="color:${esc(pl(A.who)?.color)}">${esc(pl(A.who)?.name)}</b> wymieni <b>${A.bid}</b>`:A.bid?`<br>Stawka: <b>${A.bid}</b>`:'<br>Kto wymieni więcej?'}</div>`;
     else{html=`<div class="auc"><div class="acount"><b>${A.count||0}</b><span>/ ${A.bid}</span></div><div class="gmsg small">${esc(pl(A.who)?.name)} wymienia</div>${A.done?'':'<div class="timer" id="tvTimer"></div>'}</div>`;if(!A.done){tk=A.run;len=AUC_S}}
   }
   const key=html+'|'+tk;if(g.dataset.k!==key){g.dataset.k=key;g.innerHTML=html;const qr=$('#vqr');if(qr)qr.innerHTML=qrSVG();drawAll()}

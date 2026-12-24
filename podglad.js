@@ -48,6 +48,35 @@ if(window.__ruch){
   setTimeout(()=>{document.querySelectorAll('.pgB button').forEach(b=>/^(dol|plyta)$/.test(b.dataset.k)&&b.classList.add('lw'));
     document.getElementById('unBtn')?.addEventListener('click',()=>setTimeout(()=>screen.orientation?.lock?.('landscape').catch(()=>{}),500))},0);
 }
+// Przykłady do obejrzenia (podglad.html?wyglad): przedstawienie graczy w trzech wersjach i ekrany 15 do 20 z raportu
+if(window.__wyg){
+  P.push(...[['p5','Bartek','#fb923c','🧐',1,1],['p6','Ola','#c084fc','😜',1,2]].map(([id,name,color,e,score,bad])=>{N.push([id,name,color,e]);return{id,name,color,score,st:{ok:1,bad,self:0,row:0,best:1,brow:0,trap:0}}}));
+  C.find(c=>c.id==='f').name='Filmy';
+  C.push(...[['fs','Emoji film','#38bdf8','😀',{parent:'f'}],['fz','Film z obrazka','#f59e0b','🖼️',{parent:'f'}],['du','Pojedynek','#ef4444','⚔️',{duel:true}],['li','Licytacja','#eab308','🔨',{auc:true}],['ty','Tyłem do TV','#38bdf8','🙈',{tylem:true}],['mp','Gdzie to jest?','#22c55e','🗺️',{all:true,map:true}]].map(([id,name,color,icon,o])=>({id,name,color,icon,parent:'',...o})));
+  const cur={current:'p1',picker:'p2'},z={quiz:{style:'zjeb',name:'Mocny Wieczór'}},qs=(cat,text,o)=>({id:'w'+cat,cat,text,points:2,...o});
+  const geo={lat:49.67,lon:19.98},pins={p1:{lat:49.95,lon:20.05},p2:{lat:49.8,lon:20.45},p3:{lat:50.05,lon:20.3},p4:{lat:49.85,lon:19.6},p5:{lat:52.2,lon:21},p6:{lat:53.6,lon:18.2}};
+  const wh=3,zap=(v,f)=>{window.ZQ_ZAPV=v;const pl={players:P.slice(0,wh)};send({phase:'intro',introSelfie:true,...z,...pl});at(900,()=>window.__pg.announce?.({payload:{}}));at(900+(.4+wh*4.8)*1000+2900,()=>send({phase:'wheel',wheel:null,picker:null,...z,...pl}))};
+  const L=['Pijesz do dna','Pokazujesz ostatnie zdjęcie z galerii, bez przewijania','Dzwonisz do mamy i mówisz, że ją kochasz','Tańczysz 20 sekund bez muzyki','+1','Mówisz komplement każdemu przy stole','−1','Robisz 10 pompek','Opowiadasz swój największy obciach','+3','Zamieniasz się koszulką z sąsiadem','−3','Śpiewasz refren ulubionej piosenki','Szot z zamkniętymi oczami','−5'],pt=L.map(t=>/^[+−]\d$/.test(t)?+t.replace('−','-'):0);
+  let kk=1;
+  Object.assign(S,{z1(){zap('krol')},z2(){zap('karta')},z3(){zap('galeria')},z0(){zap(null)},
+    w15(){send({phase:'category',catParent:'f',...cur,...z})},
+    w16(){send({phase:'question',qId:'wdu',catId:'du',...cur,...z},qs('du','Wymieniajcie stadiony piłkarskie'))},
+    w16b(){const q=qs('li','Kluby w Ekstraklasie',{points:3}),o={phase:'question',qId:q.id,catId:'li',...cur,...z};send({...o,auc:{}},q);at(4500,()=>send({...o,auc:{bid:5,who:'p3'}},q));at(6500,()=>send({...o,auc:{bid:7,who:'p1'}},q))},
+    w17(){const q=qs('du','Wymieniajcie stadiony piłkarskie'),o={phase:'question',qId:q.id,catId:'du',...cur,...z},d=(turn,n)=>send({...o,duel:{a:'p1',b:'p3',turn,n,tid:'t'+v}},q);d('p1',0);at(4000,()=>d('p3',1));at(8000,()=>d('p1',2))},
+    w17b(){send({phase:'question',qId:'wty',catId:'ty',...cur,...z,tg:{}},qs('ty','Kserokopiarka\nHipopotam\nKolejka do lekarza',{points:1}))},
+    w18(){const q=qs('mp','Gdzie leży Pcim?',{geo}),o={phase:'question',qId:q.id,catId:'mp',...cur,...z};send(o,q);const R=Object.entries(pins).map(([p,l])=>({p,km:Math.round(window.ZQ_GEO.km(l,geo))})).sort((a,b)=>a.km-b.km);
+      at(4500,()=>send({...o,phase:'answer',last:'ok',pins,mapRes:R},{...q,answer:'Pcim'}))},
+    w19(){send({phase:'end',...z})},
+    w20(){send({phase:'question',qId:'wmp',catId:'mp',...cur,...z},qs('mp','Gdzie leży Pcim?',{geo}));at(700,()=>{kk=kk===1?4:kk===4?10:1;send({phase:'question',qId:'wmp',catId:'mp',...cur,...z,pen:{id:'k'+v,p:'p2',list:L,pt,k:kk,d:pt[kk]}},qs('mp','Gdzie leży Pcim?',{geo}))})}});
+  const A=[['z1','🎭 1. Wejście króla','kurtyna, reflektor i korona'],['z2','🃏 2. Karta postaci','karta ze statystykami'],['z3','🖼️ 3. Galeria królewska','portrety na ścianie']],
+    W=[['w15','15. Podkategorie'],['w16','16. Wybór rywala'],['w16b','16. Licytacja'],['w17','17. Pojedynek'],['w17b','17. Tyłem do TV'],['w18','18. Mapa'],['w19','19. Podium'],['w20','20. Koło kary']],
+    bt=([k,t,d])=>`<button type="button" data-k="${k}">${t}${d?`<small>${d}</small>`:''}</button>`;
+  document.body.insertAdjacentHTML('beforeend',`<div id="wyM"><h1>Przedstawienie graczy: wybierz wersję</h1><div class="g">${A.map(bt).join('')}</div><h1>Nowe wersje ekranów z raportu</h1><div>${W.map(bt).join('')}</div></div><div class="wyC" hidden><button type="button" data-m>☰ Menu</button><button type="button" data-t></button></div>`);
+  const M=document.getElementById('wyM'),K=document.querySelector('.wyC');let last=null,now=false;
+  const play=()=>{window.ZQ_W3=!now;document.documentElement.classList.toggle('w3',!now);K.querySelector('[data-t]').textContent=now?'✨ Pokaż nowe':'↺ Pokaż, jak jest teraz';document.getElementById('penOv')?.remove();document.querySelector('.tv #stage')?.replaceChildren();g++;go(now&&last[0]==='z'?'z0':last)};
+  M.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;document.getElementById('unBtn')?.click();last=b.dataset.k;now=false;M.hidden=true;K.hidden=false;play();if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})});
+  K.addEventListener('click',e=>{if(e.target.closest('[data-m]')){tm.forEach(clearTimeout);tm=[];document.getElementById('annc')?.remove();document.getElementById('penOv')?.remove();M.hidden=false;K.hidden=true}else if(e.target.closest('[data-t]')){now=!now;play()}});
+}
 const B=document.getElementById('pgB');for(const [k,t] of T){const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.k=k;b.onclick=()=>{document.getElementById('unBtn')?.click();b.blur();go(k)};B.append(b)}
-setTimeout(()=>{N.forEach(n=>window.__pg.pic?.({payload:{name:n[1],img:face(n[3])}}));send({phase:'ready'});document.getElementById('unBtn')?.addEventListener('click',()=>setTimeout(()=>{if(!g&&!window.__ruch)go('hiZ')},400))},300);
+setTimeout(()=>{N.forEach(n=>window.__pg.pic?.({payload:{name:n[1],img:face(n[3])}}));send({phase:'ready'});document.getElementById('unBtn')?.addEventListener('click',()=>setTimeout(()=>{if(!g&&!window.__ruch&&!window.__wyg)go('hiZ')},400))},300);
 })();
