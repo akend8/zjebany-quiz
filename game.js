@@ -676,6 +676,7 @@ const sfx={
   clink(){const t=T0()+.8;if(!mix())return;[2093,3136,4699].forEach((f,i)=>osc(f,t,1.1-i*.25,{vol:.08-i*.02}))},
   whoosh(){const t=T0();if(!mix())return;noise(t,.45,{vol:.18,bp:300,q:.8,to:3500})},
 };
+if(window.__pg)window.__pg.kit={sfx,face:p=>faceHTML(p)}; // tylko strona z przykładami
 function confetti(n=36){if(mode==='tv')return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fr=document.createDocumentFragment(),all=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');fr.append(b);all.push(b)}document.body.append(fr);setTimeout(()=>all.forEach(b=>b.remove()),1700)}
 function bgDots(){return `<div class="bg">${Array.from({length:8},(_,i)=>`<i style="width:${10+i*4}vh;height:${10+i*4}vh;left:${(i*23)%95}%;top:${(i*41)%85}%;background:${PCOL[i]};animation-delay:${-i*1.1}s"></i>`).join('')}</div>`}
 function ledRing(){let h='';for(let i=0;i<32;i++){const t=i/32*Math.PI*2;h+=`<circle cx="${(50+47*Math.cos(t)).toFixed(2)}" cy="${(50+47*Math.sin(t)).toFixed(2)}" r="1.15" class="${i%2?'la':'lb'}"/>`}const on=k=>`<svg class="leds ledOn ${k}" viewBox="0 0 100 100">${h}</svg>`;return `<svg class="leds" viewBox="0 0 100 100">${h}</svg>${on('onA')}${on('onB')}`}

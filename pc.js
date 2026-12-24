@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.169';
+const VER='1.170';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -113,6 +113,7 @@ function draw(){
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   if(!ready.c||!ready.q)return;
   if(packName&&ready.s)askPack();
+  if(askPtsOn&&ready.s)askPts();
   const keep=document.activeElement&&document.activeElement.closest('.right,.col,.pens')&&document.activeElement.matches('input,textarea,select');
   if(tab==='z')return drawQuizzes();
   if(tab==='p')return drawPens();
@@ -622,6 +623,19 @@ async function askPack(){const nm=packName;packName='';history.replaceState(hist
   const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="pk pack"><h2>${esc(many?(J.icon||'📦')+' '+(J.name||'Gotowa paczka'):(first?.icon||'📦')+' '+(first?.name||'Gotowa paczka'))}</h2><p>Pytań do dodania: <b>${J.questions.length}</b>${J.questions.length<all?` (resztę już masz)`:''}. Wszystkie będą odznaczone. Po dodaniu sam klikasz przy każdym pytaniu, w którym quizie ma być.</p>${J.questions[0].imageData?`<div class="pkG">${J.questions.slice(0,8).map(q=>q.imageData?`<img src="${q.imageData}" alt="">`:'').join('')}</div>`:many?`<div class="pkT">${J.categories.map(c=>`<div>${esc((c.icon||'')+' '+c.name)}<b>${J.questions.filter(q=>q.cat===c.id).length} pytań</b></div>`).join('')}</div>`:`<div class="pkT">${J.questions.slice(0,3).map(q=>`<div>${esc(q.text)}<b>${esc(q.answer)}</b></div>`).join('')}</div>`}<div class="foot"><button type="button" class="btn" data-pk="0">Nie teraz</button><button type="button" class="btn red" data-pk="1">Dodaj</button></div></div>`;
   document.body.append(o);o.onclick=async e=>{const b=e.target.closest('[data-pk]');if(!b)return;if(b.dataset.pk==='0')return o.remove();
     o.querySelectorAll('button').forEach(x=>x.disabled=true);b.textContent='Dodaję…';const ok=await importJSON(J);o.remove();if(!ok)return;toast('Dodane. Teraz klikaj pytania po jednym');go(first)}}
+/* punkty całych kategorii w jednym oknie: pc.html?punkty. Tylko kategorie, w których punkty ustawia się w pytaniu, najpierw te za 1 */
+let askPtsOn=new URLSearchParams(location.search).has('punkty');
+const PTS_FIX=['zoom','music','rev','lyrics','faces','vote','bomb','draw','tele','tylem'],PTS_TIP={'zq-gwiazdka':2,wielcyludzie01:2};
+function askPts(){askPtsOn=false;history.replaceState(history.state,'',location.pathname+location.hash);
+  const R=cats.map(c=>{const L=qs.filter(q=>q.cat===c.id&&!PTS_FIX.includes(typeOf(q))),v=[...new Set(L.map(q=>+q.points||1))];return{c,L,now:v.length===1?v[0]:0,one:v.includes(1)}}).filter(r=>r.L.length).sort((a,b)=>b.one-a.one);
+  for(const r of R){const tip=/^starocie$/i.test(r.c.name)?2:PTS_TIP[r.c.id];r.tip=r.now===1&&tip?tip:0;r.set=r.tip||r.now}
+  const ch=()=>R.filter(r=>r.set&&r.set!==r.now),pn=n=>n===1?'pytanie':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'pytania':'pytań';
+  const row=(r,i)=>`<div class="ptR"><span><b>${esc((r.c.icon||'')+' '+(catOf(r.c.parent)?catOf(r.c.parent).name+' › ':'')+r.c.name)}</b><small>${r.L.length} ${pn(r.L.length)}, teraz ${r.now?'za '+r.now:'różnie'}${r.tip?' · <i>moja propozycja: '+r.tip+'</i>':''}</small></span><span class="seg">${[1,2,3,5].map(p=>`<button type="button" data-pt="${i}" data-v="${p}" class="${r.set===p?'on':''}">${p}</button>`).join('')}</span></div>`;
+  const o=document.createElement('div');o.className='ov';const draw=()=>{const y=o.firstElementChild?.scrollTop||0,n=ch();o.innerHTML=`<div class="pk pack"><h2>🎯 Punkty za kategorię</h2><p>Kliknij, za ile ma być cała kategoria. Zapisze się dopiero, gdy klikniesz „Zapisz”.</p><div class="ptL">${R.map(row).join('')}</div><div class="foot"><button type="button" class="btn" data-pk="0">Nic nie zmieniaj</button><button type="button" class="btn red" data-pk="1"${n.length?'':' disabled'}>${n.length?`Zapisz (${n.reduce((a,r)=>a+r.L.length,0)} ${pn(n.reduce((a,r)=>a+r.L.length,0))})`:'Zapisz'}</button></div></div>`;o.firstElementChild.scrollTop=y};
+  draw();document.body.append(o);o.onclick=async e=>{const t=e.target.closest('[data-pt]');if(t){R[+t.dataset.pt].set=+t.dataset.v;return draw()}const b=e.target.closest('[data-pk]');if(!b)return;if(b.dataset.pk==='0')return o.remove();
+    const J=ch().flatMap(r=>r.L.map(q=>[q.id,r.set]));o.querySelectorAll('button').forEach(x=>x.disabled=true);let k=0;
+    try{for(let i=0;i<J.length;i+=6){b.textContent=`Zapisuję ${Math.min(i+6,J.length)} z ${J.length}…`;await Promise.all(J.slice(i,i+6).map(async([id,p])=>{const q=qs.find(x=>x.id===id);if(!q)return;const {id:_,...d}=q;d.points=p;await db.doc('questions/'+id).set(d);k++}))}toast('Punkty zmienione: '+k)}catch(err){console.error(err);toast(`Zapisało się ${k} z ${J.length}. Spróbuj jeszcze raz`)}
+    o.remove();render()}}
 if(isM())$('#menu').prepend($('#usage'));
 if(isM())$('.top>.btn.red').removeAttribute('target');
 // V1.094 licznik miejsca na pliki
