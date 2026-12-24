@@ -62,6 +62,10 @@ const nitka={
     const A=r.querySelector('.nA');if(t.res){if(!A.innerHTML)A.innerHTML=`<b style="font-size:${fit(q.answer,9,66)}">${e(q.answer)}</b>`}else A.innerHTML='';tog(r,'fin',!!t.res);tog(r,'zle',t.res==='bad')}
 };
 const M={ank,znik,wiem,nitka};
+// Układ liczony jest na pełny ekran (69vh). Gdy miejsca jest mniej, np. telefon z paskiem przeglądarki, całość się zmniejsza, zamiast nachodzić na siebie
+const HH=69,vh=()=>{const p=document.createElement('i');p.style.cssText='position:fixed;height:100vh;width:0;visibility:hidden';document.body.append(p);const h=p.offsetHeight;p.remove();return h/100};
+const fitBox=r=>{const b=r.parentNode;if(!b)return;const h=b.clientHeight,d=HH*vh(),k=h/d;if(k>=.995){r.style.height=r.style.width=r.style.transform=r.style.marginLeft='';return}
+  const w=b.clientWidth/k;r.style.height=d+'px';r.style.width=w+'px';r.style.marginLeft=(b.clientWidth-w)/2+'px';r.style.transformOrigin='50% 0';r.style.transform=`scale(${k.toFixed(4)})`};
 // Rysuje ekran kategorii w podanym miejscu; ponowne wywołanie z nowym stanem tylko go zmienia
-window.ZQ_C4={PTS,show(box,kind,q,t){let r=box.querySelector('.c4');if(!r||r.dataset.q!==q.id){box.innerHTML=`<div class="c4 c4-${kind}" data-q="${e(q.id)}">${M[kind].html(q)}</div>`;r=box.firstElementChild;r.__t=null}M[kind].sync(r,q,t,r.__t);r.__t=structuredClone(t);return r}};
+window.ZQ_C4={PTS,show(box,kind,q,t){let r=box.querySelector('.c4');if(!r||r.dataset.q!==q.id){box.innerHTML=`<div class="c4 c4-${kind}" data-q="${e(q.id)}">${M[kind].html(q)}</div>`;r=box.firstElementChild;r.__t=null;fitBox(r);const x=r;new ResizeObserver((_,o)=>x.isConnected?fitBox(x):o.disconnect()).observe(box)}M[kind].sync(r,q,t,r.__t);r.__t=structuredClone(t);return r}};
 })();
