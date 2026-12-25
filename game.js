@@ -920,7 +920,7 @@ function tvPen(){
 const restMany=L=>L.reduce((s,p)=>s+26.6+3*txtW(p.name),0)>166;
 function awardsHTML(off=0){
   const P=S.players||[],st=p=>p.st||{},best=(k,min=1)=>{let m=null;for(const p of P)if((st(p)[k]||0)>=min&&(!m||(st(p)[k]||0)>(st(m)[k]||0)))m=p;return m};
-  const A=[[TX('💩','😅'),TX('Największy Zjeb wieczoru','Pechowiec wieczoru'),best('bad'),p=>st(p).bad+' '+odm(st(p).bad,'zła odpowiedź','złe odpowiedzi','złych odpowiedzi')],['🧠','Geniusz',best('best',2),p=>'seria '+st(p).best+' z rzędu'],['🎲','Hazardzista',best('self'),p=>st(p).self+'× wybrał siebie'],['🥃','Król kielonków',fam()?null:best('trap'),p=>st(p).trap+' '+odm(st(p).trap,'pułapka','pułapki','pułapek')]].filter(x=>x[2]);
+  const A=[[TX('💩','😅'),TX('Największy Zjeb wieczoru','Pechowiec wieczoru'),best('bad'),p=>st(p).bad+' '+odm(st(p).bad,'zła odpowiedź','złe odpowiedzi','złych odpowiedzi')],['🧠','Geniusz',best('best',2),p=>'seria '+st(p).best+' z rzędu'],['🎲','Hazardzista',best('self'),p=>st(p).self+'× wybrał siebie'],['🥃','Król kielonków',best('trap'),p=>st(p).trap+' '+odm(st(p).trap,'pułapka','pułapki','pułapek')]].filter(x=>x[2]);
   if(!A.length)return'';
   const nf=t=>{const n=A.length,[m,w]=n>3?[3.6,18.5]:n>2?[3.6,36]:[5,54];return Math.min(m,w/Math.max(...String(t).split(/\s+/).map(txtW))).toFixed(2)};// najdłuższe słowo imienia ma się zmieścić w karcie
   if(W3())return `<div class="awards a3 n${A.length}">${A.map((x,i)=>`<div style="--c:${esc(x[2].color)};animation-delay:${off+3+i*1.2}s">${faceHTML(x[2],'',`<i class="bdg">${x[0]}</i>`)}<span class="aT"><b>${x[1]}</b><em style="font-size:${nf(x[2].name)}vh">${esc(x[2].name)}</em><small>${esc(x[3](x[2]))}</small></span></div>`).join('')}</div>`;
