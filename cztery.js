@@ -67,5 +67,5 @@ const HH=69,vh=()=>{const p=document.createElement('i');p.style.cssText='positio
 const fitBox=r=>{const b=r.parentNode;if(!b)return;const h=b.clientHeight,d=HH*vh(),k=h/d;if(k>=.995){r.style.height=r.style.width=r.style.transform=r.style.marginLeft='';return}
   const w=b.clientWidth/k;r.style.height=d+'px';r.style.width=w+'px';r.style.marginLeft=(b.clientWidth-w)/2+'px';r.style.transformOrigin='50% 0';r.style.transform=`scale(${k.toFixed(4)})`};
 // Rysuje ekran kategorii w podanym miejscu; ponowne wywołanie z nowym stanem tylko go zmienia
-window.ZQ_C4={PTS,show(box,kind,q,t){let r=box.querySelector('.c4');if(!r||r.dataset.q!==q.id){box.innerHTML=`<div class="c4 c4-${kind}" data-q="${e(q.id)}">${M[kind].html(q)}</div>`;r=box.firstElementChild;r.__t=null;fitBox(r);const x=r;new ResizeObserver((_,o)=>x.isConnected?fitBox(x):o.disconnect()).observe(box)}M[kind].sync(r,q,t,r.__t);r.__t=structuredClone(t);return r}};
+window.ZQ_C4={PTS,M,kit:{e,fit,tog,replay,Q},show(box,kind,q,t){let r=box.querySelector('.c4');if(!r||r.dataset.q!==q.id){box.innerHTML=`<div class="c4 c4-${kind}" data-q="${e(q.id)}">${M[kind].html(q)}</div>`;r=box.firstElementChild;r.__t=null;fitBox(r);const x=r;new ResizeObserver((_,o)=>x.isConnected?fitBox(x):o.disconnect()).observe(box)}M[kind].sync(r,q,t,r.__t);r.__t=structuredClone(t);return r}};
 })();

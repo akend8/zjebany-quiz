@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="pulapka.css?v=1.178">
 <link rel="stylesheet" href="wyglad3.css?v=1.178">
 <link rel="stylesheet" href="cztery.css?v=3">
+<link rel="stylesheet" href="gry4.css?v=1">
 <meta name="theme-color" content="#0d2b30">
 <style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#0d2b30;color:#f4fbfa;font-family:Nunito,sans-serif}button{font:inherit;border:0;cursor:pointer}</style>
 </head>
@@ -40,6 +41,10 @@ addEventListener('DOMContentLoaded',()=>document.body.insertAdjacentHTML('before
 if(new URLSearchParams(location.search).has('cztery')){window.__czt=1;document.title='Przykłady: cztery nowe kategorie';
 document.head.insertAdjacentHTML('beforeend','<style>.pgB{display:none!important}.tv .score{visibility:hidden}.qWrap.c4W{padding-bottom:max(7.5vh,38px)!important}#c4P{position:fixed;left:0;right:0;bottom:0;z-index:999;display:flex;align-items:center;justify-content:safe center;gap:.9vh;padding:1vh 1.4vh;overflow-x:auto;background:rgba(10,4,5,.88)}#c4P[hidden]{display:none!important}#c4P button,#c4P span{flex:none;font:800 max(12px,2.3vh)/1.1 Montserrat,sans-serif;border-radius:1.4vh;padding:0 1.7vh;min-height:max(34px,5.4vh);display:grid;place-items:center;color:#fff3d6;background:#5a1623;box-shadow:inset 0 0 0 1px #a8701d}#c4P .y{background:#e9b949;color:#2a1503}#c4P .g{background:#157a3c}#c4P .r{background:#b3202f}#c4P .s{background:#241013}#c4P span{background:none;box-shadow:none;color:#e9b949}#wyM{position:fixed;inset:0;z-index:1500;overflow:auto;background:#12090a url(tlo.jpg) center/cover fixed;display:grid;align-content:safe center;gap:12px;padding:16px max(16px,6vw);font-family:Montserrat,sans-serif}#wyM[hidden]{display:none!important}#wyM h1{margin:0;font-size:clamp(17px,4vh,44px);color:#ffe2a0}#wyM div{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(170px,21%),1fr));gap:10px}#wyM button,.wyC button{font:800 clamp(14px,2.9vh,32px)/1.2 Montserrat,sans-serif;color:#fff3d6;background:linear-gradient(180deg,#6d1424,#2a0c10);border:2px solid #c8902f;border-radius:14px;padding:14px 12px;cursor:pointer}#wyM .g button{color:#241800;background:linear-gradient(180deg,#ffe2a0,#d18b12)}#wyM small{display:block;font-weight:600;font-size:.78em;opacity:.85;margin-top:3px}.wyC{position:fixed;left:10px;top:10px;z-index:1400;display:grid;gap:6px;justify-items:start}.wyC[hidden]{display:none!important}.wyC button{padding:8px 14px;font-size:clamp(11px,1.8vh,17px);opacity:.9}.obr{display:none;position:fixed;inset:0;z-index:2000;background:#12090a;color:#ffe2a0;font:800 22px/1.4 Montserrat,sans-serif;text-align:center;place-items:center;padding:10vw}@media(orientation:portrait){.obr{display:grid}}</style>');
 addEventListener('DOMContentLoaded',()=>document.body.insertAdjacentHTML('beforeend','<div class="obr"><div>🔄<br>Obróć telefon bokiem</div></div>'))}
+// ?gry: pięć kolejnych gier do wypróbowania, z przyciskami jak na pilocie i podglądem telefonów
+if(new URLSearchParams(location.search).has('gry')){window.__gry=1;document.title='Przykłady: pięć nowych gier';
+document.head.insertAdjacentHTML('beforeend','<style>.pgB{display:none!important}.tv .score{visibility:hidden}.qWrap.c4W{padding-bottom:max(7.5vh,38px)!important}#c4P{position:fixed;left:0;right:0;bottom:0;z-index:999;display:flex;align-items:center;justify-content:safe center;gap:.9vh;padding:1vh 1.4vh;overflow-x:auto;background:rgba(10,4,5,.88)}#c4P[hidden]{display:none!important}#c4P button,#c4P span{flex:none;font:800 max(12px,2.3vh)/1.1 Montserrat,sans-serif;border-radius:1.4vh;padding:0 1.7vh;min-height:max(34px,5.4vh);display:grid;place-items:center;color:#fff3d6;background:#5a1623;box-shadow:inset 0 0 0 1px #a8701d}#c4P .y{background:#e9b949;color:#2a1503}#c4P .g{background:#157a3c}#c4P .r{background:#b3202f}#c4P .s{background:#241013}#c4P span{background:none;box-shadow:none;color:#e9b949}#wyM{position:fixed;inset:0;z-index:1500;overflow:auto;background:#12090a url(tlo.jpg) center/cover fixed;display:grid;align-content:safe center;gap:12px;padding:16px max(16px,6vw);font-family:Montserrat,sans-serif}#wyM[hidden]{display:none!important}#wyM h1{margin:0;font-size:clamp(17px,4vh,44px);color:#ffe2a0}#wyM div{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(170px,21%),1fr));gap:10px}#wyM button,.wyC button{font:800 clamp(14px,2.9vh,32px)/1.2 Montserrat,sans-serif;color:#fff3d6;background:linear-gradient(180deg,#6d1424,#2a0c10);border:2px solid #c8902f;border-radius:14px;padding:14px 12px;cursor:pointer}#wyM .g button{color:#241800;background:linear-gradient(180deg,#ffe2a0,#d18b12)}#wyM small{display:block;font-weight:600;font-size:.78em;opacity:.85;margin-top:3px}.wyC{position:fixed;left:10px;top:10px;z-index:1400;display:grid;gap:6px;justify-items:start}.wyC[hidden]{display:none!important}.wyC button{padding:8px 14px;font-size:clamp(11px,1.8vh,17px);opacity:.9}.obr{display:none;position:fixed;inset:0;z-index:2000;background:#12090a;color:#ffe2a0;font:800 22px/1.4 Montserrat,sans-serif;text-align:center;place-items:center;padding:10vw}@media(orientation:portrait){.obr{display:grid}}</style>');
+addEventListener('DOMContentLoaded',()=>document.body.insertAdjacentHTML('beforeend','<div class="obr"><div>🔄<br>Obróć telefon bokiem</div></div>'))}
 // Podgląd na zmyślonych graczach: bez logowania, bez bazy i bez łączenia z prawdziwą grą
 window.ZQ_TV=true;window.ZQ_NOWE=true;window.ZQ_ZAPV='galeria';window.ZQ_PULV='krol';window.ZQ_W3=true;document.documentElement.classList.add('w3');window.ZQ_CONFIG={url:'https://podglad.invalid',key:'x'};window.__pg={};
 window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
@@ -57,8 +62,10 @@ channel(){const m={state:'joined',on(t,{event},f){window.__pg[event]=f;return m}
 <script src="zapowiedz.js?v=1.178"></script>
 <script src="pulapka.js?v=1.178"></script>
 <div class="pgB" id="pgB"></div>
-<script src="cztery.js?v=3"></script>
-<script src="podglad.js?v=1.178"></script>
+<script src="cztery.js?v=4"></script>
+<script src="gry4.js?v=1"></script>
+<script src="podglad.js?v=1.178b"></script>
 <script src="podglad4.js?v=1"></script>
+<script>if(window.__gry)document.write('<script src="swiat.js?v=1"><\/script><script src="podglad5.js?v=1"><\/script>')</script>
 </body>
 </html>
