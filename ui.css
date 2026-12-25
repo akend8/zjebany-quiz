@@ -71,3 +71,5 @@ body.game:has(.pil) #zqVer{display:none!important}
 .c4L button span{min-width:0;overflow-wrap:anywhere}.c4L button small{flex:none;margin:0;color:#ffd23f;opacity:1}
 .c4L button.on{background:#17402a;opacity:.75}
 .mini:has(>button+button){display:flex;flex-wrap:wrap;gap:10px}
+/* od trzech quizów lista jeden pod drugim, żeby nazwy się nie łamały */
+.seg.qzL{flex-direction:column;gap:6px;margin-bottom:14px}.seg.qzL button{flex:none;width:100%;text-align:left;padding:13px 16px}

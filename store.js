@@ -69,3 +69,19 @@ window.ZQ.requireLogin=function(){
   });
 };
 }
+/* Ikonka i kolor quizu, żeby dało się je odróżnić. Wybrana ręcznie (z.ico) wygrywa. Bez wyboru: najpierw pasująca do nazwy,
+   potem zwykła dla rodzaju (🔞 / 👨‍👩‍👧), a gdy już zajęta, pierwsza wolna z listy, więc dwa quizy nigdy nie mają tej samej. */
+window.ZQquiz=(()=>{
+  const COL=['#ff5d6c','#3ddc97','#5aa9ff','#ffd23f','#c98bff','#ff9f43','#2dd4e8','#ff8ad1'];
+  const NAZ=[[/wigili|święt|swiet|mikołaj|mikolaj|choink/i,'🎄'],[/sylwest|nowy rok/i,'🎆'],[/urodzin|imienin/i,'🎂'],[/kawaler/i,'🤵'],[/panie[nń]sk/i,'👰'],[/wesel|ślub|slub|rocznic/i,'💍'],[/hallo?ween/i,'🎃'],[/firm|prac[aęyo]|biur/i,'💼'],[/babci|dziad/i,'👵'],[/grill|działk|dzialk/i,'🍖'],[/dzieci|dzieciak/i,'🧸'],[/wakac|urlop|morz/i,'🏖️']];
+  const POOL={zjeb:['🍻','😈','🔥','🤘','💣','🎉'],family:['🎉','🏠','🎁','🍰','🎈','⭐']};
+  const PICK=['🔞','👨‍👩‍👧','🎄','🎆','🎂','🎉','🍻','🥃','🍕','🍖','🔥','💣','😈','🤡','💩','💀','👑','🦁','🐷','🦄','🤵','👰','💍','👵','👶','🧸','🏠','💼','🎓','🏖️','⚽','🏆','🎮','🎤','🎸','🎬','🚗','❤️','⭐','🎃'];
+  const base=z=>z.style==='family'?'👨‍👩‍👧':'🔞';
+  const all=L=>{const used=new Set(L.map(z=>z.ico).filter(Boolean)),M={},take=(z,i)=>{if(M[z.id]||!i||used.has(i))return;used.add(i);M[z.id]=i};
+    for(const z of L)if(z.ico)M[z.id]=z.ico;
+    for(const z of L)take(z,NAZ.find(([r])=>r.test(z.name||''))?.[1]);
+    for(const z of L)take(z,base(z));
+    for(const z of L)for(const i of [...POOL[z.style==='family'?'family':'zjeb'],...PICK])take(z,i);
+    return M};
+  return {ico:(z,L)=>all(L)[z.id]||base(z),col:(z,L)=>COL[Math.max(0,L.findIndex(x=>x.id===z.id))%COL.length],PICK};
+})();
