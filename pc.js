@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.172';
+const VER='1.173';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -60,6 +60,7 @@ const TYPES=[
  {k:'lyrics',i:'🎤',n:'Karaoke',d:'Fragment tekstu + 2 podpowiedzi',flag:'lyrics'},
  {k:'video',i:'🎬',n:'Co się stanie?',d:'Filmik zatrzymany w ważnym momencie'},
  {k:'faces',i:'🤪',n:'Krzywe mordy',d:'Zmiksowane twarze, 4→1 pkt',flag:'faces'},
+ {k:'trzy',i:'🧩',n:'Trzy w jednym',d:'Obrazek, w którym siedzą 3 powiedzenia',flag:'trzy'},
  {k:'vote',i:'🗳️',n:'Kto z nas…?',d:'Głosowanie telefonami, bez punktów',flag:'vote'},
  {k:'num',i:'🔢',n:'Zgadnij liczbę',d:'Wpisują na telefonach, najbliższy wygrywa',flag:'num'},
  {k:'map',i:'🗺️',n:'Gdzie to jest?',d:'Pinezka na mapie Polski',flag:'map'},
@@ -82,21 +83,21 @@ const c4Row=(k,r)=>{const a=(Array.isArray(r)?r:[r]).map(x=>String(x??'').trim()
 const c4Ok=q=>{const k=typeOf(q);return(Array.isArray(q.items)?q.items:[]).filter(r=>c4Row(k,r)).slice(0,C4N[k])};
 const c4Tx=(k,n)=>`${n} ${C4W[k][n===1?2:n%10>1&&n%10<5&&(n<12||n>14)?3:4]}`;
 const TY=k=>TYPES.find(t=>t.k===k)||TYPES[0];
-const CMODES=[['','📝 Zwykła'],['zoom','🔍 Zbliżenia (nowe pytania od razu jako zbliżenie)'],['quote','💬 Cytaty (każda linijka osobno)'],['faces','🤪 Krzywe mordy'],['rev','🔄 Piosenki od tyłu'],['lyrics','🎤 Karaoke (tekst piosenki)'],['duel','⚔️ Pojedynek 1 na 1'],['auc','💰 Licytacja'],['bomb','💣 Bomba'],['draw','✏️ Kalambury'],['mina','😜 Zrób taką minę (telefony)'],['rys','🎨 Wszyscy rysują (telefony)'],['tele','🧠 Telepatia we dwoje (telefony)'],['tylem','🙈 Tyłem do TV (60 sekund)'],['ank','📊 Pytaliśmy 100 zjebów (tablica)'],['znik','👀 Co zniknęło?'],['wiem','⚖️ Więcej czy mniej'],['nitka','🧶 Po nitce do kłębka'],['vote','🗳️ Kto z nas…? (telefony)'],['num','🔢 Zgadnij liczbę (telefony)'],['map','🗺️ Mapa (telefony)']];
+const CMODES=[['','📝 Zwykła'],['zoom','🔍 Zbliżenia (nowe pytania od razu jako zbliżenie)'],['quote','💬 Cytaty (każda linijka osobno)'],['faces','🤪 Krzywe mordy'],['trzy','🧩 Trzy w jednym (3 powiedzenia)'],['rev','🔄 Piosenki od tyłu'],['lyrics','🎤 Karaoke (tekst piosenki)'],['duel','⚔️ Pojedynek 1 na 1'],['auc','💰 Licytacja'],['bomb','💣 Bomba'],['draw','✏️ Kalambury'],['mina','😜 Zrób taką minę (telefony)'],['rys','🎨 Wszyscy rysują (telefony)'],['tele','🧠 Telepatia we dwoje (telefony)'],['tylem','🙈 Tyłem do TV (60 sekund)'],['ank','📊 Pytaliśmy 100 zjebów (tablica)'],['znik','👀 Co zniknęło?'],['wiem','⚖️ Więcej czy mniej'],['nitka','🧶 Po nitce do kłębka'],['vote','🗳️ Kto z nas…? (telefony)'],['num','🔢 Zgadnij liczbę (telefony)'],['map','🗺️ Mapa (telefony)']];
 const CFLAGS=CMODES.map(m=>m[0]).filter(Boolean);
 const catMode=c=>CFLAGS.find(f=>c?.[f])||'';
 function typeOf(q){const c=catOf(q.cat);
-  for(const f of ['map','num','vote','bomb','draw','mina','rys','tele','tylem','lyrics','faces',...C4])if(cF(c,f))return f;
+  for(const f of ['map','num','vote','bomb','draw','mina','rys','tele','tylem','lyrics','faces','trzy',...C4])if(cF(c,f))return f;
   if(cF(c,'duel')||cF(c,'auc'))return'duel';
   if(Array.isArray(q.wrong))return'abcd';if(q.videoId)return'video';if(q.audioId)return(q.audioRev||cF(c,'rev'))?'rev':'music';if(q.zoom)return'zoom';if(q.imageId)return'img';return'text'}
 function suggestType(catId){const c=catOf(catId);
-  for(const f of ['map','num','vote','bomb','draw','mina','rys','tele','tylem','lyrics','faces','rev',...C4])if(cF(c,f))return f;
+  for(const f of ['map','num','vote','bomb','draw','mina','rys','tele','tylem','lyrics','faces','trzy','rev',...C4])if(cF(c,f))return f;
   if(cF(c,'duel')||cF(c,'auc'))return'duel';if(cF(c,'zoom'))return'zoom';
   const L=qIn(catId).concat(c?.parent?qIn(c.parent):[]);if(!L.length)return'text';
   const cnt={};L.forEach(q=>{const t=typeOf(q);cnt[t]=(cnt[t]||0)+1});return Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0]}
 const catBadge=c=>{const f=k=>cF(c,k);if(f('vote')||f('num')||f('map')||f('mina')||f('rys')||f('tele'))return'<span class="bd ph">TELEFONY</span>';if(f('duel')||f('auc')||f('bomb')||f('draw')||f('tylem')||f('znik'))return'<span class="bd tm">NA CZAS</span>';if(f('lyrics')||f('rev'))return'<span class="bd mu">MUZYKA</span>';return''};
 function catIcon(c){if(!c)return'';if(c.icon)return c.icon;const p=catOf(c.parent);const f=k=>cF(c,k);
-  if(f('map'))return'🗺️';if(f('vote'))return'🗳️';if(f('num'))return'🔢';if(f('auc'))return'💰';if(f('bomb'))return'💣';if(f('draw'))return'✏️';if(f('mina'))return'😜';if(f('rys'))return'🎨';if(f('tele'))return'🧠';if(f('tylem'))return'🙈';if(f('ank'))return'📊';if(f('znik'))return'👀';if(f('wiem'))return'⚖️';if(f('nitka'))return'🧶';if(f('duel'))return'⚔️';if(f('lyrics'))return'🎤';if(f('rev'))return'🔄';if(f('faces'))return'🤪';if(f('quote'))return'💬';
+  if(f('map'))return'🗺️';if(f('vote'))return'🗳️';if(f('num'))return'🔢';if(f('auc'))return'💰';if(f('bomb'))return'💣';if(f('draw'))return'✏️';if(f('mina'))return'😜';if(f('rys'))return'🎨';if(f('tele'))return'🧠';if(f('tylem'))return'🙈';if(f('ank'))return'📊';if(f('znik'))return'👀';if(f('wiem'))return'⚖️';if(f('nitka'))return'🧶';if(f('duel'))return'⚔️';if(f('lyrics'))return'🎤';if(f('rev'))return'🔄';if(f('trzy'))return'🧩';if(f('faces'))return'🤪';if(f('quote'))return'💬';
   const n=(c.name+' '+(p?.name||'')).toLowerCase();for(const [re,ic] of [[/piłk|futbol|klub|mecz/,'⚽'],[/muz|piosen|melod|ucho/,'🎵'],[/emoji/,'😀'],[/film|kino|serial/,'🎬'],[/herb|staroc/,'🛡️'],[/focus|zdj|foto/,'📸'],[/cytat|wielcy/,'💬'],[/geograf|mapa|miast/,'🌍']])if(re.test(n))return ic;
   const L=qIn(c.id);if(L.some(q=>q.audioId))return'🎵';if(L.some(q=>q.videoId))return'🎬';if(L.some(q=>q.imageId))return'🖼️';return'❓'}
 const qTags=q=>{const t=[],ty=typeOf(q);if(ty!=='text')t.push(`<span class="t${ty==='zoom'?' y':ty==='music'||ty==='rev'||ty==='lyrics'?' v':ty==='video'?' b':''}">${esc(TY(ty).n)}</span>`);
@@ -104,9 +105,10 @@ const qTags=q=>{const t=[],ty=typeOf(q);if(ty!=='text')t.push(`<span class="t${t
   if(sel&&!catOf(sel)?.parent&&catOf(q.cat)?.parent===sel)t.unshift(`<span class="t">${esc(catOf(q.cat).name)}</span>`);if(search)t.unshift(`<span class="t">${esc(catOf(q.cat)?.name||'?')}</span>`);return t.join('')};
 // rodzaje, w których odpowiedzi nie ma z założenia, nie świecą na czerwono
 const NOANS=['vote','bomb','draw','mina','rys','tele','tylem'];
-const qaTxt=q=>C4.includes(typeOf(q))?c4Qa(q):q.answer?`<span class="qa">${esc(q.answer)}</span>`:NOANS.includes(typeOf(q))?'<span class="qa"></span>':'<span class="qa miss">brak odpowiedzi</span>';
+const triL=q=>String(q.answer||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const qaTxt=q=>C4.includes(typeOf(q))?c4Qa(q):typeOf(q)==='trzy'?triL(q).length>1?`<span class="qa">${esc(triL(q).join(' · '))}</span>`:'<span class="qa miss">wpisz powiedzenia</span>':q.answer?`<span class="qa">${esc(q.answer)}</span>`:NOANS.includes(typeOf(q))?'<span class="qa"></span>':'<span class="qa miss">brak odpowiedzi</span>';
 const c4Qa=q=>{const k=typeOf(q),n=c4Ok(q).length;return n<C4MIN[k]||k==='nitka'&&!q.answer?`<span class="qa miss">${k==='nitka'&&!q.answer?'brak odpowiedzi':`za mało wierszy: ${n} z ${C4MIN[k]}`}</span>`:`<span class="qa">${k==='nitka'?esc(q.answer):c4Tx(k,n)}</span>`};
-const ptsTxt=q=>{const ty=typeOf(q);if(ty==='ank')return'3→1';if(ty==='wiem')return'1→5';if(ty==='nitka')return'4→1';if(ty==='zoom'||ty==='music'||ty==='rev')return'3→1';if(ty==='faces')return'3→0';if(ty==='vote'||ty==='bomb')return'–';if(ty==='draw')return'2+1';if(ty==='tele')return'0→3';if(ty==='tylem')return'0→'+(String(q.text||'').split(/\n+/).filter(x=>x.trim()).length||0);return esc(q.points||1)};
+const ptsTxt=q=>{const ty=typeOf(q);if(ty==='ank')return'3→1';if(ty==='wiem')return'1→5';if(ty==='nitka')return'4→1';if(ty==='zoom'||ty==='music'||ty==='rev')return'3→1';if(ty==='faces')return'3→0';if(ty==='vote'||ty==='bomb')return'–';if(ty==='draw')return'2+1';if(ty==='tele'||ty==='trzy')return'0→3';if(ty==='tylem')return'0→'+(String(q.text||'').split(/\n+/).filter(x=>x.trim()).length||0);return esc(q.points||1)};
 
 /* ---------- start ---------- */
 (async()=>{
@@ -188,7 +190,7 @@ function drawRight(){
   R.innerHTML=`<div class="empty" style="margin:auto"><b>👈</b>Kliknij pytanie, żeby je edytować${c?`,<br>albo dodaj nowe do „${esc(c.name)}”.<br><br><button type="button" class="btn red" id="addQ2">+ Pytanie</button>`:'.'}</div>`;
 }
 function newQ(type,cat){const c=catOf(cat),def=c?.def||'';
-  const d={cat,text:type==='nitka'?(def||'Co to jest?'):type==='music'||type==='rev'?(def||'Jaka to melodia?'):type==='video'?(def||'Co się stanie?'):def,answer:'',note:'',hint:'',points:type==='draw'||type==='mina'||type==='rys'||type==='znik'?2:1,geo:null,zoom:type==='zoom'?{x:.5,y:.5}:null,imageId:null,answerImageId:null,audioId:null,audioRev:type==='rev',audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,wrong:type==='abcd'?['','','']:null,items:C4.includes(type)?[]:null,unit:'',about:false,quizzes:curZ()&&multiQ()?[curZ().id]:null,createdAt:Date.now()};
+  const d={cat,text:type==='nitka'?(def||'Co to jest?'):type==='music'||type==='rev'?(def||'Jaka to melodia?'):type==='video'?(def||'Co się stanie?'):type==='trzy'?(def||'Jakie trzy powiedzenia tu siedzą?'):def,answer:'',note:'',hint:'',points:type==='draw'||type==='mina'||type==='rys'||type==='znik'?2:1,geo:null,zoom:type==='zoom'?{x:.5,y:.5}:null,imageId:null,answerImageId:null,audioId:null,audioRev:type==='rev',audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,wrong:type==='abcd'?['','','']:null,items:C4.includes(type)?[]:null,unit:'',about:false,quizzes:curZ()&&multiQ()?[curZ().id]:null,createdAt:Date.now()};
   ed={id:null,type,d,saved:''};selQ=null;rightMode='q';render();drawRight();if(!isM())setTimeout(()=>$('#fText')?.focus(),50)}
 const QDEF={text:'',answer:'',note:'',hint:'',points:1,geo:null,zoom:null,imageId:null,answerImageId:null,audioId:null,audioRev:false,audioStart:0,audioVideo:false,audioAnsStart:0,videoId:null,videoStart:0,videoStop:0,ansVideoId:null,ansVideoStart:0,ytId:null,ytStart:0,wrong:null,items:null,unit:'',about:false,quizzes:null};
 function openQ(id){flush();const q=qs.find(x=>x.id===id);if(!q)return;const {id:_,...d}=q;ed={id,type:typeOf(q),d:{...QDEF,...JSON.parse(JSON.stringify(d))},saved:'ok'};selQ=id;rightMode='q';render();drawRight()}
@@ -226,6 +228,7 @@ function drawQForm(R){
   else if(ty==='lyrics')h+=F.text('Fragment tekstu','<small>(każda linijka osobno, pokaże się jak cytat)</small>')+F.ans('Odpowiedź','','Wykonawca – Tytuł')+`<div class="f"><label for="fHint">Podpowiedź słowna <small>(−1 pkt)</small></label><input class="in" id="fHint" data-k="hint" value="${esc(d.hint)}" placeholder="Np. Wokalista ma ksywę od ptaka"></div>`+F.file('audioId','Piosenka <small>(podpowiedź „1 s utworu” −1 pkt, i leci po odpowiedzi)</small>','audio/*,video/*,.mp4','Kliknij albo upuść tu mp3 / mp4')+(d.audioId?`<div class="tl"><button type="button" class="btn sm" data-mark="audioStart">⏱ Podpowiedź od tutaj</button><b>od ${mm1(d.audioStart)}</b><button type="button" class="btn sm" data-clip="audioStart|1">▶ 1 s</button></div><div class="f"><div class="l">Po odpowiedzi piosenka leci w tle (30 s)</div><div class="tl"><button type="button" class="btn sm" data-mark="audioAnsStart">⏱ Odpowiedź od tutaj</button><b>od ${mm1(d.audioAnsStart||d.audioStart)}</b><button type="button" class="btn sm" data-clip="audioAnsStart|8">▶ Odsłuchaj</button></div></div>`:'')+`<div class="sum">Czytasz Ty, a słowa pojawiają się na TV. Za 3 pkt od razu, każda podpowiedź −1 pkt. Pudło = minus tyle, ile było do wzięcia.</div>`+F.note();
   else if(ty==='video')h+=F.file('videoId','Filmik <small>(max 50 MB)</small>','video/*','Kliknij albo upuść tu filmik')+(d.videoId?`<div class="f"><div class="l">Gdzie zacząć i gdzie zatrzymać</div><div class="tl"><button type="button" class="btn sm" data-mark="videoStart">⏱ Start tutaj</button><b>${mmss(d.videoStart)}</b><button type="button" class="btn sm" data-mark="videoStop">⏸ Stop tutaj</button><b>${d.videoStop?mmss(d.videoStop):'nie ustawiony'}</b></div></div>`:'')+F.text('Pytanie')+F.ans()+F.pts()+F.note();
   else if(ty==='faces')h+=F.img('imageId','Zdjęcie zmiksowanych twarzy')+F.text('Pytanie')+F.ans('Czyje to twarze?','<small>(imiona)</small>')+`<div class="sum">Punkty: 4 twarze = 3 pkt, 3 = 2, 2 = 1, 1 = 0.</div>`+F.img('answerImageId','Zdjęcie po odpowiedzi <small>(np. prawdziwe twarze, pokaże się paskami)</small>')+F.note();
+  else if(ty==='trzy')h+=F.img('imageId','Obrazek')+`<div class="f"><div class="l">Powiedzenia na tym obrazku <small>(każde w osobnym polu)</small></div>${[0,1,2].map(i=>`<input class="in" style="margin-bottom:6px" data-tri="${i}" aria-label="Powiedzenie ${i+1}" placeholder="${['Np. Baba z wozu, koniom lżej','Drugie powiedzenie','Trzecie powiedzenie'][i]}" value="${esc(String(d.answer||'').split('\n')[i]||'')}">`).join('')}</div><div class="sum">Każde odgadnięte to 1 pkt, więc komplet daje 3. Na pilocie klikasz to, co gracz powiedział, i od razu widać to na TV.</div>`+F.note();
   else if(ty==='vote')h+=F.text('Pytanie','<small>(np. Kto z nas pierwszy zaśnie na imprezie?)</small>')+`<div class="sum">Bez punktów. Każdy głosuje telefonem, wygrany kręci kołem kary.</div>`+F.note();
   else if(ty==='num')h+=F.text('Pytanie')+F.ans('Prawidłowa liczba','','Np. 1966')+F.pts()+F.note();
   else if(ty==='map'){h+=F.text('Pytanie','<small>(np. Gdzie leży Pcim?)</small>')+`<div class="f"><div class="l">Prawidłowe miejsce <small>(kliknij na mapie)</small></div><div id="fMap"></div><div class="sum">${d.geo?`Zaznaczone: ${d.geo.lat.toFixed(3)}, ${d.geo.lon.toFixed(3)}`:'Nie zaznaczono jeszcze miejsca'}</div></div>`+F.ans('Odpowiedź na TV','','Np. Pcim, małopolskie')+F.pts()+F.note()}
@@ -263,7 +266,7 @@ function tvPrev(){const p=$('#tvp');if(!p||!ed)return;const d=ed.d,ty=ed.type;
   const img=d.imageId?`<div class="pim"><img src="${esc(ZQ.imgUrl(d.imageId))}" alt="" ${ty==='zoom'&&d.zoom?'data-z="14"':''}></div>`:'';
   if(C4.includes(ty)){const L=(d.items||[]).filter(r=>ty==='wiem'?String(r?.[1]??'').trim():c4Row(ty,r)).slice(0,C4N[ty]),x=r=>Array.isArray(r)?r:[r];
     p.innerHTML=`<span class="lb">PODGLĄD NA TV</span><div class="q">${esc(ty==='nitka'?d.answer||'…':d.text||'…')}</div><div class="po p-${ty}">${(ty==='ank'?[...L].sort((a,b)=>(parseFloat(b[1])||0)-(parseFloat(a[1])||0)):L).map(r=>ty==='ank'?`<i>${esc(r[0])}<b>${esc(r[1]||'?')}</b></i>`:ty==='znik'?`<i><u>${esc(r[0]||'❔')}</u>${esc(r[1])}</i>`:ty==='wiem'?`<i>${esc(r[0]||'❔')} ${esc(r[1])}<b>${c4Num(r[2])?esc(r[2]):'?'}</b></i>`:`<i>${esc(x(r)[0])}</i>`).join('')}</div>`;return}
-  p.innerHTML=`<span class="lb">PODGLĄD NA TV${ty==='zoom'?' · start 3 pkt':''}</span>${ty==='music'||ty==='rev'?'<div style="font-size:46px">💿</div>':ty==='video'?'<div style="font-size:46px">🎬</div>':img}<div class="q">${esc(ty==='lyrics'?(d.text||'').split('\n').map(l=>'„'+l+'”').join('\n'):d.text||'…')}</div>${ty==='abcd'?`<div class="po">${[d.answer,...(d.wrong||[])].filter((x,i)=>i<2||String(x||'').trim()).map((x,i)=>`<i class="${i?'':'ok'}">${esc(x||'…')}</i>`).join('')}</div>`:''}`;zoomFit(p);
+  p.innerHTML=`<span class="lb">PODGLĄD NA TV${ty==='zoom'?' · start 3 pkt':''}</span>${ty==='music'||ty==='rev'?'<div style="font-size:46px">💿</div>':ty==='video'?'<div style="font-size:46px">🎬</div>':img}<div class="q">${esc(ty==='lyrics'?(d.text||'').split('\n').map(l=>'„'+l+'”').join('\n'):d.text||'…')}</div>${ty==='abcd'?`<div class="po">${[d.answer,...(d.wrong||[])].filter((x,i)=>i<2||String(x||'').trim()).map((x,i)=>`<i class="${i?'':'ok'}">${esc(x||'…')}</i>`).join('')}</div>`:ty==='trzy'?`<div class="po p-tri">${[0,1,2].map(i=>`<i>${esc(String(d.answer||'').split('\n')[i]||'?')}</i>`).join('')}</div>`:''}`;zoomFit(p);
   // długi tekst: mniejsza czcionka, żeby podgląd nie ucinał końca
   const q=p.querySelector('.q');for(let f=16;f>6&&q.scrollHeight>q.clientHeight+1;f-=.5)q.style.fontSize=f+'px'}
 
@@ -271,9 +274,10 @@ function tvPrev(){const p=$('#tvp');if(!p||!ed)return;const d=ed.d,ty=ed.type;
 let sT=0;
 function save(now){if(!ed)return;clearTimeout(sT);if(!now){ed.dirty=true;sT=setTimeout(()=>save(true),700);return}ed.dirty=false;
   const d=ed.d,ty=ed.type;
-  const c4=C4.includes(ty);if(!ed.id&&(ty==='nitka'||!(d.text||'').trim())&&!d.imageId&&!d.audioId&&!d.videoId&&!(c4&&((d.answer||'').trim()||(d.items||[]).some(r=>[].concat(r).some(x=>String(x||'').trim())))))return;
+  const c4=C4.includes(ty);if(!ed.id&&(ty==='nitka'||ty==='trzy'&&!triL(d).length||!(d.text||'').trim())&&!d.imageId&&!d.audioId&&!d.videoId&&!(c4&&((d.answer||'').trim()||(d.items||[]).some(r=>[].concat(r).some(x=>String(x||'').trim())))))return;
   if(!c4){d.items=null;d.unit='';d.about=false}else if(!Array.isArray(d.items))d.items=[];
   if(ty==='zoom'||ty==='music'||ty==='rev'||ty==='lyrics')d.points=3;
+  if(ty==='trzy')d.points=1;
   if(ty==='rev')d.audioRev=true;else if(ty==='music')d.audioRev=false;
   if(ty!=='zoom')d.zoom=null;else if(!d.zoom)d.zoom={x:.5,y:.5};
   if(ty!=='map')d.geo=null;
@@ -502,6 +506,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.pened!=null)return penGrow();
   if(t.id==='search'){search=t.value.trim();selQ=selQ;checked.clear();return render()}
+  if(t.dataset.tri&&ed){const A=String(ed.d.answer||'').split('\n'),W=[0,1,2].map(i=>A[i]||'');W[+t.dataset.tri]=t.value.replace(/\n/g,' ');ed.d.answer=W.join('\n').replace(/\s+$/,'');save();tvPrev();return}
   if(t.dataset.w&&ed){const W=[0,1,2].map(i=>(ed.d.wrong||[])[i]||'');W[+t.dataset.w]=t.value;ed.d.wrong=W;save();tvPrev();return}
   if(t.dataset.it&&ed){const [i,j]=t.dataset.it.split('|').map(Number),L=Array.isArray(ed.d.items)?ed.d.items:[];for(let n=0;n<=i;n++)if(L[n]==null)L[n]=ed.type==='nitka'?'':ed.type==='wiem'?['','','']:['',''];if(ed.type==='nitka')L[i]=t.value;else{L[i]=[...L[i]];L[i][j]=t.value}ed.d.items=L;save();tvPrev();return}
   if(t.id==='fAbout'&&ed){ed.d.about=t.checked;save();return}
@@ -649,7 +654,7 @@ async function askPack(){const nm=packName;packName='';history.replaceState(hist
     o.querySelectorAll('button').forEach(x=>x.disabled=true);b.textContent='Dodaję…';const ok=await importJSON(J);o.remove();if(!ok)return;toast('Dodane. Teraz klikaj pytania po jednym');go(first)}}
 /* punkty całych kategorii w jednym oknie: pc.html?punkty. Tylko kategorie, w których punkty ustawia się w pytaniu, najpierw te za 1 */
 let askPtsOn=new URLSearchParams(location.search).has('punkty');
-const PTS_FIX=['zoom','music','rev','lyrics','faces','vote','bomb','draw','tele','tylem','ank','wiem','nitka'],PTS_TIP={'zq-gwiazdka':2,wielcyludzie01:2};
+const PTS_FIX=['zoom','music','rev','lyrics','faces','trzy','vote','bomb','draw','tele','tylem','ank','wiem','nitka'],PTS_TIP={'zq-gwiazdka':2,wielcyludzie01:2};
 function askPts(){askPtsOn=false;history.replaceState(history.state,'',location.pathname+location.hash);
   const R=cats.map(c=>{const L=qs.filter(q=>q.cat===c.id&&!PTS_FIX.includes(typeOf(q))),v=[...new Set(L.map(q=>+q.points||1))];return{c,L,now:v.length===1?v[0]:0,one:v.includes(1)}}).filter(r=>r.L.length).sort((a,b)=>b.one-a.one);
   for(const r of R){const tip=/^starocie$/i.test(r.c.name)?2:PTS_TIP[r.c.id];r.tip=r.now===1&&tip?tip:0;r.set=r.tip||r.now}

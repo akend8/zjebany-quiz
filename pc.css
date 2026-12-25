@@ -249,6 +249,7 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 .tvp .po i{font:800 10px/1.2 Montserrat;color:#fff;background:#3a0f1a;border:1px solid #c8902f;border-radius:6px;padding:4px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tvp .po i.ok{background:#128043}
 .tvp:has(.po) .pim{width:38%}
+.tvp .po.p-tri{grid-template-columns:1fr}.tvp .po.p-tri i{white-space:normal;text-align:center}
 #chType{cursor:pointer}
 /* gotowa paczka z linku */
 .pack{width:min(560px,94vw)}.pkG{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}.pkG img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff}

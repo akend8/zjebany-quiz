@@ -1,0 +1,163 @@
+{
+ "name": "Trzy w jednym",
+ "icon": "🧩",
+ "categories": [
+  {
+   "id": "zq-trzy",
+   "name": "Trzy w jednym",
+   "color": "#f59e0b",
+   "parent": "",
+   "icon": "🧩",
+   "desc": "W jednym obrazku siedzą trzy powiedzenia. Znajdź je i powiedz na głos.\nKomplet = 3 pkt · Dwa = 2 pkt · Jedno = 1 pkt",
+   "def": "Jakie trzy powiedzenia tu siedzą?",
+   "trzy": true,
+   "random": true,
+   "createdAt": 1798204000000
+  }
+ ],
+ "questions": [
+  {
+   "id": "zq-tr-woz",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Nosił wilk razy kilka, ponieśli i wilka\nBaba z wozu, koniom lżej\nPrzyszła koza do woza",
+   "note": "Koza idzie za wozem po lewej.",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-woz.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000000
+  },
+  {
+   "id": "zq-tr-dentysta",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Darowanemu koniowi w zęby się nie zagląda\nGdyby kózka nie skakała, toby nóżki nie złamała\nKupić kota w worku",
+   "note": "",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-dentysta.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000001
+  },
+  {
+   "id": "zq-tr-dach",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Lepszy wróbel w garści niż gołąb na dachu\nGdzie kucharek sześć, tam nie ma co jeść\nNie ma dymu bez ognia",
+   "note": "Dym leci z komina po prawej.",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-dach.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000002
+  },
+  {
+   "id": "zq-tr-wiatrak",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Nie mój cyrk, nie moje małpy\nCo ma piernik do wiatraka\nGdzie diabeł nie może, tam babę pośle",
+   "note": "",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-wiatrak.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000003
+  },
+  {
+   "id": "zq-tr-rzeka",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Kijem Wisły nie zawrócisz\nTonący brzytwy się chwyta\nZamienił stryjek siekierkę na kijek",
+   "note": "",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-rzeka.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000004
+  },
+  {
+   "id": "zq-tr-podworko",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Chodzić spać z kurami\nRzucać perły przed wieprze\nKrowa, która dużo ryczy, mało mleka daje",
+   "note": "",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-podworko.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000005
+  },
+  {
+   "id": "zq-tr-sklep",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Słoń w składzie porcelany\nZłej baletnicy przeszkadza rąbek u spódnicy\nMieć węża w kieszeni",
+   "note": "Wąż wystaje facetowi z kieszeni marynarki, jest mały i zielony.",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-sklep.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000006
+  },
+  {
+   "id": "zq-tr-pole",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Kiedy wejdziesz między wrony, musisz krakać jak i one\nSzukać igły w stogu siana\nNa złodzieju czapka gore",
+   "note": "Złodziej z płonącą czapką jest po prawej w tle.",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-pole.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000007
+  },
+  {
+   "id": "zq-tr-droga",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Kłamstwo ma krótkie nogi\nChodzić z głową w chmurach\nNie wywołuj wilka z lasu",
+   "note": "Wilk to żółte oczy w lesie.",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-droga.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000008
+  },
+  {
+   "id": "zq-tr-las",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Nie dziel skóry na niedźwiedziu\nGdzie drwa rąbią, tam wióry lecą\nNiedaleko pada jabłko od jabłoni",
+   "note": "Jabłko leży pod drzewem po prawej.",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-las.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000009
+  },
+  {
+   "id": "zq-tr-dom",
+   "cat": "zq-trzy",
+   "text": "Jakie trzy powiedzenia tu siedzą?",
+   "answer": "Gdy kota nie ma, myszy harcują\nZ deszczu pod rynnę\nJak sobie pościelesz, tak się wyśpisz",
+   "note": "Rynna jest po lewej, a łóżko na górze.",
+   "hint": "",
+   "points": 1,
+   "zoom": null,
+   "imageData": "paczki/trzy/t-dom.jpg",
+   "quizzes": [],
+   "createdAt": 1798204000010
+  }
+ ]
+}

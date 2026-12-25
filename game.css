@@ -219,4 +219,5 @@ button.big{min-height:64px;font-size:20px}
 .pBar .bO button{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 12px;font-size:16px;text-align:left;border-radius:16px;background:#2c2f37;color:#f4f4f6}
 .bO b{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#ffd23f;color:#231a00;font-size:19px}
 .bO span{min-width:0;overflow-wrap:anywhere}
+.bO.b3{grid-template-columns:1fr;gap:6px}.pBar .bO.b3 button{min-height:50px;padding:6px 12px;font-size:16px}.pBar .bO.b3 button.on{background:#14683a}.pBar .bO.b3 button.on b{background:#fff;color:#14683a}
 .pBar .sl{min-height:48px;font-size:17px;border-radius:14px}
