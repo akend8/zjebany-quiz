@@ -99,11 +99,11 @@
    "cat": "zq-trzy",
    "text": "Jakie trzy powiedzenia tu siedzą?",
    "answer": "Słoń w składzie porcelany\nZłej baletnicy przeszkadza rąbek u spódnicy\nMieć węża w kieszeni",
-   "note": "Wąż wystaje facetowi z kieszeni marynarki, jest mały i zielony.",
+   "note": "Baletnica trzyma podartą spódnicę, a zielony wąż wychodzi facetowi z kieszeni.",
    "hint": "",
    "points": 1,
    "zoom": null,
-   "imageData": "paczki/trzy/t-sklep.jpg",
+   "imageData": "paczki/trzy/t-sklep.jpg?v=2",
    "quizzes": [],
    "createdAt": 1798204000006
   },
