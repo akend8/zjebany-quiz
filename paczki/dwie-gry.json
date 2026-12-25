@@ -1,0 +1,770 @@
+{
+"name": "Szpieg i Gra na P",
+"icon": "🕵️",
+"categories": [
+{
+"id": "zq-szp",
+"name": "Szpieg",
+"icon": "🕵️",
+"color": "#8b9bd0",
+"szp": true,
+"random": true,
+"desc": "Każdy dostaje na telefon to samo miejsce. Tylko jedna osoba go nie zna, bo jest szpiegiem i musi zajebiście ściemniać. Ja pytam, Wy odpowiadacie.\nWskażesz szpiega = 3 pkt · Szpieg zgadnie miejsce = 4 pkt · Pudło zabiera tyle samo",
+"famDesc": "Każdy dostaje na telefon to samo miejsce. Tylko jedna osoba go nie zna, bo jest szpiegiem i musi udawać. Prowadzący pyta, Wy odpowiadacie.\nWskażesz szpiega = 3 pkt · Szpieg zgadnie miejsce = 4 pkt · Pudło zabiera tyle samo",
+"parent": "",
+"createdAt": 1798300000000,
+"def": ""
+},
+{
+"id": "zq-gp",
+"name": "Gra na P",
+"icon": "🅿️",
+"color": "#e9b949",
+"gp": true,
+"desc": "Wybierasz osobę do zgadywania i opisujesz jej hasła tylko słowami na P. Pierdolniesz inne słowo? Hasło przepada.\n60 sekund · Każde zgadnięte hasło = 1 pkt dla obu osób",
+"famDesc": "Wybierasz osobę do zgadywania i opisujesz jej hasła tylko słowami na P. Padnie inne słowo? Hasło przepada.\n60 sekund · Każde zgadnięte hasło = 1 pkt dla obu osób",
+"parent": "",
+"createdAt": 1798300000001,
+"def": ""
+}
+],
+"questions": [
+{
+"id": "zq-szp-01",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🏋️ Siłownia",
+"note": "Uznaj też: fitness, klub fitness",
+"points": 3,
+"createdAt": 1798300001000,
+"items": [
+"Po czym poznać, że ktoś jest tam pierwszy raz?",
+"Ile razy w tygodniu to już przesada?",
+"Kto tam najbardziej udaje?",
+"Co ludzie obiecują sobie, zanim tam pójdą?",
+"Lepiej tam rozmawiać czy milczeć?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-02",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "⛪ Kościół",
+"note": "Uznaj też: msza, katedra",
+"points": 3,
+"createdAt": 1798300001001,
+"items": [
+"Kiedy jest tam największy tłok?",
+"Gdzie najlepiej się tam ustawić?",
+"Czy wypada tam zadzwonić do mamy?",
+"Co byłoby tam największym wstydem?",
+"Kto spędza tam najwięcej czasu?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-03",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🏊 Basen",
+"note": "Uznaj też: aquapark, pływalnia",
+"points": 3,
+"createdAt": 1798300001002,
+"items": [
+"Co można tam złapać, czego się nie chce?",
+"Czego nie wolno tam robić, a wszyscy robią?",
+"Jak szybko chce się stamtąd wyjść?",
+"Czy dobrze wygląda się tam na zdjęciach?",
+"Na co trzeba tam uważać, kiedy się idzie?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-04",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🏥 Szpital",
+"note": "Uznaj też: oddział, izba przyjęć",
+"points": 3,
+"createdAt": 1798300001003,
+"items": [
+"Jakie jest tam jedzenie?",
+"Co miłego można tam usłyszeć?",
+"Ile najdłużej można tam wytrzymać?",
+"Co się tam robi z nudów?",
+"Kto się tam najbardziej spieszy?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-05",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "✈️ Samolot",
+"note": "Lotnisko też możesz uznać",
+"points": 3,
+"createdAt": 1798300001004,
+"items": [
+"Które miejsce jest tam najlepsze?",
+"Czego człowiek się tam boi?",
+"Co się tam robi, żeby czas szybciej minął?",
+"Czy sąsiad może tam zepsuć humor?",
+"Co robią tam niektórzy Polacy, a inni się wstydzą?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-06",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🎬 Kino",
+"note": "Uznaj też: sala kinowa",
+"points": 3,
+"createdAt": 1798300001005,
+"items": [
+"Co tam szeleści?",
+"Kiedy najlepiej stamtąd wyjść?",
+"Co kosztuje tam za dużo?",
+"Za co można dostać tam opieprz od obcych?",
+"Gdzie najlepiej się tam ustawić?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-07",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🦷 Dentysta",
+"note": "Uznaj też: stomatolog, gabinet dentystyczny",
+"points": 3,
+"createdAt": 1798300001006,
+"items": [
+"Jak długo zbiera się człowiek, żeby tam pójść?",
+"O czym się myśli w ostatniej chwili przed wejściem?",
+"Co najgorszego można tam usłyszeć?",
+"Czy po wyjściu portfel jest lżejszy?",
+"Da się tam normalnie pogadać?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-08",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🛒 Biedronka",
+"note": "Uznaj też: market, Lidl, supermarket, sklep",
+"points": 3,
+"createdAt": 1798300001007,
+"items": [
+"O czym się zawsze tam zapomina?",
+"Kto tam człowieka najbardziej spowalnia?",
+"Czy wychodzi się stamtąd z tym, po co się poszło?",
+"Kiedy lepiej się tam nie pokazywać?",
+"Co się tam robi na szybko?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-09",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🏟️ Stadion",
+"note": "Uznaj też: mecz",
+"points": 3,
+"createdAt": 1798300001008,
+"items": [
+"Co się tam krzyczy?",
+"Czy pogoda ma tam znaczenie?",
+"Kogo można tam obrazić bez konsekwencji?",
+"Lepiej być tam na początku czy na końcu?",
+"Co potrafi zepsuć cały wieczór w tym miejscu?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-10",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "💒 Wesele",
+"note": "Uznaj też: sala weselna",
+"points": 3,
+"createdAt": 1798300001009,
+"items": [
+"O której robi się tam najciekawiej?",
+"Kto pierwszy tam wymięka?",
+"O kim się tam gada za plecami?",
+"Czego następnego dnia się żałuje?",
+"Kogo widzi się tam raz na kilka lat?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-11",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🏫 Szkoła",
+"note": "Uznaj też: klasa, lekcja",
+"points": 3,
+"createdAt": 1798300001010,
+"items": [
+"Co najlepszego się tam dzieje?",
+"Jaki dźwięk cieszy tam najbardziej?",
+"Kogo stamtąd pamięta się całe życie?",
+"Jaki dzień tygodnia jest tam najgorszy?",
+"Czego można się tam nauczyć od innych?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-12",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "💇 Fryzjer",
+"note": "Uznaj też: barber, salon fryzjerski",
+"points": 3,
+"createdAt": 1798300001011,
+"items": [
+"Co się mówi na koniec, nawet jak jest źle?",
+"O czym się tam gada?",
+"Czy można tam żałować decyzji?",
+"Jak często wypada tam zaglądać?",
+"Kto po powrocie do domu to zauważy?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-13",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🏖️ Plaża",
+"note": "Uznaj też: morze, nad morzem",
+"points": 3,
+"createdAt": 1798300001012,
+"items": [
+"Co znajduje się w domu jeszcze tydzień później?",
+"Czego jest tam zawsze za dużo?",
+"O której trzeba tam być, żeby mieć dobre miejsce?",
+"Co tam kosztuje dwa razy więcej niż gdzie indziej?",
+"Co obcy ludzie robią tam za głośno?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-14",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🚔 Więzienie",
+"note": "Uznaj też: areszt, cela",
+"points": 3,
+"createdAt": 1798300001013,
+"items": [
+"Jak długo da się tam wytrzymać?",
+"Z kim lepiej się tam nie kłócić?",
+"Za czym się tam najbardziej tęskni?",
+"Jakie jest tam towarzystwo?",
+"Kto przyjeżdża tam w odwiedziny?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-15",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🪦 Cmentarz",
+"note": "Uznaj też: grób, pogrzeb",
+"points": 3,
+"createdAt": 1798300001014,
+"items": [
+"Kiedy jest tam najwięcej ludzi?",
+"Jaki kolor tam pasuje?",
+"Co się tam ze sobą przynosi?",
+"Czy chodzi się tam po zmroku?",
+"O kim się tam myśli?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-16",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🦁 Zoo",
+"note": "Uznaj też: ogród zoologiczny",
+"points": 3,
+"createdAt": 1798300001015,
+"items": [
+"Kto tam na kogo patrzy?",
+"Jaki zapach zostaje po tym miejscu?",
+"Przy czym stoi się tam najdłużej?",
+"Kto ma tam gorzej: goście czy ci, co tam mieszkają?",
+"Kogo z rodziny można by tam zostawić?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-17",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🎰 Kasyno",
+"note": "Uznaj też: salon gier",
+"points": 3,
+"createdAt": 1798300001016,
+"items": [
+"Kiedy najlepiej stamtąd wyjść?",
+"Czy łatwo tam stracić głowę?",
+"Co się tam mówi, kiedy nie idzie?",
+"Czy przyznajesz się rodzinie, że tam bywasz?",
+"Kto na tym miejscu zawsze zarabia?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-18",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "⛽ Stacja benzynowa",
+"note": "Uznaj też: Orlen, CPN",
+"points": 3,
+"createdAt": 1798300001017,
+"items": [
+"Co się tam bierze przy okazji?",
+"Na co tam wszyscy patrzą?",
+"Jak szybko chce się stamtąd wyjechać?",
+"Co najgorszego można tam pomylić?",
+"Kto pracuje tam w nocy i jak bardzo ma dość?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-19",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🧖 Sauna",
+"note": "Uznaj też: spa",
+"points": 3,
+"createdAt": 1798300001018,
+"items": [
+"Ile minut to tam rekord?",
+"Gdzie się tam patrzy, kiedy wejdzie obcy?",
+"Co robi się zaraz po wyjściu?",
+"Czy można tam mieć przy sobie telefon?",
+"Co tam po człowieku widać?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-20",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🏛️ Urząd",
+"note": "Uznaj też: urząd skarbowy, ZUS, urząd miasta",
+"points": 3,
+"createdAt": 1798300001019,
+"items": [
+"Czego zawsze tam brakuje?",
+"Jaką minę ma osoba po drugiej stronie?",
+"Ile razy trzeba tam wracać?",
+"O której najlepiej się tam pojawić?",
+"Co tam człowiek słyszy najczęściej?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-21",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "📚 Biblioteka",
+"note": "Uznaj też: czytelnia",
+"points": 3,
+"createdAt": 1798300001020,
+"items": [
+"Co tam najbardziej przeszkadza innym?",
+"Jak głośno można tam być?",
+"Kiedy ostatni raz ktoś z nas tam był?",
+"Co się stamtąd wynosi legalnie?",
+"Czego się tam zapomina oddać?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-22",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "⛷️ Stok narciarski",
+"note": "Uznaj też: narty, góry zimą",
+"points": 3,
+"createdAt": 1798300001021,
+"items": [
+"Co boli po całym dniu w tym miejscu?",
+"Kto tam zawsze się przewraca?",
+"Ile kosztuje tam zwykła herbata?",
+"Kto tam szpanuje najbardziej?",
+"Czego się tam człowiek najbardziej boi?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-23",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🏕️ Kemping",
+"note": "Uznaj też: pole namiotowe, biwak",
+"points": 3,
+"createdAt": 1798300001022,
+"items": [
+"Co tam gryzie?",
+"Kto tam zawsze coś psuje?",
+"O której robi się tam cicho?",
+"Czego brakuje tam najbardziej?",
+"Jak wyglądają tam poranki?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-24",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🔧 Warsztat samochodowy",
+"note": "Uznaj też: mechanik",
+"points": 3,
+"createdAt": 1798300001023,
+"items": [
+"Co najgorszego można tam usłyszeć?",
+"Czy trzymają się tam terminów?",
+"Czy wierzysz we wszystko, co tam mówią?",
+"Co wisi tam na ścianie?",
+"Czego człowiek udaje, że się zna?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-25",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🎪 Cyrk",
+"note": "Uznaj też: przedstawienie w cyrku",
+"points": 3,
+"createdAt": 1798300001024,
+"items": [
+"Kto tam ryzykuje najbardziej?",
+"Co się tam najbardziej podoba dzieciom?",
+"Kogo z nas by tam przyjęli do pracy?",
+"Kiedy się tam klaszcze?",
+"Czego można się tam przestraszyć?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-26",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🚌 Nocny autobus",
+"note": "Uznaj też: autobus, tramwaj",
+"points": 3,
+"createdAt": 1798300001025,
+"items": [
+"Jakich ludzi się tam spotyka?",
+"Gdzie najlepiej tam usiąść?",
+"Co tam czasem leży na podłodze?",
+"Czego lepiej tam nie dotykać?",
+"Co się robi, kiedy zagada tam obcy?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-27",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🌯 Kebab o trzeciej w nocy",
+"note": "Uznaj też: kebab, budka z kebabem",
+"points": 3,
+"createdAt": 1798300001026,
+"items": [
+"W jakim stanie się tam trafia?",
+"Co się tam mówi przy ladzie?",
+"Czego się rano żałuje?",
+"Kogo można tam spotkać o tej porze?",
+"Co potem widać na ubraniu?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-28",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🚽 Toi toi",
+"note": "Uznaj też: kibel, przenośna toaleta",
+"points": 3,
+"createdAt": 1798300001027,
+"items": [
+"Ile sekund da się tam wytrzymać?",
+"Czego lepiej tam nie dotykać?",
+"Co byłoby tam najgorszym pechem?",
+"Kiedy to miejsce cieszy najbardziej?",
+"Czego zawsze tam brakuje?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-29",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🛌 Izba wytrzeźwień",
+"note": "Uznaj też: wytrzeźwiałka",
+"points": 3,
+"createdAt": 1798300001028,
+"items": [
+"Jak się tam trafia?",
+"Co się mówi rodzinie po powrocie?",
+"Jakie jest tam towarzystwo?",
+"Czy ktoś tam idzie z własnej woli?",
+"Ile gwiazdek ma tamtejsza obsługa?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-30",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "🍆 Sex shop",
+"note": "Uznaj też: sklep erotyczny",
+"points": 3,
+"createdAt": 1798300001029,
+"items": [
+"Czy wchodząc, rozglądasz się na boki?",
+"Co dałoby się tam kupić na prezent?",
+"Jaką minę robi się przy kasie?",
+"Kogo znajomego najgorzej tam spotkać?",
+"O co wstyd tam zapytać obsługę?"
+],
+"quizzes": []
+},
+{
+"id": "zq-szp-31",
+"cat": "zq-szp",
+"text": "Kto jest szpiegiem?",
+"answer": "💃 Klub ze striptizem",
+"note": "Uznaj też: go-go, nocny klub",
+"points": 3,
+"createdAt": 1798300001030,
+"items": [
+"Na co idzie tam najwięcej pieniędzy?",
+"Co się mówi w domu po powrocie?",
+"Kto namawia innych, żeby tam pójść?",
+"Gdzie się tam patrzy, żeby nie wyszło głupio?",
+"O której robi się tam ciekawie?"
+],
+"quizzes": []
+},
+{
+"id": "zq-gp-01",
+"cat": "zq-gp",
+"text": "Listonosz\nStrażak\nParasol\nKomar\nDemokracja",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002000,
+"quizzes": []
+},
+{
+"id": "zq-gp-02",
+"cat": "zq-gp",
+"text": "Bocian\nMandat\nKominek\nHoroskop\nWalizka",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002001,
+"quizzes": []
+},
+{
+"id": "zq-gp-03",
+"cat": "zq-gp",
+"text": "Dentysta\nNamiot\nPlotka\nHamulec\nZoo",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002002,
+"quizzes": []
+},
+{
+"id": "zq-gp-04",
+"cat": "zq-gp",
+"text": "Adwokat\nBudzik\nGrzyby\nZazdrość\nSamolot",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002003,
+"quizzes": []
+},
+{
+"id": "zq-gp-05",
+"cat": "zq-gp",
+"text": "Fryzjer\nDrabina\nRosół\nRemont\nKosmonauta",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002004,
+"quizzes": []
+},
+{
+"id": "zq-gp-06",
+"cat": "zq-gp",
+"text": "Sąsiad\nKsiążka\nMydło\nSpadochron\nEmeryt",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002005,
+"quizzes": []
+},
+{
+"id": "zq-gp-07",
+"cat": "zq-gp",
+"text": "Złodziej\nŁóżko\nGrawitacja\nAutobus\nBigos",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002006,
+"quizzes": []
+},
+{
+"id": "zq-gp-08",
+"cat": "zq-gp",
+"text": "Ślub\nPrąd\nNarty\nDieta\nSzpital",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002007,
+"quizzes": []
+},
+{
+"id": "zq-gp-09",
+"cat": "zq-gp",
+"text": "Bramkarz\nLustro\nInflacja\nHerbata\nChoinka",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002008,
+"quizzes": []
+},
+{
+"id": "zq-gp-10",
+"cat": "zq-gp",
+"text": "Zegarek\nTeściowa\nPiasek\nAlibi\nRower",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002009,
+"quizzes": []
+},
+{
+"id": "zq-gp-11",
+"cat": "zq-gp",
+"text": "Urlop\nŚwieca\nAparat\nKolejka\nSzef",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002010,
+"quizzes": []
+},
+{
+"id": "zq-gp-12",
+"cat": "zq-gp",
+"text": "Truskawka\nMumia\nPolicjant\nCzkawka\nPrzyjaźń",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002011,
+"quizzes": []
+},
+{
+"id": "zq-gp-13",
+"cat": "zq-gp",
+"text": "Pizza\nŻeglarz\nPodsłuch\nKanapa\nNiemowlę",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002012,
+"quizzes": []
+},
+{
+"id": "zq-gp-14",
+"cat": "zq-gp",
+"text": "Burza\nSkarpetki\nArcheolog\nObietnica\nPoczta",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002013,
+"quizzes": []
+},
+{
+"id": "zq-gp-15",
+"cat": "zq-gp",
+"text": "Szkoła\nWulkan\nKot\nDetektyw\nDyskoteka",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002014,
+"quizzes": []
+},
+{
+"id": "zq-gp-16",
+"cat": "zq-gp",
+"text": "Geniusz\nKomin\nWypadek\nZebra\nŚlimak",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002015,
+"quizzes": []
+},
+{
+"id": "zq-gp-17",
+"cat": "zq-gp",
+"text": "Hydraulik\nEgzamin\nWampir\nTruteń\nKołdra",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002016,
+"quizzes": []
+},
+{
+"id": "zq-gp-18",
+"cat": "zq-gp",
+"text": "Kac\nWódka\nCelibat\nMelina\nStriptiz",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002017,
+"quizzes": []
+},
+{
+"id": "zq-gp-19",
+"cat": "zq-gp",
+"text": "Bimber\nZgon\nKochanka\nRozwód\nCycki",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002018,
+"quizzes": []
+},
+{
+"id": "zq-gp-20",
+"cat": "zq-gp",
+"text": "Prezerwatywa\nDupa\nKibel\nZdrada\nImpotent",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002019,
+"quizzes": []
+},
+{
+"id": "zq-gp-21",
+"cat": "zq-gp",
+"text": "Seks\nPawian\nAlimenty\nBankrut\nBurdel",
+"answer": "",
+"note": "",
+"points": 1,
+"createdAt": 1798300002020,
+"quizzes": []
+}
+]
+}

@@ -2,7 +2,7 @@
 // 0–0,95 s kafelek leci na środek, 1,85 s gaśnie, około 2,2 s powstaje następny ekran.
 (()=>{
 const D=3300,EO='cubic-bezier(.2,.8,.3,1)',EI='cubic-bezier(.6,0,.9,.5)',IO='cubic-bezier(.5,0,.2,1)';
-['pilka','plyta','bomba','miecz','mlotek','olowek','kredka1','kredka2','kredka3','reka','mapa','pinezka','kolumna','zebatka','mina1','mina2','mina3','mina4','glowa','gwiazda'].forEach(n=>{const i=new Image();i.src=`fx/${n}.svg`});
+['pilka','plyta','bomba','miecz','mlotek','olowek','kredka1','kredka2','kredka3','reka','mapa','pinezka','kolumna','zebatka','mina1','mina2','mina3','mina4','glowa','gwiazda','szpieg'].forEach(n=>{const i=new Image();i.src=`fx/${n}.svg`});
 // an(element,[[ms,{transform,opacity},easing do następnej klatki],...])
 const an=(el,K)=>{K=K.map(k=>[...k]);if(K[0][0]>0)K.unshift([0,K[0][1]]);const z=K[K.length-1];if(z[0]<D)K.push([D,z[1]]);const a=el.animate(K.map(([t,f,e])=>({offset:t/D,easing:e||'linear',...f})),{duration:D,fill:'both'});a.currentTime=performance.now()-T0;return a};
 let T0=0;
@@ -137,12 +137,22 @@ const FX={
   an(mk(b,'wxsn'),[[900,{transform:'scale(.6)',opacity:0},'ease-out'],[1400,{transform:'scale(1) rotate(6deg)',opacity:.8}],[2150,{transform:'scale(1.05) rotate(16deg)',opacity:.8}],[2600,{transform:'scale(1.1) rotate(22deg)',opacity:0}]]);
   s.at(1.25,t=>s.noise(t,.3,{vol:.2,bp:600,q:.9,to:2600}));s.at(1.58,t=>{s.osc(330,t,.12,{type:'triangle',vol:.2});s.osc(247,t+.13,.22,{type:'triangle',vol:.2})});s.at(2.14,t=>s.noise(t,.25,{vol:.18,bp:2400,q:.9,to:600}));
  },
+ // szpieg wygląda zza krawędzi z lewej, chowa się i wygląda z prawej
+ szpieg(b,f,w,s){
+  [[1,560],[-1,1450]].forEach(([d,t])=>{const at=(x,r)=>({transform:`translateX(${-d*x}vh) scaleX(${d}) rotate(${r}deg)`});an(mk(f,'wxsp '+(d>0?'l':'r'),img('szpieg')),[[t,at(64,-8),EO],[t+300,at(0,10),'ease-in-out'],[t+520,at(3,5),'ease-in-out'],[t+740,at(0,11),EI],[t+960,at(64,-8)]]);
+   s.at(t/1000+.05,x=>{s.osc(d>0?196:233,x,.16,{type:'triangle',vol:.2});s.osc(d>0?233:294,x+.18,.3,{type:'triangle',vol:.2})})});
+  s.at(2.42,t=>s.noise(t,.3,{vol:.16,bp:2200,q:.9,to:500}));
+ },
+ // litery P lecą w górę po obu stronach kafelka
+ literaP(b,f,w,s){
+  [6,88,20,74,12,82,2,93].forEach((x,i)=>{const t=560+i*150,u=i%2?1:-1,z=1+(i%3)*.25;an(mk(b,'wxN wxgp'+(i%3),'P',`left:${x}vw`),[[t,{...T(0,'0',`rotate(${-14*u}deg) scale(${z})`),opacity:1},'ease-out'],[t+900,{...T(0,'-66vh',`rotate(${10*u}deg) scale(${z})`),opacity:1}],[t+1300,{...T(0,'-92vh',`rotate(${-6*u}deg) scale(${z})`),opacity:0}]]);s.at(t/1000,x=>{s.noise(x,.04,{vol:.3,bp:500,q:1.2});s.osc(180+i*38,x,.09,{vol:.22,slide:120+i*30})})});
+ },
  drzwi(b,f,w,s){
   for(const c of['l','r']){const d=c==='l'?-1:1;an(mk(b,'wxdr '+c,'<i></i><img src="lew.webp" alt="">'),[[620,T(d*101+'%'),EO],[1250,T()],[2340,T(),IO],[3080,T(d*101+'%')]])}
   s.at(1.18,t=>{s.osc(95,t,.3,{vol:.5,slide:45});s.noise(t,.12,{vol:.4,bp:260,q:.7})});s.at(2.34,t=>s.noise(t,.7,{vol:.14,bp:300,q:.7,to:900}));
  }};
 // Najpierw rodzaj kategorii, potem nazwa. Podkategorie biorą wejście od głównej, a kategoria bez swojego motywu dostaje drzwi z lwem.
-const FLAG=[['bomb','bomba'],['duel','miecze'],['zoom','aparat'],['auc','mlotek'],['draw','olowek'],['rys','kredki'],['vote','rece'],['num','liczby'],['map','pinezka'],['mina','miny'],['tele','telepatia'],['tylem','obrot'],['ank','rece'],['znik','kurtyna'],['wiem','liczby'],['rev','plyta'],['lyrics','plyta'],['trzy','kredki']];
+const FLAG=[['bomb','bomba'],['duel','miecze'],['zoom','aparat'],['auc','mlotek'],['draw','olowek'],['rys','kredki'],['vote','rece'],['num','liczby'],['map','pinezka'],['mina','miny'],['tele','telepatia'],['tylem','obrot'],['szp','szpieg'],['gp','literaP'],['ank','rece'],['znik','kurtyna'],['wiem','liczby'],['rev','plyta'],['lyrics','plyta'],['trzy','kredki']];
 const NAME=[[/gwiazdk/,'gwiazdka'],[/prawda|ściem|sciem|fałsz/,'wykres'],[/służył|sluzyl|staroc|stare/,'kola'],[/muz|piosen|karaoke/,'plyta'],[/film|serial|kino|bajk/,'kurtyna'],[/piłk|pilk|sport/,'pilka']];
 const key=c=>{if(!c)return'';const g=FLAG.find(([k])=>c[k]);if(g)return g[1];if(c.kind==='music')return'plyta';const n=String(c.name||'').toLowerCase(),m=NAME.find(([r])=>r.test(n));return m?m[1]:c.quote?'kolumny':c.faces?'miny':''};
 window.ZQ_CATFX=({w,c,top},snd)=>{

@@ -73,3 +73,11 @@ body.game:has(.pil) #zqVer{display:none!important}
 .mini:has(>button+button){display:flex;flex-wrap:wrap;gap:10px}
 /* od trzech quizów lista jeden pod drugim, żeby nazwy się nie łamały */
 .seg.qzL{flex-direction:column;gap:6px;margin-bottom:14px}.seg.qzL button{flex:none;width:100%;text-align:left;padding:13px 16px}
+/* V1.175 szpieg: karta z hasłem na pilocie i pytania prowadzącego */
+.spyC{display:block;position:relative;width:100%;height:240px;padding:0;border:3px solid #ffd23f;border-radius:20px;background:#17181d;color:#f4f4f6;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.spyC span{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:8px;padding:16px;font-size:16px;line-height:1.35;text-align:center;color:#d4d4d8}
+.spyC span b{display:block;font-size:26px;line-height:1.15;color:#ffd23f;overflow-wrap:anywhere}.spyC .f,.spyC .r{font-weight:700}
+.spyC .r,.spyC.on .f{visibility:hidden}.spyC.on .r{visibility:visible}
+.spyQt{font-size:25px;line-height:1.25;color:#ffd23f}
+.spyD summary{cursor:pointer;padding:12px 0 4px;color:#a1a1aa;font-weight:700}
+.box .pick button.on[data-spyin]{background:#17402a}.box .pick button[data-spyin]:not(.on){opacity:.55}

@@ -70,10 +70,10 @@ const MUS=[[1,3],[3,2],[5,1]],MUSR=[[3,3],[5,2],[10,1]];const MZ=q=>(q?.audioRev
 const gfxOf=()=>S?.gfx==='lite'||(!S?.gfx&&S?.lite)?'lite':'norm';
 const nHints=()=>(S?.hints?.sec?1:0)+(S?.hints?.txt?1:0);
 // Pytanie z odpowiedziami A, B, C, D: dobra odpowiedź + złe. Kolejność liter wynika z pytania i gry, więc pilot i TV widzą to samo, a w następnej grze jest inna.
-// Kategorie, w których coś się robi: mina (selfie), rys (wszyscy rysują), tele (telepatia we dwoje), tylem (tyłem do TV). Ich stan siedzi w S.tg.
+// Kategorie, w których coś się robi: mina (selfie), rys (wszyscy rysują), tele (telepatia we dwoje), tylem (tyłem do TV), szp (szpieg), gp (gra na P). Ich stan siedzi w S.tg.
 // Cztery kategorie z własnym ekranem na TV (cztery.js): ank (tablica odpowiedzi), znik (co zniknęło), wiem (więcej czy mniej), nitka (po nitce do kłębka). Dane pytania siedzą w q.items, stan też w S.tg.
 const C4K=['ank','znik','wiem','nitka'],isC4=k=>C4K.includes(k),C4MIN={ank:3,znik:6,wiem:3,nitka:4};
-const TGK=['mina','rys','tele','tylem',...C4K],tgK=q=>{const c=catOf(q?.cat);return c&&TGK.find(k=>cFlag(c,k))||''},tgGal=k=>k==='mina'||k==='rys';
+const TGK=['mina','rys','tele','tylem','szp','gp',...C4K],tgK=q=>{const c=catOf(q?.cat);return c&&TGK.find(k=>cFlag(c,k))||''},tgGal=k=>k==='mina'||k==='rys';
 const OPT_NO=['duel','auc','vote','num','map','bomb','draw','lyrics','faces','trzy',...TGK];
 // Trzy w jednym: obrazek, w którym siedzą powiedzenia. Odpowiedź ma każde w osobnej linijce, a numery odgadniętych siedzą w S.tg.ok
 const triOf=q=>{if(!cFlag(catOf(q?.cat),'trzy'))return null;const L=String(q.answer||'').split(/\n+/).map(x=>x.trim()).filter(Boolean).slice(0,3);return L.length>1?L:null};
@@ -202,7 +202,7 @@ function pilJoin(code){
   chan.on('broadcast',{event:'guess'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!isFinite(v.v)||!cFlag(catOf(qOf(S.qId)?.cat),'num'))return;if(S.guesses?.[v.from]===v.v)return;act(n=>{n.guesses={...(n.guesses||{}),[v.from]:+v.v}})});
   chan.on('broadcast',{event:'vote'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.to)||!cFlag(catOf(qOf(S.qId)?.cat),'vote'))return;if(S.votes?.[v.from]===v.to)return;act(n=>{n.votes={...(n.votes||{}),[v.from]:v.to}})});
   chan.on('broadcast',{event:'shot'},({payload:v})=>tgShot(v));chan.on('broadcast',{event:'shotok'},({payload:v})=>tgShot(v));
-  chan.on('broadcast',{event:'gvote'},({payload:v})=>tgVote(v));chan.on('broadcast',{event:'words'},({payload:v})=>tgWords(v));
+  chan.on('broadcast',{event:'gvote'},({payload:v})=>tgVote(v));chan.on('broadcast',{event:'words'},({payload:v})=>tgWords(v));chan.on('broadcast',{event:'spyseen'},({payload:v})=>spySeen(v));
   chan.subscribe(st=>{if(st==='SUBSCRIBED'){chan.send({type:'broadcast',event:'ping',payload:{}});send()}draw()});
 }
 /* --- miny, rysunki i telepatia: pilot zbiera, kto już wysłał; same zdjęcia trzyma TV --- */
@@ -230,19 +230,20 @@ const CENS=[CR('s?kurw'+L,'kurczę'),CR('pierdoleni[ea]','ściema'),CR('(?:wy|s|
 const clean=t=>typeof t==='string'?CENS.reduce((a,[re,to])=>a.replace(re,(m,g)=>{const x=to.replace('$1',typeof g==='string'?g:'');return m[0]!==m[0].toLowerCase()?x[0].toUpperCase()+x.slice(1):x}),t):t;
 // ikonka kategorii: własna z edytora albo dobrana automatycznie
 function catIcon(c){if(!c)return'';if(c.icon)return c.icon;const p=catOf(c.parent);
-  const f=k=>cFlag(c,k);if(f('map'))return'🗺️';if(f('vote'))return'🗳️';if(f('num'))return'🔢';if(f('auc'))return'💰';if(f('bomb'))return'💣';if(f('draw'))return'✏️';if(f('mina'))return'😜';if(f('rys'))return'🎨';if(f('tele'))return'🧠';if(f('tylem'))return'🙈';if(f('ank'))return'📊';if(f('znik'))return'👀';if(f('wiem'))return'⚖️';if(f('nitka'))return'🧶';if(f('duel'))return'⚔️';if(f('lyrics'))return'🎤';if(f('rev'))return'🔄';if(f('trzy'))return'🧩';if(f('faces'))return'🤪';if(f('quote'))return'💬';
+  const f=k=>cFlag(c,k);if(f('map'))return'🗺️';if(f('vote'))return'🗳️';if(f('num'))return'🔢';if(f('auc'))return'💰';if(f('bomb'))return'💣';if(f('draw'))return'✏️';if(f('mina'))return'😜';if(f('rys'))return'🎨';if(f('tele'))return'🧠';if(f('tylem'))return'🙈';if(f('szp'))return'🕵️';if(f('gp'))return'🅿️';if(f('ank'))return'📊';if(f('znik'))return'👀';if(f('wiem'))return'⚖️';if(f('nitka'))return'🧶';if(f('duel'))return'⚔️';if(f('lyrics'))return'🎤';if(f('rev'))return'🔄';if(f('trzy'))return'🧩';if(f('faces'))return'🤪';if(f('quote'))return'💬';
   const n=(c.name+' '+(p?.name||'')).toLowerCase();
   const R=[[/piłk|futbol|klub|mecz/,'⚽'],[/muz|piosen|melod|ucho/,'🎵'],[/emoji/,'😀'],[/film|kino|serial/,'🎬'],[/herb|staroc/,'🛡️'],[/focus|zdj|foto/,'📸'],[/cytat|wielcy/,'💬'],[/geograf|mapa|miast/,'🌍'],[/jedzen|kuchn/,'🍔'],[/gr[ay]|gier/,'🎮'],[/my|nas|ekip/,'🍻']];
   for(const [re,ic] of R)if(re.test(n))return ic;
   const ids=new Set([c.id,...cats.filter(x=>x.parent===c.id).map(x=>x.id)]),Q=qs.filter(q=>ids.has(q.cat));
   if(Q.some(q=>q.audioId))return'🎵';if(Q.some(q=>q.videoId))return'🎬';if(Q.some(q=>q.imageId))return'🖼️';return'❓'}
-const ALLPLAY=c=>['auc','num','map','vote','bomb','mina','rys','ank'].some(k=>cFlag(c,k));
+const ALLPLAY=c=>['auc','num','map','vote','bomb','mina','rys','szp','ank'].some(k=>cFlag(c,k));
 const revIdOf=q=>q.revClip&&q.revClip.a===q.audioId&&q.revClip.from===(+q.audioStart||0)?q.revClip.id:null;
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
   if(q){vq={preAI:q.answerImageId||null,preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),revId:revIdOf(q),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,audioAnsStart:+q.audioAnsStart||0,lyr:!!cFlag(catOf(q.cat),'lyrics'),videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
   const O=q&&optsOf(q);if(O){vq.opts=fam()?O.L.map(clean):O.L;if(S.phase==='answer')vq.optOk=O.ok}
   if(fam()&&vq)for(const k of ['text','answer','note','hint'])if(vq[k])vq[k]=clean(vq[k]);
+  if(vq&&tgK(q)==='szp')vq.loc=fam()?clean(q.answer||''):q.answer||'';
   const c4=tgK(q);if(vq&&isC4(c4))Object.assign(vq,c4View(q,c4));
   const R3=vq&&triOf(q);if(R3)vq.tri=R3.map((t,i)=>S.phase==='answer'||S.tg?.ok?.includes(i)?fam()?clean(t):t:'');
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
@@ -384,10 +385,11 @@ function pilRender(){
   }else if(ph==='question'||ph==='answer'){
     const q=qOf(S.qId),qc=catOf(q?.cat),f=k=>cFlag(qc,k),val=qValue(q),loss=(S.selfPick?2:1)*qLoss(q),firstTry=!S.picker,ask=ph==='question';
     const tg=tgK(q),c4=isC4(tg),T=c4?{...c4Def(tg),...(S.tg||{})}:S.tg||{},LI=c4?c4Items(q,tg):[],c4Bad=c4&&LI.length<C4MIN[tg],TR=triOf(q),noAns=TR&&ask||c4&&(tg==='ank'||tg==='wiem'||tg==='znik'&&!T.first)||(tg&&!c4||f('duel')||f('auc')||f('vote'))&&!q?.answer&&!q?.note;
-    const ansBox=`<div class="lab">Odpowiedź</div><div class="val ans"${TR?' style="white-space:pre-line;text-align:left;font-size:19px;line-height:1.35"':''}>${esc(TR?TR.map((t,i)=>(T.ok?.includes(i)?'✓ ':'✗ ')+t).join('\n'):tg==='znik'&&T.first?'Zniknęło: '+(LI[T.gone]||[]).join(' '):q?.answer||(q?.answerImageId?'Na zdjęciu':'(brak, wpisz w edytorze)'))}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${pilMap(q)}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}`;
+    const spyA=()=>`<div class="lab">Miejsce, zna je każdy oprócz szpiega</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.note?`<div class="note">${esc(q.note)}</div>`:''}${T.spy?ask?`<details class="spyD"><summary>Kto jest szpiegiem?</summary><b>${esc(pl(T.spy)?.name)}</b></details>`:`<div class="lab" style="margin-top:10px">Szpieg</div><div class="val">${esc(pl(T.spy)?.name)}</div>`:''}`;
+    const ansBox=tg==='szp'?spyA():`<div class="lab">Odpowiedź</div><div class="val ans"${TR?' style="white-space:pre-line;text-align:left;font-size:19px;line-height:1.35"':''}>${esc(TR?TR.map((t,i)=>(T.ok?.includes(i)?'✓ ':'✗ ')+t).join('\n'):tg==='znik'&&T.first?'Zniknęło: '+(LI[T.gone]||[]).join(' '):q?.answer||(q?.answerImageId?'Na zdjęciu':'(brak, wpisz w edytorze)'))}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${pilMap(q)}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}`;
     h=`<div class="whoP one" style="--c:${esc(who?.color)}"><small>${esc(catLabel(qc))}</small><b>${esc(who?.name)}</b>${S.selfPick?'<em>ryzyko x2</em>':''}</div>${S.trapHit===S.qId?`<div class="box trapBox">🥃 PUŁAPKA! ${esc(who?.name)} pije</div>`:''}
-    ${noAns?'':ask?`<details class="ansd"${ansOpen===S.qId?' open':''}><summary><span class="s0">👁 Podejrzyj odpowiedź</span><span class="s1">👁 Schowaj odpowiedź</span><small>widzisz ją tylko Ty</small></summary><div class="box">${ansBox}</div></details>`:`<div class="box">${ansBox}</div>`}
-    <div class="box"><div class="lab">${tg==='tylem'?'Hasła, widzi je cała ekipa':tg==='mina'||tg==='rys'?'Hasło':'Pytanie'}</div><div class="val" style="white-space:pre-line">${tg==='tylem'?qLines(q).map((t,i)=>`${T.ok?.includes(i)?'✓':ask?'·':'✗'} ${esc(t)}`).join('\n'):esc(q?.text||qc?.def||'')}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>`;
+    ${noAns?'':ask?`<details class="ansd"${ansOpen===S.qId?' open':''}><summary><span class="s0">👁 Podejrzyj ${tg==='szp'?'miejsce':'odpowiedź'}</span><span class="s1">👁 Schowaj ${tg==='szp'?'miejsce':'odpowiedź'}</span><small>widzisz ${tg==='szp'?'je':'ją'} tylko Ty</small></summary><div class="box">${ansBox}</div></details>`:`<div class="box">${ansBox}</div>`}
+    ${tg==='szp'?'':`<div class="box"><div class="lab">${tg==='tylem'?'Hasła, widzi je cała ekipa':tg==='gp'?'Hasła, widzi je tylko osoba, która opisuje':tg==='mina'||tg==='rys'?'Hasło':'Pytanie'}</div><div class="val" style="white-space:pre-line">${tg==='tylem'||tg==='gp'?qLines(q).map((t,i)=>`${T.ok?.includes(i)?'✓':ask&&!T.bad?.includes(i)?'·':'✗'} ${esc(t)}`).join('\n'):esc(q?.text||qc?.def||'')}</div>${q?.imageId?`<img src="${img(q.imageId)}" alt="">`:''}</div>`}`;
     if(ask)bk=['undoQ','Inna kategoria'];
     if(ask&&f('duel')){
       const D=S.duel;
@@ -441,6 +443,35 @@ function pilRender(){
           bar=B('teleShow',`Pokaż na TV ▶<small>${n?'+'+n+' pkt dla obu osób':'zero trafień, bez punktów'}</small>`)}
         else{h+=`<div class="box"><div class="lab">🧠 ${esc(a?.name)} ${WA?'✓':'⏳'} i ${esc(b?.name)} ${WB?'✓':'⏳'}</div><p class="hint" style="margin:6px 0">Skanują kod z TV i wpisują po 3 słowa. Nie mogą się naradzać. Każde wspólne słowo to 1 pkt dla obu osób.</p></div><details class="box"><summary class="lab">Bez telefonów? Wpisz wynik ręcznie</summary><p class="hint" style="margin:6px 0">Niech oboje zapiszą po 3 słowa na kartce. Ile jest wspólnych?</p><div class="pick c2">${[0,1,2,3].map(k=>`<button type="button" data-tgn="${k}">${k}</button>`).join('')}</div></details>`;
           bar='<button type="button" disabled>⏳ Czekam na telefony…</button>'}}
+    }else if(ask&&tg==='szp'){
+      const IN=spyIn(S),n=IN.filter(p=>T.seen?.[p.id]).length,no=IN.filter(p=>!T.seen?.[p.id]),nm=id=>`<b style="color:${esc(pl(id)?.color)}">${esc(pl(id)?.name)}</b>`,risk=(w,x)=>`<small>trafi +${w}, pudło −${x??w}</small>`;
+      if(!q?.answer){h+='<div class="box"><p class="hint" style="margin:6px 0;color:#ff4d6d">To pytanie nie ma wpisanego miejsca. Dopisz je w edytorze albo wróć i wybierz inną kategorię.</p></div>';bar='<button type="button" disabled>Nie da się zagrać</button>'}
+      else if(!T.st){h+=`<div class="box"><div class="lab">🕵️ Kto gra?</div><div class="pick c2">${S.players.map(p=>{const on=IN.includes(p);return `<button type="button" data-spyin="${esc(p.id)}" class="${on?'on':''}" style="--c:${esc(p.color)}">${on?'✓ ':''}${esc(p.name)}</button>`}).join('')}</div><p class="hint" style="margin:10px 0 0">Kliknij osobę, żeby ją wyłączyć, na przykład tę, która prowadzi. Potem każdy dostanie na telefon to samo miejsce, a jedna wylosowana osoba dowie się, że jest szpiegiem.</p></div>`;
+        bar=IN.length<SPY_MIN?`<button type="button" disabled>Potrzebne są minimum ${SPY_MIN} osoby</button>`:B('spyDeal',`▶ Rozdaj hasła<small>grających: ${IN.length}</small>`)}
+      else if(T.st==='deal'&&spyPeek&&T.seen&&pl(spyPeek)){const me=pl(spyPeek);
+        h=`<div class="whoP one" style="--c:${esc(me.color)}"><small>Daj ten telefon osobie</small><b>${esc(me.name)}</b></div><div class="box"><button type="button" class="spyC${spyHold?' on':''}" data-hold><span class="f">🤫<b>Przytrzymaj palec</b>żeby zobaczyć hasło</span><span class="r">${spyCard(T.spy===me.id,q.answer)}</span></button><p class="hint" style="margin:10px 0 0">Puść palec, a hasło się schowa.</p></div>`;
+        bk=['spyPeekNo','Wróć'];bar=B('spyPeekOk','✓ Zapamiętane, oddaję telefon','ok')}
+      else if(T.st==='deal'){h+=`<div class="box"><div class="lab">📱 Hasło zobaczyli: ${n} z ${IN.length}</div><p class="hint" style="margin:6px 0">Każdy skanuje kod z TV, klika swoje imię i przytrzymuje kartę.</p><div class="pick c2">${IN.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${T.seen?.[p.id]?'✓':'⏳'}</small></button>`).join('')}</div></div>
+        ${no.length?`<details class="box"${spyDet?' open':''} data-spydet><summary class="lab">Ktoś bez telefonu? Pokaż mu hasło na pilocie</summary><div style="margin-top:8px">${names('spyshow',no)}</div></details>`:''}<div class="mini">${B('spyDeal','🔁 Rozdaj od nowa','alt',' data-sure="1"')}</div>`;
+        bar=no.length?B('spyGo',`Zacznij bez reszty<small>${no.length>3?'nie widziało: '+no.length+(no.length===4?' osoby':' osób'):'nie widzieli: '+esc(no.map(p=>p.name).join(', '))}</small>`,'alt',' data-sure="1"'):B('spyGo','▶ Zaczynamy<small>wszyscy znają swoje hasło</small>')}
+      else if(T.acc){const {p,to}=T.acc;bk=['spyNo','Wróć do pytań'];
+        h+=!p?`<div class="box"><div class="lab">🕵️ Kto zgaduje, kto jest szpiegiem?</div>${names('spya',IN)}</div>`:!to?`<div class="box"><div class="lab">🕵️ Kogo podejrzewa ${esc(pl(p)?.name)}?</div>${names('spyb',IN.filter(x=>x.id!==p&&!T.clr.includes(x.id)))}</div>`:`<div class="box duelP"><div class="lab">🕵️ Podejrzenie</div><div class="val">${nm(p)} mówi, że szpiegiem jest ${nm(to)}</div><p class="hint" style="margin:6px 0">Trafi: +${SPY_P} pkt i koniec rundy. Pudło: −${SPY_P} pkt i gracie dalej.</p></div>`;
+        bar=to?B('spyChk',`Sprawdź ▶${risk(SPY_P)}`):''}
+      else if(T.loc){bk=['spyNo','Wróć do pytań'];
+        h+=`<div class="box duelP"><div class="lab">📍 Szpieg zgaduje miejsce</div><div class="val">Szpieg to ${nm(T.spy)}</div><p class="hint" style="margin:6px 0">Dobra odpowiedź: <b style="color:#ffd23f">${esc(q.answer)}</b></p>${q.note?`<p class="hint" style="margin:6px 0">${esc(q.note)}</p>`:''}<p class="hint" style="margin:6px 0">Niech powie miejsce na głos. Potem runda się kończy.</p></div>`;
+        bar=B('spyLocOk',`✓ Zgadł<small>+${SPY_L} pkt</small>`,'ok')+B('spyLocNo',`✗ Nie zgadł<small>−${SPY_L} pkt</small>`,'bad')}
+      else{const nx=pl(T.ord[T.n%T.ord.length]);
+        h+=`<div class="box duelP"><div class="lab">Pytanie ${T.n} · odpowiada ${nm(T.ask.p)}</div><div class="val spyQt">${esc(T.ask.t)}</div><div class="mini">${B('spyOther','🔀 Inne pytanie','alt')}</div></div>
+        <div class="box"><div class="lab">Ktoś chce zaryzykować?</div><div class="act">${B('spyAcc',`🕵️ Wskazuje szpiega${risk(SPY_P)}`,'alt')}${B('spyLoc',`📍 Szpieg zgaduje miejsce${risk(SPY_L)}`,'alt')}</div></div>
+        <div class="mini">${T.u?B('spyUndo',`↶ Cofnij pudło: ${esc(pl(T.u.p)?.name)}`,'alt'):''}${B('spyEnd','Koniec rundy, nikt nie zgadł','alt',' data-sure="1"')}</div>`;
+        bar=B('spyNext',`Następne pytanie ▶<small>odpowiada ${esc(nx?.name)}</small>`)}
+    }else if(ask&&tg==='gp'){
+      const W=qLines(q),n=(T.ok||[]).length,over=T.run&&tgOver===T.run,b=pl(T.b);
+      if(!T.b)h+=`<div class="box"><div class="lab">🅿️ Kto zgaduje hasła, które opisuje ${esc(who?.name)}?</div>${names('tgwith',S.players.filter(p=>p.id!==S.current))}</div>`;
+      else if(!T.run){h+=`<div class="box"><div class="lab">🅿️ ${esc(who?.name)} opisuje, ${esc(b?.name)} zgaduje</div><p class="hint" style="margin:6px 0">${esc(who?.name)} skanuje kod z TV i klika „To ja opisuję”. Hasła widzi tylko na swoim telefonie i opisuje je samymi słowami na P. Jak będzie gotowe, odpal czas.</p><div class="mini">${B('gpShow',T.show?'✓ Hasła będą widoczne na TV':'📺 Bez telefonu? Pokaż hasła na TV',T.show?'ok':'alt')}</div>${T.show?`<p class="hint" style="margin:6px 0">${esc(b?.name)} siada tyłem do telewizora.</p>`:''}</div>`;bar=B('gpGo',`▶ Start ${GP_S} s`)}
+      else{if(!pTimerStart[T.run])pTimerStart[T.run]=T.t0||Date.now();
+        h+=`<div class="box duelP"><div class="lab">Hasło ${n+(T.bad||[]).length+1} z ${W.length} · zgadnięte: ${n}</div><div class="val"><b style="font-size:1.4em">${esc(W[T.ord[0]]||'')}</b> <span class="ptimer" id="pTimer" data-from="${esc(T.run)}" data-len="${GP_S}"></span></div><div class="mini">${over?B('gpOk','✓ Zdążyli jeszcze z tym','alt'):B('gpBad','🚫 Padło słowo nie na P','alt')+B('gpEnd','Zakończ wcześniej','alt',' data-sure="1"')}</div></div>`;
+        bar=over?B('gpEnd',`Koniec czasu ▶<small>${n?'+'+n+' pkt dla obu osób':'nic nie zgadnięte'}</small>`):B('gpOk','✓ Zgadnięte<small>+1 pkt dla obu</small>','ok')+B('gpSkip','↻ Pomiń<small>wróci na końcu</small>','alt')}
     }else if(ask&&tg){
       const mi=tg==='mina',n=Object.keys(T.sent||{}).length,of=S.players.length,pt=+q?.points||1,nv=Object.keys(T.votes||{}).length;
       const hand=`<details class="box"><summary class="lab">Bez telefonów? Wybierz zwycięzcę ręcznie</summary><div class="lab" style="margin-top:8px">Kto wygrywa? (+${pt})</div>${names('tgwin',S.players)}</details>`;
@@ -555,6 +586,57 @@ const tgHits=T=>T?.n??(T?.m||[]).filter(x=>x>=0).length;
 function tylFin(n){const v=n.tg.ok.length,q=qOf(n.qId),p=n.players.find(x=>x.id===n.current);n.phase='answer';n.tg.end=1;
   if(v){p.score+=v;n.last='ok';rec(n,p.id,true);n.fx={id:uid(),type:'ok',p:p.id,d:v}}
   else{const l=n.picker?(n.selfPick?2:1)*qLoss(q):0;p.score-=l;n.last='bad';rec(n,p.id,false);n.fx={id:uid(),type:'bad',p:p.id,d:-l,txt:rnd(fam()?MOCK_FAM:MOCK)}}}
+/* --- szpieg: wszyscy znają miejsce, jedna losowa osoba nie. S.tg: st (deal = rozdawanie, play = pytania), spy, seen, ord i n (kolejka), ask (kto i na co odpowiada), acc (podejrzenie), clr (oczyszczeni), loc (szpieg zgaduje) --- */
+const SPY_P=3,SPY_L=4,SPY_MIN=3;let spyPeek=null,spyHold=false,spyDet=false,spyClk=0;
+const spyIn=n=>(n?.players||[]).filter(p=>!(n.tg?.st?n.tg.out:n.spyOut||[]).includes(p.id));
+const spyCard=(spy,loc)=>spy?'🕵️<b>Jesteś szpiegiem!</b>Nie znasz miejsca. Słuchaj innych i udawaj, że wiesz.':`📍<b>${esc(loc)}</b>To jest miejsce. Jedna osoba go nie zna, bo jest szpiegiem.`;
+// Pytania prowadzącego, dobre do każdego miejsca. Własne pytania miejsca siedzą w q.items.
+const SPQ=['Jak często tam bywasz?','Z kim najlepiej tam iść?','Jak się tam ubrać?','Jaka pora dnia jest tam najlepsza?','Co tam najczęściej słychać?','Jak tam pachnie?','Co warto zabrać ze sobą?','Ile czasu tam się zwykle siedzi?','Ile pieniędzy trzeba mieć przy sobie?','Co tam najbardziej denerwuje?','Czy dzieci się tam nudzą?','Czego nie wypada tam robić?','Da się tam zjeść coś dobrego?','Jak się czujesz, kiedy stamtąd wychodzisz?','Lepiej iść tam w pojedynkę czy w grupie?','Kogo lepiej tam nie zabierać?','Co by było, gdyby nagle zgasło tam światło?','O czym się tam rozmawia?','Jest tam raczej ciepło czy zimno?','Trzeba tam stać w kolejce?','Kto tam rządzi?','Co najłatwiej tam zgubić?','Nadaje się to miejsce na pierwszą randkę?','Można tam przyjść z psem?','Jaka muzyka by tam pasowała?','Czym najlepiej tam dojechać?','Dałoby się tam przespać całą noc?','Jaką minę mają tam ludzie?','Czy babcia czułaby się tam dobrze?','Co robisz tam z rękami?','Ile osób się tam zmieści?','Co warto by tam zmienić?','Ile gwiazdek dajesz temu miejscu i za co?','Co mówisz, kiedy tam wchodzisz?','Czy można tam biegać?','Wolisz to miejsce latem czy zimą?'];
+const SPQZ=['Ile promili to tam w sam raz?','Kto z ekipy pierwszy by tam coś odjebał?','Dałoby się tam uprawiać seks?','Za co najszybciej stamtąd wypierdolą?','Poszłoby się tam na kacu?','Da się tam spokojnie wysrać?','Co najłatwiej byłoby stamtąd zajebać?','Trzeba się po tym miejscu umyć?','Jak bardzo wstyd się przyznać, że się tam było?','Kogo z tego pokoju widzisz tam najczęściej?'];
+function spyAsk(n,same){const T=n.tg,q=qOf(n.qId),own=(Array.isArray(q?.items)?q.items:[]).map(x=>String(x||'').trim()).filter(Boolean),gen=n.quiz?.style==='family'?SPQ:[...SPQ,...SPQZ];
+  if(!same){T.n++}let A=own.filter(t=>!T.used.includes(t)),G=gen.filter(t=>!T.used.includes(t));if(!A.length&&!G.length){T.used=[];A=own;G=gen}
+  // na zmianę: pytanie pasujące do miejsca i ogólne, żeby szpieg nie miał za łatwo
+  const L=(T.used.length%2?A:G).length?(T.used.length%2?A:G):A.length?A:G,t=rnd(L);T.used.push(t);T.ask={p:T.ord[(T.n-1)%T.ord.length],t}}
+function spySeen(v){if(!tgQ(v,k=>k==='szp')||S.tg?.run!==v.r||!S.tg.st||S.tg.seen[v.from]||!spyIn(S).some(p=>p.id===v.from))return;act(n=>{n.tg.seen[v.from]=1})}
+function spyEnd(n,end,p,d,txt){const T=n.tg,x=p&&n.players.find(y=>y.id===p);n.phase='answer';T.end=end;T.loc=0;if(!x){T.acc=null;n.last='none';n.fx=null;return}
+  x.score+=d;n.current=p;n.last=d>0?'ok':'bad';rec(n,p,d>0);n.fx={id:uid(),type:d>0?'ok':'bad',p,d,txt}}
+function spyClick(a){
+  if(Date.now()-spyClk<350)return;spyClk=Date.now();
+  if(a==='spyPeekNo'){spyPeek=null;return pilRender()}
+  if(a==='spyPeekOk'){const id=spyPeek;spyPeek=null;spyHold=false;return act(n=>{n.tg.seen[id]=1})}
+  if(a==='spyDeal'){spyPeek=null;spyDet=false;return act(n=>{const out=n.tg?.st?n.tg.out:(n.spyOut||[]).filter(id=>n.players.some(p=>p.id===id)),IN=n.players.filter(p=>!out.includes(p.id));if(IN.length<SPY_MIN)return;
+    n.fx=null;n.tg={st:'deal',run:uid(),out,spy:rnd(IN).id,seen:{},ord:mixed(IN.map(p=>p.id)),n:0,used:[],clr:[]}})}
+  if(a==='spyGo'){spyPeek=null;return act(n=>{n.tg.st='play';spyAsk(n)})}
+  if(a==='spyNext')return act(n=>{n.fx=null;spyAsk(n)});
+  if(a==='spyOther')return act(n=>{n.fx=null;spyAsk(n,1)});
+  if(a==='spyAcc')return act(n=>{n.fx=null;n.tg.acc={}});
+  if(a==='spyLoc')return act(n=>{n.fx=null;n.tg.loc=1});
+  if(a==='spyNo')return act(n=>{n.tg.acc=null;n.tg.loc=0});
+  if(a==='spyChk')return act(n=>{const T=n.tg,{p,to}=T.acc||{},x=n.players.find(y=>y.id===p),z=n.players.find(y=>y.id===to);if(!x||!z)return;
+    if(to===T.spy)return spyEnd(n,'acc',p,SPY_P,'SZPIEG ZŁAPANY!');
+    T.u={p,to};T.acc=null;T.clr.push(to);x.score-=SPY_P;n.fx={id:uid(),type:'bad',p,d:-SPY_P,txt:`${z.name} nie jest szpiegiem. Gramy dalej!`}});
+  if(a==='spyUndo')return act(n=>{const T=n.tg,x=n.players.find(y=>y.id===T.u?.p);if(x)x.score+=SPY_P;T.clr=T.clr.filter(i=>i!==T.u?.to);T.u=null;n.fx=null});
+  if(a==='spyLocOk')return act(n=>spyEnd(n,'loc',n.tg.spy,SPY_L,'SZPIEG ZGADŁ!'));
+  if(a==='spyLocNo')return act(n=>spyEnd(n,'loc',n.tg.spy,-SPY_L,'Szpieg nie ma pojęcia, gdzie jest'));
+  if(a==='spyEnd')return act(n=>spyEnd(n,'none'));
+}
+// Karta z hasłem na pilocie: widać ją tylko, dopóki ktoś trzyma palec
+document.addEventListener('pointerdown',e=>{const c=mode==='pilot'&&e.target.closest?.('[data-hold]');if(!c)return;spyHold=true;c.classList.add('on')});
+for(const ev of ['pointerup','pointercancel','blur'])addEventListener(ev,()=>{if(!spyHold)return;spyHold=false;document.querySelector('.spyC.on')?.classList.remove('on')});
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('[data-hold]'))e.preventDefault()});
+document.addEventListener('toggle',e=>{if(e.target.dataset?.spydet!=null)spyDet=e.target.open},true);
+/* --- gra na P: jedna osoba opisuje hasła samymi słowami na P, druga zgaduje. Ile haseł, tyle punktów dla obu --- */
+const GP_S=60;
+function gpFin(n){const T=n.tg,v=T.ok.length,N=qLines(qOf(n.qId)).length,I=[n.current,T.b];n.phase='answer';T.end=1;if(!v){n.last='none';n.fx=null;return}
+  for(const id of I){const p=n.players.find(x=>x.id===id);if(p){p.score+=v;rec(n,id,true)}}n.last='ok';n.fx={id:uid(),type:'ok',p:I[0],also:[I[1]],d:v,txt:v===N?'PERFEKCJA!':'PIĘKNIE!'}}
+function gpClick(a){
+  if(a==='gpShow')return act(n=>{n.tg.show=n.tg.show?0:1});
+  if(a==='gpGo')return act(n=>{Object.assign(n.tg,{run:uid(),t0:Date.now(),ord:qLines(qOf(n.qId)).map((_,i)=>i),ok:[],bad:[]})});
+  if(a==='gpEnd')return act(gpFin);
+  if(Date.now()-tylT<450)return;tylT=Date.now();
+  if(a==='gpSkip')return act(n=>{n.tg.ord.push(n.tg.ord.shift())});
+  if(a==='gpOk'||a==='gpBad')return act(n=>{const T=n.tg;T[a==='gpOk'?'ok':'bad'].push(T.ord.shift());if(!T.ord.length)gpFin(n)});
+}
 function triFin(n,N){const v=n.tg.ok.length,p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';rec(n,p.id,true);n.fx={id:uid(),type:'ok',p:p.id,d:v,txt:v===N?'KOMPLET!':`${v} Z ${N}!`}}
 function teleFin(n){const v=tgHits(n.tg),I=[n.current,n.tg.b];n.phase='answer';if(!v){n.last='none';n.fx=null;return}
   for(const id of I){const p=n.players.find(x=>x.id===id);if(p){p.score+=v;rec(n,id,true)}}n.last='ok';n.fx={id:uid(),type:'ok',p:I[0],also:[I[1]],d:v,txt:v>2?'PEŁNA TELEPATIA!':'TELEPATIA!'}}
@@ -574,6 +656,10 @@ function pilClick(e){
   if(b.dataset.hvote){const id=b.dataset.hvote;return act(n=>{n.votes={...(n.votes||{}),host:id}})}
   if(b.dataset.vtip){const id=b.dataset.vtip;return act(n=>{n.vtip=id})}
   if(b.dataset.drawwin){const id=b.dataset.drawwin;return act(n=>{n.phase='answer';n.drawT=null;n.drawBy=n.current;if(id==='-'){n.last='none';n.fx=null;return}const g=n.players.find(x=>x.id===id),d=n.players.find(x=>x.id===n.current);if(g)g.score+=2;if(d)d.score+=1;rec(n,id,true);n.current=id;n.last='ok';n.fx={id:uid(),type:'ok',p:id,d:2,txt:'ZGADŁ!',sub:d?d.name+' +1 za rysunek':''}})}
+  if(b.dataset.spyin){const id=b.dataset.spyin;return act(n=>{const o=new Set(n.spyOut||[]);o.has(id)?o.delete(id):o.add(id);n.spyOut=[...o]})}
+  if(b.dataset.spyshow){spyPeek=b.dataset.spyshow;spyHold=false;pilRender();scrollTo(0,0);return}
+  if(b.dataset.spya){const id=b.dataset.spya;return act(n=>{n.tg.acc={p:id}})}
+  if(b.dataset.spyb){const id=b.dataset.spyb;return act(n=>{n.tg.acc.to=id})}
   if(b.dataset.tgwith){const id=b.dataset.tgwith;return act(n=>{n.tg={b:id}})}
   if(b.dataset.tgm){const [i,j]=b.dataset.tgm.split(',').map(Number);return act(n=>{const m=n.tg.m,on=m[i]===j;m.forEach((x,k)=>{if(x===j)m[k]=-1});m[i]=on?-1:j})}
   if(b.dataset.tgn){const k=+b.dataset.tgn;return act(n=>{n.tg.n=k;teleFin(n)})}
@@ -640,6 +726,8 @@ function pilClick(e){
   if(a==='tylOk'){if(Date.now()-tylT<450)return;tylT=Date.now();return act(n=>{const T=n.tg;T.ok.push(T.ord.shift());if(!T.ord.length)tylFin(n)})}
   if(a==='tylSkip'){if(Date.now()-tylT<450)return;tylT=Date.now();return act(n=>{n.tg.ord.push(n.tg.ord.shift())})}
   if(a==='tylEnd')return act(tylFin);
+  if(/^spy/.test(a||''))return spyClick(a);
+  if(/^gp/.test(a||''))return gpClick(a);
   if(a==='teleShow')return act(teleFin);
   if(a==='tgOpen')return act(n=>{const T=n.tg,o=Object.keys(T.sent||{});for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}T.st='vote';T.ord=o;T.votes={}});
   if(a==='tgEnd')return act(n=>{const c={};for(const t of Object.values(n.tg.votes||{}))c[t]=(c[t]||0)+1;tgFin(n,Object.entries(c).map(([p,k])=>({p,k:-k})).sort((a,b)=>a.k-b.k))});
@@ -1104,9 +1192,9 @@ function tvRender(){
     }
     else if(ph==='question'||ph==='answer'){
       const q=qOf(S.qId),c=catOf(q?.cat);
-      st.innerHTML=`${c?.lyrics?kNotes():''}<div class="qWrap"><div class="qTop${(catLabel(c)+(c?.all||c?.duel?'':who?.name||'')).length+(S.selfPick?10:0)+(q?.audioId?14:0)>45?' sm':''}"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span>${c?.duel?'<span class="tag w">Pojedynek 1 na 1</span>':c?.auc?'<span class="tag w">Licytacja dla wszystkich</span>':c?.all?'<span class="tag w">Grają wszyscy</span>':c?.tele?'<span class="tag w">Gra we dwoje</span>':`<span class="tag w">${c?.tylem?'Zgaduje: '+esc(who?.name):c?.draw?'Rysuje: '+esc((pl(ph==='answer'?S.drawBy:null)||who)?.name):'Odpowiada: '+esc(who?.name)}</span>${S.selfPick&&!c?.draw?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}`}<span class="tag y" id="qpts"></span></div>
+      st.innerHTML=`${c?.lyrics?kNotes():''}<div class="qWrap"><div class="qTop${(catLabel(c)+(c?.all||c?.duel?'':who?.name||'')).length+(S.selfPick?10:0)+(q?.audioId?14:0)>45?' sm':''}"><span class="tag" style="--c:${esc(c?.color)}">${esc(catLabel(c))}</span>${c?.duel?'<span class="tag w">Pojedynek 1 na 1</span>':c?.auc?'<span class="tag w">Licytacja dla wszystkich</span>':c?.all?'<span class="tag w">Grają wszyscy</span>':c?.tele||c?.gp?'<span class="tag w">Gra we dwoje</span>':`<span class="tag w">${c?.tylem?'Zgaduje: '+esc(who?.name):c?.draw?'Rysuje: '+esc((pl(ph==='answer'?S.drawBy:null)||who)?.name):'Odpowiada: '+esc(who?.name)}</span>${S.selfPick&&!c?.draw?'<span class="tag" style="--c:#ff4d6d">Ryzyko x2</span>':''}`}<span class="tag y" id="qpts"></span></div>
       ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox">${discHTML()}<img id="aimg" alt="" hidden></div>`:'<div></div>'}
-      <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${!c?.tylem&&(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!c?.tylem&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.tylem?'Tłumaczcie, ale nie mówcie hasła<br>ani jego części!':c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':q?.tri?'':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div>${q?.opts?optHTML(q):q?.tri?triHTML(q):''}</div>`;
+      <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${c?.szp||c?.gp?'':!c?.tylem&&(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!c?.tylem&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.szp?'':c?.gp?'Tylko słowa na <b class="gpP">P</b>!':c?.tylem?'Tłumaczcie, ale nie mówcie hasła<br>ani jego części!':c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':q?.tri?'':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div>${q?.opts?optHTML(q):q?.tri?triHTML(q):''}</div>`;
       clipOff()?.pause();revStop();au.pause();if(q?.videoId)tvVidInit(q);
       if(q?.audioId&&(window.ZQ_CAST||q.preAV!==q.audioId)){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revSeg(q).catch(e=>console.error(e))}
       if(!q?.imageId&&(!q?.audioId||c?.lyrics)&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows=q?.opts?'auto auto auto auto':'auto auto';w.style.alignContent='center'}
@@ -1215,6 +1303,8 @@ function autoDesc(c){
   if(c.duel)return'POJEDYNEK 1 na 1! Wybierasz rywala i na zmianę wymieniacie rzeczy z tematu.\nNa każdą odpowiedź 10 sekund. Kto się zatnie, powtórzy albo nie zdąży, odpada. Zwycięzca bierze punkty.';
   if(c.draw)return'KALAMBURY! Rysujący skanuje kod z TV i dostaje hasło na telefon. Rysuje palcem, a rysunek pojawia się na telewizorze.\nReszta zgaduje na głos, macie 60 sekund. Kto zgadnie: 2 pkt, rysujący: 1 pkt.';
   if(c.tylem)return'TYŁEM DO TV! Siadasz tyłem do telewizora, a reszta tłumaczy Ci hasła z ekranu.\nNie wolno mówić hasła ani jego części. Macie 60 sekund, każde zgadnięte hasło to 1 pkt. Zero haseł = pudło.';
+  if(c.szp)return`Każdy dostaje na telefon to samo miejsce. Tylko jedna osoba go nie zna, bo jest szpiegiem i musi udawać. Prowadzący pyta, Wy odpowiadacie.\nWskażesz szpiega = ${SPY_P} pkt · Szpieg zgadnie miejsce = ${SPY_L} pkt · Pudło zabiera tyle samo`;
+  if(c.gp)return'Wybierasz osobę do zgadywania i opisujesz jej hasła tylko słowami na P. Padnie inne słowo? Hasło przepada.\n60 sekund · Każde zgadnięte hasło = 1 pkt dla obu osób';
   if(c.tele)return'TELEPATIA! Wybierasz drugą osobę. Oboje wpisujecie na telefonach po 3 słowa na ten sam temat.\nBez narad i podglądania. Każde wspólne słowo to 1 pkt dla obu osób.';
   if(c.ank)return'Zadaliśmy pytanie, a Wy zgadujecie, co ludzie odpowiadali. Każdy po kolei podaje jedną odpowiedź.\nNajczęstsza = 3 pkt · Druga = 2 · Reszta = 1 · Trzy X i koniec';
   if(c.znik)return'Patrzysz na stół przez 10 sekund. Potem jedna rzecz zniknie, a reszta zmieni miejsca. Powiedz, czego brakuje.\n15 sekund na odpowiedź';
@@ -1264,7 +1354,7 @@ function tvZoom(){
   if(pts&&catOf(q?.cat)?.lyrics){pts.textContent=`Za ${Math.max(1,3-nHints())} pkt`;pts.hidden=S.phase==='answer'}
   if(catOf(q?.cat)?.lyrics)lkSync(q);else if(lkKey){lkKey='';clearTimeout(lkT)}
   if(catOf(q?.cat)?.lyrics){}else if(pts&&catOf(q?.cat)?.faces){pts.textContent='Za 1 do 3 pkt';pts.hidden=S.phase==='answer'}
-  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'tylem')?'1 pkt za hasło':q?.tri?S.phase==='answer'?'':'1 pkt za powiedzenie':cFlag(cc,'tele')?'1 pkt za wspólne słowo':cFlag(cc,'ank')?'Od 1 do 3 pkt':cFlag(cc,'wiem')?'Do 5 pkt':cFlag(cc,'nitka')?'Od 4 do 1 pkt':cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
+  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'tylem')?'1 pkt za hasło':q?.tri?S.phase==='answer'?'':'1 pkt za powiedzenie':cFlag(cc,'tele')?'1 pkt za wspólne słowo':cFlag(cc,'szp')?S.phase==='answer'?'':`Szpieg ${SPY_P} pkt · miejsce ${SPY_L} pkt`:cFlag(cc,'gp')?'1 pkt za hasło dla obu':cFlag(cc,'ank')?'Od 1 do 3 pkt':cFlag(cc,'wiem')?'Do 5 pkt':cFlag(cc,'nitka')?'Od 4 do 1 pkt':cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
   if(pts&&!catOf(q?.cat)?.faces&&!catOf(q?.cat)?.lyrics)pts.hidden=!pts.textContent;
   if(pts&&catOf(q?.cat)?.vote)pts.hidden=true;
   if(!im||!q)return;
@@ -1356,7 +1446,20 @@ setInterval(()=>{if(mode!=='tv'||!bombT.id||bombT.boom||S?.bomb?.id!==bombT.id||
   if(Date.now()>=bombT.next){sfx.btick();bombT.next=Date.now()+Math.max(150,1000*(1-el/bombT.dur)+100)}},60);
 // Galeria: tyle kolumn, żeby zdjęcia były jak największe
 function galFit(n,asp,W,H,gap,cap){let b={w:0,c:1};for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=Math.min((W-gap*(c-1))/c,((H-gap*(r-1))/r-cap)*asp);if(w>b.w)b={w,c}}return b}
-let tylSeen='';
+let tylSeen='',gpN=0;
+// Szpieg na TV: kod i lista gotowych, potem pytania. Miejsce i szpieg pojawiają się dopiero po zakończeniu rundy.
+let spySeenK='';
+function spyTv(T,ask,q){const IN=spyIn(S),nm=(id,x='')=>`<b style="color:${esc(pl(id)?.color)}">${esc(pl(id)?.name)}</b>${x}`,card=(id,t)=>`<div class="dcard" style="--c:${esc(pl(id)?.color)}">${bigAV(pl(id))}<b>${esc(pl(id)?.name)}</b><small>${t}</small></div>`;
+  if(!ask){const W=T.end==='acc'?`Szpiega złapał gracz ${nm(S.current)}`:T.end==='loc'?S.last==='ok'?'Szpieg odgadł miejsce':'Szpieg nie odgadł miejsca':'Nikt nie złapał szpiega';
+    return{html:`<div class="spyR"><div class="spyF">${faceHTML(pl(T.spy),'','<i class="fcSt">SZPIEG</i>')}<b style="color:${esc(pl(T.spy)?.color)}">${esc(pl(T.spy)?.name)}</b></div><div class="spyL"><small>Miejsce</small><b style="font-size:${Math.min(11,80/Math.max(1,txtW(String(q?.answer||'')))).toFixed(1)}vh">${esc(q?.answer||'')}</b><span>${W}</span></div></div>`}}
+  const sg=[T.run,T.st,T.n,T.ask?.t,T.acc?.p,T.acc?.to,T.loc].join();if(spySeenK!==sg){if(T.acc?.to)sfx.drum(1);else if(T.loc||T.acc)sfx.stamp();else if(spySeenK)sfx.whoosh();spySeenK=sg}
+  if(!T.st||T.st==='deal'){const d=T.st==='deal';return{html:`<div class="vote spyD"><div class="qr" id="vqr"></div><div class="vinfo"><b>${d?'Kim jesteś?':'Weźcie telefony do ręki!'}</b><span>${d?'Zeskanuj kod, kliknij swoje imię<br>i przytrzymaj kartę. Nikomu nie pokazuj!':'Zaraz każdy dostanie to samo miejsce.<br>Tylko jedna osoba będzie szpiegiem.'}</span>${d?`<div class="vcnt" id="tgCnt"></div><div class="tgWho">${IN.map(p=>`<span data-tgp="${esc(p.id)}">${AV(p,'s')}</span>`).join('')}</div>`:''}</div></div>`,cnt:d?`${IN.filter(p=>T.seen[p.id]).length} / ${IN.length} gotowe`:''}}
+  if(T.acc&&!T.acc.p)return{html:`<div class="gmsg">Ktoś chyba wie, kto jest szpiegiem…</div>${faceRow(IN,()=>'hop')}`};
+  if(T.acc&&!T.acc.to)return{html:`<div class="gmsg">${nm(T.acc.p)} wskazuje szpiega…</div>${faceRow(IN.filter(p=>p.id!==T.acc.p),p=>T.clr.includes(p.id)?'off':'hop')}`};
+  if(T.acc)return{html:`<div class="duel tele">${card(T.acc.p,'oskarża')}<div class="vs"><div class="spyX">👉</div><small>Trafi: +${SPY_P} pkt<br>Pudło: −${SPY_P} pkt</small></div>${card(T.acc.to,'szpieg?')}</div>`};
+  if(T.loc)return{html:`<div class="spyS"><img class="spyIm" src="fx/szpieg.svg" alt=""><div class="gmsg">Szpieg się ujawnia<br>i zgaduje miejsce!</div><div class="gmsg small">Trafi: +${SPY_L} pkt. Pudło: −${SPY_L} pkt.</div></div>`};
+  const p=pl(T.ask?.p),t=T.ask?.t||'';
+  return{html:`<div class="spyG"><div class="spyF">${faceHTML(p)}<b style="color:${esc(p?.color)}">${esc(p?.name)}</b></div><div class="spyP" style="font-size:${t.length>44?5.6:t.length>28?6.6:7.6}vh">${esc(t)}</div></div><div class="spyW">${IN.map(x=>`<span class="${T.clr.includes(x.id)?'ok':''}${x.id===p?.id?' on':''}">${AV(x,'s')}</span>`).join('')}</div>`}}
 function tgTv(k,q,g){const T=S.tg||{},ask=S.phase==='question',vh=innerHeight/100,cur=pl(S.current);
   if(k==='tylem'){const W=qLines(q);
     if(!ask)return{html:`<div class="tylR">${W.map((t,i)=>`<div class="${T.ok?.includes(i)?'ok':'no'}" style="animation-delay:${(.2+i*.25).toFixed(2)}s"><i>${T.ok?.includes(i)?'✓':'✗'}</i>${esc(t)}</div>`).join('')}</div>`};
@@ -1370,6 +1473,15 @@ function tgTv(k,q,g){const T=S.tg||{},ask=S.phase==='question',vh=innerHeight/10
     const A=T.words?.[S.current],C=T.words?.[T.b],n=tgHits(T),end=`<div class="gmsg teleN">${n?`Wspólne słowa: <b>${n}</b>`:'Zero wspólnych. Gadajcie ze sobą częściej!'}</div>`;if(!A||!C||T.n!=null)return{html:end};
     const u=new Set(T.m.filter(x=>x>=0)),rest=C.map((_,j)=>j).filter(j=>!u.has(j)),R=A.map((w,i)=>T.m[i]>=0?[w,C[T.m[i]],1]:null).filter(Boolean).concat(A.map((w,i)=>T.m[i]>=0?null:w).filter(w=>w!=null).map((w,i)=>[w,C[rest[i]]??'',0]));
     return{html:`<div class="teleR"><div class="tH" style="--c:${esc(cur?.color)}">${esc(cur?.name)}</div><div></div><div class="tH" style="--c:${esc(B?.color)}">${esc(B?.name)}</div>${R.map(([x,y,ok],i)=>{const d=`style="animation-delay:${(.3+i*.7).toFixed(1)}s"`,c=ok?'hit':'';return `<div class="tW ${c}" ${d}>${esc(x||'…')}</div><i class="${c}" ${d}>${ok?'=':'≠'}</i><div class="tW ${c}" ${d}>${esc(y||'…')}</div>`}).join('')}</div>${end}`}}
+  if(k==='szp')return spyTv(T,ask,q);
+  if(k==='gp'){const W=qLines(q),B=pl(T.b),card=(p,t)=>`<div class="dcard" style="--c:${esc(p?.color)}">${bigAV(p)}<b>${esc(p?.name)}</b><small>${t}</small></div>`;
+    if(!ask)return{html:`<div class="tylR${W.length>4?' sm':''}">${W.map((t,i)=>`<div class="${T.ok?.includes(i)?'ok':'no'}" style="animation-delay:${(.2+i*.2).toFixed(2)}s"><i>${T.ok?.includes(i)?'✓':'✗'}</i>${esc(t)}</div>`).join('')}</div>`};
+    if(!T.b)return{html:`<div class="gmsg"><b style="color:${esc(cur?.color)}">${esc(cur?.name)}</b> wybiera, kto zgaduje…</div>${W3()?faceRow(S.players.filter(p=>p.id!==S.current),()=>'los'):''}`};
+    if(!T.run)return{html:`<div class="duel tele">${card(cur,'opisuje')}<div class="vs">${T.show?'<div class="gpB">P</div>':`<div class="qr" id="vqr"></div>`}<small>${T.show?`${esc(B?.name)} siada<br>tyłem do TV!`:`Kod skanuje tylko<br>${esc(cur?.name)}`}</small></div>${card(B,'zgaduje')}</div>`};
+    const done=T.ok.length+T.bad.length,sg=T.run+done,dots=`<div class="tylD">${W.map((_,i)=>`<i class="${i<T.ok.length?'ok':i<done?'no':''}">${i<T.ok.length?'✓':i<done?'✗':''}</i>`).join('')}</div>`,tm='<div class="timer" id="tvTimer"></div>';
+    if(tylSeen!==sg){if(tylSeen.startsWith(T.run)&&done)T.ok.length>gpN?sfx.ok():sfx.bad();else sfx.whoosh();tylSeen=sg;gpN=T.ok.length}
+    if(T.show){const w=W[T.ord[0]]||'';return{html:`<div class="tyl"><div class="tylW" style="font-size:${Math.min(17,118/(.74*Math.max(w.length,1))).toFixed(1)}vh">${esc(w)}</div><div class="tylT">${tm}${dots}</div></div>`,run:T.run}}
+    return{html:`<div class="duel tele gpR">${card(cur,'opisuje')}<div class="vs">${tm}${dots}</div>${card(B,'zgaduje')}</div>`,run:T.run}}
   // miny i rysunki
   const mi=k==='mina',asp=mi?.8:16/9,im=shots.q===S.qId?shots.im:{},gap=1.6*vh;
   const tile=(id,i,w,o={})=>{const p=pl(id),nm=o.name?esc(p?.name):'';return `<div class="gT ${o.cls||''}" style="--c:${esc(p?.color)};width:${w.toFixed(0)}px;animation-delay:${(i*.09).toFixed(2)}s">${o.num?`<em>${o.num}</em>`:''}${im[id]?`<img src="${im[id]}" alt="" style="height:${(w/asp).toFixed(0)}px">`:`<div class="gW" style="height:${(w/asp).toFixed(0)}px">⏳</div>`}${nm||o.v!=null?`<b>${nm}${o.v!=null&&!(o.sm&&!o.v)?` <span>${o.sm?o.v:o.v+' '+(o.v===1?'głos':o.v%10>1&&o.v%10<5&&(o.v<10||o.v>20)?'głosy':'głosów')}</span>`:''}</b>`:''}</div>`};
@@ -1416,7 +1528,7 @@ function tvGame(){
   if(num&&S.phase!=='question'&&!(S.numRes||[]).length)return;
   const w=document.querySelector('.qWrap');if(!w)return;
   let g=$('#gbox');if(!g){g=document.createElement('div');g.id='gbox';g.className='gbox';w.insertBefore(g,w.children[1]);w.children[2]?.tagName==='DIV'&&!w.children[2].className&&!w.children[2].children.length&&w.children[2].remove();w.style.gridTemplateRows='auto minmax(0,1fr) auto';w.style.alignContent=''}
-  let html='',tk=null,len=0,tgCnt='';w.classList.toggle('qHide',!!duel&&!S.duel?.b||tg==='tele'&&!S.tg?.b);w.classList.toggle('tgAns',tg==='tylem'&&S.phase==='answer');w.classList.toggle('mapB',W3()&&!!map);w.classList.toggle('drAns',!!drw&&S.phase==='answer');
+  let html='',tk=null,len=0,tgCnt='';w.classList.toggle('qHide',!!duel&&!S.duel?.b||(tg==='tele'||tg==='gp')&&!S.tg?.b);w.classList.toggle('tgAns',tg==='szp'||(tg==='tylem'||tg==='gp')&&S.phase==='answer');w.classList.toggle('mapB',W3()&&!!map);w.classList.toggle('drAns',!!drw&&S.phase==='answer');
   if(tg){const X=tgTv(tg,q,g);html=X.html;tgCnt=X.cnt||'';if(X.run){tk=X.run;len=TYL_S}}
   else if(duel){const D=S.duel;
     if(!D?.b)html=`<div class="gmsg">${W3()?`<b style="color:${esc(pl(S.current)?.color)}">${esc(pl(S.current)?.name)}</b>`:esc(pl(S.current)?.name)} wybiera rywala…</div>${W3()?faceRow(S.players.filter(p=>p.id!==S.current),()=>'los'):''}`;
@@ -1450,7 +1562,7 @@ function tvGame(){
     else{html=`<div class="auc"><div class="acount"><b>${A.count||0}</b><span>/ ${A.bid}</span></div><div class="gmsg small">${esc(pl(A.who)?.name)} wymienia</div>${A.done?'':'<div class="timer" id="tvTimer"></div>'}</div>`;if(!A.done){tk=A.run;len=AUC_S}}
   }
   const key=html+'|'+tk;if(g.dataset.k!==key){g.dataset.k=key;g.innerHTML=html;const qr=$('#vqr');if(qr)qr.innerHTML=qrSVG();drawAll()}
-  if(tgCnt){const e=$('#tgCnt');if(e&&e.textContent!==tgCnt)e.textContent=tgCnt;for(const x of g.querySelectorAll('[data-tgp]'))x.classList.toggle('ok',!!S.tg?.sent?.[x.dataset.tgp]||!!S.tg?.words?.[x.dataset.tgp])}
+  if(tgCnt){const e=$('#tgCnt');if(e&&e.textContent!==tgCnt)e.textContent=tgCnt;for(const x of g.querySelectorAll('[data-tgp]'))x.classList.toggle('ok',!!S.tg?.sent?.[x.dataset.tgp]||!!S.tg?.words?.[x.dataset.tgp]||!!S.tg?.seen?.[x.dataset.tgp])}
   if(tk&&tvT.k!==tk){tvT={k:tk,t:Date.now(),len,last:-1}}
   if(!tk)tvT.k=null;
   tvTick();
@@ -1542,7 +1654,7 @@ function tvAnswer(){
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   setTimeout(()=>{if(!live())return;
   lockBox(q);
-  const gc=catOf(q?.cat);const aDel=Math.max(q?.opts?(S.optPick!=null?OPT_T:300)/1000:0,q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0);slot.innerHTML=q?.tri?'':((gc?.duel||gc?.auc||gc?.vote||gc?.bomb||tgK(q))||q?.answerImageId)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${q?.opts&&q.optOk!=null?'ABCD'[q.optOk]+': ':''}${esc(q?.answer||'Mówi prowadzący')}</div>`;
+  const gc=catOf(q?.cat);const aDel=Math.max(q?.opts?(S.optPick!=null?OPT_T:300)/1000:0,q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0);slot.innerHTML=q?.tri||gc?.szp?'':((gc?.duel||gc?.auc||gc?.vote||gc?.bomb||tgK(q))||q?.answerImageId)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${q?.opts&&q.optOk!=null?'ABCD'[q.optOk]+': ':''}${esc(q?.answer||'Mówi prowadzący')}</div>`;
   {const qt=document.querySelector('.tv .qText'),a=slot.querySelector('.ans'),med=q?.ansVideoId||q?.videoId||q?.preAV||q?.audioVideo||q?.audioId,wait=med?Math.max(aDel,S.last==='bad'?7:5.5):aDel;
    if(qt&&a&&!q?.ytId&&(!med||document.querySelector('.tv .qWrap')?.dataset.lock)&&!qt.classList.contains('emo')&&!gc?.num&&!gc?.draw){a.remove();a.style.animationDelay='0s';setTimeout(()=>{if(live()&&qt.isConnected)qt.replaceWith(a)},wait*1000)}}
   if(gc?.num){const m=String(q?.answer||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/),val=m?parseFloat(m[0].replace(',','.')):null,unit=String(q?.answer||'').replace(/[-\d\s.,]+/,'').trim(),dec=m&&/[.,]/.test(m[0])?m[0].split(/[.,]/)[1].length:0;

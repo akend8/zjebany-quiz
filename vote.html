@@ -50,6 +50,14 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 .wIn{width:100%;font:800 22px system-ui,sans-serif;padding:15px;border-radius:14px;border:2px solid #e9b949;background:#111317;color:#fff;margin:0 0 10px}
 .galP{display:grid;grid-template-columns:1fr 1fr;gap:12px}.galP button{border-left:0;padding:8px;text-align:center;font-size:17px;background:linear-gradient(180deg,#2e3038,#1c1d22);box-shadow:inset 0 -4px 0 var(--c,#e9b949)}
 .galP img{display:block;width:100%;border-radius:10px;margin-bottom:8px;background:#fff}.galP img.f{aspect-ratio:4/5;object-fit:cover}
+/* V1.175 szpieg i gra na P */
+.spyC{display:block;position:relative;width:100%;height:250px;padding:0;border:3px solid #e9b949;border-radius:20px;background:linear-gradient(180deg,#3a141a,#1c0c0e);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;margin:0 0 14px;text-align:center}
+.spyC span{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:8px;padding:16px;font:700 16px/1.35 Montserrat;color:#d4d4d8}
+.spyC span b{font:900 27px/1.15 Montserrat;color:#ffe2a0;overflow-wrap:anywhere}
+.spyC .r,.spyC.on .f{visibility:hidden}.spyC.on .r{visibility:visible}
+.spyC .f{font-size:16px}.spyC .f i{font-style:normal;font-size:44px}
+.spyN{background:#1b1c21;border-radius:14px;padding:14px 16px;margin:0 0 14px;text-align:center;font:700 17px/1.4 Montserrat;color:#d4d4d8}.spyN b{color:#fff}.spyN p{margin:6px 0 0;font:900 21px/1.25 Montserrat;color:#ffe2a0}
+.gpW{font:900 40px/1.1 Montserrat;text-align:center;color:#fff;background:#9c1a30;border:3px solid #e9b949;border-radius:20px;padding:46px 12px;margin:0 0 14px;overflow-wrap:anywhere}
 .lew{display:block;width:84px;height:84px;border-radius:50%;margin:0 auto 10px;border:3px solid #e9b949}
 label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-gradient(180deg,#3a141a,#1c0c0e)}
 </style>
@@ -58,10 +66,10 @@ label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-g
 <img class="lew" src="lew.webp" alt=""><h1>Mocny Wieczór</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.174"></script>
+<script src="config.js?v=1.175"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.174"></script>
-<script src="cut.js?v=1.174"></script>
+<script src="geo.js?v=1.175"></script>
+<script src="cut.js?v=1.175"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -83,9 +91,17 @@ function doneFor(t){navigator.vibrate?.(40);(doneBy[aKey()]||(doneBy[aKey()]={})
 // zdjęcie miny: 480x600, mniejsza jakość, jeśli plik wychodzi za duży
 function shrinkShot(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),W=480,H=600,sw=Math.min(im.width,im.height*.8),sh=sw/.8;c.width=W;c.height=H;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)*.4,sw,sh,0,0,W,H);URL.revokeObjectURL(u);let k=.78,d=c.toDataURL('image/jpeg',k);while(d.length>150000&&k>.35)d=c.toDataURL('image/jpeg',k-=.12);cb(d)};im.onerror=()=>{URL.revokeObjectURL(u);cb('')};im.src=u}
 const catNow=()=>(S?.view?.cats||[]).find(x=>x.id===S?.view?.q?.cat);
-const kindOf=()=>{const c=catNow();return S?.phase!=='question'||!c?'':c.map?'map':c.vote?'vote':c.num?'num':c.mina?'mina':c.rys?'rys':c.tele&&S.tg?.b?'tele':''};
+const kindOf=()=>{const c=catNow();return S?.phase!=='question'||!c?'':c.szp?S.tg?.st?'szp':'':c.map?'map':c.vote?'vote':c.num?'num':c.mina?'mina':c.rys?'rys':c.tele&&S.tg?.b?'tele':''};
 const galVote=()=>['mina','rys'].includes(kindOf())&&S.tg?.st==='vote';
-const aKey=()=>S.qId+(galVote()?'v':'');
+const aKey=()=>S.qId+(galVote()?'v':'')+(S.tg?.st&&catNow()?.szp?S.tg.run:'');
+// szpieg: kto sprawdził hasło na tym telefonie. Telefon powtarza to pilotowi, aż pilot potwierdzi.
+let spyM={k:'',ids:[]},spyOn=false,spyHeld=false;try{spyM=JSON.parse(localStorage.getItem('zq-spy-'+code)||'null')||spyM}catch{}
+const spyIds=()=>S?.tg?.run&&spyM.k===aKey()?spyM.ids:[];
+const spySay=()=>{if(kindOf()==='szp')for(const id of spyIds())if(!S.tg.seen?.[id])ch.send({type:'broadcast',event:'spyseen',payload:{q:S.qId,r:S.tg.run,from:id}})};
+setInterval(spySay,2500);
+// gra na P: hasła widzi tylko telefon osoby, która kliknęła „To ja opisuję”
+let gpQ=null,gpOn=false,gpT={r:null,t:0};
+setInterval(()=>{const e=$('#gpS');if(!e||!gpT.r)return;const l=Math.max(0,60-Math.floor((Date.now()-gpT.t)/1000));e.textContent=l?l+' s':'Koniec czasu!';e.classList.toggle('low',l<=5)},200);
 ch.subscribe(st=>{if(st==='SUBSCRIBED')ch.send({type:'broadcast',event:'vhello',payload:{}})});
 let tries=0;const hi=setInterval(()=>{if(S){clearInterval(hi);return}tries++;ch.send({type:'broadcast',event:'vhello',payload:{}});if(tries===4)app.innerHTML='<p class="msg">Łączę z grą…<br><small>Sprawdź, czy telewizor jest włączony i pokazuje grę. Strona sama spróbuje dalej.</small></p>'},2500);
 function shrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),W=240,H=300,sw=Math.min(im.width,im.height*.8),sh=sw/.8;c.width=W;c.height=H;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)*.4,sw,sh,0,0,W,H);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.74))};im.onerror=()=>{busy=false;draw()};im.src=u}
@@ -110,13 +126,21 @@ function draw(){
     if(app.dataset.k==='d'+S.qId&&$('#pad'))return;app.dataset.k='d'+S.qId;
     app.innerHTML=`<div class="step">Narysuj hasło:</div><div class="dword">${esc(q?.text||'')}</div><canvas id="pad" width="1600" height="900"></canvas><div class="dtools">${['#111111','#e11d2e','#2563eb','#16a34a','#f59e0b'].map(k=>`<button class="dcol${k===penC?' on':''}" data-col="${k}" style="background:${k}"></button>`).join('')}<button class="dclr" id="dClear">🗑️ Wyczyść</button></div><p class="msg" style="font-size:14px;margin-top:6px">Nie pisz liter ani cyfr 😉</p>`;
     padLocal=false;padInit();return}
+  if(S.phase==='question'&&c?.gp&&S.tg?.b){const a=P.find(p=>p.id===S.current),b=P.find(p=>p.id===S.tg.b),T=S.tg,W=String(q?.text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean),w=T.run?W[T.ord?.[0]]||'':'',nk=['gp',S.qId,gpOn,T.run||'',w].join('|');
+    if(gpQ!==S.qId){gpQ=S.qId;gpOn=false}
+    if(T.run&&gpT.r!==T.run)gpT={r:T.run,t:Date.now()};
+    if(app.dataset.k===nk&&gpOn)return;$('#sub').textContent='';app.dataset.k=nk;
+    app.innerHTML=!gpOn?`<div class="step">🅿️ Gra na P</div><p class="msg">Hasła opisuje <b>${esc(a?.name)}</b>, zgaduje <b>${esc(b?.name)}</b>.<br>Reszta patrzy na TV.</p><button class="send" id="iP">🅿️ To ja opisuję (${esc(a?.name)})</button>`
+      :!T.run?`<div class="step">🅿️ Gotowe!</div><p class="msg">Hasło pojawi się tutaj, gdy ruszy czas.<br><br>Mów tylko słowa na <b>P</b>. Nie wolno mówić samego hasła ani jego części.</p>`
+      :`<div class="rysT" id="gpS">60 s</div><div class="gpW">${esc(w)}</div><p class="msg" style="margin-top:0">Tylko słowa na <b>P</b>!<br>Inne słowo i hasło przepada.</p>`;
+    return}
   const kind=kindOf(),gv=galVote(),K=kind&&aKey();
   if(!me&&!kind&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}
-  if(kind&&askedQ!==K){askedQ=K;me=null;pin=null;shotImg='';rysOn=false;clearInterval(rysI);if(gv&&lastBy[S.qId]?.length===1)me=lastBy[S.qId][0]}
+  if(kind&&askedQ!==K){askedQ=K;me=null;spyOn=spyHeld=false;if(kind==='szp'&&spyM.k===K&&spyM.ids.length===1)me=spyM.ids[0];pin=null;shotImg='';rysOn=false;clearInterval(rysI);if(gv&&lastBy[S.qId]?.length===1)me=lastBy[S.qId][0]}
   if(!me||!P.some(p=>p.id===me)){
-    const act=!!kind,PP=kind==='tele'?P.filter(p=>p.id===S.current||p.id===S.tg.b):P,done=new Set(act?[...Object.keys((kind==='map'?S.pins:kind==='num'?S.guesses:kind==='vote'?S.votes:kind==='tele'?S.tg.words:gv?S.tg.votes:S.tg?.sent)||{}),...Object.keys(doneBy[K]||{})]:[]);
+    const act=!!kind,PP=kind==='tele'?P.filter(p=>p.id===S.current||p.id===S.tg.b):kind==='szp'?P.filter(p=>!(S.tg.out||[]).includes(p.id)):P,done=new Set(act?[...Object.keys((kind==='map'?S.pins:kind==='num'?S.guesses:kind==='vote'?S.votes:kind==='tele'?S.tg.words:kind==='szp'?S.tg.seen:gv?S.tg.votes:S.tg?.sent)||{}),...Object.keys(doneBy[K]||{}),...(kind==='szp'?spyIds():[])]:[]);
     $('#sub').textContent='';
-    app.innerHTML=`<div class="step">${act?'<i>KROK 1 Z 2</i>':''}👤 Kim jesteś?</div>${act?`<div class="qs">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&PP.every(p=>done.has(p.id))?`<p class="msg">${kind==='tele'?'Oboje gotowi':'Wszyscy gotowi'} ✓<br>Patrzcie na telewizor 📺</p>`:`<div class="list who">${PP.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div>${act?`<p class="msg" style="margin-top:16px">${kind==='tele'?'Grają tylko te dwie osoby. Nie podglądajcie się!':'Potem podaj telefon następnej osobie, jeśli nie ma swojego.'}</p>`:''}`}`;flash='';return}
+    app.innerHTML=`<div class="step">${act?'<i>KROK 1 Z 2</i>':''}👤 Kim jesteś?</div>${act?`<div class="qs">${esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&PP.every(p=>done.has(p.id))?`<p class="msg">${kind==='tele'?'Oboje gotowi':'Wszyscy gotowi'} ✓<br>Patrzcie na telewizor 📺</p>`:`<div class="list who">${PP.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div>${kind==='szp'&&spyIds().length?`<p class="msg" style="margin:26px 0 12px">Sprawdzić hasło jeszcze raz?</p><div class="list who">${P.filter(p=>spyIds().includes(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>👁</b>${esc(p.name)}</button>`).join('')}</div>`:''}${act?`<p class="msg" style="margin-top:16px">${kind==='szp'?'Kliknij tylko swoje imię. Hasło każdej osoby widać raz, na jednym telefonie.':kind==='tele'?'Grają tylko te dwie osoby. Nie podglądajcie się!':'Potem podaj telefon następnej osobie, jeśli nie ma swojego.'}</p>`:''}`}`;flash='';return}
   const my=P.find(p=>p.id===me);
   if((!selfDone||busy)&&!kind){
     $('#sub').textContent='Cześć '+my.name+'!';
@@ -129,6 +153,12 @@ function draw(){
   $('#sub').textContent=kind?'':'Grasz jako '+my.name;
   const bar=`<div class="whoBar" style="--c:${esc(my.color)}"><span>Odpowiadasz jako <b>${esc(my.name)}</b></span><button id="chg">To nie ja</button></div>`;
   const foot=`<p class="me"><a href="#" id="selfAgain">📸 Zmień selfie</a> · <a href="#" id="chg">To nie ja, zmień</a></p>`;
+  if(kind==='szp'){
+    const T=S.tg,ok=spyIds().includes(me),A=T.st==='play'&&T.ask,nk=['sz',K,me,ok,spyHeld].join('|');
+    if(app.dataset.k!==nk||!$('.spyC')){app.dataset.k=nk;
+      app.innerHTML=`${ok?'':bar}<div class="step">${ok?'🕵️ '+esc(my.name)+', graj!':'<i>KROK 2 Z 2</i>🤫 Twoje hasło'}</div>${ok?'<div class="spyN" id="spyN"></div>':''}<button type="button" class="spyC${spyOn?' on':''}" id="spyC"><span class="f"><i>🤫</i><b>Przytrzymaj palec</b>${ok?'żeby zobaczyć hasło jeszcze raz':'żeby zobaczyć hasło. Nikomu nie pokazuj!'}</span><span class="r">${T.spy===me?'🕵️<b>Jesteś szpiegiem!</b>Nie znasz miejsca. Słuchaj innych i udawaj, że wiesz.':`📍<b>${esc(q.loc)}</b>To jest miejsce. Jedna osoba go nie zna, bo jest szpiegiem.`}</span></button>${ok?`<button class="skip" id="spyNx">Podaj telefon następnej osobie</button>`:spyHeld?'<button class="send" id="spyOk">✓ Zapamiętane</button>':''}`}
+    const n=$('#spyN');if(n){const w=A?P.find(p=>p.id===A.p):null,t=A?`Odpowiada <b>${esc(w?.id===me?'Twoja kolej!':w?.name)}</b><p>${esc(A.t)}</p>`:'Czekamy, aż wszyscy sprawdzą swoje hasło.';if(n.dataset.t!==t){n.dataset.t=t;n.innerHTML=t.replace('Odpowiada <b>Twoja','<b>Twoja')}}
+    return}
   if(gv){
     const nk='gv'+K+me+Object.keys(rx.q===S.qId?rx.im:{}).length;if(app.dataset.k===nk&&$('.galP'))return;app.dataset.k=nk;const L=S.tg.ord.map((id,i)=>[id,i+1]).filter(([id])=>id!==me),mi=kind==='mina';
     app.innerHTML=`${bar}<div class="step">🏆 ${mi?'Która mina najlepsza?':'Który rysunek najlepszy?'}</div><div class="q">${esc(q.text)}</div><div class="galP">${L.map(([id,n])=>{const p=P.find(x=>x.id===id),im=rx.q===S.qId&&rx.im[id];return `<button data-gto="${esc(id)}"${mi?` style="--c:${esc(p?.color)}"`:''}>${im?`<img src="${im}" alt=""${mi?' class="f"':''}>`:''}${n}. ${mi?esc(p?.name):'rysunek'}</button>`}).join('')}</div><p class="msg" style="font-size:15px">Numery są takie same jak na TV. Na siebie głosować nie można.</p>`;
@@ -163,13 +193,20 @@ function draw(){
 }
 function padShot(){const a=$('#pad');if(!a)return;padBuf=null;const c=document.createElement('canvas');c.width=800;c.height=450;c.getContext('2d').drawImage(a,0,0,800,450);sendShot(c.toDataURL('image/jpeg',.82))}
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches?.('.wIn'))return;e.preventDefault();const L=[...document.querySelectorAll('.wIn')],i=L.indexOf(e.target);if(L[i+1])L[i+1].focus();else $('#sendW')?.click()});
+// karta z hasłem: widać ją tylko, dopóki palec leży na ekranie
+document.addEventListener('pointerdown',e=>{const c=e.target.closest?.('.spyC');if(!c)return;spyOn=true;c.classList.add('on')});
+for(const ev of ['pointerup','pointercancel','blur'])addEventListener(ev,()=>{if(!spyOn)return;spyOn=false;$('.spyC')?.classList.remove('on');if(!spyHeld){spyHeld=true;if(S)draw()}});
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.spyC'))e.preventDefault()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,#chg,#selfAgain');if(!b)return;
+  if(b.id==='iP'){gpOn=true;navigator.vibrate?.(40);return draw()}
+  if(b.id==='spyOk'&&S){const k=aKey();if(spyM.k!==k)spyM={k,ids:[]};if(!spyM.ids.includes(me))spyM.ids.push(me);try{localStorage.setItem('zq-spy-'+code,JSON.stringify(spyM))}catch{}navigator.vibrate?.(40);spySay();return draw()}
+  if(b.id==='spyNx'){me=null;spyHeld=spyOn=false;return draw()}
   if(b.id==='chg'){e.preventDefault();me=null;shotImg='';rysOn=false;clearInterval(rysI);pin=null;sent={};mine={};selfDone=false;myPic='';localStorage.removeItem('zq-voter-'+code);return draw()}
   if(b.id==='selfAgain'){e.preventDefault();selfDone=false;return draw()}
   if(b.id==='selfOk'){const my=(S?.players||[]).find(p=>p.id===me);if(my&&myPic)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img:myPic}})}
   if(b.id==='skip'||b.id==='selfOk'){if(b.id==='skip'){const my=(S?.players||[]).find(p=>p.id===me);if(my)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,skip:1}})}selfDone=true;localStorage.setItem(SK(),'1');return draw()}
-  if(b.dataset.me){me=b.dataset.me;localStorage.setItem('zq-voter-'+code,me);loadMe();return draw()}
+  if(b.dataset.me){me=b.dataset.me;spyHeld=spyOn=false;localStorage.setItem('zq-voter-'+code,me);loadMe();return draw()}
   if(b.id==='iDraw'){drawing=true;return draw()}
   if(b.dataset.col){penC=b.dataset.col;document.querySelectorAll('.dcol').forEach(x=>x.classList.toggle('on',x===b));return}
   if(b.id==='dClear'&&S){if(!padLocal)ch.send({type:'broadcast',event:'draw',payload:{q:S.qId,clear:1}});const cv=$('#pad'),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);return}
