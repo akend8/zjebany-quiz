@@ -9,8 +9,8 @@
 "color": "#8b9bd0",
 "szp": true,
 "random": true,
-"desc": "Każdy dostaje na telefon to samo miejsce. Tylko jedna osoba go nie zna, bo jest szpiegiem i musi zajebiście ściemniać. Ja pytam, Wy odpowiadacie.\nWskażesz szpiega = 3 pkt · Szpieg zgadnie miejsce = 4 pkt · Pudło zabiera tyle samo",
-"famDesc": "Każdy dostaje na telefon to samo miejsce. Tylko jedna osoba go nie zna, bo jest szpiegiem i musi udawać. Prowadzący pyta, Wy odpowiadacie.\nWskażesz szpiega = 3 pkt · Szpieg zgadnie miejsce = 4 pkt · Pudło zabiera tyle samo",
+"desc": "Każdy dostaje na telefon to samo miejsce. Tylko jedna osoba go nie zna, bo jest szpiegiem i musi zajebiście ściemniać. Ja pytam, Wy odpowiadacie.\nWskażesz szpiega = 3 pkt · Szpieg zgadnie miejsce = 4 pkt · Pudło zabiera tyle samo i kończy rundę",
+"famDesc": "Każdy dostaje na telefon to samo miejsce. Tylko jedna osoba go nie zna, bo jest szpiegiem i musi udawać. Prowadzący pyta, Wy odpowiadacie.\nWskażesz szpiega = 3 pkt · Szpieg zgadnie miejsce = 4 pkt · Pudło zabiera tyle samo i kończy rundę",
 "parent": "",
 "createdAt": 1798300000000,
 "def": ""

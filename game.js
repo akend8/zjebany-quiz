@@ -455,7 +455,7 @@ function pilRender(){
         ${no.length?`<details class="box"${spyDet?' open':''} data-spydet><summary class="lab">Ktoś bez telefonu? Pokaż mu hasło na pilocie</summary><div style="margin-top:8px">${names('spyshow',no)}</div></details>`:''}<div class="mini">${B('spyDeal','🔁 Rozdaj od nowa','alt',' data-sure="1"')}</div>`;
         bar=no.length?B('spyGo',`Zacznij bez reszty<small>${no.length>3?'nie widziało: '+no.length+(no.length===4?' osoby':' osób'):'nie widzieli: '+esc(no.map(p=>p.name).join(', '))}</small>`,'alt',' data-sure="1"'):B('spyGo','▶ Zaczynamy<small>wszyscy znają swoje hasło</small>')}
       else if(T.acc){const {p,to}=T.acc;bk=['spyNo','Wróć do pytań'];
-        h+=!p?`<div class="box"><div class="lab">🕵️ Kto zgaduje, kto jest szpiegiem?</div>${names('spya',IN)}</div>`:!to?`<div class="box"><div class="lab">🕵️ Kogo podejrzewa ${esc(pl(p)?.name)}?</div>${names('spyb',IN.filter(x=>x.id!==p&&!T.clr.includes(x.id)))}</div>`:`<div class="box duelP"><div class="lab">🕵️ Podejrzenie</div><div class="val">${nm(p)} mówi, że szpiegiem jest ${nm(to)}</div><p class="hint" style="margin:6px 0">Trafi: +${SPY_P} pkt i koniec rundy. Pudło: −${SPY_P} pkt i gracie dalej.</p></div>`;
+        h+=!p?`<div class="box"><div class="lab">🕵️ Kto zgaduje, kto jest szpiegiem?</div>${names('spya',IN)}</div>`:!to?`<div class="box"><div class="lab">🕵️ Kogo podejrzewa ${esc(pl(p)?.name)}?</div>${names('spyb',IN.filter(x=>x.id!==p))}</div>`:`<div class="box duelP"><div class="lab">🕵️ Podejrzenie</div><div class="val">${nm(p)} mówi, że szpiegiem jest ${nm(to)}</div><p class="hint" style="margin:6px 0">Trafi: +${SPY_P} pkt. Pudło: −${SPY_P} pkt. Tak czy inaczej runda się kończy.</p></div>`;
         bar=to?B('spyChk',`Sprawdź ▶${risk(SPY_P)}`):''}
       else if(T.loc){bk=['spyNo','Wróć do pytań'];
         h+=`<div class="box duelP"><div class="lab">📍 Szpieg zgaduje miejsce</div><div class="val">Szpieg to ${nm(T.spy)}</div><p class="hint" style="margin:6px 0">Dobra odpowiedź: <b style="color:#ffd23f">${esc(q.answer)}</b></p>${q.note?`<p class="hint" style="margin:6px 0">${esc(q.note)}</p>`:''}<p class="hint" style="margin:6px 0">Niech powie miejsce na głos. Potem runda się kończy.</p></div>`;
@@ -463,7 +463,7 @@ function pilRender(){
       else{const nx=pl(T.ord[T.n%T.ord.length]);
         h+=`<div class="box duelP"><div class="lab">Pytanie ${T.n} · odpowiada ${nm(T.ask.p)}</div><div class="val spyQt">${esc(T.ask.t)}</div><div class="mini">${B('spyOther','🔀 Inne pytanie','alt')}</div></div>
         <div class="box"><div class="lab">Ktoś chce zaryzykować?</div><div class="act">${B('spyAcc',`🕵️ Wskazuje szpiega${risk(SPY_P)}`,'alt')}${B('spyLoc',`📍 Szpieg zgaduje miejsce${risk(SPY_L)}`,'alt')}</div></div>
-        <div class="mini">${T.u?B('spyUndo',`↶ Cofnij pudło: ${esc(pl(T.u.p)?.name)}`,'alt'):''}${B('spyEnd','Koniec rundy, nikt nie zgadł','alt',' data-sure="1"')}</div>`;
+        <div class="mini">${B('spyEnd','Koniec rundy, nikt nie zgadł','alt',' data-sure="1"')}</div>`;
         bar=B('spyNext',`Następne pytanie ▶<small>odpowiada ${esc(nx?.name)}</small>`)}
     }else if(ask&&tg==='gp'){
       const W=qLines(q),n=(T.ok||[]).length,over=T.run&&tgOver===T.run,b=pl(T.b);
@@ -605,7 +605,7 @@ function spyClick(a){
   if(a==='spyPeekNo'){spyPeek=null;return pilRender()}
   if(a==='spyPeekOk'){const id=spyPeek;spyPeek=null;spyHold=false;return act(n=>{n.tg.seen[id]=1})}
   if(a==='spyDeal'){spyPeek=null;spyDet=false;return act(n=>{const out=n.tg?.st?n.tg.out:(n.spyOut||[]).filter(id=>n.players.some(p=>p.id===id)),IN=n.players.filter(p=>!out.includes(p.id));if(IN.length<SPY_MIN)return;
-    n.fx=null;n.tg={st:'deal',run:uid(),out,spy:rnd(IN).id,seen:{},ord:mixed(IN.map(p=>p.id)),n:0,used:[],clr:[]}})}
+    n.fx=null;n.tg={st:'deal',run:uid(),out,spy:rnd(IN).id,seen:{},ord:mixed(IN.map(p=>p.id)),n:0,used:[]}})}
   if(a==='spyGo'){spyPeek=null;return act(n=>{n.tg.st='play';spyAsk(n)})}
   if(a==='spyNext')return act(n=>{n.fx=null;spyAsk(n)});
   if(a==='spyOther')return act(n=>{n.fx=null;spyAsk(n,1)});
@@ -613,9 +613,7 @@ function spyClick(a){
   if(a==='spyLoc')return act(n=>{n.fx=null;n.tg.loc=1});
   if(a==='spyNo')return act(n=>{n.tg.acc=null;n.tg.loc=0});
   if(a==='spyChk')return act(n=>{const T=n.tg,{p,to}=T.acc||{},x=n.players.find(y=>y.id===p),z=n.players.find(y=>y.id===to);if(!x||!z)return;
-    if(to===T.spy)return spyEnd(n,'acc',p,SPY_P,'SZPIEG ZŁAPANY!');
-    T.u={p,to};T.acc=null;T.clr.push(to);x.score-=SPY_P;n.fx={id:uid(),type:'bad',p,d:-SPY_P,txt:`${z.name} nie jest szpiegiem. Gramy dalej!`}});
-  if(a==='spyUndo')return act(n=>{const T=n.tg,x=n.players.find(y=>y.id===T.u?.p);if(x)x.score+=SPY_P;T.clr=T.clr.filter(i=>i!==T.u?.to);T.u=null;n.fx=null});
+    return to===T.spy?spyEnd(n,'acc',p,SPY_P,'SZPIEG ZŁAPANY!'):spyEnd(n,'acc',p,-SPY_P,`${z.name} nie jest szpiegiem!`)});
   if(a==='spyLocOk')return act(n=>spyEnd(n,'loc',n.tg.spy,SPY_L,'SZPIEG ZGADŁ!'));
   if(a==='spyLocNo')return act(n=>spyEnd(n,'loc',n.tg.spy,-SPY_L,'Szpieg nie ma pojęcia, gdzie jest'));
   if(a==='spyEnd')return act(n=>spyEnd(n,'none'));
@@ -1303,7 +1301,7 @@ function autoDesc(c){
   if(c.duel)return'POJEDYNEK 1 na 1! Wybierasz rywala i na zmianę wymieniacie rzeczy z tematu.\nNa każdą odpowiedź 10 sekund. Kto się zatnie, powtórzy albo nie zdąży, odpada. Zwycięzca bierze punkty.';
   if(c.draw)return'KALAMBURY! Rysujący skanuje kod z TV i dostaje hasło na telefon. Rysuje palcem, a rysunek pojawia się na telewizorze.\nReszta zgaduje na głos, macie 60 sekund. Kto zgadnie: 2 pkt, rysujący: 1 pkt.';
   if(c.tylem)return'TYŁEM DO TV! Siadasz tyłem do telewizora, a reszta tłumaczy Ci hasła z ekranu.\nNie wolno mówić hasła ani jego części. Macie 60 sekund, każde zgadnięte hasło to 1 pkt. Zero haseł = pudło.';
-  if(c.szp)return`Każdy dostaje na telefon to samo miejsce. Tylko jedna osoba go nie zna, bo jest szpiegiem i musi udawać. Prowadzący pyta, Wy odpowiadacie.\nWskażesz szpiega = ${SPY_P} pkt · Szpieg zgadnie miejsce = ${SPY_L} pkt · Pudło zabiera tyle samo`;
+  if(c.szp)return`Każdy dostaje na telefon to samo miejsce. Tylko jedna osoba go nie zna, bo jest szpiegiem i musi udawać. Prowadzący pyta, Wy odpowiadacie.\nWskażesz szpiega = ${SPY_P} pkt · Szpieg zgadnie miejsce = ${SPY_L} pkt · Pudło zabiera tyle samo i kończy rundę`;
   if(c.gp)return'Wybierasz osobę do zgadywania i opisujesz jej hasła tylko słowami na P. Padnie inne słowo? Hasło przepada.\n60 sekund · Każde zgadnięte hasło = 1 pkt dla obu osób';
   if(c.tele)return'TELEPATIA! Wybierasz drugą osobę. Oboje wpisujecie na telefonach po 3 słowa na ten sam temat.\nBez narad i podglądania. Każde wspólne słowo to 1 pkt dla obu osób.';
   if(c.ank)return'Zadaliśmy pytanie, a Wy zgadujecie, co ludzie odpowiadali. Każdy po kolei podaje jedną odpowiedź.\nNajczęstsza = 3 pkt · Druga = 2 · Reszta = 1 · Trzy X i koniec';
@@ -1450,16 +1448,16 @@ let tylSeen='',gpN=0;
 // Szpieg na TV: kod i lista gotowych, potem pytania. Miejsce i szpieg pojawiają się dopiero po zakończeniu rundy.
 let spySeenK='';
 function spyTv(T,ask,q){const IN=spyIn(S),nm=(id,x='')=>`<b style="color:${esc(pl(id)?.color)}">${esc(pl(id)?.name)}</b>${x}`,card=(id,t)=>`<div class="dcard" style="--c:${esc(pl(id)?.color)}">${bigAV(pl(id))}<b>${esc(pl(id)?.name)}</b><small>${t}</small></div>`;
-  if(!ask){const W=T.end==='acc'?`Szpiega złapał gracz ${nm(S.current)}`:T.end==='loc'?S.last==='ok'?'Szpieg odgadł miejsce':'Szpieg nie odgadł miejsca':'Nikt nie złapał szpiega';
+  if(!ask){const W=T.end==='acc'?S.last==='ok'?`Szpiega złapał gracz ${nm(S.current)}`:`Pudło! ${nm(S.current)} wskazuje: ${nm(T.acc?.to)}`:T.end==='loc'?S.last==='ok'?'Szpieg odgadł miejsce':'Szpieg nie odgadł miejsca':'Nikt nie złapał szpiega';
     return{html:`<div class="spyR"><div class="spyF">${faceHTML(pl(T.spy),'','<i class="fcSt">SZPIEG</i>')}<b style="color:${esc(pl(T.spy)?.color)}">${esc(pl(T.spy)?.name)}</b></div><div class="spyL"><small>Miejsce</small><b style="font-size:${Math.min(11,80/Math.max(1,txtW(String(q?.answer||'')))).toFixed(1)}vh">${esc(q?.answer||'')}</b><span>${W}</span></div></div>`}}
   const sg=[T.run,T.st,T.n,T.ask?.t,T.acc?.p,T.acc?.to,T.loc].join();if(spySeenK!==sg){if(T.acc?.to)sfx.drum(1);else if(T.loc||T.acc)sfx.stamp();else if(spySeenK)sfx.whoosh();spySeenK=sg}
   if(!T.st||T.st==='deal'){const d=T.st==='deal';return{html:`<div class="vote spyD"><div class="qr" id="vqr"></div><div class="vinfo"><b>${d?'Kim jesteś?':'Weźcie telefony do ręki!'}</b><span>${d?'Zeskanuj kod, kliknij swoje imię<br>i przytrzymaj kartę. Nikomu nie pokazuj!':'Zaraz każdy dostanie to samo miejsce.<br>Tylko jedna osoba będzie szpiegiem.'}</span>${d?`<div class="vcnt" id="tgCnt"></div><div class="tgWho">${IN.map(p=>`<span data-tgp="${esc(p.id)}">${AV(p,'s')}</span>`).join('')}</div>`:''}</div></div>`,cnt:d?`${IN.filter(p=>T.seen[p.id]).length} / ${IN.length} gotowe`:''}}
   if(T.acc&&!T.acc.p)return{html:`<div class="gmsg">Ktoś chyba wie, kto jest szpiegiem…</div>${faceRow(IN,()=>'hop')}`};
-  if(T.acc&&!T.acc.to)return{html:`<div class="gmsg">${nm(T.acc.p)} wskazuje szpiega…</div>${faceRow(IN.filter(p=>p.id!==T.acc.p),p=>T.clr.includes(p.id)?'off':'hop')}`};
+  if(T.acc&&!T.acc.to)return{html:`<div class="gmsg">${nm(T.acc.p)} wskazuje szpiega…</div>${faceRow(IN.filter(p=>p.id!==T.acc.p),()=>'hop')}`};
   if(T.acc)return{html:`<div class="duel tele">${card(T.acc.p,'oskarża')}<div class="vs"><div class="spyX">👉</div><small>Trafi: +${SPY_P} pkt<br>Pudło: −${SPY_P} pkt</small></div>${card(T.acc.to,'szpieg?')}</div>`};
   if(T.loc)return{html:`<div class="spyS"><img class="spyIm" src="fx/szpieg.svg" alt=""><div class="gmsg">Szpieg się ujawnia<br>i zgaduje miejsce!</div><div class="gmsg small">Trafi: +${SPY_L} pkt. Pudło: −${SPY_L} pkt.</div></div>`};
   const p=pl(T.ask?.p),t=T.ask?.t||'';
-  return{html:`<div class="spyG"><div class="spyF">${faceHTML(p)}<b style="color:${esc(p?.color)}">${esc(p?.name)}</b></div><div class="spyP" style="font-size:${t.length>44?5.6:t.length>28?6.6:7.6}vh">${esc(t)}</div></div><div class="spyW">${IN.map(x=>`<span class="${T.clr.includes(x.id)?'ok':''}${x.id===p?.id?' on':''}">${AV(x,'s')}</span>`).join('')}</div>`}}
+  return{html:`<div class="spyG"><div class="spyF">${faceHTML(p)}<b style="color:${esc(p?.color)}">${esc(p?.name)}</b></div><div class="spyP" style="font-size:${t.length>44?5.6:t.length>28?6.6:7.6}vh">${esc(t)}</div></div><div class="spyW">${IN.map(x=>`<span class="${x.id===p?.id?'on':''}">${AV(x,'s')}</span>`).join('')}</div>`}}
 function tgTv(k,q,g){const T=S.tg||{},ask=S.phase==='question',vh=innerHeight/100,cur=pl(S.current);
   if(k==='tylem'){const W=qLines(q);
     if(!ask)return{html:`<div class="tylR">${W.map((t,i)=>`<div class="${T.ok?.includes(i)?'ok':'no'}" style="animation-delay:${(.2+i*.25).toFixed(2)}s"><i>${T.ok?.includes(i)?'✓':'✗'}</i>${esc(t)}</div>`).join('')}</div>`};
