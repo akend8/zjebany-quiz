@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.171';
+const VER='1.172';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -254,8 +254,10 @@ function picFit(im){const bw=im.clientWidth,bh=im.clientHeight,iw=im.naturalWidt
 // Ten sam wzór co tvZoom w game.js: wybrany punkt ląduje na środku ekranu
 function zoomFit(root){
   const z=ed?.d?.zoom;if(!z)return;const once=(im,f)=>{if(im.complete&&im.naturalWidth)f();else im.addEventListener('load',f,{once:true})};
-  root.querySelectorAll('img[data-z]').forEach(im=>once(im,()=>{const f=picFit(im),s=+im.dataset.z;if(!f)return;im.style.transformOrigin='0 0';im.style.transform=s>1?`translate(${f.bw/2-(f.ox+z.x*f.w)*s}px,${f.bh/2-(f.oy+z.y*f.h)*s}px) scale(${s})`:'none'}));
-  const pin=root.querySelector('.zpin'),im=pin?.parentNode.querySelector('img');if(im)once(im,()=>{const f=picFit(im);if(!f)return;pin.style.left=im.offsetLeft+f.ox+z.x*f.w+'px';pin.style.top=im.offsetTop+f.oy+z.y*f.h+'px';pin.hidden=false});
+  // na telefonie formularz jest jeszcze schowany, gdy zdjęcie jest już gotowe: czekamy, aż dostanie rozmiar
+  const fit=(im,f,n=0)=>{const p=picFit(im);if(p)f(p);else if(n<90&&im.isConnected)requestAnimationFrame(()=>fit(im,f,n+1))};
+  root.querySelectorAll('img[data-z]').forEach(im=>once(im,()=>fit(im,f=>{const s=+im.dataset.z;im.style.transformOrigin='0 0';im.style.transform=s>1?`translate(${f.bw/2-(f.ox+z.x*f.w)*s}px,${f.bh/2-(f.oy+z.y*f.h)*s}px) scale(${s})`:'none'})));
+  const pin=root.querySelector('.zpin'),im=pin?.parentNode.querySelector('img');if(im)once(im,()=>fit(im,f=>{pin.style.left=im.offsetLeft+f.ox+z.x*f.w+'px';pin.style.top=im.offsetTop+f.oy+z.y*f.h+'px';pin.hidden=false}));
 }
 function tvPrev(){const p=$('#tvp');if(!p||!ed)return;const d=ed.d,ty=ed.type;
   const img=d.imageId?`<div class="pim"><img src="${esc(ZQ.imgUrl(d.imageId))}" alt="" ${ty==='zoom'&&d.zoom?'data-z="14"':''}></div>`:'';

@@ -1,0 +1,530 @@
+{
+ "name": "Focus: znane zdjęcia",
+ "icon": "🔍",
+ "categories": [
+  {
+   "id": "m73gv06y2dul7c5kh5i9",
+   "name": "Focus",
+   "color": "#4cc9f0",
+   "parent": "",
+   "icon": "",
+   "desc": "Zdjęcie z bardzo bliska. Im szybciej zgadniesz, tym więcej punktów.",
+   "def": "Co to jest?",
+   "zoom": true,
+   "random": true,
+   "createdAt": 1797173022013
+  }
+ ],
+ "questions": [
+  {
+   "id": "zq-fo-titanic",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Titanic, kiedy jeszcze pływał po wierzchu",
+   "note": "Zdjęcie z 1912 roku, statek wypływa w swój jedyny rejs.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.35,
+    "y": 0.58,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-titanic.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000000
+  },
+  {
+   "id": "zq-fo-marilyn",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Kto to jest?",
+   "answer": "Marilyn Monroe, kiedy zawiało od metra",
+   "note": "Zdjęcie do filmu „Słomiany wdowiec”.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.65,
+    "y": 0.9,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-marilyn.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000001
+  },
+  {
+   "id": "zq-fo-ksiezyc",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Człowiek na Księżycu (albo w studiu, jak mówi wujek)",
+   "note": "Buzz Aldrin, 1969 rok. W szybce odbija się Neil Armstrong.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.5,
+    "y": 0.12,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-ksiezyc.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000002
+  },
+  {
+   "id": "zq-fo-nosacz",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Nosacz sundajski, znany też jako Janusz",
+   "note": "Zalicz też: nosacz, Janusz, małpa z nosem.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.47,
+    "y": 0.5,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-nosacz.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000003
+  },
+  {
+   "id": "zq-fo-wojtek",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Miś Wojtek, kapral Wojska Polskiego",
+   "note": "Zalicz też: niedźwiedź Wojtek. Nosił skrzynki z amunicją pod Monte Cassino.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.8,
+    "y": 0.65,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-wojtek.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000004
+  },
+  {
+   "id": "zq-fo-dziura",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Czarna dziura, czyli portfel po świętach",
+   "note": "Pierwsze w historii zdjęcie czarnej dziury, pokazane w 2019 roku.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.45,
+    "y": 0.65,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-dziura.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000005
+  },
+  {
+   "id": "zq-fo-elzbieta",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Kto to jest?",
+   "answer": "Królowa Elżbieta II",
+   "note": "",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.84,
+    "y": 0.76,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-elzbieta.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000006
+  },
+  {
+   "id": "zq-fo-chaplin",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Kto to jest?",
+   "answer": "Charlie Chaplin",
+   "note": "",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.5,
+    "y": 0.2,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-chaplin.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000007
+  },
+  {
+   "id": "zq-fo-elvis",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Kto to jest?",
+   "answer": "Elvis Presley",
+   "note": "Zdjęcie do filmu „Jailhouse Rock” z 1957 roku.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.5,
+    "y": 0.28,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-elvis.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000008
+  },
+  {
+   "id": "zq-fo-freddie",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Kto to jest?",
+   "answer": "Freddie Mercury",
+   "note": "Koncert Queen w 1977 roku, jeszcze bez wąsa.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.45,
+    "y": 0.33,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-freddie.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000009
+  },
+  {
+   "id": "zq-fo-obama",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Obama i jego ludzie oglądają akcję na bin Ladena",
+   "note": "Biały Dom, 1 maja 2011 roku. Zalicz też samo: Obama w Białym Domu.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.5,
+    "y": 0.7,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-obama.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000010
+  },
+  {
+   "id": "zq-fo-jalta",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Konferencja w Jałcie: Churchill, Roosevelt i Stalin",
+   "note": "Luty 1945 roku. Zalicz też: Wielka Trójka.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.27,
+    "y": 0.55,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-jalta.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000011
+  },
+  {
+   "id": "zq-fo-pocalunek",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Pocałunek marynarza na Times Square",
+   "note": "Nowy Jork, sierpień 1945 roku, ludzie świętują koniec wojny.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.27,
+    "y": 0.67,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-pocalunek.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000012
+  },
+  {
+   "id": "zq-fo-iwojima",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Żołnierze stawiają flagę na Iwo Jimie",
+   "note": "Luty 1945 roku. Zalicz też: Amerykanie stawiają flagę.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.55,
+    "y": 0.72,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-iwojima.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000013
+  },
+  {
+   "id": "zq-fo-sterowiec",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Katastrofa sterowca Hindenburg",
+   "note": "Maj 1937 roku. Zalicz też: płonący sterowiec.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.25,
+    "y": 0.38,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-sterowiec.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000014
+  },
+  {
+   "id": "zq-fo-wright",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Pierwszy lot samolotem, bracia Wright",
+   "note": "Grudzień 1903 roku, lot trwał 12 sekund.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.4,
+    "y": 0.43,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-wright.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000015
+  },
+  {
+   "id": "zq-fo-slad",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Ślad buta na Księżycu",
+   "note": "Misja Apollo 11, 1969 rok.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.54,
+    "y": 0.65,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-slad.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000016
+  },
+  {
+   "id": "zq-fo-ziemia",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Ziemia widziana znad Księżyca",
+   "note": "Zdjęcie z misji Apollo 8, 24 grudnia 1968 roku.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.57,
+    "y": 0.52,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-ziemia.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000017
+  },
+  {
+   "id": "zq-fo-kosmos",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Astronauta w kosmosie bez żadnej liny",
+   "note": "Bruce McCandless, 1984 rok.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.6,
+    "y": 0.25,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-kosmos.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000018
+  },
+  {
+   "id": "zq-fo-rushmore",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Góra z głowami prezydentów, Mount Rushmore",
+   "note": "Waszyngton, Jefferson, Theodore Roosevelt i Lincoln.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.325,
+    "y": 0.27,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-rushmore.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000019
+  },
+  {
+   "id": "zq-fo-mona",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Mona Lisa",
+   "note": "Leonardo da Vinci.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.45,
+    "y": 0.77,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-mona.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000020
+  },
+  {
+   "id": "zq-fo-gronostaj",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Dama z gronostajem",
+   "note": "Leonardo da Vinci, obraz wisi w Krakowie. Zalicz też: Dama z łasiczką.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.45,
+    "y": 0.67,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-gronostaj.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000021
+  },
+  {
+   "id": "zq-fo-stanczyk",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Stańczyk, Jan Matejko",
+   "note": "Zalicz też: smutny błazen.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.53,
+    "y": 0.47,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-stanczyk.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000022
+  },
+  {
+   "id": "zq-fo-grunwald",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Bitwa pod Grunwaldem, Jan Matejko",
+   "note": "",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.35,
+    "y": 0.5,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-grunwald.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000023
+  },
+  {
+   "id": "zq-fo-wieczerza",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Ostatnia wieczerza, Leonardo da Vinci",
+   "note": "",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.35,
+    "y": 0.65,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-wieczerza.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000024
+  },
+  {
+   "id": "zq-fo-adam",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Stworzenie Adama, Michał Anioł",
+   "note": "Sufit Kaplicy Sykstyńskiej w Watykanie.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.685,
+    "y": 0.2,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-adam.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000025
+  },
+  {
+   "id": "zq-fo-noc",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Gwiaździsta noc, Vincent van Gogh",
+   "note": "",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.56,
+    "y": 0.8,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-noc.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000026
+  },
+  {
+   "id": "zq-fo-perla",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Dziewczyna z perłą, Jan Vermeer",
+   "note": "",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.4,
+    "y": 0.53,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-perla.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000027
+  },
+  {
+   "id": "zq-fo-fala",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "Wielka fala, japoński obraz",
+   "note": "Autor: Hokusai. Zalicz też: Tsunami, japońska fala.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.47,
+    "y": 0.3,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-fala.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000028
+  },
+  {
+   "id": "zq-fo-gotyk",
+   "cat": "m73gv06y2dul7c5kh5i9",
+   "text": "Co to jest?",
+   "answer": "American Gothic, para z widłami",
+   "note": "Autor: Grant Wood. Zalicz też: farmerzy z widłami.",
+   "hint": "",
+   "points": 3,
+   "zoom": {
+    "x": 0.54,
+    "y": 0.68,
+    "v": 2
+   },
+   "imageData": "paczki/focus/f-gotyk.jpg",
+   "quizzes": [],
+   "createdAt": 1798190000029
+  }
+ ]
+}
