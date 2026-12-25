@@ -1526,7 +1526,7 @@ function tvGame(){
   if(num&&S.phase!=='question'&&!(S.numRes||[]).length)return;
   const w=document.querySelector('.qWrap');if(!w)return;
   let g=$('#gbox');if(!g){g=document.createElement('div');g.id='gbox';g.className='gbox';w.insertBefore(g,w.children[1]);w.children[2]?.tagName==='DIV'&&!w.children[2].className&&!w.children[2].children.length&&w.children[2].remove();w.style.gridTemplateRows='auto minmax(0,1fr) auto';w.style.alignContent=''}
-  let html='',tk=null,len=0,tgCnt='';w.classList.toggle('qHide',!!duel&&!S.duel?.b||(tg==='tele'||tg==='gp')&&!S.tg?.b);w.classList.toggle('tgAns',tg==='szp'||(tg==='tylem'||tg==='gp')&&S.phase==='answer');w.classList.toggle('mapB',W3()&&!!map);w.classList.toggle('drAns',!!drw&&S.phase==='answer');
+  let html='',tk=null,len=0,tgCnt='';w.classList.toggle('qHide',!!duel&&!S.duel?.b||(tg==='tele'||tg==='gp')&&!S.tg?.b);w.classList.toggle('tgAns',tg==='szp'||(tg==='tylem'||tg==='gp')&&S.phase==='answer');w.classList.toggle('mapB',W3()&&!!map);w.classList.toggle('mapL',(q?.text||'').length>32);w.classList.toggle('drAns',!!drw&&S.phase==='answer');
   if(tg){const X=tgTv(tg,q,g);html=X.html;tgCnt=X.cnt||'';if(X.run){tk=X.run;len=TYL_S}}
   else if(duel){const D=S.duel;
     if(!D?.b)html=`<div class="gmsg">${W3()?`<b style="color:${esc(pl(S.current)?.color)}">${esc(pl(S.current)?.name)}</b>`:esc(pl(S.current)?.name)} wybiera rywala…</div>${W3()?faceRow(S.players.filter(p=>p.id!==S.current),()=>'los'):''}`;

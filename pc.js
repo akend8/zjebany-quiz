@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.176';
+const VER='1.177';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -658,11 +658,15 @@ async function importJSON(J){
 let packName=(new URLSearchParams(location.search).get('paczka')||'').replace(/[^a-z0-9-]/g,'');
 async function askPack(){const nm=packName;packName='';history.replaceState(history.state,'',location.pathname+location.hash);
   let J;try{const r=await fetch(`paczki/${nm}.json`);if(!r.ok)throw Error(r.status);J=await r.json()}catch(err){console.error(err);return toast('Nie ma takiej paczki')}
-  J.categories=(J.categories||[]).filter(c=>!cats.some(x=>x.id===c.id));const all=J.questions.length;const ids=J.questions.map(q=>q.id);J.questions=J.questions.filter(q=>!qs.some(x=>x.id===q.id)).map(q=>({...q,quizzes:[]}));
-  const many=J.categories.length>1,go=c=>{if(c){tab='q';sel=c.id;search='';mCat=!many;render();if(many)setTimeout(()=>$(`#side [data-cat="${CSS.escape(c.id)}"]`)?.scrollIntoView({block:'center'}),350)}};
+  J.categories=(J.categories||[]).filter(c=>!cats.some(x=>x.id===c.id));const all=J.questions.length;const ids=J.questions.map(q=>q.id);
+  // to samo pytanie wpisane ręcznie też pomijamy, tak samo pytania do kategorii, której już nie ma
+  const nz=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),same=(a,b)=>{const f=(J.byAnswer||[]).includes(a.cat)?'answer':'text';return J.byAnswer&&nz(a[f])&&nz(a[f])===nz(b[f])};
+  J.questions=J.questions.filter(q=>(catOf(q.cat)||J.categories.some(c=>c.id===q.cat))&&!qs.some(x=>x.id===q.id||x.cat===q.cat&&same(q,x))).map(q=>({...q,quizzes:[]}));
+  const gr=[...new Set(J.questions.map(q=>q.cat))].map(id=>catOf(id)||J.categories.find(c=>c.id===id)).map(c=>({c,n:J.questions.filter(q=>q.cat===c.id).length})),nmOf=c=>{const m=catOf(c.parent);return (c.icon||'')+' '+(m?m.name+' › ':'')+c.name},pyt=n=>n===1?'pytanie':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'pytania':'pytań';
+  const many=gr.length>1,go=c=>{if(c){tab='q';sel=c.id;search='';mCat=!many;render();if(many)setTimeout(()=>$(`#side [data-cat="${CSS.escape(c.id)}"]`)?.scrollIntoView({block:'center'}),350)}};
   if(!J.questions.length){go(catOf(qs.find(x=>ids.includes(x.id))?.cat));return toast('Masz już całą tę paczkę')}
-  const first=J.categories[0]||catOf(J.questions[0].cat);
-  const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="pk pack"><h2>${esc(many?(J.icon||'📦')+' '+(J.name||'Gotowa paczka'):(first?.icon||'📦')+' '+(first?.name||'Gotowa paczka'))}</h2><p>Pytań do dodania: <b>${J.questions.length}</b>${J.questions.length<all?` (resztę już masz)`:''}. Wszystkie będą odznaczone. Po dodaniu sam klikasz przy każdym pytaniu, w którym quizie ma być.</p>${J.questions[0].imageData?`<div class="pkG">${J.questions.slice(0,8).map(q=>q.imageData?`<img src="${q.imageData}" alt="">`:'').join('')}</div>`:many?`<div class="pkT">${J.categories.map(c=>`<div>${esc((c.icon||'')+' '+c.name)}<b>${J.questions.filter(q=>q.cat===c.id).length} pytań</b></div>`).join('')}</div>`:`<div class="pkT">${J.questions.slice(0,3).map(q=>`<div>${esc(q.text)}<b>${esc(q.answer)}</b></div>`).join('')}</div>`}<div class="foot"><button type="button" class="btn" data-pk="0">Nie teraz</button><button type="button" class="btn red" data-pk="1">Dodaj</button></div></div>`;
+  const first=gr[0].c;
+  const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="pk pack"><h2>${esc(many?(J.icon||'📦')+' '+(J.name||'Gotowa paczka'):(first?.icon||'📦')+' '+(first?.name||'Gotowa paczka'))}</h2><p>Pytań do dodania: <b>${J.questions.length}</b>${J.questions.length<all?` (resztę już masz)`:''}. Wszystkie będą odznaczone. Po dodaniu sam klikasz przy każdym pytaniu, w którym quizie ma być.</p>${!many&&J.questions[0].imageData?`<div class="pkG">${J.questions.slice(0,8).map(q=>q.imageData?`<img src="${q.imageData}" alt="">`:'').join('')}</div>`:many?`<div class="pkT cnt">${gr.map(g=>`<div>${esc(nmOf(g.c))}<b>${g.n} ${pyt(g.n)}</b></div>`).join('')}</div>`:`<div class="pkT">${J.questions.slice(0,3).map(q=>`<div>${esc(q.text)}<b>${esc(q.answer)}</b></div>`).join('')}</div>`}<div class="foot"><button type="button" class="btn" data-pk="0">Nie teraz</button><button type="button" class="btn red" data-pk="1">Dodaj</button></div></div>`;
   document.body.append(o);o.onclick=async e=>{const b=e.target.closest('[data-pk]');if(!b)return;if(b.dataset.pk==='0')return o.remove();
     o.querySelectorAll('button').forEach(x=>x.disabled=true);b.textContent='Dodaję…';const ok=await importJSON(J);o.remove();if(!ok)return;toast('Dodane. Teraz klikaj pytania po jednym');go(first)}}
 /* punkty całych kategorii w jednym oknie: pc.html?punkty. Tylko kategorie, w których punkty ustawia się w pytaniu, najpierw te za 1 */
