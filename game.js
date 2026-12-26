@@ -243,8 +243,8 @@ const revIdOf=q=>q.revClip&&q.revClip.a===q.audioId&&q.revClip.from===(+q.audioS
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
   if(q){vq={preAI:q.answerImageId||null,preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),revId:revIdOf(q),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,audioAnsStart:+q.audioAnsStart||0,lyr:!!cFlag(catOf(q.cat),'lyrics'),videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
-  const O=q&&optsOf(q);if(O){vq.opts=fam()?O.L.map(clean):O.L;if(S.phase==='answer')vq.optOk=O.ok}
-  if(fam()&&vq)for(const k of ['text','answer','note','hint'])if(vq[k])vq[k]=clean(vq[k]);
+  const O=q&&optsOf(q);if(O){vq.opts=fam()?O.L.map(clean):O.L;if(S.phase==='answer'){vq.optOk=O.ok;if(q.cat==='zq-prawda')vq.why=q.note||''}}
+  if(fam()&&vq)for(const k of ['text','answer','note','hint','why'])if(vq[k])vq[k]=clean(vq[k]);
   if(vq&&tgK(q)==='szp')vq.loc=fam()?clean(q.answer||''):q.answer||'';
   const c4=tgK(q);if(vq&&isC4(c4))Object.assign(vq,c4View(q,c4));if(vq&&isG5(c4))Object.assign(vq,g5View(q,c4));
   const R3=vq&&triOf(q);if(R3)vq.tri=R3.map((t,i)=>S.phase==='answer'||S.tg?.ok?.includes(i)?fam()?clean(t):t:'');
@@ -330,6 +330,13 @@ const NOWE=!!window.ZQ_NOWE;if(NOWE)document.documentElement.classList.add('nowe
 const faceHTML=(p,cls='',extra='')=>`<span class="fc ${cls}" style="--c:${esc(p?.color)}"><i class="fcW"></i><i class="fcR"></i><span class="fcF${isCut(picOf(p))?' cut':''}">${AV(p,'fa')}</span>${extra}</span>`;
 // W3 (od V1.164): duże podkategorie, twarze przy rywalu i licytacji, mapa na całą wysokość, jaśniejsze podium, złote koło kary. Style w wyglad3.css
 const W3=()=>!!window.ZQ_W3,bigAV=p=>W3()?faceHTML(p):AV(p,'c');
+// W4: siedem poprawek wyglądu z przeglądu z 26 grudnia. Style w wyglad4.css
+const W4=()=>!!window.ZQ_W4;
+// największa czcionka (vh), przy której najdłuższe słowo mieści się w szerokości w, a całość w l liniach
+const fit4=(t,w,l,max)=>{const W=String(t).split(/\s+/).map(txtW),sum=W.reduce((a,b)=>a+b+.28,0);return Math.min(max,w/Math.max(...W),w*l*.86/sum).toFixed(2)};
+// gry z telefonami: duży kod po lewej, a obok twarze, które zapalają się, gdy ktoś wyśle
+const fon4=(b,t,L,cls='')=>{const n=L.length,k=n>6?Math.ceil(n/2):n||1,cw=Math.min(20,96/k),h=n>6?Math.min(10.4,cw-3.4):Math.min(14,cw-3.4);
+  return `<div class="fon4${n>6?' r2':''}${cls?' '+cls:''}"><div class="qr" id="vqr"></div><div class="fonI"><b>${b}</b><p>${t}</p>${n?`<div class="fonF" style="--k:${k};--cw:${cw.toFixed(1)}vh;--fh:${h.toFixed(1)}vh">${L.map(p=>`<span data-tgp="${esc(p.id)}">${faceHTML(p)}<em>${esc(p.name)}</em></span>`).join('')}</div>`:''}<div class="fonC" id="tgCnt"></div></div></div>`};
 const faceRow=(L,cls=()=>'',extra=()=>'')=>{const n=L.length,per=n>7?Math.ceil(n/2):n||1,h=Math.min(n>7?13:n>5?18:22,150/per-4.5),cw=Math.min(150/per,h+9),fs=t=>Math.min(3.6,(cw-1.6)/Math.max(...String(t).split(/\s+/).map(txtW))).toFixed(2);return `<div class="fRow" style="--n:${n};--k:${per};--fh:${h.toFixed(1)}vh;--cw:${cw.toFixed(1)}vh">${L.map((p,i)=>`<span class="${cls(p)}" style="--c:${esc(p.color)};--i:${i}">${faceHTML(p,'',extra(p))}<b style="font-size:${fs(p.name)}vh">${esc(p.name)}</b></span>`).join('')}</div>`};
 const DU=(p,cls,extra,body)=>NOWE?faceHTML(p,cls,extra):window.DUDE?window.DUDE(p,cls,extra,body??dudeBody(p),AV):AV(p,'vd');
 function paradeSync(){const pr=document.getElementById('parade');if(!pr||!window.DUDE)return;for(const p of S?.players||[]){if(!picOf(p))continue;const ex=pr.querySelector(`[data-pp="${CSS.escape(p.id)}"]`);if(ex){const im=ex.querySelector('.dHead img');if(im&&im.getAttribute('src')!==picOf(p)){im.src=picOf(p);im.classList.toggle('cut',isCut(picOf(p)));im.parentNode.classList.toggle('cut',isCut(picOf(p)))}else if(!im){const h=ex.querySelector('.dHead');if(h){h.innerHTML=AV(p,'dh')+(h.querySelector('.curl')?.outerHTML||'');h.classList.toggle('cut',isCut(picOf(p)))}}continue}pr.insertAdjacentHTML('beforeend',`<span data-pp="${esc(p.id)}">${DU(p,'run')}</span>`)}}
@@ -1090,6 +1097,18 @@ function bgDots(){return `<div class="bg">${Array.from({length:8},(_,i)=>`<i sty
 function ledRing(){let h='';for(let i=0;i<32;i++){const t=i/32*Math.PI*2;h+=`<circle cx="${(50+47*Math.cos(t)).toFixed(2)}" cy="${(50+47*Math.sin(t)).toFixed(2)}" r="1.15" class="${i%2?'la':'lb'}"/>`}const on=k=>`<svg class="leds ledOn ${k}" viewBox="0 0 100 100">${h}</svg>`;return `<svg class="leds" viewBox="0 0 100 100">${h}</svg>${on('onA')}${on('onB')}`}
 // szerokość napisu w jednostkach czcionki, żeby imię na kole mieściło się między lwem a buźką
 let mCx=null;const txtW=t=>{mCx=mCx||document.createElement('canvas').getContext('2d');mCx.font='800 100px Montserrat';return Math.max(1,mCx.measureText(t).width/100)};
+// Koło w wersji W4: imiona duże, od brzegu, w razie potrzeby w dwóch liniach, a buźki bliżej lwa
+const wAr4=n=>Math.max(2.6,Math.min(5.4,17.4*Math.tan(Math.min(Math.PI/2.4,Math.PI/n))*.8));
+function wheelSVG4(L){
+  const n=L.length,a=360/n,R=50,shade=['#7a1626','#34100f','#571019'],t2=Math.tan(Math.min(Math.PI/2.4,Math.PI/n)),ar=wAr4(n),r0=17.4+ar+1.6,r1=43.4,w=r1-r0,room=2*(r0+1)*t2*.84;
+  const pt=(r,t)=>`${(50+r*Math.cos(t)).toFixed(3)} ${(50+r*Math.sin(t)).toFixed(3)}`;let defs='';
+  const segs=L.map((p,i)=>{const s=(i*a-90)*Math.PI/180,e=((i+1)*a-90)*Math.PI/180,m=(i+.5)*a-90,big=a>180?1:0,u=picOf(p),W=String(p.name||'?').trim().split(/\s+/).flatMap(x=>x.match(/[^-]+-?|-+/g)),J=A=>A.join(' ').replace(/- /g,'-');
+    let best={f:0};for(let k=1;k<=W.length;k++){const T=[J(W.slice(0,k)),J(W.slice(k))].filter(Boolean),f=Math.min(6,w/Math.max(...T.map(txtW)),room/(T.length*1.04));if(f>best.f+.15||k===W.length&&f>=best.f)best={f,T}}
+    const f=best.f,ax=67.4,face=u?`<image href="${esc(u)}" x="${(ax-ar).toFixed(2)}" y="${(50-ar).toFixed(2)}" width="${(2*ar).toFixed(2)}" height="${(2*ar).toFixed(2)}" ${isCut(u)?'preserveAspectRatio="xMidYMid meet"':`clip-path="url(#wd${i})" preserveAspectRatio="xMidYMid slice"`} transform="rotate(90 ${ax} 50)"/>`:`<text x="${ax}" y="50" transform="rotate(90 ${ax} 50)" text-anchor="middle" dominant-baseline="central" font-weight="900" font-size="${(ar*1.15).toFixed(2)}" fill="${esc(p.color)}">${esc(([...W[0]][0]||'?').toUpperCase())}</text>`;
+    defs+=`<clipPath id="wd${i}"><circle cx="${ax}" cy="50" r="${ar.toFixed(2)}"/></clipPath>`;
+    return `<path d="M50 50 L${pt(R,s)} A${R} ${R} 0 ${big} 1 ${pt(R,e)}Z" fill="${shade[n%2&&n>1&&i===n-1?2:i%2]}"/><path d="M${pt(R,s)} A${R} ${R} 0 ${big} 1 ${pt(R,e)} L${pt(45.4,e)} A45.4 45.4 0 ${big} 0 ${pt(45.4,s)}Z" fill="${esc(p.color)}"/><g transform="rotate(${m.toFixed(3)} 50 50)" font-family="Montserrat"><g class="wmF"><circle cx="${ax}" cy="50" r="${(ar+.6).toFixed(2)}" fill="#1a0a08" stroke="#e9b949" stroke-width=".6"/>${face}</g>${best.T.map((x,j)=>`<text x="${(50+(r0+r1)/2).toFixed(2)}" y="${(50+(j-(best.T.length-1)/2)*f*1.04).toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-weight="900" font-size="${f.toFixed(2)}" fill="#fff3d6">${esc(x)}</text>`).join('')}</g><line x1="50" y1="50" x2="${pt(R,s).replace(' ','" y2="')}" stroke="#e9b949" stroke-width=".6"/>`}).join('');
+  return `<svg viewBox="0 0 100 100" id="wsvg" style="transform:rotate(${wheelRot}deg)"><defs>${defs}</defs>${segs}<circle cx="50" cy="50" r="10" fill="#0d0e12" stroke="#e9b949" stroke-width="1.2"/></svg>`;
+}
 function wheelSVG(players){
   const n=players.length,a=360/n,R=50,shade=['#1c1e24','#26282f','#202228'];
   const ar=Math.max(3.2,Math.min(7,36*Math.sin(Math.PI/n)*.78)),ra=43-ar-.7,r0=13.8,r1=ra-ar-1.8,rn=(r0+r1)/2;
@@ -1151,7 +1170,7 @@ function tvPen(){
   const pt=P.pt||[],d=P.d||0;let ci=0;
   const segs=L.map((t,i)=>{const v=pt[i]||0,s0=(i*a-90)*Math.PI/180,e=((i+1)*a-90)*Math.PI/180,m=(i+.5)*a-90,lab=v?(v>0?'+':'−')+Math.abs(v)+' pkt':t.length>16?t.slice(0,15)+'…':t;
     return `<path d="M50 50 L${50+R*Math.cos(s0)} ${50+R*Math.sin(s0)} A${R} ${R} 0 ${a>180?1:0} 1 ${50+R*Math.cos(e)} ${50+R*Math.sin(e)}Z" fill="${v>0?'#f2c14e':v<0?'#0c0a09':cols[ci++%cols.length]}" stroke="#fff" stroke-opacity=".5" stroke-width=".4"/><text x="${50+R*.58}" y="50" transform="rotate(${m} 50 50)" text-anchor="middle" dominant-baseline="middle" font-family="Montserrat" font-weight="${v?900:800}" font-size="${v?5:3}" fill="${v>0?'#2a1503':v<0?'#ff8f8f':'#fff'}">${esc(lab)}</text>`}).join('');
-  o=document.createElement('div');o.id='penOv';o.className='penOv'+(W3()?' p3':'');
+  o=document.createElement('div');o.id='penOv';o.className='penOv'+(W3()?' p3':'')+(W4()?' p4':'');
   o.innerHTML=`<h2>🎡 Koło kary: <em>${esc(pl(P.p)?.name)}</em></h2><div class="penW"><i class="penPtr"></i><svg viewBox="0 0 100 100" id="psvg">${segs}<circle cx="50" cy="50" r="7" fill="#f5c542" stroke="#7a5a00" stroke-width=".8"/></svg></div><div class="penRes" id="penRes"></div>`;
   if(W3()){o.querySelector('.penW').innerHTML=penSVG3(L,pt);let k=0;const t=setInterval(()=>{const w=document.querySelector('.p3 .penW');if(!w||++k>60)return clearInterval(t);w.classList.toggle('ledB')},250)}
   document.body.append(o);
@@ -1161,8 +1180,13 @@ function tvPen(){
   // wynik powstaje niewidoczny pod koniec kręcenia, gdy i tak widać już, gdzie koło stanie, na koniec tylko się pokazuje
   const r=o.querySelector('#penRes');
   setTimeout(()=>{if(!o.isConnected)return;const p=pl(P.p),sc=(p?.score||0)+(d&&!S.pen?.done?d:0);r.classList.add('vPre');
+    if(W4()){const t=d?(d>0?'+':'−')+Math.abs(d)+' '+odm(d,'punkt','punkty','punktów'):String(L[P.k]||'');
+      r.innerHTML=`<span class="wyr"><i class="wyW g"></i><i class="wyW d"></i><span class="wyT"><small>${d>0?'Łaska króla':d<0?'Król zabiera':'Rozkaz króla'}</small>${faceHTML(p)}<b>${esc(p?.name)}</b><strong style="font-size:${fit4(t,64,d?1:t.length>60?4:3,d?10.5:6.6)}vh">${esc(t)}</strong>${d?`<em>Teraz ma ${sc<0?'−':''}${Math.abs(sc)} pkt</em>`:''}</span></span>`;return}
     r.innerHTML=`${window.DUDE?DU(p,'drink','<i class="glass">'+(d>0?'🎉':d<0?'💸':fam()?'🥤':'🥃')+'</i>'):''}<div class="${d>0?'plus':''}">${d?(d>0?'+':'−')+Math.abs(d)+' '+odm(d,'punkt','punkty','punktów')+`<small>${esc(p?.name)} ma teraz ${sc<0?'−':''}${Math.abs(sc)} pkt</small>`:esc(L[P.k]||'')}</div>`},4300);
   setTimeout(()=>{if(!o.isConnected)return;
+    if(W4()){const w=o.querySelector('.penW'),b=w.getBoundingClientRect(),vh=innerHeight/100;r.classList.remove('vPre');o.classList.add('done');
+      const op={duration:650,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'};w.animate([{transform:'none'},{transform:`translate(${(43*vh-b.left-b.width/2).toFixed(1)}px,${(50*vh-b.top-b.height/2).toFixed(1)}px)`}],op);o.querySelector('h2').animate([{opacity:1},{opacity:0}],{...op,duration:250});
+      if(d>0)sfx.ok();else{sfx.bad();setTimeout(()=>{if(o.isConnected)sfx.mock()},600)}return}
     const mv=[o.querySelector('h2'),o.querySelector('.penW')],y0=mv.map(e=>{const b=e.getBoundingClientRect();return b.top+b.height/2});
     r.classList.remove('vPre');o.classList.add('done');
     mv.forEach((e,i)=>{const b=e.getBoundingClientRect(),y=y0[i]-(b.top+b.height/2);e.animate([{transform:`translateY(${y}px) scale(1)`,opacity:1},{}],{duration:600,easing:'cubic-bezier(.3,.7,.3,1)'})});
@@ -1200,8 +1224,8 @@ function tvScore(){
   const show=S?.players&&!['setup','ready','intro','final','end'].includes(S.phase);
   el.hidden=!show;if(!show)return;
   const draw=()=>{const k=scLvl===3?Math.ceil(S.players.length/2):99;el.classList.toggle('many',scLvl>0);el.classList.toggle('tight',scLvl===2);el.classList.toggle('r2',scLvl===3);el.style.setProperty('--k',k);
-  el.innerHTML=[...S.players].map((p,i)=>`${i===k?'<s class="brk"></s>':''}<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)?AV(p,'s'):'<i></i>'}<span class="sNm">${esc(p.name)}</span><b>${scoreOf(p)}</b></div>`).join('')};
-  const sig=JSON.stringify([innerWidth,innerHeight,document.fonts?.status,S.players.map(p=>[p.name,!!picOf(p)])]);
+  el.innerHTML=[...S.players].map((p,i)=>`${i===k?'<s class="brk"></s>':''}<div class="${p.id===S.current?'cur':''}${p.id===S.picker&&p.id!==S.current?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${picOf(p)||W4()?AV(p,'s'):'<i></i>'}<span class="sNm">${esc(p.name)}</span><b>${scoreOf(p)}</b></div>`).join('')};
+  const sig=JSON.stringify([W4(),innerWidth,innerHeight,document.fonts?.status,S.players.map(p=>[p.name,!!picOf(p)])]);
   if(sig===scSig)draw();
   else for(scSig=sig,scLvl=S.players.length>6?1:0;;scLvl++){draw();const d=el.querySelectorAll('div');if(scLvl===3||!d.length||d[0].offsetTop===d[d.length-1].offsetTop)break}
   if(crownG!==S.g){crownG=S.g;crownHold=0;crownId=leadId()}
@@ -1421,7 +1445,7 @@ function tvRender(){
         window.__slT=setTimeout(start,3800)}
     }
     else if(ph==='wheel'){
-      st.innerHTML=`<div class="wheelBox${S.players.length>6?' many':''}"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubLew"></div><div class="ptr"></div></div><div id="wres"></div></div>`;
+      st.innerHTML=W4()?`<div class="wheelBox whB4"><div class="whL4"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div id="wres"></div></div><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG4(S.players)}<div class="hubLew"></div><div class="ptr"></div></div></div>`:`<div class="wheelBox${S.players.length>6?' many':''}"><h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2><div class="wheel neo"><div class="rim"></div>${ledRing()}${wheelSVG(S.players)}<div class="hubLew"></div><div class="ptr"></div></div><div id="wres"></div></div>`;
       seenSpin=null;preCat(1100,true);
       clearInterval(ledT);ledT=setInterval(()=>{const w=document.querySelector('.tv .wheel.neo');if(w)w.classList.toggle('ledB');else clearInterval(ledT)},250);
     }
@@ -1451,6 +1475,7 @@ function tvRender(){
       if(q?.audioId&&(window.ZQ_CAST||q.preAV!==q.audioId)){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revSeg(q).catch(e=>console.error(e))}
       if(!q?.imageId&&(!q?.audioId||c?.lyrics)&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows=q?.opts?'auto auto auto auto':'auto auto';w.style.alignContent='center'}
       if(q?.opts)st.querySelector('.qWrap').classList.add('abcd',q.imageId||q.videoId||q.audioId?'side':'full');
+      if(W4()&&q?.opts&&q.cat==='zq-prawda'){const w=st.querySelector('.qWrap');w.classList.add('why4');w.style.gridTemplateRows='';w.insertAdjacentHTML('beforeend','<div class="whyT" id="whyT"></div>')}
       if(q?.tri)st.querySelector('.qWrap').classList.add('abcd','tri3',q.imageId?'side':'full');
       const im=$('#qimg');if(im){im.onload=()=>tvZoom();im.onerror=()=>{im.style.opacity=1};if(im.complete)tvZoom()}
     }
@@ -1598,7 +1623,7 @@ function tvWheel(){
   const res=$('#wres');res.innerHTML='';
   svg.style.transform=`rotate(${wheelRot}deg)`;
   wheelSnd(5.4);const tick=null;
-  setTimeout(()=>{clearInterval(tick);res.innerHTML=`<div class="win">Zaczyna: <em>${esc(pl(w.target)?.name)}</em>!</div>`;preCat(500);{const wb=document.querySelector('.wheelBox');wb?.querySelector('.rider')?.remove();if(wb&&NOWE)wb.querySelector('.wheel').insertAdjacentHTML('beforeend',`<span class="rider">${faceHTML(pl(w.target),'hub')}</span>`);else if(wb&&window.DUDE)wb.insertAdjacentHTML('beforeend',`<span class="rider">${DU(pl(w.target),'ride','<i class="cart">'+(Math.random()<.5?'🛒':'🐎')+'</i>')}</span>`)}confetti();sfx.win()},5600);
+  setTimeout(()=>{clearInterval(tick);res.innerHTML=W4()?`<div class="win win4"><small>Zaczyna</small><em style="font-size:${fit4(pl(w.target)?.name||'',66,2,12)}vh">${esc(pl(w.target)?.name).replace(/ (\S) /g,' $1\u00a0')}</em></div>`:`<div class="win">Zaczyna: <em>${esc(pl(w.target)?.name)}</em>!</div>`;preCat(500);{const wb=document.querySelector('.wheelBox');wb?.querySelector('.rider')?.remove();wb?.querySelectorAll('.wmF').forEach(e=>e.style.display='none');if(wb&&NOWE)wb.querySelector('.wheel').insertAdjacentHTML('beforeend',`<span class="rider"${W4()?` style="--rh:${((18.4+wAr4(S.players.length))*1.3).toFixed(1)}vh"`:''}>${faceHTML(pl(w.target),'hub')}</span>`);else if(wb&&window.DUDE)wb.insertAdjacentHTML('beforeend',`<span class="rider">${DU(pl(w.target),'ride','<i class="cart">'+(Math.random()<.5?'🛒':'🐎')+'</i>')}</span>`)}confetti();sfx.win()},5600);
 }
 let tvLoadedOnce=true;
 function tvZoom(){
@@ -1707,6 +1732,7 @@ function spyTv(T,ask,q){const IN=spyIn(S),nm=(id,x='')=>`<b style="color:${esc(p
   if(!ask){const W=T.end==='acc'?S.last==='ok'?`Szpiega złapał gracz ${nm(S.current)}`:`Pudło! ${nm(S.current)} wskazuje: ${nm(T.acc?.to)}`:T.end==='loc'?S.last==='ok'?'Szpieg odgadł miejsce':'Szpieg nie odgadł miejsca':'Nikt nie złapał szpiega';
     return{html:`<div class="spyR"><div class="spyF">${faceHTML(pl(T.spy),'','<i class="fcSt">SZPIEG</i>')}<b style="color:${esc(pl(T.spy)?.color)}">${esc(pl(T.spy)?.name)}</b></div><div class="spyL"><small>Miejsce</small><b style="font-size:${Math.min(11,80/Math.max(1,txtW(String(q?.answer||'')))).toFixed(1)}vh">${esc(q?.answer||'')}</b><span>${W}</span></div></div>`}}
   const sg=[T.run,T.st,T.n,T.ask?.t,T.acc?.p,T.acc?.to,T.loc].join();if(spySeenK!==sg){if(T.acc?.to)sfx.drum(1);else if(T.loc||T.acc)sfx.stamp();else if(spySeenK)sfx.whoosh();spySeenK=sg}
+  if(W4()&&(!T.st||T.st==='deal')){const d=T.st==='deal';return{html:fon4(d?'Kim jesteś?':'Telefony w dłoń!',d?'Zeskanuj kod, kliknij swoje imię i przytrzymaj kartę. Nikomu nie pokazuj!':'Zaraz każdy dostanie to samo miejsce. Tylko jedna osoba będzie szpiegiem.',IN),cnt:d?`${IN.filter(p=>T.seen[p.id]).length} z ${IN.length} gotowe`:' '}}
   if(!T.st||T.st==='deal'){const d=T.st==='deal';return{html:`<div class="vote spyD"><div class="qr" id="vqr"></div><div class="vinfo"><b>${d?'Kim jesteś?':'Weźcie telefony do ręki!'}</b><span>${d?'Zeskanuj kod, kliknij swoje imię<br>i przytrzymaj kartę. Nikomu nie pokazuj!':'Zaraz każdy dostanie to samo miejsce.<br>Tylko jedna osoba będzie szpiegiem.'}</span>${d?`<div class="vcnt" id="tgCnt"></div><div class="tgWho">${IN.map(p=>`<span data-tgp="${esc(p.id)}">${AV(p,'s')}</span>`).join('')}</div>`:''}</div></div>`,cnt:d?`${IN.filter(p=>T.seen[p.id]).length} / ${IN.length} gotowe`:''}}
   if(T.acc&&!T.acc.p)return{html:`<div class="gmsg">Ktoś chyba wie, kto jest szpiegiem…</div>${faceRow(IN,()=>'hop')}`};
   if(T.acc&&!T.acc.to)return{html:`<div class="gmsg">${nm(T.acc.p)} wskazuje szpiega…</div>${faceRow(IN.filter(p=>p.id!==T.acc.p),()=>'hop')}`};
@@ -1721,7 +1747,7 @@ function tgTv(k,q,g){const T=S.tg||{},ask=S.phase==='question',vh=innerHeight/10
     const w=W[T.ord[0]]||'',lw=Math.max(...w.split(/\s+/).map(x=>x.length),1),fs=Math.min(17,118/(.74*lw),w.length>17?12:17),sg=T.run+T.ok.length;
     if(tylSeen!==sg){if(tylSeen.startsWith(T.run)&&T.ok.length)sfx.ok();else sfx.whoosh();tylSeen=sg}
     return{html:`<div class="tyl"><div class="tylW" style="font-size:${fs.toFixed(1)}vh">${esc(w)}</div><div class="tylT"><div class="timer" id="tvTimer"></div><div class="tylD">${W.map((_,i)=>`<i class="${i<T.ok.length?'ok':''}">${i<T.ok.length?'✓':''}</i>`).join('')}</div></div></div>`,run:T.run}}
-  if(k==='tele'){if(!T.b)return{html:`<div class="gmsg">${esc(cur?.name)} wybiera, z kim ma telepatię…</div>`};
+  if(k==='tele'){if(!T.b)return{html:`<div class="gmsg">${W4()?`<b style="color:${esc(cur?.color)}">${esc(cur?.name)}</b>`:esc(cur?.name)} wybiera, z kim ma telepatię…</div>${W4()?faceRow(S.players.filter(p=>p.id!==S.current),()=>'los'):''}`};
     const B=pl(T.b),card=p=>`<div class="dcard" data-tgp="${esc(p?.id)}" style="--c:${esc(p?.color)}">${bigAV(p)}<b>${esc(p?.name)}</b><small class="t0">myśli…</small><small class="t1">✓ gotowe</small></div>`;
     if(ask)return{html:`<div class="duel tele">${card(cur)}<div class="vs"><div class="qr" id="vqr"></div><small>Wpiszcie po 3 słowa.<br>Bez podglądania!</small></div>${card(B)}</div>`,cnt:' '};
     const A=T.words?.[S.current],C=T.words?.[T.b],n=tgHits(T),end=`<div class="gmsg teleN">${n?`Wspólne słowa: <b>${n}</b>`:'Zero wspólnych. Gadajcie ze sobą częściej!'}</div>`;if(!A||!C||T.n!=null)return{html:end};
@@ -1739,6 +1765,7 @@ function tgTv(k,q,g){const T=S.tg||{},ask=S.phase==='question',vh=innerHeight/10
   // miny i rysunki
   const mi=k==='mina',asp=mi?.8:16/9,im=shots.q===S.qId?shots.im:{},gap=1.6*vh;
   const tile=(id,i,w,o={})=>{const p=pl(id),nm=o.name?esc(p?.name):'';return `<div class="gT ${o.cls||''}" style="--c:${esc(p?.color)};width:${w.toFixed(0)}px;animation-delay:${(i*.09).toFixed(2)}s">${o.num?`<em>${o.num}</em>`:''}${im[id]?`<img src="${im[id]}" alt="" style="height:${(w/asp).toFixed(0)}px">`:`<div class="gW" style="height:${(w/asp).toFixed(0)}px">⏳</div>`}${nm||o.v!=null?`<b>${nm}${o.v!=null&&!(o.sm&&!o.v)?` <span>${o.sm?o.v:o.v+' '+(o.v===1?'głos':o.v%10>1&&o.v%10<5&&(o.v<10||o.v>20)?'głosy':'głosów')}</span>`:''}</b>`:''}</div>`};
+  if(W4()&&ask&&T.st!=='vote')return{html:fon4(mi?'Zróbcie taką minę!':'Wszyscy rysują!',mi?'Zeskanuj kod, zrób selfie z tą miną i wyślij.':'Zeskanuj kod. Masz 30 sekund na rysunek.',S.players),cnt:`${Object.keys(T.sent||{}).length} z ${S.players.length} gotowe`};
   if(ask&&T.st!=='vote')return{html:`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>${mi?'Zróbcie taką minę!':'Wszyscy rysują!'}</b><span>Zeskanuj kod telefonem.<br>${mi?'Zrób selfie z tą miną i wyślij.':'Masz 30 sekund na rysunek.'}</span><div class="vcnt" id="tgCnt"></div><div class="tgWho">${S.players.map(p=>`<span data-tgp="${esc(p.id)}">${AV(p,'s')}</span>`).join('')}</div></div></div>`,cnt:`${Object.keys(T.sent||{}).length} / ${S.players.length} gotowe`};
   const bh=g.getBoundingClientRect().height,H=Math.min(bh>20*vh?bh:54*vh,66*vh);
   if(ask){const n=T.ord.length,f=galFit(n,asp,Math.min(innerWidth*.72,128*vh),H,gap,mi?5*vh:0);
@@ -1818,7 +1845,8 @@ function tvGame(){
       html=`<div class="duel">${card(A,D.turn===D.a&&!D.winner)}<div class="vs">VS<small>${D.n} podanych</small>${D.winner?'':D.tid?'<div class="timer" id="tvTimer"></div>':`<div class="timer">${DUEL_S}</div>`}</div>${card(B,D.turn===D.b&&!D.winner)}</div>${D.winner?`<div class="gmsg">Wygrywa ${esc(pl(D.winner)?.name)}!</div>`:''}`;
       if(!D.winner&&D.tid){tk=D.tid;len=DUEL_S}}
   }else if(map){const np=Object.keys(S.pins||{}).length,url=new URL('vote.html#'+chanCode,location.href).href;
-    if(S.phase==='question')html=`<div class="vote"><div class="mapq">${G.svg()}</div><div class="vinfo"><div class="qr" id="vqr"></div><b>Postawcie pinezki!</b><span>Zeskanuj kod telefonem</span><div class="vcnt">${np} / ${S.players.length} pinezek</div></div></div>`;
+    if(S.phase==='question'&&W4()){html=`<div class="vote"><div class="mapq">${G.svg()}</div><div class="vinfo">${fon4('Postawcie pinezki!','Zeskanuj kod telefonem.',S.players,'map4')}</div></div>`;tgCnt=`${np} z ${S.players.length} gotowe`}
+    else if(S.phase==='question')html=`<div class="vote"><div class="mapq">${G.svg()}</div><div class="vinfo"><div class="qr" id="vqr"></div><b>Postawcie pinezki!</b><span>Zeskanuj kod telefonem</span><div class="vcnt">${np} / ${S.players.length} pinezek</div></div></div>`;
     else{const g=q?.geo,R=S.mapRes||[];if(g){const [gx,gy]=G.xy(g.lat,g.lon);
       const LB=W3()?pinLabels(R.map(r=>S.pins[r.p]&&pl(r.p)?[...G.xy(S.pins[r.p].lat,S.pins[r.p].lon),pl(r.p).name]:null),gx,gy):[];
       const pins=R.map((r,i)=>{const ll=S.pins[r.p],p=pl(r.p);if(!ll||!p)return'';const [x,y]=G.xy(ll.lat,ll.lon);if(W3())return pinSVG(p,x,y,gx,gy,i,LB[i]);return `<g class="pinA" style="animation-delay:${(.3+i*.35).toFixed(2)}s"><line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${gx.toFixed(0)}" y2="${gy.toFixed(0)}" stroke="${esc(p.color)}" stroke-width="4" stroke-dasharray="10 8" opacity=".8"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="16" fill="${esc(p.color)}" stroke="#fff" stroke-width="4"/><text x="${x.toFixed(0)}" y="${(y-26).toFixed(0)}" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="34" fill="#fff" stroke="#04071d" stroke-width="8" paint-order="stroke">${esc(p.name)}</text></g>`}).join('');
@@ -1832,10 +1860,12 @@ function tvGame(){
     else if(!B)html=`<div class="bombBox"><div class="bomb">💣</div><div class="gmsg small">Weźcie przedmiot do ręki. Kto go trzyma, rzuca hasło i podaje dalej!</div></div>`;
     else{bombRun(B);const bm=bombT.boom||B.boom;html=`<div class="bombBox"><div class="bomb ${bm?'dead':'tick'}">${bm?'💥':'💣'}</div><div class="gmsg">${bm?'BUM!':'Tyka… podawajcie!'}</div></div>`}
   }else if(num){const ng=Object.keys(S.guesses||{}).length,R=S.numRes||[],fmt=x=>nPL(x);
-    if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Wpiszcie liczbę na telefonach!</b><span>Zeskanuj kod telefonem.<br>Nikt nie widzi cudzych odpowiedzi.</span><div class="vcnt">${ng} / ${S.players.length} odpowiedzi</div></div></div>`;
+    if(S.phase==='question'&&W4()){html=fon4('Wpiszcie liczbę!','Zeskanuj kod telefonem. Nikt nie widzi cudzych odpowiedzi.',S.players);tgCnt=`${ng} z ${S.players.length} gotowe`}
+    else if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Wpiszcie liczbę na telefonach!</b><span>Zeskanuj kod telefonem.<br>Nikt nie widzi cudzych odpowiedzi.</span><div class="vcnt">${ng} / ${S.players.length} odpowiedzi</div></div></div>`;
     else html=`<div class="vres mres${two(R)}">${R.map((r,i)=>`<div class="vrow${r.d===R[0].d?' win':''}" style="--c:${esc(pl(r.p)?.color)};animation-delay:${(2.9+i*.3).toFixed(2)}s">${AV(pl(r.p),'s')}<span>${esc(pl(r.p)?.name)}</span><b>${fmt(r.g)}</b></div>`).join('')}</div>`;
   }else if(vote){const V=S.votes||{},nv=Object.keys(V).length,url=new URL('vote.html#'+chanCode,location.href).href;
-    if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Głosujcie telefonami!</b><span>Zeskanuj kod albo wejdź na<br><em>${esc(url.replace(/^https?:\/\//,''))}</em></span><div class="vcnt">${nv} / ${S.players.length+1} głosów</div></div></div>`;
+    if(S.phase==='question'&&W4()){html=fon4('Głosujcie telefonami!','Zeskanuj kod i wybierz jedną osobę. Prowadzący też głosuje.',S.players);tgCnt=`${nv} z ${S.players.length+1} głosów`}
+    else if(S.phase==='question')html=`<div class="vote"><div class="qr" id="vqr"></div><div class="vinfo"><b>Głosujcie telefonami!</b><span>Zeskanuj kod albo wejdź na<br><em>${esc(url.replace(/^https?:\/\//,''))}</em></span><div class="vcnt">${nv} / ${S.players.length+1} głosów</div></div></div>`;
     else{const cnt={};for(const t of Object.values(V))cnt[t]=(cnt[t]||0)+1;const mx=Math.max(1,...Object.values(cnt));
       html=`<div class="vres${two(S.players)}">${[...S.players].sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0)).map((p,i)=>`<div class="vrow${(S.vwin||[]).includes(p.id)?' win':''}" style="--c:${esc(p.color)};--w:${((cnt[p.id]||0)/mx*100).toFixed(0)}%;animation-delay:${(i*.25).toFixed(2)}s">${AV(p,'s')}<span>${esc(p.name)}</span><i></i><b>${cnt[p.id]||0}</b></div>`).join('')}</div>`}
   }else{const A=S.auc||{};
@@ -1844,7 +1874,8 @@ function tvGame(){
     else{html=`<div class="auc"><div class="acount"><b>${A.count||0}</b><span>/ ${A.bid}</span></div><div class="gmsg small">${esc(pl(A.who)?.name)} wymienia</div>${A.done?'':'<div class="timer" id="tvTimer"></div>'}</div>`;if(!A.done){tk=A.run;len=AUC_S}}
   }
   const key=html+'|'+tk;if(g.dataset.k!==key){g.dataset.k=key;g.innerHTML=html;const qr=$('#vqr');if(qr)qr.innerHTML=qrSVG();drawAll()}
-  if(tgCnt){const e=$('#tgCnt');if(e&&e.textContent!==tgCnt)e.textContent=tgCnt;for(const x of g.querySelectorAll('[data-tgp]'))x.classList.toggle('ok',!!S.tg?.sent?.[x.dataset.tgp]||!!S.tg?.words?.[x.dataset.tgp]||!!S.tg?.seen?.[x.dataset.tgp])}
+  if(W4()){const V=vote?S.votes:num?S.guesses:map?S.pins:null;w.classList.toggle('fonW',!!(vote||num||g.querySelector('.fon4'))&&!map);if(V&&S.phase==='question')for(const x of g.querySelectorAll('[data-tgp]'))x.classList.toggle('ok',V[x.dataset.tgp]!=null)}
+  if(tgCnt){const e=$('#tgCnt');if(e&&e.textContent!==tgCnt)e.textContent=tgCnt;if(tg)for(const x of g.querySelectorAll('[data-tgp]'))x.classList.toggle('ok',!!S.tg?.sent?.[x.dataset.tgp]||!!S.tg?.words?.[x.dataset.tgp]||!!S.tg?.seen?.[x.dataset.tgp])}
   if(tk&&tvT.k!==tk){tvT={k:tk,t:Date.now(),len,last:-1}}
   if(!tk)tvT.k=null;
   tvTick();
@@ -1934,6 +1965,8 @@ function tvAnswer(){
   if(slot.dataset.q===S.qId)return;
   slot.dataset.q=S.qId;const q=qOf(S.qId),tok=++ansTok,live=()=>ansTok===tok&&S?.qId===q?.id&&S.phase==='answer';clipStop();revStop();lockBox(q);if(q?.opts)optReveal(q,live);
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
+  // pytanie i odpowiedzi zostają, a jedno zdanie wchodzi, gdy zniknie baner
+  if(W4()&&$('#whyT')){slot.innerHTML='';const y=$('#whyT');y.classList.remove('on');y.innerHTML=q?.why?`<b>Dlaczego?</b><span style="font-size:${fit4(q.why,118,2,4.6)}vh">${esc(q.why)}</span>`:'';if(q?.why)setTimeout(()=>{if(live())y.classList.add('on')},OPT_T+900);return}
   setTimeout(()=>{if(!live())return;
   lockBox(q);
   const gc=catOf(q?.cat);const aDel=Math.max(q?.opts?(S.optPick!=null?OPT_T:300)/1000:0,q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0);slot.innerHTML=q?.tri||gc?.szp?'':((gc?.duel||gc?.auc||gc?.vote||gc?.bomb||tgK(q))||q?.answerImageId)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${q?.opts&&q.optOk!=null?'ABCD'[q.optOk]+': ':''}${esc(q?.answer||'Mówi prowadzący')}</div>`;
@@ -2017,11 +2050,11 @@ function fxPlace(v,low){
     if(e){const h=e.offsetHeight,k=Math.min(1,Math.max(.5,(end-top)/h));e.style.zoom=k.toFixed(3);e.style.boxSizing='border-box';e.style.minWidth=((document.querySelector('.tv .qWrap .qText')?.offsetWidth||0)/k).toFixed(0)+'px';v.style.cssText+=`;align-content:start;padding:${(top+Math.max(0,end-top-h*k)/2).toFixed(0)}px 0 0`}
     return;
   }
-  const q=S.phase==='answer'?qOf(S.qId):null,a=document.querySelector('.tv .qWrap .ans:not(.numc)');if(!a||!q||low||document.querySelector('.tv #stage .qImg'))return;
+  const q=S.phase==='answer'?qOf(S.qId):null,w4=W4()&&document.querySelector('.tv .qWrap.why4 .opts'),a=w4||W4()&&document.querySelector('.tv .nD .nA')||document.querySelector('.tv .qWrap .ans:not(.numc)');if(!a||!q||low||document.querySelector('.tv #stage .qImg'))return;
   const vh=innerHeight/100,K=[...v.children],A=a.getBoundingClientRect(),sc=$('#tvScore'),end=(sc&&!sc.hidden?sc.getBoundingClientRect().top:innerHeight)-vh;
   const t=Math.min(...K.map(e=>e.offsetTop)),b=Math.max(...K.map(e=>e.offsetTop+e.offsetHeight));
   if(!A.height||b<A.top-1.5*vh||t>A.bottom+vh)return;
-  const up=A.top-3.5*vh,dn=end-A.bottom-1.5*vh,H=Math.max(up,dn),k=Math.min(1,H/(b-t));
+  const up=A.top-3.5*vh,dn=w4?0:end-A.bottom-1.5*vh,H=Math.max(up,dn),k=Math.min(1,H/(b-t));
   K.forEach(e=>e.style.zoom=k.toFixed(3));
   v.style.cssText+=`;align-content:start;gap:${(2.2*k).toFixed(2)}vh;padding:${((up>=dn?2*vh:A.bottom+1.5*vh)+Math.max(0,H-(b-t)*k)/2).toFixed(0)}px 0 0`;
 }

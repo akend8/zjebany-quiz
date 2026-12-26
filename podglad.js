@@ -1,6 +1,6 @@
 // Sceny do podglądu nowego wyglądu (podglad.html)
 (()=>{
-if(window.__czt||window.__gry)return; // te przykłady mają swoje pliki podglad4.js i podglad5.js
+if(window.__czt||window.__gry||window.__wy2)return; // te przykłady mają swoje pliki podglad4.js i podglad5.js
 const N=[['p1','Mocny','#ff4d6d','😎'],['p2','Natka','#ffd23f','🤪'],['p3','Piter','#3ddc97','🥴'],['p4','Kinga','#4cc9f0','🤠']];
 const face=e=>{const c=document.createElement('canvas');c.width=c.height=260;const x=c.getContext('2d');x.font='220px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,130,142);return c.toDataURL('image/png')};
 const P=N.map(([id,name,color],i)=>({id,name,color,score:[5,2,3,0][i],st:{ok:3-i,bad:i*2,self:i===1?3:0,row:0,best:i===0?4:1,brow:0,trap:i===2?2:0}}));

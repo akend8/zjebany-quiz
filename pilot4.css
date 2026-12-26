@@ -1,0 +1,31 @@
+/* Pilot w kolorach gry (przełącznik: klasa w4 na <html>). Złoty = następny krok, zielony = dobrze, czerwony = źle, jak dotąd. */
+.w4 body.game:has(.pil){background:#120a09 radial-gradient(120% 60vh at 50% 0,#4a0f1a,#1c0b0c 62%,#120a09) no-repeat;background-attachment:fixed}
+.w4 .pil{color:#ffeccb}
+.w4 .pil h2,.w4 .whoP b,.w4 .box .val.ans{font-family:Montserrat,sans-serif;font-weight:900;letter-spacing:-.01em}
+.w4 .pil h2{font-size:26px;line-height:1.12;color:#ffe2a0}
+.w4 .whoP b{font-size:27px}.w4 .whoP.one b{font-size:23px}.w4 .box .val.ans{font-size:25px;line-height:1.15}
+.w4 .pil .lead,.w4 .pil .box .lab,.w4 .whoP small,.w4 .pil .note,.w4 .pil .hint,.w4 .pick button small,.w4 .ansd summary small,.w4 .spyD summary,.w4 .finX summary,.w4 .verN{color:#cdab84}
+.w4 .pil .bar{background:#1c0b0c;border-color:#6b4517}.w4 .pBar{background:#1c0b0c;border-color:#6b4517;box-shadow:0 -12px 20px rgba(10,4,4,.65)}
+.w4 .pil .bar a,.w4 .pil .bar button{color:#ffeccb;border-color:#8a5f22}
+.w4 .tvS.on{color:#7bd49a}
+/* przyciski */
+.w4 .pil .act button,.w4 .pBar button{background:linear-gradient(180deg,#ffe2a0,#e9b949 55%,#c98d1f);color:#2a1408}
+.w4 .pil .act .ok,.w4 .pBar .ok,.w4 .pil .row2 .ok{background:linear-gradient(180deg,#3fae6c,#23794a);color:#fff}
+.w4 .pil .act .bad,.w4 .pBar .bad{background:linear-gradient(180deg,#c42a3b,#861524);color:#fff}
+.w4 .pil .act .alt,.w4 .pBar .alt,.w4 .pil .box .act .alt,.w4 .pil .row2 button:not(.ok),.w4 .pil .mini button,.w4 .btnA,.w4 .pil .box .pick button,.w4 .pil .pick button,.w4 .pil .finR button,.w4 .pil .box .poleP button,.w4 .pil .box .c4L button,.w4 .pil .stepper button,.w4 .pil .sc button{background:#3b1a18;color:#ffeccb;box-shadow:inset 0 0 0 1px rgba(233,185,73,.32)}
+.w4 .pil .mini button{border-color:#8a5f22;box-shadow:none}
+.w4 .pBar .bO button,.w4 .pBar .b5 button:not(.ok):not(.bad){background:#4a1420;color:#ffeccb;box-shadow:inset 0 0 0 1.5px #c8902f}.w4 .pBar .bO button.on{background:linear-gradient(180deg,#3fae6c,#23794a);color:#fff}
+.w4 .pBar p{color:#ffe2a0}
+/* ramki */
+.w4 .pil .box,.w4 .whoP,.w4 .scd,.w4 .ansd{background:#24110f;box-shadow:inset 0 0 0 1px rgba(233,185,73,.26)}
+.w4 .sc div{background:#2f1714}
+.w4 .ansd summary,.w4 .scd summary{color:#ffeccb}
+.w4 .box .val.ans,.w4 .sc b,.w4 .stepper b,.w4 .whoP em,.w4 .c4L button small,.w4 .poleP button small,.w4 .spyC span b,.w4 .spyQt{color:#ffd76a}
+.w4 .sc .cur{outline-color:#e9b949}
+.w4 .plist input{background:#1a0d0c;border-color:#8a5f22;color:#ffeccb}.w4 .plist button{border-color:#8a5f22;color:#ffeccb}
+.w4 .spyC{background:#24110f;border-color:#e9b949;color:#ffeccb}.w4 .spyC span{color:#ecd3ad}
+.w4 .pil .box input,.w4 .pil input[type=text]{background:#1a0d0c;border-color:#8a5f22;color:#ffeccb}.w4 .pil input::placeholder{color:#9b7a55}
+.w4 .pil .box>button:not([class]),.w4 .pil .box>div>button:not([class]),.w4 .pil .seg button:not(.on){background:#3b1a18;color:#ffeccb}
+/* zaznaczone */
+.w4 .pil .pick button.on,.w4 .pil .finR button.on,.w4 .pil .row2 button.on,.w4 .pil .seg button.on{background:#e9b949;color:#2a1408}.w4 .pil .pick button.on small{color:#5b3510}
+.w4 .pil .box .c4L button.on,.w4 .pil .box .poleP button.on,.w4 .pil .box .pick button.on[data-spyin]{background:#1d5a38;color:#fff}.w4 .pil .box .poleP button.m{background:#6d1424}
