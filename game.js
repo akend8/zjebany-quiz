@@ -73,8 +73,8 @@ const nHints=()=>(S?.hints?.sec?1:0)+(S?.hints?.txt?1:0);
 // Kategorie, w których coś się robi: mina (selfie), rys (wszyscy rysują), tele (telepatia we dwoje), tylem (tyłem do TV), szp (szpieg), gp (gra na P). Ich stan siedzi w S.tg.
 // Cztery kategorie z własnym ekranem na TV (cztery.js): ank (tablica odpowiedzi), znik (co zniknęło), wiem (więcej czy mniej), nitka (po nitce do kłębka). Dane pytania siedzą w q.items, stan też w S.tg.
 const C4K=['ank','znik','wiem','nitka'],isC4=k=>C4K.includes(k),C4MIN={ank:3,znik:6,wiem:3,nitka:4};
-// Pięć gier z gry4.js: malarz (fałszywy malarz), skala, tabu (zakazane słowa), kolej (ustaw po kolei), globus
-const G5K=['malarz','skala','tabu','kolej','globus'],isG5=k=>G5K.includes(k);
+// Gry z gry4.js: malarz (fałszywy malarz), skala, tabu (zakazane słowa), kolej (ustaw po kolei), globus. Z gry6.js: stoper, pole (pole minowe), gluchy (głuchy telefon na rysunki)
+const G5K=['malarz','skala','tabu','kolej','globus','stoper','pole','gluchy'],isG5=k=>G5K.includes(k);
 const TGK=['mina','rys','tele','tylem','szp','gp',...C4K,...G5K],tgK=q=>{const c=catOf(q?.cat);return c&&TGK.find(k=>cFlag(c,k))||''},tgGal=k=>k==='mina'||k==='rys';
 const OPT_NO=['duel','auc','vote','num','map','bomb','draw','lyrics','faces','trzy',...TGK];
 // Trzy w jednym: obrazek, w którym siedzą powiedzenia. Odpowiedź ma każde w osobnej linijce, a numery odgadniętych siedzą w S.tg.ok
@@ -232,13 +232,13 @@ const CENS=[CR('s?kurw'+L,'kurczę'),CR('pierdoleni[ea]','ściema'),CR('(?:wy|s|
 const clean=t=>typeof t==='string'?CENS.reduce((a,[re,to])=>a.replace(re,(m,g)=>{const x=to.replace('$1',typeof g==='string'?g:'');return m[0]!==m[0].toLowerCase()?x[0].toUpperCase()+x.slice(1):x}),t):t;
 // ikonka kategorii: własna z edytora albo dobrana automatycznie
 function catIcon(c){if(!c)return'';if(c.icon)return c.icon;const p=catOf(c.parent);
-  const f=k=>cFlag(c,k);if(f('map'))return'🗺️';if(f('vote'))return'🗳️';if(f('num'))return'🔢';if(f('auc'))return'💰';if(f('bomb'))return'💣';if(f('draw'))return'✏️';if(f('mina'))return'😜';if(f('rys'))return'🎨';if(f('tele'))return'🧠';if(f('tylem'))return'🙈';if(f('szp'))return'🕵️';if(f('gp'))return'🅿️';if(f('ank'))return'📊';if(f('znik'))return'👀';if(f('wiem'))return'⚖️';if(f('nitka'))return'🧶';if(f('malarz'))return'🖌️';if(f('skala'))return'🧭';if(f('tabu'))return'🤐';if(f('kolej'))return'🔀';if(f('globus'))return'🌍';if(f('duel'))return'⚔️';if(f('lyrics'))return'🎤';if(f('rev'))return'🔄';if(f('trzy'))return'🧩';if(f('faces'))return'🤪';if(f('quote'))return'💬';
+  const f=k=>cFlag(c,k);if(f('map'))return'🗺️';if(f('vote'))return'🗳️';if(f('num'))return'🔢';if(f('auc'))return'💰';if(f('bomb'))return'💣';if(f('draw'))return'✏️';if(f('mina'))return'😜';if(f('rys'))return'🎨';if(f('tele'))return'🧠';if(f('tylem'))return'🙈';if(f('szp'))return'🕵️';if(f('gp'))return'🅿️';if(f('ank'))return'📊';if(f('znik'))return'👀';if(f('wiem'))return'⚖️';if(f('nitka'))return'🧶';if(f('malarz'))return'🖌️';if(f('skala'))return'🧭';if(f('tabu'))return'🤐';if(f('kolej'))return'🔀';if(f('globus'))return'🌍';if(f('stoper'))return'⏱️';if(f('pole'))return'💥';if(f('gluchy'))return'📞';if(f('duel'))return'⚔️';if(f('lyrics'))return'🎤';if(f('rev'))return'🔄';if(f('trzy'))return'🧩';if(f('faces'))return'🤪';if(f('quote'))return'💬';
   const n=(c.name+' '+(p?.name||'')).toLowerCase();
   const R=[[/piłk|futbol|klub|mecz/,'⚽'],[/muz|piosen|melod|ucho/,'🎵'],[/emoji/,'😀'],[/film|kino|serial/,'🎬'],[/herb|staroc/,'🛡️'],[/focus|zdj|foto/,'📸'],[/cytat|wielcy/,'💬'],[/geograf|mapa|miast/,'🌍'],[/jedzen|kuchn/,'🍔'],[/gr[ay]|gier/,'🎮'],[/my|nas|ekip/,'🍻']];
   for(const [re,ic] of R)if(re.test(n))return ic;
   const ids=new Set([c.id,...cats.filter(x=>x.parent===c.id).map(x=>x.id)]),Q=qs.filter(q=>ids.has(q.cat));
   if(Q.some(q=>q.audioId))return'🎵';if(Q.some(q=>q.videoId))return'🎬';if(Q.some(q=>q.imageId))return'🖼️';return'❓'}
-const ALLPLAY=c=>['auc','num','map','vote','bomb','mina','rys','szp','ank','malarz','skala','globus'].some(k=>cFlag(c,k));
+const ALLPLAY=c=>['auc','num','map','vote','bomb','mina','rys','szp','ank','malarz','skala','globus','stoper','gluchy'].some(k=>cFlag(c,k));
 const revIdOf=q=>q.revClip&&q.revClip.a===q.audioId&&q.revClip.from===(+q.audioStart||0)?q.revClip.id:null;
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
@@ -259,7 +259,9 @@ function sendPics(){if(!chan||!S?.players)return;S.players.forEach((p,i)=>{const
 function send(){
   if(!S)return;try{localStorage.setItem('zq-state',JSON.stringify(S))}catch{}
   if(!chan)return;lastSend=Date.now();
-  chan.send({type:'broadcast',event:'state',payload:{...S,view:viewFor()}}).catch?.(e=>console.error(e));
+  // głuchy telefon: rysunki i hasła zostają na pilocie, TV i telefony dostają w view tylko to, co teraz potrzebne
+  const {W,wd,...tg}=S.tg||{};
+  chan.send({type:'broadcast',event:'state',payload:{...S,...(W?{tg}:{}),view:viewFor()}}).catch?.(e=>console.error(e));
 }
 function tvConnect(forced){
   if(forced){localStorage.setItem('zq-tvcode',forced);if(chan){ZQ.sb.removeChannel(chan);chan=null}}
@@ -268,7 +270,7 @@ function tvConnect(forced){
   chanCode=code;tvRender();setTimeout(qrSVG,1500);
   if(!ZQ.sb){return}
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
-  chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;take(payload);for(const k in g5Buf)if(g5Got(g5Buf[k].v))delete g5Buf[k]}});
+  chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;stAt=Date.now();take(payload);for(const k in g5Buf)if(g5Got(g5Buf[k].v))delete g5Buf[k]}});
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(v?.skip&&pkey(v.name)){SKIP[pkey(v.name)]=1;try{localStorage.setItem('zq-skip',JSON.stringify(SKIP))}catch{}picArrived();return}if(savePic(v?.name,v?.img)){delete SKIP[pkey(v.name)];picArrived()}});
   chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.pin[v.from]=v});
   chan.on('broadcast',{event:'draw'},({payload:v})=>{if(!v||!S||v.q!==S.qId)return;if(drawS.q!==S.qId)drawS={q:S.qId,st:[]};if(v.clear){drawS.st=[];drawAll();return}const p=v.p||[];if(!p.length)return;const s={c:v.c,w:v.w,p};drawS.st.push(s);const cv=$('#dcv');if(cv){cv.dataset.d=1;drawSeg(cv,s,0)}});
@@ -282,7 +284,7 @@ function tvConnect(forced){
   chan.on('broadcast',{event:'announce'},()=>{if(mode==='tv')tvAnnounce()});
   chan.on('broadcast',{event:'names'},({payload:v})=>{if(mode==='tv'&&Array.isArray(v?.n)&&(S?.phase||'setup')==='setup'){if(!tvOnline){tvOnline=true;tvRender()}setNamesShow(v.n.slice(0,20).map(x=>String(x||'').trim().slice(0,40)),true)}});
   chan.on('broadcast',{event:'picsClear'},()=>{PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}tvPhaseKey='';tvRender()});
-  chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>chan?.send({type:'broadcast',event:'state',payload:S}),300)});
+  chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>{const q=S.view?.q;chan?.send({type:'broadcast',event:'state',payload:q?.age!=null?{...S,view:{...S.view,q:{...q,age:q.age+Date.now()-stAt}}}:S})},300)});
   chan.on('broadcast',{event:'ping'},()=>{tvOnline=true;tvRender();chan.send({type:'broadcast',event:'hello',payload:{}})});
   chan.subscribe(st=>{if(st==='SUBSCRIBED')chan.send({type:'broadcast',event:'hello',payload:{}})});
 }
@@ -387,7 +389,7 @@ function pilRender(){
     bar=B('draw','🎲 Losuj pytanie');
   }else if(ph==='question'||ph==='answer'){
     const q=qOf(S.qId),qc=catOf(q?.cat),f=k=>cFlag(qc,k),val=qValue(q),loss=(S.selfPick?2:1)*qLoss(q),firstTry=!S.picker,ask=ph==='question';
-    const tg=tgK(q),c4=isC4(tg),T=c4?{...c4Def(tg),...(S.tg||{})}:S.tg||{},LI=c4?c4Items(q,tg):[],c4Bad=c4&&LI.length<C4MIN[tg],TR=triOf(q),noAns=TR&&ask||tg==='tabu'||(tg==='skala'||tg==='globus'&&!q?.note)&&ask||c4&&(tg==='ank'||tg==='wiem'||tg==='znik'&&!T.first)||(tg&&!c4&&!isG5(tg)||f('duel')||f('auc')||f('vote'))&&!q?.answer&&!q?.note;
+    const tg=tgK(q),c4=isC4(tg),T=c4?{...c4Def(tg),...(S.tg||{})}:S.tg||{},LI=c4?c4Items(q,tg):[],c4Bad=c4&&LI.length<C4MIN[tg],TR=triOf(q),noAns=TR&&ask||tg==='tabu'||tg==='gluchy'||(tg==='skala'||tg==='pole'||tg==='globus'&&!q?.note)&&ask||c4&&(tg==='ank'||tg==='wiem'||tg==='znik'&&!T.first)||(tg&&!c4&&!isG5(tg)||f('duel')||f('auc')||f('vote'))&&!q?.answer&&!q?.note;
     const spyA=()=>`<div class="lab">Miejsce, zna je każdy oprócz szpiega</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${q?.note?`<div class="note">${esc(q.note)}</div>`:''}${T.spy?ask?`<details class="spyD"><summary>Kto jest szpiegiem?</summary><b>${esc(pl(T.spy)?.name)}</b></details>`:`<div class="lab" style="margin-top:10px">Szpieg</div><div class="val">${esc(pl(T.spy)?.name)}</div>`:''}`;
     const ansBox=isG5(tg)?g5Ans(q,tg,T,ask):tg==='szp'?spyA():`<div class="lab">Odpowiedź</div><div class="val ans"${TR?' style="white-space:pre-line;text-align:left;font-size:19px;line-height:1.35"':''}>${esc(TR?TR.map((t,i)=>(T.ok?.includes(i)?'✓ ':'✗ ')+t).join('\n'):tg==='znik'&&T.first?'Zniknęło: '+(LI[T.gone]||[]).join(' '):q?.answer||(q?.answerImageId?'Na zdjęciu':'(brak, wpisz w edytorze)'))}</div>${q?.answerImageId?`<img src="${img(q.answerImageId)}" alt="">`:''}${pilMap(q)}${q?.note?`<div class="note">${esc(q.note)}</div>`:''}`;
     h=`<div class="whoP one" style="--c:${esc(who?.color)}"><small>${esc(catLabel(qc))}</small><b>${esc(who?.name)}</b>${S.selfPick?'<em>ryzyko x2</em>':''}</div>${S.trapHit===S.qId?`<div class="box trapBox">🥃 PUŁAPKA! ${esc(who?.name)} pije</div>`:''}
@@ -651,8 +653,11 @@ const tabCards=q=>qLines(q).map(l=>{const i=l.indexOf(':');return i<1?[l]:[l.sli
 const kolL=q=>(Array.isArray(q?.items)?q.items:[]).map(r=>[0,1,2].map(i=>g5S(r?.[i]))).filter(r=>r[1]).map(r=>[r[0]||'❔',r[1],r[2]]).slice(0,5);
 // kafelki A–E: na którym miejscu powinien stać każdy z nich; nigdy nie leżą od razu dobrze ani dokładnie odwrotnie
 function kolOrd(q){const r=g5Rnd(q),o=[0,1,2,3,4];for(let t=0;t<12;t++){for(let i=4;i>0;i--){const j=r(i+1);[o[i],o[j]]=[o[j],o[i]]}if(o.filter((x,i)=>x===i).length<2&&o.join()!=='4,3,2,1,0')break}return o}
-const g5Bad=(q,k)=>k==='skala'?g5Ends(q).every(Boolean)?'':'Ta skala nie ma wpisanych obu końców.':k==='tabu'?tabCards(q).length?'':'To pytanie nie ma haseł z zakazanymi słowami.':k==='kolej'?kolL(q).length===5?'':'To pytanie nie ma pięciu rzeczy do ułożenia.':k==='globus'?q?.kraj?'':'To pytanie nie ma wybranego państwa.':'';
+const g5Bad=(q,k)=>k==='skala'?g5Ends(q).every(Boolean)?'':'Ta skala nie ma wpisanych obu końców.':k==='tabu'?tabCards(q).length?'':'To pytanie nie ma haseł z zakazanymi słowami.':k==='kolej'?kolL(q).length===5?'':'To pytanie nie ma pięciu rzeczy do ułożenia.':k==='globus'?q?.kraj?'':'To pytanie nie ma wybranego państwa.':k==='stoper'?stoSec(q)?'':'To pytanie nie ma wpisanej liczby sekund, od 5 do 90.':k==='pole'?poleL(q).length===9?'':'To pytanie nie ma sześciu dobrych pól i trzech min.':k==='gluchy'?qLines(q).length?'':'To pytanie nie ma wpisanych haseł.':'';
 function g5View(q,k){const A=S.phase==='answer',T=S.tg||{},w=t=>fam()?clean(t):t;
+  if(k==='stoper')return A?{sec:stoSec(q)}:T.ph==='run'?{age:Date.now()-T.t0}:{};
+  if(k==='pole'){const L=poleL(q),o=L.length===9?poleOrd(q):[];return{tiles:o.map(i=>w(L[i])),...(A?{map:o.map(i=>i>5?'bad':'ok')}:{})}}
+  if(k==='gluchy')return gluView(T,w);
   if(k==='malarz')return{loc:w(q.answer||'')};
   if(k==='skala')return{ends:g5Ends(q).map(w),tgt:skaTgt(q)};
   if(k==='tabu'){const C=tabCards(q);return{text:'',n:C.length,card:!A&&T.run&&T.ord?.length?C[T.ord[0]].map(w):null}}
@@ -662,11 +667,13 @@ function g5View(q,k){const A=S.phase==='answer',T=S.tg||{},w=t=>fam()?clean(t):t
 let swP=null;
 const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?'+(document.querySelector('script[src*="game.js"]')?.src.split('?')[1]||'');s.onload=ok;s.onerror=()=>{s.remove();setTimeout(()=>{swP=null},3000);no()};document.head.append(s)}));
 const swiatDraw=()=>{if(!window.ZQ_SWIAT)swiat().then(()=>draw()).catch(()=>setTimeout(draw,3500))};
-// Wiadomości z telefonów: line = kreska, mv = głos na malarza, pos = wskazówka, geo = pinezka. Telefon i TV powtarzają je, aż pilot potwierdzi.
-let g5Buf={};
+// Wiadomości z telefonów: line = kreska, mv = głos na malarza, pos = wskazówka, geo = pinezka, gin i gout = gotowość, stop = czas stopera, gw = rysunek albo opis. Telefon i TV powtarzają je, aż pilot potwierdzi.
+let g5Buf={},stAt=Date.now();
 function g5Got(v){const T=S?.tg||{};if(S?.phase!=='question'||v.q!==S.qId)return true;const k=v.k;
   if(k==='line')return T.st!=='draw'||T.run!==v.r||T.i!==v.i;if(k==='mv')return T.st!=='vote'||T.run!==v.r||T.votes?.[v.from]===v.to;
-  if(k==='pos')return T.ph!=='guess'||T.pos?.[v.from]===v.v;if(k==='geo'){const p=T.pins?.[v.from];return !!p&&p.lat===v.lat&&p.lon===v.lon}return true}
+  if(k==='pos')return T.ph!=='guess'||T.pos?.[v.from]===v.v;
+  if(k==='gin')return!!T.ph||!!T.rd?.[v.from];if(k==='gout')return!!T.ph||!T.rd?.[v.from];if(k==='stop')return T.ph!=='run'||T.run!==v.r||T.sent?.[v.from]!=null;if(k==='gw')return T.ph!=='work'||T.run!==v.r||T.i!==v.i||!!T.sent?.[v.from];
+  if(k==='geo'){const p=T.pins?.[v.from];return !!p&&p.lat===v.lat&&p.lon===v.lon}return true}
 setInterval(()=>{if(mode!=='tv'||!chan)return;for(const [k,b] of Object.entries(g5Buf))if(g5Got(b.v)||b.n++>5)delete g5Buf[k];else chan.send({type:'broadcast',event:'g5',payload:b.v})},2500);
 const g5Line=p=>{const c=(x,m)=>Math.max(0,Math.min(m,Math.round(x)));return Array.isArray(p)&&p.length&&p.length<=120&&p.every(a=>Array.isArray(a)&&isFinite(a[0])&&isFinite(a[1]))?p.map(a=>[c(a[0],1000),c(a[1],700)]):null};
 // kolor gracza, trochę ciemniejszy, żeby żółty było widać na kartce (tak samo w vote.html)
@@ -676,12 +683,74 @@ function g5In(v){if(!v?.from||!S?.players?.some(p=>p.id===v.from)||g5Got(v))retu
   if(k==='malarz'&&v.k==='line'){const d=g5Line(v.p);if(d&&v.from===malTurn(T))act(n=>{const T=n.tg;T.lines.push({p:v.from,i:T.i,d});if(++T.i>=T.all)T.st='vote'})}
   else if(k==='malarz'&&v.k==='mv'){if(v.from!==v.to&&IN.includes(v.from)&&IN.includes(v.to))act(n=>{n.tg.votes={...n.tg.votes,[v.from]:v.to}})}
   else if(k==='skala'&&v.k==='pos'){if(v.from!==T.who&&isFinite(v.v))act(n=>{n.tg.pos={...n.tg.pos,[v.from]:Math.max(0,Math.min(100,Math.round(v.v)))}})}
+  else if((k==='stoper'||k==='gluchy')&&(v.k==='gin'||v.k==='gout'))act(n=>{const rd={...n.tg?.rd};if(v.k==='gin')rd[v.from]=1;else delete rd[v.from];n.tg={...n.tg,rd}})
+  else if(k==='stoper'&&v.k==='stop'){if(v.ms>=1000&&v.ms<6e5)act(n=>{n.tg.sent[v.from]=Math.round(v.ms)})}
+  else if(k==='gluchy'&&v.k==='gw'){if(IN.includes(v.from))act(n=>gluPut(n,v.from,T.i%2?{x:g5S(v.x).replace(/\s+/g,' ').slice(0,60)}:{d:window.ZQ_RYS.ok(v.d)?v.d:''}))}
   else if(k==='globus'&&v.k==='geo'&&isFinite(v.lat)&&isFinite(v.lon))act(n=>{n.tg={...(n.tg||{}),pins:{...(n.tg?.pins||{}),[v.from]:{lat:+v.lat,lon:+v.lon}}}})}
 function malEnd(n){const T=n.tg,got={},pts={};for(const [a,b] of Object.entries(T.votes)){got[b]=(got[b]||0)+1;if(b===T.spy)pts[a]=MAL_P}
   const V=Object.values(got),mx=Math.max(...V),hit=got[T.spy]===mx&&V.filter(x=>x===mx).length===1;let W=Object.keys(pts);if(!hit){pts[T.spy]=MAL_P;W=[T.spy,...W]}
   for(const id of W){n.players.find(x=>x.id===id).score+=MAL_P;rec(n,id,true)}Object.assign(T,{got,pts,hit,top:W[0]});n.phase='answer';n.current=W[0];n.last='ok';n.fx={id:uid(),type:'ok',p:W[0],also:W.slice(1),d:MAL_P,txt:hit?'MALARZ ZŁAPANY!':'ALE ŚCIEMA!'}}
+/* --- stoper, pole minowe, głuchy telefon (ekrany w gry6.js). Stan: stoper {rd,ph:run,run,t0,sent:{id:ms},res}, pole {open,pot,res},
+   głuchy {rd,ph:work|show,run,ord,n,i,t0,sent,wd,W,no,open,R,got}: łańcuch c zaczyna ord[c], a etap i robi w nim ord[c+i] --- */
+const GLU_MIN=3,GLU_S=[45,25],stoSec=q=>{const v=numVal(q?.answer);return v>=5&&v<=90?Math.round(v):0};
+// pole minowe: w pytaniu najpierw sześć dobrych pól, potem trzy miny, a gra sama je miesza
+const poleL=q=>{const L=(Array.isArray(q?.items)?q.items:[]).slice(0,9).map(x=>g5S(Array.isArray(x)?x[0]:x));return L.every(Boolean)?L:[]};
+function poleOrd(q){const r=g5Rnd(q),o=[0,1,2,3,4,5,6,7,8];for(let i=8;i>0;i--){const j=r(i+1);[o[i],o[j]]=[o[j],o[i]]}return o}
+function poleTake(n,res){const T=n.tg,p=n.players.find(x=>x.id===n.current);T.res=res;p.score+=T.pot;n.phase='answer';n.last='ok';rec(n,p.id,true);n.fx={id:uid(),type:'ok',p:p.id,d:T.pot,txt:res==='all'?'CZYSTE POLE!':'W PORĘ!'}}
+// Hasła na rundę: z tego pytania, a gdy graczy jest więcej, brakujące z innych pytań tej kategorii
+function gluWords(q,m){const L=mixed(qLines(q)),U=new Set(L.map(pkey));if(L.length<m)for(const w of mixed(qs.filter(x=>x.cat===q.cat&&x.id!==q.id).flatMap(qLines)))if(!U.has(pkey(w))){U.add(pkey(w));L.push(w)}
+  return Array.from({length:m},(_,i)=>L[i%L.length])}
+const gluC=(T,id)=>{const m=T.ord.length;return(T.ord.indexOf(id)-T.i%m+m)%m},gluWho=(T,c)=>Array.from({length:T.n},(_,s)=>T.ord[(c+s)%T.ord.length]);
+function gluView(T,w){
+  if(T.ph==='work'){const give={};for(const id of T.ord)if(!T.sent[id]){const c=gluC(T,id),L=T.W[c];give[id]=!T.i?{w:w(T.wd[c])}:T.i%2?{d:L[T.i-1]?.d||''}:{x:w(L[T.i-1]?.x||L[T.i-3]?.x||T.wd[c])}}return{text:'',age:Date.now()-T.t0,len:GLU_S[T.i%2],give}}
+  if(T.ph==='show'){const by=gluWho(T,T.no);return{text:'',word:w(T.wd[T.no]),L:T.W[T.no].slice(0,T.open).map((x,i)=>i%2?{k:'t',by:by[i],x:w(x.x||'Bez opisu')}:{k:'d',by:by[i],d:x.d})}}
+  return{text:''}}
+function gluNext(n){const T=n.tg;T.W.forEach(L=>{if(!L[T.i])L[T.i]=T.i%2?{x:''}:{d:''}});if(++T.i>=T.n)Object.assign(T,{ph:'show',no:0,open:0,R:{},sent:{}});else Object.assign(T,{sent:{},t0:Date.now()})}
+function gluPut(n,id,x){const T=n.tg;T.W[gluC(T,id)][T.i]=x;T.sent[id]=1;if(T.ord.every(p=>T.sent[p]))gluNext(n)}
+function gluPts(n,c,d){const T=n.tg;for(const id of gluWho(T,c)){const p=n.players.find(x=>x.id===id);if(p){T.got[id]=(T.got[id]||0)+d;p.score+=d}}}
+// koniec: dalej wybiera ten, kto uratował najwięcej haseł
+function gluEnd(n){const T=n.tg,W=Object.entries(T.got).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);n.phase='answer';for(const [id] of W)rec(n,id,true);T.top=W[0]?.[0]||null;if(T.top)n.current=T.top;n.last=W.length?'ok':'none'}
+// czyjś telefon zgasł albo stracił zasięg: 8 sekund po czasie gra idzie dalej sama
+setInterval(()=>{const T=S?.tg;if(mode==='pilot'&&S?.phase==='question'&&T?.W&&T.ph==='work'&&Date.now()-T.t0>(GLU_S[T.i%2]+8)*1000)act(gluNext)},1000);
+function g6Click(a,b,q){
+  if(a==='stoGo')return act(n=>{n.tg={rd:n.tg?.rd||{},ph:'run',run:uid(),t0:Date.now(),sent:{}}});
+  if(a==='stoHand'){const id=b.dataset.n,ms=Date.now()-S.tg.t0;return S.tg.sent[id]==null&&act(n=>{n.tg.sent[id]=ms})}
+  if(a==='stoAgain'||a==='gluAgain')return act(n=>{c4Got(n,n.tg?.got,null);n.tg={rd:n.tg?.rd||{}}});
+  if(a==='stoEnd')return act(n=>{const T=n.tg,g=stoSec(q),v=+q.points||2,R=Object.entries(T.sent).map(([id,ms])=>{const s=Math.round(ms/10)/100,d=+(s-g).toFixed(2);return{p:id,id,s,d,k:Math.abs(d)}}).filter(r=>n.players.some(p=>p.id===r.p)).sort((x,y)=>x.k-y.k);if(!R.length)return;
+    T.res=[...R.map(r=>({id:r.id,s:r.s,d:r.d,w:r.k===R[0].k?v:0})),...n.players.filter(p=>T.rd[p.id]&&T.sent[p.id]==null).map(p=>({id:p.id,s:null}))];n.phase='answer';closest(n,R,'k',v,R[0].k<=.1?'IDEALNIE!':'NAJBLIŻEJ! '+nPL(R[0].k)+' s')});
+  if(a==='poleHit'){const i=+b.dataset.n;return c4Act((n,T)=>{T.open=T.open||{};if(T.open[i])return;const bad=poleOrd(q)[i]>5;T.open[i]=bad?'bad':'ok';n.fx=null;
+    if(!bad){T.pot=(T.pot||0)+1;if(T.pot===6)poleTake(n,'all');return}
+    T.pot=0;T.res='boom';n.phase='answer';n.last='bad';rec(n,n.current,false);n.fx={id:uid(),type:'bad',p:n.current,d:0,txt:rnd(fam()?MOCK_FAM:MOCK)}})}
+  if(a==='poleTake')return c4Act(n=>poleTake(n,'take'));
+  if(a==='gluGo')return act(n=>{const rd=n.tg?.rd||{},ord=mixed(n.players.filter(p=>rd[p.id]).map(p=>p.id));if(ord.length<GLU_MIN)return;n.tg={rd,ph:'work',run:uid(),ord,n:ord.length>3?4:2,i:0,t0:Date.now(),sent:{},wd:gluWords(q,ord.length),W:ord.map(()=>[]),got:{}}});
+  if(a==='gluSkip')return act(gluNext);
+  if(a==='gluOpen')return act(n=>{const T=n.tg;n.fx=null;if(T.open<T.n)T.open++});
+  if(a==='gluOk'||a==='gluBad')return act(n=>{const T=n.tg,c=T.no;if(T.R[c]!=null)return;T.R[c]=a==='gluOk'?1:0;if(T.R[c]){gluPts(n,c,1);n.fx={id:uid(),type:'plus',p:gluWho(T,c)[0],d:1}}else n.fx=null;if(c+1>=T.ord.length)gluEnd(n)});
+  if(a==='gluCh')return act(n=>{n.fx=null;n.tg.no++;n.tg.open=0});
+  if(a==='gluBack')return act(n=>{const T=n.tg;n.fx=null;if(T.R[T.no]!=null){if(T.R[T.no])gluPts(n,T.no,-1);delete T.R[T.no]}else if(T.open)T.open--;else if(T.no){T.no--;T.open=T.n}});
+  if(a==='gluEnd')return act(gluEnd)}
+// Pilot dla tych trzech gier
+function g6Pil(q,k,T,B){
+  const off=t=>`<button type="button" disabled>${t}</button>`,all=S.players,rd=T.rd||{},r=all.filter(p=>rd[p.id]).length,chk=(L,on)=>`<div class="pick c2">${L.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${on(p.id)?'✓':'⏳'}</small></button>`).join('')}</div>`;
+  if(k==='stoper'){
+    if(T.ph!=='run')return[`<div class="box"><div class="lab">⏱️ Telefony gotowe: ${r} z ${all.length}</div><p class="hint" style="margin:6px 0">Każdy skanuje kod z TV i klika swoje imię. Potem odpalasz zegar. Ktoś bez telefonu? Niech powie STOP na głos, a Ty klikniesz za niego.</p>${chk(all,id=>rd[id])}</div>`,B('stoGo',`▶ Rusza zegar<small>telefony: ${r} z ${all.length}</small>`)];
+    const n=Object.keys(T.sent).length,H=all.filter(p=>!rd[p.id]),W=all.filter(p=>rd[p.id]&&T.sent[p.id]==null);
+    return[`<div class="box"><div class="lab">⏱️ Liczą w głowie, STOP: ${n}</div>${chk(all.filter(p=>rd[p.id]),id=>T.sent[id]!=null)}</div>${H.length?`<div class="box"><div class="lab">Bez telefonu: kliknij, gdy ktoś mówi STOP</div><div class="pick c2">${H.map(p=>`<button type="button" data-a="stoHand" data-n="${esc(p.id)}" style="--c:${esc(p.color)}"${T.sent[p.id]!=null?' disabled':''}>${T.sent[p.id]!=null?'✓ ':'✋ '}${esc(p.name)}</button>`).join('')}</div></div>`:''}<div class="mini">${B('stoAgain','🔁 Zegar od nowa','alt',' data-sure="1"')}</div>`,
+      n?B('stoEnd',`Pokaż wynik ▶<small>${W.length?'jeszcze liczy: '+esc(W.map(p=>p.name).join(', ')):'STOP: '+n}</small>`,W.length?'alt':'',W.length?' data-sure="1"':''):off('⏳ Liczą…')]}
+  if(k==='pole'){const L=poleL(q),o=poleOrd(q),O=T.open||{},p=T.pot||0,nm=esc(pl(S.current)?.name);
+    return[`<div class="box"><div class="lab">💥 ${nm} wybiera pole. Kliknij je</div><p class="hint" style="margin:6px 0">Miny widzisz tylko Ty. Dobre pole to +1 pkt, a mina zabiera wszystko z tej rundy.</p><div class="poleP">${o.map((i,x)=>`<button type="button" data-a="poleHit" data-n="${x}" class="${O[x]?'on':i>5?'m':''}"${O[x]?' disabled':''}><small>${x+1}</small>${esc(fam()?clean(L[i]):L[i])}<small>${O[x]?'✓ odkryte':i>5?'💣 mina':'czyste'}</small></button>`).join('')}</div>${T.u?.length?`<div class="mini">${B('c4Undo','↶ Cofnij ostatnie pole','alt')}</div>`:''}</div>`,p?B('poleTake',`💰 ${nm} zabiera punkty<small>+${p} pkt</small>`,'ok'):off('Pierwsze pole trzeba odkryć')]}
+  // głuchy telefon
+  if(!T.ph)return[`<div class="box"><div class="lab">📞 Gotowi: ${r} z ${all.length}</div><p class="hint" style="margin:6px 0">Każdy skanuje kod z TV i klika swoje imię. Gra ten, kto ma przy imieniu ✓. Potrzebne są minimum ${GLU_MIN} osoby, każda ze swoim telefonem.</p>${chk(all,id=>rd[id])}</div>`,
+    r<GLU_MIN?off(`Potrzebne minimum ${GLU_MIN} osoby`):B('gluGo',`▶ Rozdaj hasła<small>${r<all.length?'bez telefonu nie grają: '+esc(all.filter(p=>!rd[p.id]).map(p=>p.name).join(', ')):'grają wszyscy'}</small>`,r<all.length?'alt':'',r<all.length?' data-sure="1"':'')];
+  const P=T.ord.map(pl).filter(Boolean),m=T.ord.length;
+  if(T.ph==='work'){const n=Object.keys(T.sent).length,d=T.i%2===0,key=T.run+T.i;if(!pTimerStart[key])pTimerStart[key]=T.t0;
+    return[`<div class="box duelP"><div class="lab">Etap ${T.i+1} z ${T.n}</div><div class="val">${d?'✏️ Rysują':'💬 Piszą, co widzą'} <span class="ptimer" id="pTimer" data-from="${esc(key)}" data-len="${GLU_S[T.i%2]}"></span></div><p class="hint" style="margin:6px 0">Gdy wszyscy wyślą albo minie czas, gra sama idzie dalej.</p>${chk(P,id=>T.sent[id])}</div><div class="mini">${B('gluAgain','🔁 Od początku','alt',' data-sure="1"')}</div>`,B('gluSkip',`Dalej bez reszty<small>wysłane: ${n} z ${m}</small>`,'alt',' data-sure="1"')]}
+  const c=T.no,R=T.R[c],nx=['Pokaż rysunek ▶','Co z tego wyszło? ▶',T.n>2?'Pokaż rysunek ▶':'','Ostatni opis ▶'][T.open],W=gluWho(T,c),V=T.W[c];
+  return[`<div class="box"><div class="lab">Hasło ${c+1} z ${m}</div><div class="val ans">${esc(T.wd[c])}</div>${V.slice(0,T.open).map((x,i)=>`<div class="val">${i%2?'💬':'✏️'} <b style="color:${esc(pl(W[i])?.color)}">${esc(pl(W[i])?.name)}</b>${i%2?': '+esc(x.x||'bez opisu'):''}</div>`).join('')}${T.open===T.n&&R==null?`<p class="hint" style="margin:8px 0 0">Czy ostatni opis to dalej to samo hasło? Ty decydujesz. Jeśli tak, po 1 pkt dostają: ${esc(W.map(x=>pl(x)?.name).join(', '))}.</p>`:''}</div><div class="mini">${c||T.open?B('gluBack','↶ Cofnij','alt'):''}${B('gluEnd','Zakończ rundę','alt',' data-sure="1"')}</div>`,
+    T.open<T.n?B('gluOpen',nx):R==null?B('gluOk',`✓ Przetrwało<small>+1 pkt, osób: ${W.length}</small>`,'ok')+B('gluBad','✗ Przepadło<small>bez punktów</small>','bad'):B('gluCh','Następne hasło ▶')]}
 function g5Click(a,b){
-  if(Date.now()-g5Clk<(a==='kolPut'?120:350))return;g5Clk=Date.now();const q=qOf(S.qId);
+  if(Date.now()-g5Clk<(a==='kolPut'?120:a==='stoHand'?0:350))return;g5Clk=Date.now();const q=qOf(S.qId);
+  if(/^(sto|pole|glu)/.test(a))return g6Click(a,b,q);
   if(a==='malSkip')return act(n=>{const T=n.tg;if(++T.i>=T.all)T.st='vote'});
   if(a==='malUndo')return act(n=>{const T=n.tg,l=T.lines.pop();if(!l)return;T.i=l.i;T.st='draw';T.votes={}});
   if(a==='malVote')return act(n=>{n.tg.st='vote'});
@@ -704,8 +773,10 @@ function g5Ans(q,k,T,ask){const nm=id=>`<b style="color:${esc(pl(id)?.color)}">$
   if(k==='skala')return`<div class="lab">Wskazówki, cel: ${skaTgt(q)}</div>${Object.entries(T.pos||{}).sort((a,b)=>Math.abs(a[1]-skaTgt(q))-Math.abs(b[1]-skaTgt(q))).map(([p,v])=>`<div class="val">${nm(p)}: ${v}</div>`).join('')}${note}`;
   if(k==='kolej')return`<div class="lab">Dobra kolejność: ${esc(g5Ends(q).join(' → '))}</div>${kolL(q).map((r,i)=>{const o=kolOrd(q);return`<div class="val">${i+1}. ${esc(r[0])} ${esc(r[1])} <small style="color:#ffd23f">${'ABCDE'[o.indexOf(i)]}${r[2]?' · '+esc(r[2]):''}</small></div>`}).join('')}${note}`;
   if(k==='globus')return`<div class="lab">Państwo</div><div class="val ans">${esc(q?.answer||'')}</div>${(T.res||[]).map(x=>`<div class="val">${nm(x.id)}: ${x.km?nPL(x.km)+' km':'trafione'}</div>`).join('')}${note}`;
+  if(k==='stoper')return`<div class="lab">Cel</div><div class="val ans">${stoSec(q)} s</div>${(T.res||[]).map(x=>`<div class="val">${nm(x.id)}: ${x.s==null?'bez wyniku':nPL(x.s,2)+' s'}</div>`).join('')}${note}`;
+  if(k==='pole'){const L=poleL(q);return`<div class="lab">Dobre pola</div><div class="val">${esc(L.slice(0,6).join(', '))}</div><div class="lab" style="margin-top:10px">Miny</div><div class="val">${esc(L.slice(6).join(', '))}</div>${note}`}
   return note||'<div class="lab">Koniec rundy</div>'}
-const g5Ask=(q,k,T,ask)=>k==='skala'?['Skala',esc(g5Ends(q).join(' ↔ '))]:k==='tabu'?['Hasła, widzi je cała ekipa oprócz osoby, która zgaduje',gpAll(q).map((t,i)=>`${T.ok?.includes(i)?'✓':ask&&!T.bad?.includes(i)?'·':'✗'} ${esc(t)}`).join('\n')]:[k==='malarz'?'Temat, widać go na TV':'Pytanie',esc(q?.text||'')];
+const g5Ask=(q,k,T,ask)=>k==='gluchy'?['Głuchy telefon',ask?'Każdy dostaje inne hasło i nie zna haseł innych osób. Zobaczysz je na końcu, razem ze wszystkimi.':(T.wd||[]).map((x,i)=>`${T.R?.[i]?'✓':'✗'} ${esc(x)}`).join('\n')]:k==='skala'?['Skala',esc(g5Ends(q).join(' ↔ '))]:k==='tabu'?['Hasła, widzi je cała ekipa oprócz osoby, która zgaduje',gpAll(q).map((t,i)=>`${T.ok?.includes(i)?'✓':ask&&!T.bad?.includes(i)?'·':'✗'} ${esc(t)}`).join('\n')]:[k==='malarz'?'Temat, widać go na TV':'Pytanie',esc(q?.text||'')];
 // Przyciski i opis na pilocie: [treść, dolny pasek, przycisk „wróć”]
 function g5Pil(q,k,T,B,names){
   const nm=id=>`<b style="color:${esc(pl(id)?.color)}">${esc(pl(id)?.name)}</b>`,off=t=>`<button type="button" disabled>${t}</button>`,who=pl(S.current),chk=(L,on)=>`<div class="pick c2">${L.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${on(p.id)?'✓':'⏳'}</small></button>`).join('')}</div>`;
@@ -723,6 +794,7 @@ function g5Pil(q,k,T,B,names){
     return[`<div class="box duelP"><div class="lab">Hasło ${n+(T.bad||[]).length+1} z ${W.length} · zgadnięte: ${n}</div><div class="val"><b style="font-size:1.4em">${esc(c[0])}</b> <span class="ptimer" id="pTimer" data-from="${esc(T.run)}" data-len="${GP_S}"></span></div><p class="hint" style="margin:6px 0;color:#ff9aa1">Zakazane: ${esc(c.slice(1).join(', '))}</p><div class="mini">${over?B('gpOk','✓ Zdążyli jeszcze z tym','alt'):B('gpBad','🚫 Padło zakazane słowo','alt')+B('gpEnd','Zakończ wcześniej','alt',' data-sure="1"')}</div></div>`,over?B('gpEnd',`Koniec czasu ▶<small>${n?'+'+n+' pkt dla obu osób':'nic nie zgadnięte'}</small>`):B('gpOk','✓ Zgadnięte<small>+1 pkt dla obu</small>','ok')+B('gpSkip','↻ Pomiń<small>wróci na końcu</small>','alt')]}
   if(k==='kolej'){const L=kolL(q),o=kolOrd(q),P=T.put||[],E=g5Ends(q),l=(S.selfPick?2:1)*qLoss(q);
     return[`<div class="box"><div class="lab">🔀 ${P.length<5?`Co jest na ${P.length+1}. miejscu?`:'Ułożone, można sprawdzić'}</div><p class="hint" style="margin:6px 0">Od: <b>${esc(E[0])}</b> do: <b>${esc(E[1])}</b>. Klikaj po kolei to, co mówi ${esc(who?.name)}. Drugie kliknięcie cofa.</p><div class="act c4L">${o.map((i,x)=>{const s=P.indexOf(x);return`<button type="button" data-a="kolPut" data-n="${x}" class="${s<0?'':'on'}"><span>${'ABCDE'[x]} · ${esc(L[i][0])} ${esc(fam()?clean(L[i][1]):L[i][1])}</span><small>${s<0?'':(s+1)+'. miejsce'}</small></button>`}).join('')}</div></div>`,P.length<5?off(`Wybierz ${P.length+1}. miejsce`):B('kolOk',`Sprawdź ▶<small>komplet +3, jeden błąd +1, gorzej ${S.picker?'−'+l:'bez kary'}</small>`)]}
+  if(k==='stoper'||k==='pole'||k==='gluchy')return g6Pil(q,k,T,B);
   const n=Object.keys(T.pins||{}).length,v=+q?.points||2;if(!window.ZQ_SWIAT)swiatDraw();
   return[`<div class="box"><div class="lab">🌍 Pinezki: ${n} z ${S.players.length}</div><p class="hint" style="margin:6px 0">Każdy skanuje kod z TV, kręci globusem i stawia pinezkę. Najbliżej: +${v} pkt. W samym państwie: 0 km.</p>${chk(S.players,id=>T.pins?.[id])}</div>`,!n?off('⏳ Czekam na pinezki…'):window.ZQ_SWIAT?B('gloEnd',`✓ Koniec, pokaż wynik<small>pinezki: ${n} z ${S.players.length}</small>`):off('⏳ Wczytuję mapę świata…')]}
 function triFin(n,N){const v=n.tg.ok.length,p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';rec(n,p.id,true);n.fx={id:uid(),type:'ok',p:p.id,d:v,txt:v===N?'KOMPLET!':`${v} Z ${N}!`}}
@@ -816,7 +888,7 @@ function pilClick(e){
   if(a==='tylEnd')return act(tylFin);
   if(/^spy/.test(a||''))return spyClick(a);
   if(/^gp/.test(a||''))return gpClick(a);
-  if(/^(mal|ska|kol|glo)[A-Z]/.test(a||''))return g5Click(a,b);
+  if(/^(mal|ska|kol|glo|sto|pole|glu)[A-Z]/.test(a||''))return g5Click(a,b);
   if(a==='teleShow')return act(teleFin);
   if(a==='tgOpen')return act(n=>{const T=n.tg,o=Object.keys(T.sent||{});for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}T.st='vote';T.ord=o;T.votes={}});
   if(a==='tgEnd')return act(n=>{const c={};for(const t of Object.values(n.tg.votes||{}))c[t]=(c[t]||0)+1;tgFin(n,Object.entries(c).map(([p,k])=>({p,k:-k})).sort((a,b)=>a.k-b.k))});
@@ -1447,7 +1519,7 @@ function tvZoom(){
   if(pts&&catOf(q?.cat)?.lyrics){pts.textContent=`Za ${Math.max(1,3-nHints())} pkt`;pts.hidden=S.phase==='answer'}
   if(catOf(q?.cat)?.lyrics)lkSync(q);else if(lkKey){lkKey='';clearTimeout(lkT)}
   if(catOf(q?.cat)?.lyrics){}else if(pts&&catOf(q?.cat)?.faces){pts.textContent='Za 1 do 3 pkt';pts.hidden=S.phase==='answer'}
-  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'tylem')?'1 pkt za hasło':q?.tri?S.phase==='answer'?'':'1 pkt za powiedzenie':cFlag(cc,'tele')?'1 pkt za wspólne słowo':cFlag(cc,'szp')?S.phase==='answer'?'':`Szpieg ${SPY_P} pkt · miejsce ${SPY_L} pkt`:cFlag(cc,'gp')?'1 pkt za hasło dla obu':cFlag(cc,'ank')?'Od 1 do 3 pkt':cFlag(cc,'wiem')?'Do 5 pkt':cFlag(cc,'nitka')?'Od 4 do 1 pkt':cFlag(cc,'tabu')?'1 pkt za hasło dla obu':cFlag(cc,'kolej')?'Do 3 pkt':cFlag(cc,'malarz')||cFlag(cc,'skala')?'Za 3 pkt':cFlag(cc,'globus')?`Za ${+q?.points||2} pkt`:cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
+  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'tylem')?'1 pkt za hasło':q?.tri?S.phase==='answer'?'':'1 pkt za powiedzenie':cFlag(cc,'tele')?'1 pkt za wspólne słowo':cFlag(cc,'szp')?S.phase==='answer'?'':`Szpieg ${SPY_P} pkt · miejsce ${SPY_L} pkt`:cFlag(cc,'gp')?'1 pkt za hasło dla obu':cFlag(cc,'ank')?'Od 1 do 3 pkt':cFlag(cc,'wiem')?'Do 5 pkt':cFlag(cc,'nitka')?'Od 4 do 1 pkt':cFlag(cc,'tabu')?'1 pkt za hasło dla obu':cFlag(cc,'kolej')?'Do 3 pkt':cFlag(cc,'malarz')||cFlag(cc,'skala')?'Za 3 pkt':cFlag(cc,'globus')||cFlag(cc,'stoper')?`Za ${+q?.points||2} pkt`:cFlag(cc,'pole')?'1 pkt za pole':cFlag(cc,'gluchy')?'1 pkt za hasło':cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
   if(pts&&!catOf(q?.cat)?.faces&&!catOf(q?.cat)?.lyrics)pts.hidden=!pts.textContent;
   if(pts&&catOf(q?.cat)?.vote)pts.hidden=true;
   if(!im||!q)return;
@@ -1615,8 +1687,10 @@ function c4Tv(k,q){
   else if(k==='nitka'&&t.h>o.h)sfx.stamp();
   else if(k!=='znik'||t.ph!==o.ph)sfx.whoosh();
 }
-// Pięć gier z gry4.js. Hasło malarza, cel skali, państwo i dobra kolejność trafiają na stronę TV dopiero przy odkryciu.
-let g5R={k:null,t:0};
+// Gry z gry4.js i gry6.js. Hasło malarza, cel skali, państwo, dobra kolejność, miny i cel stopera trafiają na stronę TV dopiero przy odkryciu.
+let g5R={k:null,t:0},stoR=null;
+// Stoper: zegar tyka nierówno, żeby mylić
+function stoTick(run,ms){stoR=run;setTimeout(()=>{if(stoR!==run||S?.phase!=='question'||S.tg?.run!==run||Date.now()-g5R.t>12e4)return;sfx.tick();stoTick(run,420+Math.random()*950)},ms)}
 function g5Tv(b,k,q,T,A){
   const M=window.ZQ_C4,key=JSON.stringify([T,A,S.current,S.spyOut,q.card,Object.values(PICS).map(x=>x.length)]);if(b.dataset.k===key)return;
   if(k==='globus'&&!window.ZQ_SWIAT)swiat().then(()=>{b.dataset.k='';if(b.isConnected)tvGame()}).catch(()=>setTimeout(()=>{if(b.isConnected){b.dataset.k='';tvGame()}},3500));
@@ -1625,9 +1699,16 @@ function g5Tv(b,k,q,T,A){
   else if(k==='skala')t={ph:A?'show':T.ph||'clue',pl:P(S.players),who:T.who||S.current,sent:Object.keys(T.pos||{}),pos:A?T.pos:{},win:T.win||[],near:T.near,...(A?{tgt:q.tgt}:{})};
   else if(k==='tabu'){if(T.run&&g5R.k!==T.run)g5R={k:T.run,t:Date.now()};t={ph:A?'end':T.run?'run':T.b?'wait':'pick',pl:P([pl(S.current),pl(T.b)].filter(Boolean)),ok:(T.ok||[]).length,all:q.n,card:q.card,i:T.n||0,was:T.was,len:GP_S,t0:g5R.t,log:T.log||[]}}
   else if(k==='kolej'){if(q.tiles?.length!==5)return;t={ph:A?'show':'ask',put:T.put||[],val:q.val,right:q.ord,bad:T.bad,d:T.d}}
+  else if(k==='stoper'){if(T.ph==='run'&&g5R.k!==T.run){g5R={k:T.run,t:Date.now()-(q.age||0)};if(!A)stoTick(T.run,Math.max(500,3600-(q.age||0)))}t={ph:A?'show':T.ph==='run'?'run':'wait',pl:P(S.players),sent:Object.keys((T.ph?T.sent:T.rd)||{}),t0:g5R.t,...(A?{sec:q.sec,res:T.res||[]}:{})}}
+  else if(k==='pole'){if(q.tiles?.length!==9)return;const w=pl(S.current)||{};t={who:{name:w.name||'',face:faceHTML(w)},open:T.open||{},pot:T.pot||0,res:A?T.res:'',map:q.map}}
+  else if(k==='gluchy'){const r=T.run+'|'+T.i;if(T.ph==='work'&&g5R.k!==r)g5R={k:r,t:Date.now()-(q.age||0)};const O=T.ph?T.ord.map(pl).filter(Boolean):S.players;
+    t=T.ph==='show'?{ph:'show',n:T.n,pl:P(O),no:T.no+1,all:T.ord.length,word:q.word||'',open:T.open,L:(q.L||[]).map(l=>l.k==='d'?{k:'d',by:l.by,l:window.ZQ_RYS.dec(l.d)}:l),res:T.R?.[T.no]==null?'':T.R[T.no]?'ok':'bad'}:{ph:T.ph||'wait',st:T.i||0,n:T.n||(S.players.length>3?4:2),pl:P(O),sent:Object.keys((T.ph?T.sent:T.rd)||{}),t0:g5R.t,len:q.len}}
   else t={ph:A?'show':'ask',pl:P(S.players),sent:Object.keys(T.pins||{}),v0:{lon:15,lat:28},...(A?{kraj:q.kraj,res:T.res||[]}:{})};
   b.dataset.k=key;b.__t=t;c4Tm.forEach(clearTimeout);c4Tm=[];M.sfx=sfx;M.qr=qrSVG;const at=(ms,f)=>c4Tm.push(setTimeout(()=>b.isConnected&&f(),ms));
   M.show(b,k,q,t);if(!o)return;
+  if(k==='pole'){if(t.res){if(!o.res)t.res==='boom'?sfx.bad():sfx.win()}else if(Object.keys(t.open).length>Object.keys(o.open).length)sfx.ok();else sfx.whoosh();return}
+  if(k==='stoper'&&A&&o.ph!=='show'){sfx.whoosh();t.res.forEach((_,i)=>at(500+i*450,()=>i===t.res.length-1?sfx.win():sfx.tick()));return}
+  if(k==='gluchy'&&t.ph==='show'){if(t.res&&!o.res)t.res==='ok'?sfx.win():sfx.bad();else if(t.open!==o.open||t.no!==o.no||t.ph!==o.ph)sfx.whoosh();return}
   if(A&&o.ph!=='show'&&o.ph!=='end'){if(k==='malarz')at(500,()=>sfx.win());else if(k==='skala'){sfx.drum(1);at(1700,()=>sfx.win())}else if(k==='tabu')t.ok?sfx.win():sfx.whoosh();else if(k==='kolej'){sfx.drum(2);at(3000,()=>t.d>0?sfx.win():sfx.bad())}else{sfx.drum(1.6);at(2000,()=>sfx.win())}return}
   if(t.ph!==o.ph)sfx.whoosh();
   else if(k==='tabu'){if(t.i>o.i)sfx[t.was==='ok'?'ok':t.was==='bad'?'bad':'whoosh']()}
@@ -1820,7 +1901,7 @@ function tvFx(){
   if(tr&&(S.phase!=='question'||S.qId!==tr.dataset.q))trapEnd(tr);
   if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
   if(!f||f.id===seenFx)return;seenFx=f.id;
-  const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(tgK(qOf(S.qId))==='mina'||tgK(qOf(S.qId))==='rys'?4200:isC4(tgK(qOf(S.qId)))?S.tg?.auto?4600:S.tg?.res==='take'?2400:3400:isG5(tgK(qOf(S.qId)))?{malarz:4400,skala:4400,tabu:1600,kolej:5600,globus:4200+(S.tg?.res||[]).length*160}[tgK(qOf(S.qId))]:qOf(S.qId)?.tri?(S.tg?.ok||[]).length>=qOf(S.qId).tri.length?1500:3600:qOf(S.qId)?.answerImageId||qOf(S.qId)?.opts?3600:2800):0;
+  const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(tgK(qOf(S.qId))==='mina'||tgK(qOf(S.qId))==='rys'?4200:isC4(tgK(qOf(S.qId)))?S.tg?.auto?4600:S.tg?.res==='take'?2400:3400:isG5(tgK(qOf(S.qId)))?{malarz:4400,skala:4400,tabu:1600,kolej:5600,globus:4200+(S.tg?.res||[]).length*160,stoper:1500+(S.tg?.res||[]).length*450,pole:S.tg?.res==='boom'?1900:1300,gluchy:0}[tgK(qOf(S.qId))]:qOf(S.qId)?.tri?(S.tg?.ok||[]).length>=qOf(S.qId).tri.length?1500:3600:qOf(S.qId)?.answerImageId||qOf(S.qId)?.opts?3600:2800):0;
   crownHold=Date.now()+W+3500;fxHold=W?f.id:null;fxSet(()=>showFx(f),W);
   if(W)fxSet(()=>fxWarm(f),W-900);
 }

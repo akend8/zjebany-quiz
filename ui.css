@@ -70,6 +70,7 @@ body.game:has(.pil) #zqVer{display:none!important}
 .box .c4L button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:8px 14px;font-size:17px;text-align:left;background:#2c2f37;color:#f4f4f6;border-radius:14px}
 .c4L button span{min-width:0;overflow-wrap:anywhere}.c4L button small{flex:none;margin:0;color:#ffd23f;opacity:1}
 .c4L button.on{background:#17402a;opacity:.75}
+.poleP{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 0}.box .poleP button{display:grid;align-content:center;justify-items:center;gap:3px;min-height:82px;padding:6px 4px;font-size:15px;line-height:1.15;text-align:center;overflow-wrap:anywhere;background:#2c2f37;color:#f4f4f6;border-radius:14px}.box .poleP button small{margin:0;font-size:12px;color:#ffd23f;opacity:1}.box .poleP button.m{background:#3a1a20}.box .poleP button.on{background:#17402a;opacity:.75}
 .mini:has(>button+button){display:flex;flex-wrap:wrap;gap:10px}
 /* od trzech quizów lista jeden pod drugim, żeby nazwy się nie łamały */
 .seg.qzL{flex-direction:column;gap:6px;margin-bottom:14px}.seg.qzL button{flex:none;width:100%;text-align:left;padding:13px 16px}
