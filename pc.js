@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.179';
+const VER='1.180';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -111,7 +111,7 @@ const qTags=q=>{const t=[],ty=typeOf(q);if(ty!=='text')t.push(`<span class="t${t
   if(q.answerImageId)t.push('<span class="t g">+ obrazek odp.</span>');if(q.audioVideo||q.ansVideoId)t.push('<span class="t g">+ teledysk</span>');if(q.ytId)t.push('<span class="t g">+ YouTube</span>');
   if(sel&&!catOf(sel)?.parent&&catOf(q.cat)?.parent===sel)t.unshift(`<span class="t">${esc(catOf(q.cat).name)}</span>`);if(search)t.unshift(`<span class="t">${esc(catOf(q.cat)?.name||'?')}</span>`);return t.join('')};
 // rodzaje, w których odpowiedzi nie ma z założenia, nie świecą na czerwono
-const NOANS=['vote','bomb','draw','mina','rys','tele','tylem','gp'];
+const NOANS=['vote','bomb','draw','mina','rys','tele','tylem','gp','duel'];
 const triL=q=>String(q.answer||'').split('\n').map(x=>x.trim()).filter(Boolean);
 // nowe gry: czego brakuje w pytaniu i co pokazać na liście
 const tabL=q=>String(q.text||'').split('\n').map(l=>{const i=l.indexOf(':');return i<1?[l.trim()]:[l.slice(0,i).trim(),...l.slice(i+1).split(/[,;]/).map(x=>x.trim()).filter(Boolean)]}).filter(a=>a[0]);
@@ -687,19 +687,30 @@ async function importJSON(J){
 
 /* gotowa paczka z linku: pc.html?paczka=nazwa (pliki w paczki/). Dokłada tylko to, czego jeszcze nie ma, więc poprawki w edytorze zostają */
 let packName=(new URLSearchParams(location.search).get('paczka')||'').replace(/[^a-z0-9-]/g,'');
+// paczka z „merge”: podkategorie podanych kategorii znikają, a ich pytania przechodzą wyżej. Najpierw przenosiny, dopiero potem kasowanie pustych podkategorii.
+// To, które pytanie gra w którym quizie, zostaje bez zmian
+async function mergeCats(ids){for(const pid of ids){const p=catOf(pid),K=p?kids(pid):[];if(!K.length)continue;const sub=new Set(K.map(k=>k.id)),Z=[];let ch=false;
+    for(const z of quizList()){const own=z.cats?.filter(x=>sub.has(x))||[];if(!own.length){Z.push(z);continue}ch=true;const had=z.cats.includes(pid);
+      if(!had)await setQz(qIn(pid).filter(q=>!own.includes(q.cat)&&inQz(q,z)).map(q=>q.id),L=>L.filter(x=>x!==z.id));
+      Z.push({...z,cats:z.cats.filter(x=>!sub.has(x)).concat(had?[]:pid)})}
+    const Q=qs.filter(q=>sub.has(q.cat));for(let i=0;i<Q.length;i+=8)await Promise.all(Q.slice(i,i+8).map(({id,...d})=>db.doc('questions/'+id).set({...d,cat:pid})));
+    if(ch)await saveQuizzes(Z);
+    if(!p.random){const {id,...d}=p;await db.doc('categories/'+pid).set({...d,random:true})}
+    for(const k of K)await db.doc('categories/'+k.id).delete()}}
 async function askPack(){const nm=packName;packName='';history.replaceState(history.state,'',location.pathname+location.hash);
   let J;try{const r=await fetch(`paczki/${nm}.json`);if(!r.ok)throw Error(r.status);J=await r.json()}catch(err){console.error(err);return toast('Nie ma takiej paczki')}
+  const MG=(J.merge||[]).filter(id=>kids(id).length),MK=MG.flatMap(kids),MQ=qs.filter(q=>MK.some(k=>k.id===q.cat)).length,up=id=>MK.find(k=>k.id===id)?.parent||id;
   J.categories=(J.categories||[]).filter(c=>!cats.some(x=>x.id===c.id));const all=J.questions.length;const ids=J.questions.map(q=>q.id);
   // to samo pytanie wpisane ręcznie też pomijamy, tak samo pytania do kategorii, której już nie ma
   const nz=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),same=(a,b)=>{const f=(J.byAnswer||[]).includes(a.cat)?'answer':'text';return J.byAnswer&&nz(a[f])&&nz(a[f])===nz(b[f])};
-  J.questions=J.questions.filter(q=>(catOf(q.cat)||J.categories.some(c=>c.id===q.cat))&&!qs.some(x=>x.id===q.id||x.cat===q.cat&&same(q,x))).map(q=>({...q,quizzes:[]}));
+  J.questions=J.questions.filter(q=>(catOf(q.cat)||J.categories.some(c=>c.id===q.cat))&&!qs.some(x=>x.id===q.id||up(x.cat)===q.cat&&same(q,x))).map(q=>({...q,quizzes:[]}));
   const gr=[...new Set(J.questions.map(q=>q.cat))].map(id=>catOf(id)||J.categories.find(c=>c.id===id)).map(c=>({c,n:J.questions.filter(q=>q.cat===c.id).length})),nmOf=c=>{const m=catOf(c.parent);return (c.icon||'')+' '+(m?m.name+' › ':'')+c.name},pyt=n=>n===1?'pytanie':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'pytania':'pytań';
   const many=gr.length>1,go=c=>{if(c){tab='q';sel=c.id;search='';mCat=!many;render();if(many)setTimeout(()=>$(`#side [data-cat="${CSS.escape(c.id)}"]`)?.scrollIntoView({block:'center'}),350)}};
-  if(!J.questions.length){go(catOf(qs.find(x=>ids.includes(x.id))?.cat));return toast('Masz już całą tę paczkę')}
-  const first=gr[0].c;
-  const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="pk pack"><h2>${esc(many?(J.icon||'📦')+' '+(J.name||'Gotowa paczka'):(first?.icon||'📦')+' '+(first?.name||'Gotowa paczka'))}</h2><p>Pytań do dodania: <b>${J.questions.length}</b>${J.questions.length<all?` (resztę już masz)`:''}. Wszystkie będą odznaczone. Po dodaniu sam klikasz przy każdym pytaniu, w którym quizie ma być.</p>${!many&&J.questions[0].imageData?`<div class="pkG">${J.questions.slice(0,8).map(q=>q.imageData?`<img src="${q.imageData}" alt="">`:'').join('')}</div>`:many?`<div class="pkT cnt">${gr.map(g=>`<div>${esc(nmOf(g.c))}<b>${g.n} ${pyt(g.n)}</b></div>`).join('')}</div>`:`<div class="pkT">${J.questions.slice(0,3).map(q=>`<div>${esc(q.text)}<b>${esc(q.answer)}</b></div>`).join('')}</div>`}<div class="foot"><button type="button" class="btn" data-pk="0">Nie teraz</button><button type="button" class="btn red" data-pk="1">Dodaj</button></div></div>`;
+  if(!J.questions.length&&!MG.length){go(catOf(qs.find(x=>ids.includes(x.id))?.cat));return toast('Masz już całą tę paczkę')}
+  const first=gr[0]?.c||catOf(MG[0]);
+  const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class="pk pack"><h2>${esc(many?(J.icon||'📦')+' '+(J.name||'Gotowa paczka'):(first?.icon||'📦')+' '+(first?.name||'Gotowa paczka'))}</h2>${MG.length?`<p>Bez podkategorii: <b>${MG.map(id=>esc(catOf(id).name)).join('</b> i <b>')}</b>. Pytania z podkategorii (${MQ}) przejdą do głównej kategorii i dalej będą grały w tych samych quizach.</p>`:''}<p>Pytań do dodania: <b>${J.questions.length}</b>${J.questions.length<all?` (resztę już masz)`:''}. ${MG.length?'Nowe':'Wszystkie'} będą odznaczone. Po dodaniu sam klikasz przy każdym pytaniu, w którym quizie ma być.</p>${!many&&J.questions[0].imageData?`<div class="pkG">${J.questions.slice(0,8).map(q=>q.imageData?`<img src="${q.imageData}" alt="">`:'').join('')}</div>`:many?`<div class="pkT cnt">${gr.map(g=>`<div>${esc(nmOf(g.c))}<b>${g.n} ${pyt(g.n)}</b></div>`).join('')}</div>`:`<div class="pkT">${J.questions.slice(0,3).map(q=>`<div>${esc(q.text)}<b>${esc(q.answer)}</b></div>`).join('')}</div>`}<div class="foot"><button type="button" class="btn" data-pk="0">Nie teraz</button><button type="button" class="btn red" data-pk="1">${MG.length?'Połącz i dodaj':'Dodaj'}</button></div></div>`;
   document.body.append(o);o.onclick=async e=>{const b=e.target.closest('[data-pk]');if(!b)return;if(b.dataset.pk==='0')return o.remove();
-    o.querySelectorAll('button').forEach(x=>x.disabled=true);b.textContent='Dodaję…';const ok=await importJSON(J);o.remove();if(!ok)return;toast('Dodane. Teraz klikaj pytania po jednym');go(first)}}
+    o.querySelectorAll('button').forEach(x=>x.disabled=true);b.textContent=MG.length?'Łączę…':'Dodaję…';try{if(MG.length)await mergeCats(MG)}catch(err){o.remove();return fail(err)}const ok=await importJSON(J);o.remove();if(!ok)return;toast('Dodane. Teraz klikaj pytania po jednym');go(first)}}
 /* punkty całych kategorii w jednym oknie: pc.html?punkty. Tylko kategorie, w których punkty ustawia się w pytaniu, najpierw te za 1 */
 let askPtsOn=new URLSearchParams(location.search).has('punkty');
 const PTS_FIX=['zoom','music','rev','lyrics','faces','trzy','vote','bomb','draw','tele','tylem','szp','gp','ank','wiem','nitka','malarz','skala','tabu','kolej'],PTS_TIP={'zq-gwiazdka':2,wielcyludzie01:2};
