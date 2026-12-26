@@ -77,11 +77,11 @@ label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-g
 <img class="lew" src="lew.webp" alt=""><h1>Mocny Wieczór</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.185"></script>
+<script src="config.js?v=1.186"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.185"></script>
-<script src="tel5.js?v=1.185"></script>
-<script src="cut.js?v=1.185"></script>
+<script src="geo.js?v=1.186"></script>
+<script src="tel5.js?v=1.186"></script>
+<script src="cut.js?v=1.186"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -119,7 +119,7 @@ const g5Got=v=>{if(v.q==='fin')return finGot(v);const T=S?.tg||{};if(S?.phase!==
 const g5Pend=k=>Object.values(g5Out).filter(o=>o.v.k===k&&o.v.q===S.qId).map(o=>o.v.from);
 function g5Send(k,from,x,t){const v={q:S.qId,r:S.tg?.run,k,from,...x};g5Out[k+from]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v});navigator.vibrate?.(40);flash=t;me=null;app.dataset.k='';draw()}
 setInterval(()=>{for(const [k,o] of Object.entries(g5Out)){if(g5Got(o.v))delete g5Out[k];else if(o.n++>7){delete g5Out[k];if(S)draw()}else ch.send({type:'broadcast',event:'g5',payload:o.v})}},2500);
-const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?v=1.185';s.onload=ok;s.onerror=()=>{s.remove();swP=null;no()};document.head.append(s)}));
+const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?v=1.186';s.onload=ok;s.onerror=()=>{s.remove();swP=null;no()};document.head.append(s)}));
 const hold=(front,back,cls)=>`<button type="button" class="spyC ${cls||''}${spyOn?' on':''}" id="spyC"><span class="f"><i>🤫</i><b>Przytrzymaj palec</b>${front}</span><span class="r">${back}</span></button>`;
 const malCard=(id,q)=>S.tg.spy===id?'🖌️<b>Ty ściemniasz!</b>Nie znasz hasła. Patrz, co rysują inni, i udawaj, że wiesz.':`🖌️<b>${esc(q.loc)}</b>To jest hasło. Jedna osoba go nie zna i będzie udawać.`;
 // gra na P: hasła widzi tylko telefon osoby, która kliknęła „To ja opisuję”

@@ -30,8 +30,10 @@ const malarz={
 const A=v=>v*1.8-90,pol=(v,R)=>{const a=(v*1.8+180)*Math.PI/180;return[600+R*Math.cos(a),600+R*Math.sin(a)]};
 const sec=(a,b,R)=>{const p=pol(Math.max(0,a),R),q=pol(Math.min(100,b),R);return`M600 600L${p.map(n=>n.toFixed(1))}A${R} ${R} 0 0 1 ${q.map(n=>n.toFixed(1))}Z`};
 const tick=Array.from({length:21},(_,i)=>{const a=pol(i*5,572),b=pol(i*5,i%5?550:532);return`M${a.map(n=>n.toFixed(1))}L${b.map(n=>n.toFixed(1))}`}).join('');
+// napis na końcu skali: liczy się najdłuższe słowo, bo reszta przechodzi do następnej linii
+const endF=x=>Math.min(4.9,27/Math.max(...String(x).split(/\s+/).map(w=>w.length)),String(x).length>16?3.4:9).toFixed(2)+'vh';
 const skala={
-  html:q=>`<div class="sE l"><b style="font-size:${fit(q.ends[0],5.2,24)}">${e(q.ends[0])}</b></div><div class="sE r"><b style="font-size:${fit(q.ends[1],5.2,24)}">${e(q.ends[1])}</b></div>
+  html:q=>`<div class="sE l"><b style="font-size:${endF(q.ends[0])}">${e(q.ends[0])}</b></div><div class="sE r"><b style="font-size:${endF(q.ends[1])}">${e(q.ends[1])}</b></div>
     <div class="sD"><svg viewBox="0 0 1200 600" aria-hidden="true"><path d="${sec(0,100,596)}" fill="#5d3b0d"/><path d="${sec(0,100,590)}" fill="#e9b949"/><path d="${sec(0,100,578)}" fill="#fff3d6"/><path d="${tick}" stroke="#a8701d" stroke-width="6"/><g class="sG"></g></svg>
       <div class="sC"><svg viewBox="0 0 1200 600" aria-hidden="true"><path d="${sec(0,100,540)}" fill="#7a1626"/>${[12.5,37.5,62.5,87.5].map(v=>`<path d="${sec(v-6.25,v+6.25,540)}" fill="#8f1a2e"/>`).join('')}<path d="${sec(0,100,540)}" fill="none" stroke="#e9b949" stroke-width="7"/></svg></div><div class="sN"></div><img class="sL" src="lew.webp" alt=""></div><div class="sM"></div><div class="sX"></div><div class="sQ"></div>`,
   sync(r,q,t,o){const P=t.pl,w=P.find(p=>p.id===t.who),R=P.filter(p=>p.id!==t.who),fin=t.ph==='show';
