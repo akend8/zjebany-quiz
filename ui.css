@@ -82,3 +82,7 @@ body.game:has(.pil) #zqVer{display:none!important}
 .spyQt{font-size:25px;line-height:1.25;color:#ffd23f}
 .spyD summary{cursor:pointer;padding:12px 0 4px;color:#a1a1aa;font-weight:700}
 .box .pick button.on[data-spyin]{background:#17402a}.box .pick button[data-spyin]:not(.on){opacity:.55}
+/* ostatnia runda: odpowiedzi klikane za osoby bez telefonu */
+.finR{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,48px);gap:7px;align-items:center;margin:9px 0 0}.finR b{min-width:0;font-size:16px;line-height:1.15;overflow-wrap:anywhere;padding-left:10px;border-left:4px solid var(--c)}
+.finR button{min-height:48px;padding:0;text-align:center;font-size:19px;border-radius:12px;background:#2c2f37;color:#f4f4f6}.finR button.on{background:#e9b949;color:#24140c}
+.finX{margin:12px 0 0}.finX summary{cursor:pointer;padding:10px 0;font-weight:700;color:#a1a1aa}

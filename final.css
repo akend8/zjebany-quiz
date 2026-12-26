@@ -21,9 +21,9 @@
 .fP .fc{--h:112px}.fP.b .fc{--h:94px}.fP.c .fc{--h:66px}.fP.b{gap:5px}.fP.c{gap:4px}
 .fP>b{box-sizing:border-box;max-width:var(--w);padding:3px 7px;border-radius:9px;background:rgba(18,7,9,.86);font-weight:800;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fP>em{position:absolute;left:74%;top:-8px;z-index:4;padding:5px 11px;border-radius:99px;font-weight:900;font-size:28px;line-height:1;color:#fff;background:#157a3c;box-shadow:0 0 0 3px #0b3d1e;white-space:nowrap}
-.fP>em:empty{display:none}.fP>em.p{color:#34090f;background:#ffe2a0;box-shadow:0 0 0 3px #5d3b0d;left:58%;font-size:24px}.fP>em.p small{font-size:17px}
+.fP>em:empty{display:none}.fP>em.p{color:#34090f;background:#ffe2a0;box-shadow:0 0 0 3px #5d3b0d;left:62%;top:10px;font-size:24px}.fP>em.p small{font-size:17px}
 .fP>em.x{background:#e2570f;box-shadow:0 0 0 3px #6b2503}
-.fP.c>em{font-size:21px;padding:4px 8px;left:64%}.fP.c>em.p{font-size:18px}.fP.c>em.p small{display:none}
+.fP.c>em{font-size:21px;padding:4px 8px;left:64%}.fP.c>em.p{font-size:18px;top:6px}.fP.c>em.p small{display:none}
 .fP>em.in{animation:fnP .35s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes fnP{from{opacity:0;transform:scale(.3)}}
 /* pytanie */
@@ -92,3 +92,7 @@
 .kF>b{box-sizing:border-box;max-width:calc(var(--cw) - 6px);padding:4px 9px;border-radius:9px;background:rgba(18,7,9,.86);font-weight:800;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kF>em{position:absolute;right:4px;top:-20px;z-index:4;padding:5px 11px;border-radius:99px;font-weight:900;font-size:28px;line-height:1;color:#fff;background:#157a3c;box-shadow:0 0 0 3px #0b3d1e;white-space:nowrap}
 .kF>em:empty{display:none}.kF>em.p{color:#34090f;background:#ffe2a0;box-shadow:0 0 0 3px #5d3b0d;font-size:22px}.kF>em.p small{font-size:15px}.kF>em.x{background:#e2570f;box-shadow:0 0 0 3px #6b2503}.kF>em.in{animation:fnP .35s cubic-bezier(.2,1.5,.4,1) both}
+/* ekran startowy w grze: kod QR, a kto jeszcze nie kliknął imienia na telefonie, jest przygaszony */
+.fGo{position:absolute;z-index:70;left:470px;top:206px;width:270px;height:270px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 0 0 5px #e9b949,0 0 0 9px #3d2508}.fGo svg{display:block;width:100%;height:100%}
+.fn:not(.l-schody) .fGo{left:auto;right:56px;top:28px;width:226px;height:226px}
+.fP .fc,.fP>b,.kF{transition:opacity .3s}.fP.nr .fc,.fP.nr>b,.kK.nr .kF{opacity:.45}

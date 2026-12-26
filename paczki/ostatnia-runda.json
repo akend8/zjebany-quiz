@@ -1,0 +1,770 @@
+{
+"name": "Ostatnia runda",
+"icon": "👑",
+"categories": [
+{
+"id": "zq-fin",
+"name": "Ostatnia runda",
+"icon": "👑",
+"color": "#e9b949",
+"fin": true,
+"random": true,
+"desc": "Pytania tylko na ostatnią rundę. Ruszysz ją z pilota: Menu, „Ostatnia runda”.",
+"famDesc": "",
+"parent": "",
+"createdAt": 1798600000000
+}
+],
+"questions": [
+{
+"id": "zq-fin-01",
+"cat": "zq-fin",
+"text": "Kto wynalazł dynamit?",
+"answer": "Alfred Nobel",
+"wrong": [
+"Thomas Edison",
+"Nikola Tesla",
+"Albert Einstein"
+],
+"note": "Ten sam, od którego są Nagrody Nobla.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000100
+},
+{
+"id": "zq-fin-02",
+"cat": "zq-fin",
+"text": "Z czego robi się tequilę?",
+"answer": "Z agawy",
+"wrong": [
+"Z kaktusa",
+"Z kukurydzy",
+"Z trzciny cukrowej"
+],
+"note": "Agawa wygląda jak kaktus, ale nim nie jest.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000101
+},
+{
+"id": "zq-fin-03",
+"cat": "zq-fin",
+"text": "Kto odkrył penicylinę?",
+"answer": "Alexander Fleming",
+"wrong": [
+"Ludwik Pasteur",
+"Robert Koch",
+"Karol Darwin"
+],
+"note": "Przez przypadek, bo zostawił brudne szkiełko.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000102
+},
+{
+"id": "zq-fin-04",
+"cat": "zq-fin",
+"text": "Jaki pierwiastek ma symbol K?",
+"answer": "Potas",
+"wrong": [
+"Krzem",
+"Krypton",
+"Wapń"
+],
+"note": "Od łacińskiego słowa kalium.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000103
+},
+{
+"id": "zq-fin-05",
+"cat": "zq-fin",
+"text": "Jak nazywa się stolica Australii?",
+"answer": "Canberra",
+"wrong": [
+"Sydney",
+"Melbourne",
+"Perth"
+],
+"note": "Wybrano ją, bo Sydney i Melbourne nie mogły się dogadać.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000104
+},
+{
+"id": "zq-fin-06",
+"cat": "zq-fin",
+"text": "Jak nazywa się stolica Kanady?",
+"answer": "Ottawa",
+"wrong": [
+"Toronto",
+"Montreal",
+"Vancouver"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000105
+},
+{
+"id": "zq-fin-07",
+"cat": "zq-fin",
+"text": "Kto napisał „Lalkę”?",
+"answer": "Bolesław Prus",
+"wrong": [
+"Henryk Sienkiewicz",
+"Władysław Reymont",
+"Stefan Żeromski"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000106
+},
+{
+"id": "zq-fin-08",
+"cat": "zq-fin",
+"text": "Kto namalował „Krzyk”?",
+"answer": "Edvard Munch",
+"wrong": [
+"Vincent van Gogh",
+"Salvador Dalí",
+"Gustav Klimt"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000107
+},
+{
+"id": "zq-fin-09",
+"cat": "zq-fin",
+"text": "Kto skomponował „Cztery pory roku”?",
+"answer": "Antonio Vivaldi",
+"wrong": [
+"Wolfgang Amadeusz Mozart",
+"Jan Sebastian Bach",
+"Fryderyk Chopin"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000108
+},
+{
+"id": "zq-fin-10",
+"cat": "zq-fin",
+"text": "Ile czasu światło leci ze Słońca na Ziemię?",
+"answer": "Około 8 minut",
+"wrong": [
+"Około 8 sekund",
+"Około 8 godzin",
+"Około 8 dni"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000109
+},
+{
+"id": "zq-fin-11",
+"cat": "zq-fin",
+"text": "Jaka to liczba w cyfrach rzymskich: L?",
+"answer": "50",
+"wrong": [
+"5",
+"100",
+"500"
+],
+"note": "C to 100, a D to 500.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000110
+},
+{
+"id": "zq-fin-12",
+"cat": "zq-fin",
+"text": "Jak nazywa się samica dzika?",
+"answer": "Locha",
+"wrong": [
+"Klępa",
+"Łania",
+"Klacz"
+],
+"note": "Klępa to samica łosia, a łania jelenia.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000111
+},
+{
+"id": "zq-fin-13",
+"cat": "zq-fin",
+"text": "Ile oczu ma większość pająków?",
+"answer": "8",
+"wrong": [
+"2",
+"4",
+"6"
+],
+"note": "Nóg też mają osiem.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000112
+},
+{
+"id": "zq-fin-14",
+"cat": "zq-fin",
+"text": "Która planeta w Układzie Słonecznym jest największa?",
+"answer": "Jowisz",
+"wrong": [
+"Saturn",
+"Neptun",
+"Uran"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000113
+},
+{
+"id": "zq-fin-15",
+"cat": "zq-fin",
+"text": "Ile dołków ma pełne pole golfowe?",
+"answer": "18",
+"wrong": [
+"9",
+"12",
+"24"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000114
+},
+{
+"id": "zq-fin-16",
+"cat": "zq-fin",
+"text": "Który z tych lat NIE był przestępny?",
+"answer": "1900",
+"wrong": [
+"1996",
+"2000",
+"2004"
+],
+"note": "Pełne setki są przestępne tylko wtedy, gdy dzielą się przez 400.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000115
+},
+{
+"id": "zq-fin-17",
+"cat": "zq-fin",
+"text": "Czym płaci się na Węgrzech?",
+"answer": "Forintem",
+"wrong": [
+"Koroną",
+"Lejem",
+"Lewem"
+],
+"note": "Lej jest w Rumunii.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000116
+},
+{
+"id": "zq-fin-18",
+"cat": "zq-fin",
+"text": "Z jakiego kraju pochodzi Samsung?",
+"answer": "Z Korei Południowej",
+"wrong": [
+"Z Japonii",
+"Z Chin",
+"Z Tajwanu"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000117
+},
+{
+"id": "zq-fin-19",
+"cat": "zq-fin",
+"text": "Który z tych serów robi się z owczego mleka?",
+"answer": "Roquefort",
+"wrong": [
+"Gouda",
+"Camembert",
+"Cheddar"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000118
+},
+{
+"id": "zq-fin-20",
+"cat": "zq-fin",
+"text": "Z czego robi się hummus?",
+"answer": "Z ciecierzycy",
+"wrong": [
+"Z soczewicy",
+"Z fasoli",
+"Z orzechów"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000119
+},
+{
+"id": "zq-fin-21",
+"cat": "zq-fin",
+"text": "Z czego robi się sake?",
+"answer": "Z ryżu",
+"wrong": [
+"Z soi",
+"Z jęczmienia",
+"Z wiśni"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000120
+},
+{
+"id": "zq-fin-22",
+"cat": "zq-fin",
+"text": "Ile sztuk to kopa?",
+"answer": "60",
+"wrong": [
+"12",
+"20",
+"100"
+],
+"note": "Tuzin to 12, mendel to 15.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000121
+},
+{
+"id": "zq-fin-23",
+"cat": "zq-fin",
+"text": "Jaki numer ma w Polsce straż pożarna?",
+"answer": "998",
+"wrong": [
+"997",
+"999",
+"996"
+],
+"note": "997 to policja, 999 to pogotowie. 112 działa zawsze.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000122
+},
+{
+"id": "zq-fin-24",
+"cat": "zq-fin",
+"text": "Kto napisał słowa polskiego hymnu?",
+"answer": "Józef Wybicki",
+"wrong": [
+"Jan Henryk Dąbrowski",
+"Adam Mickiewicz",
+"Juliusz Słowacki"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000123
+},
+{
+"id": "zq-fin-25",
+"cat": "zq-fin",
+"text": "Kto był pierwszym królem Polski?",
+"answer": "Bolesław Chrobry",
+"wrong": [
+"Mieszko I",
+"Władysław Łokietek",
+"Kazimierz Wielki"
+],
+"note": "Mieszko I był księciem, korony nie miał.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000124
+},
+{
+"id": "zq-fin-26",
+"cat": "zq-fin",
+"text": "Kto był ostatnim królem Polski?",
+"answer": "Stanisław August Poniatowski",
+"wrong": [
+"Jan III Sobieski",
+"August III Sas",
+"Zygmunt III Waza"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000125
+},
+{
+"id": "zq-fin-27",
+"cat": "zq-fin",
+"text": "Jaki jest największy narząd człowieka?",
+"answer": "Skóra",
+"wrong": [
+"Wątroba",
+"Płuca",
+"Jelito"
+],
+"note": "Rozłożona zajęłaby prawie dwa metry kwadratowe.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000126
+},
+{
+"id": "zq-fin-28",
+"cat": "zq-fin",
+"text": "Który kraj ma najwięcej wysp na świecie?",
+"answer": "Szwecja",
+"wrong": [
+"Grecja",
+"Indonezja",
+"Filipiny"
+],
+"note": "Ponad 260 tysięcy, ale prawie na żadnej nikt nie mieszka.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000127
+},
+{
+"id": "zq-fin-29",
+"cat": "zq-fin",
+"text": "Które państwo jest najmniejsze na świecie?",
+"answer": "Watykan",
+"wrong": [
+"Monako",
+"San Marino",
+"Malta"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000128
+},
+{
+"id": "zq-fin-30",
+"cat": "zq-fin",
+"text": "W jakim kraju leży Machu Picchu?",
+"answer": "W Peru",
+"wrong": [
+"W Meksyku",
+"W Chile",
+"W Boliwii"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000129
+},
+{
+"id": "zq-fin-31",
+"cat": "zq-fin",
+"text": "Kto podarował Amerykanom Statuę Wolności?",
+"answer": "Francja",
+"wrong": [
+"Wielka Brytania",
+"Włochy",
+"Hiszpania"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000130
+},
+{
+"id": "zq-fin-32",
+"cat": "zq-fin",
+"text": "Ilu graczy ma na boisku drużyna piłki ręcznej, razem z bramkarzem?",
+"answer": "7",
+"wrong": [
+"5",
+"6",
+"11"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000131
+},
+{
+"id": "zq-fin-33",
+"cat": "zq-fin",
+"text": "Ile daje suma oczek na dwóch przeciwnych ściankach kostki?",
+"answer": "7",
+"wrong": [
+"6",
+"8",
+"9"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000132
+},
+{
+"id": "zq-fin-34",
+"cat": "zq-fin",
+"text": "Za co Einstein dostał Nobla?",
+"answer": "Za efekt fotoelektryczny",
+"wrong": [
+"Za teorię względności",
+"Za wzór E = mc²",
+"Za bombę atomową"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000133
+},
+{
+"id": "zq-fin-35",
+"cat": "zq-fin",
+"text": "Ile Nagród Nobla dostała Maria Skłodowska-Curie?",
+"answer": "2",
+"wrong": [
+"1",
+"3",
+"4"
+],
+"note": "Z fizyki w 1903 i z chemii w 1911 roku.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000134
+},
+{
+"id": "zq-fin-36",
+"cat": "zq-fin",
+"text": "W jakim języku mówi się w Brazylii?",
+"answer": "Po portugalsku",
+"wrong": [
+"Po hiszpańsku",
+"Po brazylijsku",
+"Po francusku"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000135
+},
+{
+"id": "zq-fin-37",
+"cat": "zq-fin",
+"text": "Nad jaką rzeką leży Praga?",
+"answer": "Nad Wełtawą",
+"wrong": [
+"Nad Łabą",
+"Nad Dunajem",
+"Nad Renem"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000136
+},
+{
+"id": "zq-fin-38",
+"cat": "zq-fin",
+"text": "Czego boi się ktoś, kto ma koulrofobię?",
+"answer": "Klaunów",
+"wrong": [
+"Kur",
+"Kolejek",
+"Komarów"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000137
+},
+{
+"id": "zq-fin-39",
+"cat": "zq-fin",
+"text": "Gdzie wymyślono pizzę hawajską?",
+"answer": "W Kanadzie",
+"wrong": [
+"Na Hawajach",
+"We Włoszech",
+"W Australii"
+],
+"note": "W 1962 roku zrobił ją Sam Panopoulos, Grek z Ontario.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000138
+},
+{
+"id": "zq-fin-40",
+"cat": "zq-fin",
+"text": "Który gryzoń jest największy na świecie?",
+"answer": "Kapibara",
+"wrong": [
+"Bóbr",
+"Nutria",
+"Świstak"
+],
+"note": "Potrafi ważyć ponad 60 kilo.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000139
+},
+{
+"id": "zq-fin-41",
+"cat": "zq-fin",
+"text": "W ilu stopniach wrze woda na szczycie Mount Everestu?",
+"answer": "Około 70°C",
+"wrong": [
+"Około 40°C",
+"Około 100°C",
+"Około 130°C"
+],
+"note": "Im wyżej, tym niższe ciśnienie. Makaron by się tam nie ugotował.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000140
+},
+{
+"id": "zq-fin-42",
+"cat": "zq-fin",
+"text": "Jaki kolor ma krew ośmiornicy?",
+"answer": "Niebieski",
+"wrong": [
+"Czerwony",
+"Zielony",
+"Czarny"
+],
+"note": "Zamiast żelaza ma w niej miedź.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000141
+},
+{
+"id": "zq-fin-43",
+"cat": "zq-fin",
+"text": "Ile komór ma żołądek krowy?",
+"answer": "4",
+"wrong": [
+"1",
+"2",
+"7"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000142
+},
+{
+"id": "zq-fin-44",
+"cat": "zq-fin",
+"text": "Z jakiego kraju pochodzi AC/DC?",
+"answer": "Z Australii",
+"wrong": [
+"Z USA",
+"Z Wielkiej Brytanii",
+"Z Kanady"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000143
+},
+{
+"id": "zq-fin-45",
+"cat": "zq-fin",
+"text": "Kto jako pierwszy zagrał Bonda w kinie?",
+"answer": "Sean Connery",
+"wrong": [
+"Roger Moore",
+"Pierce Brosnan",
+"Timothy Dalton"
+],
+"note": "W „Doktorze No” z 1962 roku.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000144
+},
+{
+"id": "zq-fin-46",
+"cat": "zq-fin",
+"text": "Kto zagrał prezesa Ochódzkiego w „Misiu”?",
+"answer": "Stanisław Tym",
+"wrong": [
+"Jerzy Stuhr",
+"Jan Kobuszewski",
+"Bohdan Smoleń"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000145
+},
+{
+"id": "zq-fin-47",
+"cat": "zq-fin",
+"text": "Jak ma na imię ojciec Simby z „Króla Lwa”?",
+"answer": "Mufasa",
+"wrong": [
+"Skaza",
+"Rafiki",
+"Zazu"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000146
+},
+{
+"id": "zq-fin-48",
+"cat": "zq-fin",
+"text": "Jak wabił się pies z „Czterech pancernych”?",
+"answer": "Szarik",
+"wrong": [
+"Cywil",
+"Reksio",
+"Burek"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000147
+},
+{
+"id": "zq-fin-49",
+"cat": "zq-fin",
+"text": "W jakiej wsi dzieje się „Ranczo”?",
+"answer": "W Wilkowyjach",
+"wrong": [
+"W Grabinie",
+"W Złotopolicach",
+"W Królowym Moście"
+],
+"note": "Grabina to „M jak miłość”.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000148
+},
+{
+"id": "zq-fin-50",
+"cat": "zq-fin",
+"text": "Ile sekund ma godzina?",
+"answer": "3600",
+"wrong": [
+"360",
+"6000",
+"36 000"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000149
+}
+]
+}

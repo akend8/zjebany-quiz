@@ -68,6 +68,7 @@ button:disabled{opacity:.4}
 #glo{display:block;width:min(100%,56vh);aspect-ratio:1;margin:0 auto 10px;border-radius:50%;touch-action:none;box-shadow:0 0 0 5px #e9b949}
 .zoom{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}.zoom button{min-height:52px;padding:8px;font-size:26px;text-align:center;border-left:0}
 .lew{display:block;width:84px;height:84px;border-radius:50%;margin:0 auto 10px;border:3px solid #e9b949}
+.finA button{display:flex;align-items:center;gap:14px;border-left:0;box-shadow:inset 0 0 0 2px #4a4d57;padding:12px 14px}.finA button b{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e9b949;color:#24140c;font-size:21px}.finA button.on{background:#17402a;box-shadow:inset 0 0 0 3px #7ee29b}.finA span{min-width:0;overflow-wrap:anywhere}
 .stopB{display:block;width:min(78vw,300px);aspect-ratio:1;margin:6px auto 0;padding:0;border-radius:50%;border:10px solid #fff3d6;text-align:center;font:900 64px Montserrat,sans-serif;color:#fff;background:radial-gradient(circle at 40% 30%,#ff5a66,#a30f1f);box-shadow:0 0 0 5px #5a1623;touch-action:manipulation;user-select:none}.stopB:disabled{opacity:1;background:radial-gradient(circle at 40% 30%,#6b3a40,#3a141a)}.stopB:active:not(:disabled){transform:scale(.96)}
 label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-gradient(180deg,#3a141a,#1c0c0e)}
 </style>
@@ -76,11 +77,11 @@ label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-g
 <img class="lew" src="lew.webp" alt=""><h1>Mocny Wieczór</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.183"></script>
+<script src="config.js?v=1.184"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.183"></script>
-<script src="tel5.js?v=1.183"></script>
-<script src="cut.js?v=1.183"></script>
+<script src="geo.js?v=1.184"></script>
+<script src="tel5.js?v=1.184"></script>
+<script src="cut.js?v=1.184"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -114,11 +115,11 @@ setInterval(spySay,2500);
 let g5Out={},g5One='',malSt={p:null},malPad=null,malHere='',skV=50,gloSt=null,gloCtl=null,swP=null;
 const ink=c=>/^#[0-9a-f]{6}$/i.test(c||'')?'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.7).toString(16).padStart(2,'0')).join(''):'#111';
 const malTurn=()=>S.tg.ord[S.tg.i%S.tg.ord.length];
-const g5Got=v=>{const T=S?.tg||{};if(S?.phase!=='question'||v.q!==S.qId)return true;if(v.k==='gin')return!!T.ph||!!T.rd?.[v.from];if(v.k==='gout')return!!T.ph||!T.rd?.[v.from];if(v.k==='stop')return T.ph!=='run'||T.run!==v.r||T.sent?.[v.from]!=null;if(v.k==='gw')return T.ph!=='work'||T.run!==v.r||T.i!==v.i||!!T.sent?.[v.from];if(v.k==='line')return T.st!=='draw'||T.run!==v.r||T.i!==v.i;if(v.k==='mv')return T.st!=='vote'||T.run!==v.r||T.votes?.[v.from]===v.to;if(v.k==='pos')return T.ph!=='guess'||T.pos?.[v.from]===v.v;const p=T.pins?.[v.from];return!!p&&p.lat===v.lat&&p.lon===v.lon};
+const g5Got=v=>{if(v.q==='fin')return finGot(v);const T=S?.tg||{};if(S?.phase!=='question'||v.q!==S.qId)return true;if(v.k==='gin')return!!T.ph||!!T.rd?.[v.from];if(v.k==='gout')return!!T.ph||!T.rd?.[v.from];if(v.k==='stop')return T.ph!=='run'||T.run!==v.r||T.sent?.[v.from]!=null;if(v.k==='gw')return T.ph!=='work'||T.run!==v.r||T.i!==v.i||!!T.sent?.[v.from];if(v.k==='line')return T.st!=='draw'||T.run!==v.r||T.i!==v.i;if(v.k==='mv')return T.st!=='vote'||T.run!==v.r||T.votes?.[v.from]===v.to;if(v.k==='pos')return T.ph!=='guess'||T.pos?.[v.from]===v.v;const p=T.pins?.[v.from];return!!p&&p.lat===v.lat&&p.lon===v.lon};
 const g5Pend=k=>Object.values(g5Out).filter(o=>o.v.k===k&&o.v.q===S.qId).map(o=>o.v.from);
 function g5Send(k,from,x,t){const v={q:S.qId,r:S.tg?.run,k,from,...x};g5Out[k+from]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v});navigator.vibrate?.(40);flash=t;me=null;app.dataset.k='';draw()}
 setInterval(()=>{for(const [k,o] of Object.entries(g5Out)){if(g5Got(o.v))delete g5Out[k];else if(o.n++>7){delete g5Out[k];if(S)draw()}else ch.send({type:'broadcast',event:'g5',payload:o.v})}},2500);
-const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?v=1.183';s.onload=ok;s.onerror=()=>{s.remove();swP=null;no()};document.head.append(s)}));
+const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?v=1.184';s.onload=ok;s.onerror=()=>{s.remove();swP=null;no()};document.head.append(s)}));
 const hold=(front,back,cls)=>`<button type="button" class="spyC ${cls||''}${spyOn?' on':''}" id="spyC"><span class="f"><i>🤫</i><b>Przytrzymaj palec</b>${front}</span><span class="r">${back}</span></button>`;
 const malCard=(id,q)=>S.tg.spy===id?'🖌️<b>Ty ściemniasz!</b>Nie znasz hasła. Patrz, co rysują inni, i udawaj, że wiesz.':`🖌️<b>${esc(q.loc)}</b>To jest hasło. Jedna osoba go nie zna i będzie udawać.`;
 // gra na P: hasła widzi tylko telefon osoby, która kliknęła „To ja opisuję”
@@ -130,7 +131,7 @@ function shrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onl
 let askedQ=null;
 // Stoper i głuchy telefon: jeden telefon to jedna osoba przez całą rundę. Imię klika się przed startem, a czas mierzy sam telefon.
 let gId={k:'',id:''},gT={k:'',t:0},gI=0,gPad={k:'',st:null},gBl=null;try{gId=JSON.parse(localStorage.getItem('zq-g6-'+code)||'null')||gId}catch{}
-const gKey=()=>S.g+'|'+S.qId,gWho=id=>{gId={k:gKey(),id};if(id){me=id;localStorage.setItem('zq-voter-'+code,id);loadMe()}try{localStorage.setItem('zq-g6-'+code,JSON.stringify(gId))}catch{}},gLeft=()=>Math.ceil((S.view?.q?.len||45)-(Date.now()-gT.t)/1000);
+const gKey=()=>S.g+'|'+(S.phase==='final'?'fin':S.qId),gWho=id=>{gId={k:gKey(),id};if(id){me=id;localStorage.setItem('zq-voter-'+code,id);loadMe()}try{localStorage.setItem('zq-g6-'+code,JSON.stringify(gId))}catch{}},gLeft=()=>Math.ceil((S.view?.q?.len||45)-(Date.now()-gT.t)/1000);
 function gSay(k,x){const id=gId.id,m=me;g5Send(k,id,x,'');flash='';me=m;app.dataset.k='';draw()}
 function gWork(){const T=S.tg;if(!T||T.ph!=='work'||T.sent?.[gId.id]||g5Out['gw'+gId.id]?.v.i===T.i&&g5Out['gw'+gId.id]?.v.r===T.run)return;gSay('gw',T.i%2?{i:T.i,x:($('#gTx')?.value||'').trim()}:{i:T.i,d:window.ZQ_RYS.enc(gPad.st?.L||[])})}
 function g6Draw(P,q,c){
@@ -153,6 +154,34 @@ function g6Draw(P,q,c){
   if(d)gBl=window.ZQ_BLOK($('#mal'),gPad.st,()=>{const b=$('#gOk');if(b)b.disabled=!gPad.st.L.length});
   else{window.ZQ_RYS.show($('#gIm'),window.ZQ_RYS.dec(G.d));if(!G.d)$('#gIm').insertAdjacentHTML('afterend','<p class="msg" style="margin:0 0 12px;font-size:15px">Pusta kartka, ktoś nie zdążył. Wymyśl coś!</p>');$('#gTx').oninput=e=>{$('#gOk').disabled=!e.target.value.trim()}}
   const f=()=>{const e=$('#gT');if(!e){clearInterval(gI);return}const l=Math.max(0,gLeft());e.textContent=l+' s';e.classList.toggle('low',l<=5);if(!l){clearInterval(gI);gWork()}};gI=setInterval(f,250);f()}
+// Ostatnia runda (też cztery odpowiedzi): jeden telefon to jedna osoba do końca gry. Kliknięta odpowiedź idzie sama, gdy skończy się czas.
+let fT={k:'',t:0},fS={k:'',i:null},fI=0;
+const finNow=()=>['final','end'].includes(S?.phase)?S.view?.fin:null,finId=()=>gId.k===S.g+'|fin'&&S.players.some(p=>p.id===gId.id)?gId.id:'';
+function finGot(v){const F=S?.phase==='final'&&finNow();if(!F||F.ph==='win')return true;if(v.k==='gin')return!!F.rd?.[v.from];if(v.k==='gout')return!F.rd?.[v.from];return v.k!=='fa'||F.ph!=='q'||!!F.fix||F.run!==v.r||!!F.sent?.includes(v.from)}
+function finSay(k,from,x){const v={q:'fin',r:finNow()?.run,k,from,...x};g5Out['f'+k+from]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v});navigator.vibrate?.(40);app.dataset.k='';draw()}
+const finMine=(F,id)=>{const o=g5Out['ffa'+id]?.v;return F.sent?.includes(id)||o?.r===F.run};
+function finSend(){const F=finNow(),id=finId();if(F?.ph==='q'&&!F.fix&&id&&fS.k===F.run+id&&fS.i!=null&&!finMine(F,id)&&!(F.duel&&!F.duel.includes(id)))finSay('fa',id,{i:fS.i})}
+function finDraw(P){
+  const F=finNow(),id=finId(),my=P.find(p=>p.id===id),N=F.look==='kufle'?['kreska','kreski','kresek','Pełny kufel','masz']:['schodek','schodki','schodków','Schody do tronu','jesteś na'],pos=F.pos?.[id]||0,nm=x=>P.find(p=>p.id===x)?.name||'',
+    go=(k,h)=>{if(app.dataset.k===k)return false;clearInterval(fI);app.dataset.k=k;$('#sub').textContent='';app.innerHTML=h;return true},
+    bar=my?`<div class="whoBar" style="--c:${esc(my.color)}"><span>Grasz jako <b>${esc(my.name)}</b></span>${F.ph==='start'?'':`<b>${pos} z 8</b>`}</div>`:'',msg=(a,b)=>`${bar}<div class="step">${a}</div><p class="msg" style="margin-top:12px">${b}</p>`;
+  if(F.ph==='win'||S.phase==='end')return go('finW'+F.win+id,`${bar}<div class="step">👑 ${F.win===id?'Tron jest Twój!':esc(nm(F.win))+' na tronie'}</div><p class="msg">Dzięki za grę!<br>Patrz na telewizor 📺</p>`);
+  if(!id){const L=P.filter(p=>!F.rd?.[p.id]);
+    return go(['finN',F.ph==='start',L.map(p=>p.id)].join(),`<div class="step">👑 Kim jesteś?</div><div class="qs">Ostatnia runda: ${N[3]}</div>${L.length?`<div class="list who">${L.map(p=>`<button data-gme="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div><p class="msg" style="margin-top:16px">Każdy odpowiada na swoim telefonie.</p>`:'<p class="msg">Wszyscy gotowi ✓<br>Patrzcie na telewizor 📺</p>'}`)}
+  if(!F.rd?.[id]&&!g5Out['fgin'+id]&&!g5Out['fgout'+id]){const v={q:'fin',k:'gin',from:id};g5Out['fgin'+id]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v})}
+  const no='<button class="skip" id="gNo" style="margin-top:20px">To nie ja</button>';
+  if(F.ph==='start')return go('finR'+id,msg('👑 Gotowe!','Zaraz będą pytania z czterema odpowiedziami. Każda osoba klika na swoim telefonie.')+no);
+  if(F.ph==='adv')return go('finA'+id+pos,msg(pos?`Masz przewagę: ${pos}`:'Zaczynasz od zera','Dobra odpowiedź to jeden krok do przodu. Wygrywa ta osoba, która pierwsza ma 8.')+no);
+  const out=F.duel&&!F.duel.includes(id);
+  if(F.ph==='go'){const w=F.nx,d=F.d?.[id]||0;return go(['finG',F.run,id,w,F.duel].join(),w?msg('👑 '+(w===id?'Wygrywasz!':esc(nm(w))+' wygrywa!'),'Patrz na telewizor 📺'):F.duel?msg('Dogrywka!',out?'O tron walczą: '+F.duel.map(x=>esc(nm(x))).join(', ')+'.':'Walczysz o tron! Wygrywa ta osoba, która jako jedyna odpowie dobrze.'):msg(d?`+${d}, brawo!`:'Bez zmian',pos<7?'Zaraz następne pytanie.':'Brakuje Ci tylko jednego kroku!'))}
+  if(out)return go('finO'+F.run+id,msg('Dogrywka!','Teraz grają: '+F.duel.map(x=>esc(nm(x))).join(', ')+'.<br>Patrz na telewizor 📺'));
+  if(fS.k!==F.run+id)fS={k:F.run+id,i:null};
+  if(F.ph==='show'){const p=F.pick?.[id],ok=p===F.ok;return go(['finS',F.run,id,p,F.ok].join(),`${bar}<div class="step" style="color:${ok?'#86efac':'#ff8a95'}">${ok?'✓ Dobrze!':p==null?'Bez odpowiedzi':'✗ Nie tym razem'}</div><div class="q">${'ABCD'[F.ok]}. ${esc(F.opts[F.ok])}</div>${ok&&F.x2?.includes(id)?'<p class="msg">Liczy się podwójnie: +2</p>':''}`)}
+  if(fT.k!==F.run)fT={k:F.run,t:Date.now()-(F.age||0)};
+  if(F.fix)return go('finX'+F.run,msg('Chwila…','Prowadzący poprawia odpowiedzi.'));
+  if(finMine(F,id))return go('finD'+F.run+id,msg('✓ Wysłane','Czekamy na resztę. Wynik pokaże telewizor 📺'));
+  if(!go('finQ'+F.run+id,`${bar}<div class="rysT" id="fT"></div><div class="q" style="font-size:21px;margin-bottom:14px">${esc(F.text)}</div>${F.duel?'<div class="qs">Dogrywka o tron</div>':F.x2?.includes(id)?'<div class="qs" style="color:#ffb347">Dobra odpowiedź liczy Ci się podwójnie</div>':''}<div class="list finA">${F.opts.map((x,i)=>`<button data-fa="${i}" class="${fS.i===i?'on':''}"><b>${'ABCD'[i]}</b><span>${esc(x)}</span></button>`).join('')}</div><button class="send" id="fOk" style="margin-top:14px"${fS.i==null?' disabled':''}>Wyślij</button>`))return;
+  const f=()=>{const e=$('#fT');if(!e){clearInterval(fI);return}const l=Math.max(0,Math.ceil((F.len||20)-(Date.now()-fT.t)/1000));e.textContent=l?l+' s':'Czas minął, ale możesz jeszcze wysłać';e.style.fontSize=l?'':'17px';e.classList.toggle('low',l<=5);if(!l){clearInterval(fI);finSend()}};fI=setInterval(f,200);f()}
 let drawQ=null,drawing=false,penC='#111111',padBuf=null,padLast=null;
 function padInit(){const cv=$('#pad'),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.lineCap='round';x.lineJoin='round';
   const pt=e=>{const r=cv.getBoundingClientRect();return[Math.max(0,Math.min(1000,Math.round((e.clientX-r.left)/r.width*1000))),Math.max(0,Math.min(1000,Math.round((e.clientY-r.top)/r.height*1000)))]};
@@ -167,6 +196,7 @@ function draw(){
   
   const P=S.players||[],q=S.view?.q,c=(S.view?.cats||[]).find(x=>x.id===q?.cat);
   if(!P.length){app.innerHTML='<p class="msg">Gra jeszcze się nie zaczęła.</p>';return}
+  if(finNow()){const F=finNow();return['q','show'].includes(F.ph)&&!F.opts?0:finDraw(P)}
   if(S.phase==='question'&&c?.draw){const dr=P.find(p=>p.id===S.current);if(drawQ!==S.qId){drawQ=S.qId;drawing=false}
     $('#sub').textContent='';
     if(!drawing){app.dataset.k='';app.innerHTML=`<div class="step">✏️ Kalambury</div><p class="msg">Rysuje <b>${esc(dr?.name||'?')}</b>.<br>Reszta zgaduje na głos, patrząc na TV.</p><button class="send" id="iDraw">✏️ To ja rysuję${dr?' ('+esc(dr.name)+')':''}</button>`;return}
@@ -270,6 +300,10 @@ for(const ev of ['pointerup','pointercancel','blur'])addEventListener(ev,()=>{if
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.spyC'))e.preventDefault()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,#chg,#selfAgain');if(!b)return;
+  if(b.dataset.fa){fS.i=+b.dataset.fa;document.querySelectorAll('.finA button').forEach(x=>x.classList.toggle('on',x===b));$('#fOk').disabled=false;navigator.vibrate?.(20);return}
+  if(b.id==='fOk')return finSend();
+  if(b.dataset.gme&&S.phase==='final'){gWho(b.dataset.gme);delete g5Out['fgout'+gId.id];return finSay('gin',gId.id,{})}
+  if(b.id==='gNo'&&S.phase==='final'){const id=gId.id;delete g5Out['fgin'+id];gWho('');return finSay('gout',id,{})}
   if(b.dataset.gme){gWho(b.dataset.gme);delete g5Out['gout'+gId.id];if(S.tg?.ph)return draw();return gSay('gin',{})}
   if(b.id==='gNo'){delete g5Out['gin'+gId.id];gSay('gout',{});gWho('');return draw()}
   if(b.id==='stopB')return gSay('stop',{ms:Date.now()-gT.t});
