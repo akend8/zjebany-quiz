@@ -10,6 +10,9 @@ const C=D.c.map(([id,name,P])=>({id,name,P:P.map(p=>p.map(r=>ring(r,A))),P2:P.ma
 // środek największego kawałka państwa, żeby globus zatrzymał się na lądzie, a nie na oceanie
 for(const c of C){const R=c.P[0][0];let x=0,y=0,z=0,m=0;for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1],w=Math.hypot(a[2]-b[2],a[3]-b[3],a[4]-b[4]);x+=(a[2]+b[2])*w;y+=(a[3]+b[3])*w;z+=(a[4]+b[4])*w}const n=Math.hypot(x,y,z)||1;c.lat=Math.asin(y/n)/RA;c.lon=Math.atan2(x,z)/RA;
   for(const p of R)m=Math.max(m,1-(p[2]*x+p[3]*y+p[4]*z)/n);c.r=Math.acos(Math.max(-1,1-m))}
+// czapka wokół kawałka granicy: środek i promień. Dzięki niej rysowanie od razu pomija to, co jest z tyłu kuli albo poza kadrem
+const cap=L=>{let x=0,y=0,z=0,m=1;for(const p of L){x+=p[2];y+=p[3];z+=p[4]}const n=Math.hypot(x,y,z)||1;for(const p of L)m=Math.min(m,(p[2]*x+p[3]*y+p[4]*z)/n);L.K=[x/n,y/n,z/n,Math.acos(Math.max(-1,m))]};
+for(const c of C)for(const P of[...c.P,...c.P2])cap(P[0]);for(const L of[...A,...A2])cap(L);
 // siatka co 30 stopni
 const G=[];for(let lo=-180;lo<180;lo+=30){const l=[];for(let la=-80;la<=80;la+=5)l.push([0,0,Math.cos(la*RA)*Math.sin(lo*RA),Math.sin(la*RA),Math.cos(la*RA)*Math.cos(lo*RA)]);G.push(l)}for(let la=-60;la<=60;la+=30){const l=[];for(let lo=-180;lo<=180;lo+=5)l.push([0,0,Math.cos(la*RA)*Math.sin(lo*RA),Math.sin(la*RA),Math.cos(la*RA)*Math.cos(lo*RA)]);G.push(l)}
 const rot=v=>{const a=v.lon*RA,b=v.lat*RA,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);return(x,y,z)=>{const X=x*ca-z*sa,Z=x*sa+z*ca;return[X,y*cb-Z*sb,y*sb+Z*cb]}};
@@ -18,17 +21,21 @@ const cut=p=>Math.abs(Math.abs(p[0])-180)<.06;
 // v: {lon,lat = co jest na środku, z = przybliżenie}. Zwraca położenie w promieniach koła: [x,y w dół,głębokość]
 const proj=(v,lat,lon)=>{const q=rot(v)(...vec(lat,lon)),z=v.z||1;return[q[0]*z,-q[1]*z,q[2]]};
 function inv(v,x,y){const z=v.z||1,X=x/z,Y=-y/z,h=X*X+Y*Y;if(h>1)return null;const Z=Math.sqrt(1-h),b=v.lat*RA,cb=Math.cos(b),sb=Math.sin(b),y1=Y*cb+Z*sb,z1=-Y*sb+Z*cb;return{lat:Math.asin(Math.max(-1,Math.min(1,y1)))/RA,lon:((Math.atan2(X,z1)/RA+v.lon+540)%360+360)%360-180}}
-function draw(cv,v){const x=cv.getContext('2d'),S=cv.width,o=S/2,R=o*(v.z||1),f=rot(v);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,S,S);x.save();x.beginPath();x.arc(o,o,o-1,0,7);x.clip();
-  const g=x.createRadialGradient(o-R*.35,o-R*.4,R*.1,o,o,R);g.addColorStop(0,'#2f7f95');g.addColorStop(.7,'#175064');g.addColorStop(1,'#0b2c3a');x.fillStyle=g;x.fillRect(0,0,S,S);
+// morze i cień kuli malowane raz na obrazku, w ruchu tylko wklejane (przycięcie do koła robi wtedy CSS)
+let sea=null,sha=null;const disc=f=>{const c=document.createElement('canvas');c.width=c.height=440;const x=c.getContext('2d'),R=220;x.beginPath();x.arc(R,R,R-1,0,7);x.clip();f(x,R);x.fillRect(0,0,440,440);return c};
+const seaG=(x,o,R)=>{const g=x.createRadialGradient(o-R*.35,o-R*.4,R*.1,o,o,R);g.addColorStop(0,'#2f7f95');g.addColorStop(.7,'#175064');g.addColorStop(1,'#0b2c3a');x.fillStyle=g},shaG=(x,o,R)=>{const s=x.createRadialGradient(o-R*.3,o-R*.35,R*.35,o,o,R);s.addColorStop(0,'rgba(255,255,255,.10)');s.addColorStop(.6,'rgba(0,0,0,0)');s.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=s};
+function draw(cv,v){const x=cv.getContext('2d'),S=cv.width,o=S/2,R=o*(v.z||1),f=rot(v),e=vec(v.lat,v.lon),w=Math.asin(Math.min(1,1/(v.z||1)))+.02,see=K=>K[0]*e[0]+K[1]*e[1]+K[2]*e[2]>Math.cos(Math.min(Math.PI,K[3]+w));x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,S,S);x.save();if(v.lo)x.drawImage(sea||(sea=disc((x,R)=>seaG(x,R,R))),o-R,o-R,R*2,R*2);else{x.beginPath();x.arc(o,o,o-1,0,7);x.clip();seaG(x,o,R);x.fillRect(0,0,S,S)}
   const line=(L,skip)=>{let on=false,pr=null;for(const p of L){const q=f(p[2],p[3],p[4]),ok=q[2]>0&&!(skip&&pr&&cut(p)&&cut(pr));if(ok){const X=o+q[0]*R,Y=o-q[1]*R;on?x.lineTo(X,Y):x.moveTo(X,Y)}on=q[2]>0;if(on&&!ok)x.moveTo(o+q[0]*R,o-q[1]*R);pr=p}};
   x.beginPath();for(const l of G)line(l);x.strokeStyle='rgba(255,255,255,.13)';x.lineWidth=S/700;x.stroke();
   // punkty za krawędzią kuli lądują na jej brzegu, dzięki temu wielkie państwa nie przecinają tarczy
-  const shape=c=>{x.beginPath();let any=false;for(const P of v.lo?c.P2:c.P)for(const L of P){let vis=false;const Q=L.map(p=>{const q=f(p[2],p[3],p[4]);if(q[2]>0){vis=true;return q}const n=Math.hypot(q[0],q[1])||1;return[q[0]/n,q[1]/n,0]});if(!vis)continue;
+  const shape=(c,add)=>{if(!add)x.beginPath();let any=false;for(const P of v.lo?c.P2:c.P)if(see(P[0].K))for(const L of P){let vis=false;const Q=L.map(p=>{const q=f(p[2],p[3],p[4]);if(q[2]>0){vis=true;return q}const n=Math.hypot(q[0],q[1])||1;return[q[0]/n,q[1]/n,0]});if(!vis)continue;
     if(v.z>1.4&&!Q.some(q=>Math.abs(q[0]*R)<o*1.05&&Math.abs(q[1]*R)<o*1.05)&&Q.length<60)continue;any=true;Q.forEach((q,i)=>i?x.lineTo(o+q[0]*R,o-q[1]*R):x.moveTo(o+q[0]*R,o-q[1]*R));x.closePath()}return any};
-  for(const c of C){if(!shape(c))continue;x.fillStyle=c.id==='010'?'#f3eee0':v.hi===c.id?'#35c26a':'#ecd9a6';x.fill('evenodd')}
-  x.beginPath();for(const L of v.lo?A2:A)line(L,1);x.strokeStyle='#8a5d2c';x.lineWidth=Math.max(1,S/620);x.lineJoin='round';x.stroke();
+  // w ruchu wszystkie państwa idą jednym wypełnieniem, to dużo szybsze
+  if(v.lo){x.beginPath();for(const c of C)if(c.id!==v.hi)shape(c,1);x.fillStyle='#ecd9a6';x.fill('evenodd');if(v.hi&&by[v.hi]&&shape(by[v.hi])){x.fillStyle='#35c26a';x.fill('evenodd')}}
+  else for(const c of C){if(!shape(c))continue;x.fillStyle=c.id==='010'?'#f3eee0':v.hi===c.id?'#35c26a':'#ecd9a6';x.fill('evenodd')}
+  x.beginPath();for(const L of v.lo?A2:A)if(see(L.K))line(L,1);x.strokeStyle='#8a5d2c';x.lineWidth=Math.max(1,S/620);x.lineJoin='round';x.stroke();
   if(v.hi&&by[v.hi]&&shape(by[v.hi])){x.strokeStyle='#0f5a2c';x.lineWidth=S/190;x.stroke()}
-  if((v.z||1)<1.6){const s=x.createRadialGradient(o-R*.3,o-R*.35,R*.35,o,o,R);s.addColorStop(0,'rgba(255,255,255,.10)');s.addColorStop(.6,'rgba(0,0,0,0)');s.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=s;x.fillRect(0,0,S,S)}
+  if((v.z||1)<1.6){if(v.lo)x.drawImage(sha||(sha=disc((x,R)=>shaG(x,R,R))),o-R,o-R,R*2,R*2);else{shaG(x,o,R);x.fillRect(0,0,S,S)}}
   x.restore()}
 // obrysy przechodzą przez linię zmiany daty (180 stopni), więc długość liczy się bez przeskoku i sprawdza w trzech położeniach
 const inF=(L,X,x,y)=>{let k=false;for(let i=0,j=L.length-1;i<L.length;j=i++){const a=L[i],c=L[j];if((a[1]>y)!==(c[1]>y)&&x<(X[j]-X[i])*(y-a[1])/(c[1]-a[1])+X[i])k=!k}return k};

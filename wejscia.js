@@ -152,7 +152,7 @@ const FX={
   s.at(1.18,t=>{s.osc(95,t,.3,{vol:.5,slide:45});s.noise(t,.12,{vol:.4,bp:260,q:.7})});s.at(2.34,t=>s.noise(t,.7,{vol:.14,bp:300,q:.7,to:900}));
  }};
 // Najpierw rodzaj kategorii, potem nazwa. Podkategorie biorą wejście od głównej, a kategoria bez swojego motywu dostaje drzwi z lwem.
-const FLAG=[['bomb','bomba'],['duel','miecze'],['zoom','aparat'],['auc','mlotek'],['draw','olowek'],['rys','kredki'],['vote','rece'],['num','liczby'],['map','pinezka'],['mina','miny'],['tele','telepatia'],['tylem','obrot'],['szp','szpieg'],['gp','literaP'],['ank','rece'],['znik','kurtyna'],['wiem','liczby'],['rev','plyta'],['lyrics','plyta'],['trzy','kredki']];
+const FLAG=[['bomb','bomba'],['duel','miecze'],['zoom','aparat'],['auc','mlotek'],['draw','olowek'],['rys','kredki'],['vote','rece'],['num','liczby'],['map','pinezka'],['mina','miny'],['tele','telepatia'],['tylem','obrot'],['szp','szpieg'],['gp','literaP'],['ank','rece'],['znik','kurtyna'],['wiem','liczby'],['rev','plyta'],['lyrics','plyta'],['trzy','kredki'],['malarz','kredki'],['skala','rece'],['tabu','obrot'],['kolej','liczby'],['globus','pinezka']];
 const NAME=[[/gwiazdk/,'gwiazdka'],[/prawda|ściem|sciem|fałsz/,'wykres'],[/służył|sluzyl|staroc|stare/,'kola'],[/muz|piosen|karaoke/,'plyta'],[/film|serial|kino|bajk/,'kurtyna'],[/piłk|pilk|sport/,'pilka']];
 const key=c=>{if(!c)return'';const g=FLAG.find(([k])=>c[k]);if(g)return g[1];if(c.kind==='music')return'plyta';const n=String(c.name||'').toLowerCase(),m=NAME.find(([r])=>r.test(n));return m?m[1]:c.quote?'kolumny':c.faces?'miny':''};
 window.ZQ_CATFX=({w,c,top},snd)=>{

@@ -288,3 +288,8 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 .itL{display:grid;gap:6px}.itR{display:grid;gap:6px;align-items:center}.itR>i{font:800 12px Montserrat;color:var(--m);text-align:right}.itR .in{min-width:0;padding-left:9px;padding-right:9px}
 .tvp .po i{display:flex;align-items:center;justify-content:center;gap:6px}.tvp .po i b{margin-left:auto;color:#ffd23f}
 .tvp .p-ank{grid-template-columns:1fr;width:78%}.tvp .p-znik{grid-template-columns:repeat(4,1fr);gap:3px}.tvp .p-znik i{flex-direction:column;gap:0;font-size:8px;padding:2px;background:none;border:0}.tvp .p-znik u{font-size:17px;line-height:1.15;text-decoration:none}
+/* V1.179 nowe gry: końce skali, podglądy */
+.ends .in{min-width:0}.tvp .g5s{font-size:11px;color:#e9b949;font-weight:700}.tvp .g5e{display:flex;justify-content:space-between;gap:12px;width:78%;font-weight:800;font-size:14px}
+.tvp .p-tab{grid-template-columns:1fr 1fr;width:78%}.tvp .p-tab i{border-color:#b3202f}.tvp .p-tab i:last-child{grid-column:1/-1;justify-self:center;min-width:50%}
+.tvp .p-kol{grid-template-columns:repeat(5,1fr);gap:4px;width:94%}.tvp .p-kol i{flex-direction:column;gap:2px;font-size:8.5px;padding:4px 2px;text-align:center;min-width:0;overflow:hidden}.tvp .p-kol u{font-size:18px;line-height:1.2;text-decoration:none}.tvp .p-kol b{margin:0;font-size:9px}
+#gloP{width:40%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px #e9b949}

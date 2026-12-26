@@ -3,6 +3,8 @@
 (()=>{
 const {e,fit,tog,replay,Q}=window.ZQ_C4.kit;
 const set=(x,h,c)=>{if(!x||x.__h===h)return;x.__h=h;x.innerHTML=h;if(c)replay(x,c)};
+// Kod do telefonów daje gra (ZQ_C4.qr); w przykładach go nie ma
+const qr=t=>{const c=window.ZQ_C4.qr?.();return c?`<div class="g5q">${t?`<small>${t}</small>`:''}<div class="qr">${c}</div></div>`:''};
 const pts=n=>n===1?'punkt':n>1&&n<5?'punkty':'punktów';
 
 // 1. Fałszywy malarz: t={ph:'deal'|'draw'|'vote'|'show',pl:[{id,name,color,face}],seen:[id],lines:[{c,p:[[x,y]]}],turn:id,n,all,voted:[id],got:{id:głosy},fake,word,pts:{id:n},hit}
@@ -12,15 +14,16 @@ function paint(r,L,anim){const c=r.querySelector('canvas'),x=c.getContext('2d'),
   cancelAnimationFrame(r.__f);r.__k=k;r.__L=L;x.clearRect(0,0,W,H);const N=one?L.slice(0,-1):L;for(const l of N)seg(x,l,0,l.p.length-1);if(!one)return;
   const l=L[L.length-1],n=l.p.length-1,t0=performance.now(),D=Math.min(900,260+n*14);let at=0;const go=t=>{const to=Math.min(n,Math.ceil((t-t0)/D*n)||0);if(to>at||!n){seg(x,l,at,to);at=to}if(at<n)r.__f=requestAnimationFrame(go)};r.__f=requestAnimationFrame(go)}
 const malarz={
-  html:q=>`<div class="mA"><div class="mT"><small>Temat</small><b style="font-size:${fit(q.text,5,58)}">${e(q.text)}</b></div><div class="mP"><canvas width="${W}" height="${H}"></canvas></div></div><div class="mS"><div class="mH"></div><div class="mF"></div><div class="mB"></div></div>`,
-  sync(r,q,t,o){paint(r,t.lines||[],!!o);const P=t.pl,cur=P.find(p=>p.id===t.turn),fk=P.find(p=>p.id===t.fake),fin=t.ph==='show';
-    set(r.querySelector('.mH'),t.ph==='deal'?'<small>Najpierw</small><b>Sprawdźcie hasło na telefonach</b>':t.ph==='draw'?`<small>Kreska ${t.n} z ${t.all}</small>${cur.face}<b style="font-size:${fit('Rysuje '+cur.name,5.6,62)}">Rysuje ${e(cur.name)}</b>`:t.ph==='vote'?'<small>Głosujcie na telefonach</small><b>Kto ściemnia?</b>':`<small>Hasło</small><b class="g" style="font-size:${fit(t.word,8,62)}">${e(t.word)}</b>`,'in');
+  html:q=>`<div class="mA"><div class="mT"><small>Temat</small><b style="font-size:${fit(q.text,5,58)}">${e(q.text)}</b></div><div class="mP"><canvas width="${W}" height="${H}"></canvas><div class="mQ"></div></div></div><div class="mS"><div class="mH"></div><div class="mF"></div><div class="mB"></div></div>`,
+  sync(r,q,t,o){paint(r,t.lines||[],!!o);const P=t.pl,cur=P.find(p=>p.id===t.turn)||{name:'?',face:''},fk=P.find(p=>p.id===t.fake),fin=t.ph==='show';
+    set(r.querySelector('.mQ'),t.ph==='deal'?`${qr()}<p>Zeskanuj kod, kliknij swoje imię<br>i przytrzymaj kartę. Nikomu nie pokazuj!</p>`:t.ph==='wait'?'<b>🖌️</b><p>Za chwilę każdy dostanie to samo hasło.<br>Tylko jedna osoba go nie dostanie.</p>':'');
+    set(r.querySelector('.mH'),t.ph==='wait'?'<small>Fałszywy malarz</small><b>Weźcie telefony do ręki!</b>':t.ph==='deal'?'<small>Najpierw</small><b>Sprawdźcie hasło na telefonach</b>':t.ph==='draw'?`<small>Kreska ${t.n} z ${t.all}</small>${cur.face}<b style="font-size:${fit('Rysuje '+cur.name,5.6,62)}">Rysuje ${e(cur.name)}</b>`:t.ph==='vote'?'<small>Głosujcie na telefonach</small><b>Kto ściemnia?</b>':`<small>Hasło</small><b class="g" style="font-size:${fit(t.word,8,62)}">${e(t.word)}</b>`,'in');
     const F=r.querySelector('.mF');F.style.setProperty('--k',P.length>8?.66:P.length>6?.8:1);
     set(F,P.map(p=>`<i data-id="${e(p.id)}" style="--c:${e(p.color)}">${p.face}<b>${e(p.name)}</b><em></em></i>`).join(''));
     [...F.children].forEach((x,i)=>{const p=P[i],v=t.got?.[p.id]||0,d=t.pts?.[p.id]||0,em=x.querySelector('em');tog(x,'now',t.ph==='draw'&&p.id===t.turn);tog(x,'fk',fin&&p.id===t.fake);tog(x,'dim',fin&&p.id!==t.fake&&!d);
       set(em,fin?(d?`+${d}`:v?`${v} ${v===1?'głos':v<5?'głosy':'głosów'}`:''):(t.ph==='vote'?t.voted:t.ph==='deal'?t.seen:[])?.includes(p.id)?'✓':'','in');tog(em,'p',fin&&!!d)});
     tog(r,'side',t.ph==='draw');
-    set(r.querySelector('.mB'),fin?`<b class="${t.hit?'':'z'}" style="font-size:${fit(t.hit?'Malarz złapany!':'Malarz się nie wydał!',5.2,64)}">${t.hit?'Malarz złapany!':'Malarz się nie wydał!'}</b><small>Ściemniał: ${e(fk?.name)}</small>`:t.ph==='vote'?`<small>Głosy: ${t.voted.length} z ${P.length}</small>`:t.ph==='deal'?`<small>Jedna osoba go nie dostanie</small>`:'<small>Jedna osoba nie zna hasła</small>','in')}
+    set(r.querySelector('.mB'),fin?`<b class="${t.hit?'':'z'}" style="font-size:${fit(t.hit?'Malarz złapany!':'Malarz się nie wydał!',5.2,64)}">${t.hit?'Malarz złapany!':'Malarz się nie wydał!'}</b><small>Ściemniał: ${e(fk?.name)}</small>`:t.ph==='vote'?`<small>Głosy: ${t.voted.length} z ${P.length}</small>`:t.ph==='deal'?`<small>Sprawdzone: ${t.seen.length} z ${P.length}</small>`:t.ph==='wait'?'':'<small>Jedna osoba nie zna hasła</small>','in')}
 };
 
 // 2. Skala: t={ph:'clue'|'guess'|'show',pl,who:id,sent:[id],pos:{id:0..100},tgt,win:[id],near}
@@ -30,11 +33,12 @@ const tick=Array.from({length:21},(_,i)=>{const a=pol(i*5,572),b=pol(i*5,i%5?550
 const skala={
   html:q=>`<div class="sE l"><b style="font-size:${fit(q.ends[0],5.2,24)}">${e(q.ends[0])}</b></div><div class="sE r"><b style="font-size:${fit(q.ends[1],5.2,24)}">${e(q.ends[1])}</b></div>
     <div class="sD"><svg viewBox="0 0 1200 600" aria-hidden="true"><path d="${sec(0,100,596)}" fill="#5d3b0d"/><path d="${sec(0,100,590)}" fill="#e9b949"/><path d="${sec(0,100,578)}" fill="#fff3d6"/><path d="${tick}" stroke="#a8701d" stroke-width="6"/><g class="sG"></g></svg>
-      <div class="sC"><svg viewBox="0 0 1200 600" aria-hidden="true"><path d="${sec(0,100,540)}" fill="#7a1626"/>${[12.5,37.5,62.5,87.5].map(v=>`<path d="${sec(v-6.25,v+6.25,540)}" fill="#8f1a2e"/>`).join('')}<path d="${sec(0,100,540)}" fill="none" stroke="#e9b949" stroke-width="7"/></svg></div><div class="sN"></div><img class="sL" src="lew.webp" alt=""></div><div class="sM"></div><div class="sX"></div>`,
+      <div class="sC"><svg viewBox="0 0 1200 600" aria-hidden="true"><path d="${sec(0,100,540)}" fill="#7a1626"/>${[12.5,37.5,62.5,87.5].map(v=>`<path d="${sec(v-6.25,v+6.25,540)}" fill="#8f1a2e"/>`).join('')}<path d="${sec(0,100,540)}" fill="none" stroke="#e9b949" stroke-width="7"/></svg></div><div class="sN"></div><img class="sL" src="lew.webp" alt=""></div><div class="sM"></div><div class="sX"></div><div class="sQ"></div>`,
   sync(r,q,t,o){const P=t.pl,w=P.find(p=>p.id===t.who),R=P.filter(p=>p.id!==t.who),fin=t.ph==='show';
     set(r.querySelector('.sG'),fin?`<path d="${sec(t.tgt-5,t.tgt+5,540)}" fill="#35c26a"/><path d="M600 600L${pol(t.tgt,540).map(n=>n.toFixed(1))}" stroke="#0f5a2c" stroke-width="5"/>`:'');
     set(r.querySelector('.sM'),fin?`<div class="sW"><small>${t.win.length>1?'Najbliżej, remis':'Najbliżej'}</small><b style="font-size:${fit(t.win.map(i=>P.find(p=>p.id===i)?.name).join(', '),5,40)}">${e(t.win.map(i=>P.find(p=>p.id===i)?.name).join(', '))}</b><em>+3</em></div>`:`${w.face}<div><small>${t.ph==='clue'?'Wymyśla skojarzenie':'Podpowiada'}</small><b style="font-size:${fit(w.name,5,34)}">${e(w.name)}</b></div>`,'in');
-    set(r.querySelector('.sX'),fin?`<div class="sW"><small>Podpowiedź: ${e(w.name)}</small><b style="font-size:${t.near?4.6:3.9}vh">${t.near?'W punkt!':'Za daleko, bez punktów'}</b>${t.near?'<em>+3</em>':''}</div>`:t.ph==='guess'?`<small>Ustawcie wskazówkę</small><div class="sF">${R.map(p=>`<i data-id="${e(p.id)}">${p.face}<u>✓</u></i>`).join('')}</div>`:'<small>Reszta słucha i kombinuje</small>','in');
+    set(r.querySelector('.sX'),fin?`<div class="sW"><small>Podpowiedź: ${e(w.name)}</small><b style="font-size:${t.near?4.6:3.9}vh">${t.near?'W punkt!':'Za daleko, bez punktów'}</b>${t.near?'<em>+3</em>':''}</div>`:t.ph==='guess'?`<small>Ustawcie wskazówkę na telefonach</small><div class="sF" style="--k:${R.length>6?.68:R.length>3?.84:1}">${R.map(p=>`<i data-id="${e(p.id)}">${p.face}<u>✓</u></i>`).join('')}</div>`:'<small>Reszta słucha i kombinuje</small>','in');
+    set(r.querySelector('.sQ'),fin?'':qr(t.ph==='clue'?`Kod skanuje ${e(w.name)}`:''));
     r.querySelectorAll('.sF i').forEach(x=>tog(x,'on',t.sent.includes(x.dataset.id)));
     // wskazówki blisko siebie dostają różną długość, żeby twarze na siebie nie wchodziły
     const N=r.querySelector('.sN');if(!fin)set(N,'');else{const L=R.filter(p=>t.pos[p.id]!=null).sort((a,b)=>t.pos[a.id]-t.pos[b.id]),used=[];
@@ -46,7 +50,7 @@ const skala={
 const card=(c,all)=>`<div class="tW"><b style="font-size:${fit(c[0],10,82)}">${e(c[0])}</b></div><small>Tego nie wolno powiedzieć</small><div class="tZ">${c.slice(1).map(x=>`<i style="font-size:${fit(x,4.4,36)}"><span>${e(x)}</span></i>`).join('')}</div>`;
 const tabu={
   html:q=>`<div class="tL"><div class="tC"><b></b><small>sekund</small></div><div class="tB"><i></i></div></div><div class="tM"><div class="tK"></div></div><div class="tR"><small>Zgadnięte</small><b class="tN">0</b><div class="tP"></div></div>`,
-  sync(r,q,t,o){const [a,b]=t.pl,M=r.querySelector('.tM'),K=t.ph==='run'?card(t.card):t.ph==='wait'?`<div class="tV">${a.face}<b>${e(a.name)}</b><small>tłumaczy</small></div><div class="tA">▶</div><div class="tV">${b.face}<b>${e(b.name)}</b><small>zgaduje, siada tyłem do TV</small></div>`:`<div class="tE"><small>Koniec!</small><b>${t.ok?`+${t.ok}`:'0'}</b><p>${t.ok?`${e(a.name)} i ${e(b.name)}: po ${t.ok} ${pts(t.ok)}`:'Tym razem bez punktów'}</p></div>`;
+  sync(r,q,t,o){const [a,b]=t.pl,M=r.querySelector('.tM'),K=t.ph==='run'?card(t.card):t.ph==='pick'?`<div class="tV">${a.face}<b>${e(a.name)}</b><small>tłumaczy</small></div><div class="tA">▶</div><div class="tV"><u>?</u><b>Kto zgaduje?</b><small>Wybierz jedną osobę</small></div>`:t.ph==='wait'?`<div class="tV">${a.face}<b>${e(a.name)}</b><small>tłumaczy</small></div><div class="tA">▶</div><div class="tV">${b.face}<b>${e(b.name)}</b><small>zgaduje, siada tyłem do TV</small></div>`:`<div class="tE"><small>Koniec!</small><b>${t.ok?`+${t.ok}`:'0'}</b><p>${t.ok?`${e(a.name)} i ${e(b.name)}: po ${t.ok} ${pts(t.ok)}`:'Tym razem bez punktów'}</p></div>`;
     const k=t.ph+(t.i??'');if(M.dataset.k!==k){const old=M.querySelector('.tK:not(.out)');if(old&&o?.ph==='run'){old.className='tK out '+(t.was||'');setTimeout(()=>old.remove(),620)}else old?.remove();M.dataset.k=k;M.insertAdjacentHTML('beforeend',`<div class="tK ${t.ph}">${K}</div>`)}
     const N=r.querySelector('.tN');if(N.textContent!==String(t.ok||0)){N.textContent=t.ok||0;replay(N,'in')}
     set(r.querySelector('.tP'),Array.from({length:t.all},()=>'<i></i>').join(''));[...r.querySelectorAll('.tP i')].forEach((x,i)=>{const s=t.log?.[i];tog(x,'ok',s==='ok');tog(x,'bad',s==='bad')});
@@ -58,12 +62,14 @@ const tabu={
 };
 
 // 4. Ustaw po kolei: q.tiles=[[ikonka,nazwa]] pomieszane, q.ends=[od,do]; t={put:[numer kafelka],ph:'ask'|'show',val:[wartość],right:[miejsce kafelka],bad:ile źle,d}
+// nazwa na karcie: długa w dwóch wierszach, a najdłuższe słowo zawsze mieści się w szerokości
+const kF=n=>fit(String(n).split(/\s+/).reduce((a,w)=>w.length>a.length?w:a,''),String(n).length>13&&/\s/.test(String(n).trim())?2.9:3.7,26);
 const kolej={
-  html:q=>`${Q(q)}<div class="kW"><div class="kE"><b>${e(q.ends[0])}</b><i></i><b>${e(q.ends[1])}</b></div>${q.tiles.map((_,i)=>`<div class="kS" style="--i:${i}"><b>${i+1}</b></div>`).join('')}${q.tiles.map(([ic,n],i)=>`<div class="kT" style="--i:${i};--n:${i}"><u>${'ABCDE'[i]}</u><i>${ic}</i><b style="font-size:${String(n).length>17?2.9:fit(n,3.7,27).slice(0,-2)}vh">${e(n)}</b><em></em><s></s></div>`).join('')}<div class="kR"></div></div>`,
+  html:q=>`${Q(q)}<div class="kW"><div class="kE"><b>${e(q.ends[0])}</b><i></i><b>${e(q.ends[1])}</b></div>${q.tiles.map((_,i)=>`<div class="kS" style="--i:${i}"><b>${i+1}</b></div>`).join('')}${q.tiles.map(([ic,n],i)=>`<div class="kT" style="--i:${i};--n:${i}"><u>${'ABCDE'[i]}</u><i>${ic}</i><b style="font-size:${kF(n)}">${e(n)}</b><em></em><s></s></div>`).join('')}<div class="kR"></div></div>`,
   sync(r,q,t,o){const fin=t.ph==='show',T=[...r.querySelectorAll('.kT')];clearTimeout(r.__k2);
     const pos=(L,up)=>T.forEach((x,i)=>{const s=L.indexOf(i);x.style.setProperty('--s',s<0?i:s);tog(x,'up',s>=0)});
     pos(t.put);tog(r,'fin',fin);
-    T.forEach((x,i)=>{const s=t.put.indexOf(i),ok=fin&&t.right[i]===s;x.style.setProperty('--w',s*.4+'s');set(x.querySelector('em'),fin?e(t.val[i]):'');tog(x,'ok',ok);tog(x,'bad',fin&&!ok)});
+    T.forEach((x,i)=>{const s=t.put.indexOf(i),ok=fin&&t.right[i]===s;x.style.setProperty('--w',s*.4+'s');{const m=x.querySelector('em');set(m,fin?e(t.val[i]):'');m.style.fontSize=String(t.val?.[i]||'').length>11?Math.max(2.3,42/String(t.val[i]).length).toFixed(2)+'vh':''}tog(x,'ok',ok);tog(x,'bad',fin&&!ok)});
     const R=r.querySelector('.kR');if(!fin)return set(R,'');
     const say=()=>set(R,`<b class="${t.bad===0?'g':t.bad===2?'':'z'}">${t.bad===0?'Komplet!':t.bad===2?'Jeden błąd':'Nie ta kolejność'}</b><small>${t.d>0?'+'+t.d+' '+pts(t.d):t.d<0?'−'+-t.d+' '+pts(-t.d):'bez punktów'}</small>`,'in');
     // najpierw widać, co było źle, dopiero potem kafelki przechodzą na dobre miejsca
@@ -71,17 +77,19 @@ const kolej={
     if(o&&o.ph!=='show')r.__k2=setTimeout(fix,3000);else fix()}
 };
 // 5. Globus: t={ph:'ask'|'show',pl,sent:[id],v0:{lon,lat},kraj,name,res:[{id,km,lat,lon,d}]} od najbliższej pinezki; kraj, name i res dopiero w 'show'
-const kmT=n=>n===0?'trafione!':String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+' km';
+const kmT=n=>n===0?'trafione!':(n<1e4?String(n):String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0'))+' km';
 const near=(a,b)=>{let d=b-a;while(d>180)d-=360;while(d<-180)d+=360;return a+d};
 const globus={
-  html:q=>`<div class="gL"><canvas width="760" height="760"></canvas><svg class="gV" viewBox="-1 -1 2 2" aria-hidden="true"></svg><div class="gI"></div></div><div class="gR"><div class="gQ" style="font-size:${fit(q.text,6.4,86)}">${e(q.text)}</div><div class="gB"></div></div>`,
+  html:q=>`<div class="gL"><canvas width="760" height="760"></canvas><svg class="gV" viewBox="-1 -1 2 2" aria-hidden="true"></svg><div class="gI"></div></div><div class="gR"><div class="gQ" style="font-size:${fit(q.text,6.4,84)}">${e(q.text)}</div><div class="gB"></div></div>`,
   sync(r,q,t,o){const cv=r.querySelector('canvas'),S=window.ZQ_SWIAT,fin=t.ph==='show',I=r.querySelector('.gI'),V=r.querySelector('.gV'),B=r.querySelector('.gB');if(!S)return;
     const k=t.ph+(t.kraj||'');if(r.__g!==k){r.__g=k;cancelAnimationFrame(r.__f);const v0={lon:t.v0.lon,lat:t.v0.lat,z:1},size=n=>{if(cv.width!==n)cv.width=cv.height=n};
-      if(!fin){I.innerHTML=V.innerHTML='';size(760);S.draw(cv,v0)}
+      clearTimeout(r.__z);
+      // na wejściu lekka wersja, ostra dopiero, gdy ekran już stoi
+      if(!fin){I.innerHTML=V.innerHTML='';size(560);S.draw(cv,{...v0,lo:1});r.__z=setTimeout(()=>{if(r.isConnected){size(760);S.draw(cv,v0)}},1300)}
       else{const c=S.by[t.kraj],v1={lon:near(v0.lon,c.lon),lat:Math.max(-70,Math.min(70,c.lat)),z:Math.max(1.15,Math.min(4.6,.34/Math.max(.02,Math.sin(Math.min(1.5,c.r))))),hi:t.kraj};
         const end=()=>{size(760);S.draw(cv,v1);globPins(r,t,v1,c)};
         if(!o||o.ph!=='ask')end();else{const D=1900,t0=performance.now();I.innerHTML=V.innerHTML='';size(440);const go=n=>{if(!r.isConnected)return;const p=Math.min(1,Math.max(0,(n-t0)/D)),m=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,z=Math.pow(v1.z,Math.max(0,p-.45)/.55);if(p>=1)return end();S.draw(cv,{lon:v0.lon+(v1.lon-v0.lon)*m,lat:v0.lat+(v1.lat-v0.lat)*m,z,lo:1,hi:p>.55?t.kraj:''});r.__f=requestAnimationFrame(go)};r.__f=requestAnimationFrame(go)}}}
-    if(!fin)set(B,`<small>Kręćcie globusem na telefonach i stawiajcie pinezki</small><div class="gF">${t.pl.map(p=>`<i data-id="${e(p.id)}">${p.face}<b>${e(p.name)}</b><u>✓</u></i>`).join('')}</div>`,'in');
+    if(!fin)set(B,`<small>Kręćcie globusem na telefonach i stawiajcie pinezki</small><div class="gW"><div class="gF" style="--k:${t.pl.length>6?.76:1}">${t.pl.map(p=>`<i data-id="${e(p.id)}">${p.face}<b>${e(p.name)}</b><u>✓</u></i>`).join('')}</div>${qr()}</div>`,'in');
     else{const N=t.res.length,h=Math.min(8.6,47/Math.max(1,N)).toFixed(1);set(B,`<div class="gO" style="--h2:${h}vh">${t.res.map((x,i)=>{const p=t.pl.find(y=>y.id===x.id);return`<p class="${x.d?'w':''}" style="--j:${N-1-i}">${p.face}<b>${e(p.name)}</b><span>${kmT(x.km)}${x.km&&x.at?`<small>${e(x.at)}</small>`:''}</span>${x.d?`<em>+${x.d}</em>`:''}</p>`}).join('')||'<p>Nikt nie postawił pinezki</p>'}</div>`)}
     r.querySelectorAll('.gF i').forEach(x=>tog(x,'on',t.sent.includes(x.dataset.id)));tog(r,'fin',fin)}
 };
