@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.192';
+const VER='1.193';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -16,8 +16,8 @@ let ed=null; // edytowane pytanie {id,type,d}
 // Telefon: jeden ekran naraz (kategorie > pytania > formularz), z obsługą przycisku „wstecz”
 const MQ=matchMedia('(max-width:760px)'),isM=()=>MQ.matches;
 let mCat=false,pSec=0,mDepth=0,mSkip=false;
-// Nowy układ na komputerze, na razie tylko pod pc.html?nowy. Telefon zawsze ma swój.
-const NWU=new URLSearchParams(location.search).has('nowy'),nw=()=>NWU&&!isM();
+// Układ na komputerze (od V1.193). Poprzedni jest jeszcze pod pc.html?stary. Telefon zawsze ma swój.
+const NWU=!new URLSearchParams(location.search).has('stary'),nw=()=>NWU&&!isM();
 const flush=()=>{if(ed?.dirty)save(true)}; // zapis przed zamknięciem, gdy zegar autozapisu jeszcze czeka
 const mLevel=()=>tab!=='q'?0:rightMode||ed?2:mCat||search?1:0;
 function mSync(){document.body.dataset.mv=['side','center','right'][mLevel()];document.body.dataset.tab=tab;document.body.classList.toggle('srch',!!search);if(!isM()){mDepth=0;return}
@@ -403,7 +403,7 @@ async function saveCat(){const d=edC.d;d.name=$('#cName').value.trim();if(!d.nam
     if(isNew&&!d.parent){const z=quizList().find(x=>x.id===curQz);if(z?.cats&&quizzes){z.cats.push(r.id);await db.doc('settings/quizzes').set({list:quizzes})}}
     sel=r.id;edC=null;rightMode=null;toast(isNew?'Nowa kategoria!':'Zapisane');render()}catch(e){fail(e)}}
 
-/* ---------- nowy układ na komputerze ---------- */
+/* ---------- układ na komputerze ---------- */
 // Układanie quizu: widać wszystkie pytania kategorii, a każde ma jeden guzik „Dodaj”. Z prawej stoi podsumowanie quizu.
 let fil='all',catS='',lastChk=null,shK=false,undoD=null,undoT=0,zSel='';
 const stay=new Set(),pend=new Map(),sumO=new Set(),fold=new Set(JSON.parse(localStorage.getItem('zq-edit-fold')||'[]'));

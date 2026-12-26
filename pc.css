@@ -320,7 +320,7 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 .setG .was{opacity:.6}
 @media(max-width:760px){.zDc .btn,.wasB .btn{min-height:44px}#qzNone{flex:1 1 100%;min-width:0}}
 .tvp .p-zko{display:grid;gap:3px;justify-items:center}.tvp .p-zko p{display:flex;gap:1.5px;margin:0}.tvp .p-zko i{display:grid;place-items:center;width:13px;height:15px;font:800 9px Montserrat,sans-serif;color:#3a0d17;background:#ffeccb;border-radius:2px}.tvp .p-zko s{width:7px}
-/* ===== Nowy układ na komputerze (pc.html?nowy). Wszystko pod body.nw, więc telefon i obecny układ się nie zmieniają ===== */
+/* ===== Układ na komputerze (od V1.193). Wszystko pod body.nw, więc telefon i poprzedni układ (pc.html?stary) się nie zmieniają ===== */
 .nw .top{height:54px;padding:0 16px;gap:10px}.nw .logo{white-space:nowrap;margin-right:4px}.nw .ver{display:none}.nw .top>*:not(#search){flex:none}.nw #search{width:auto;flex:0 1 320px;min-width:150px}.nw[data-tab=z] #search,.nw[data-tab=p] #search{visibility:hidden}
 .nw .main{grid-template-columns:clamp(230px,17vw,300px) minmax(0,1fr) clamp(350px,25vw,440px)}
 /* lewa strona */
