@@ -38,8 +38,8 @@ const pole={
     [...r.querySelectorAll('.pT')].forEach((x,i)=>{const v=t.open[i],l=!v&&fin?t.map[i]:'';tog(x,'ok',v==='ok');tog(x,'bad',v==='bad');tog(x,'lok',l==='ok');tog(x,'lbad',l==='bad');
       set(x.querySelector('.pO'),v==='ok'?'<em>+1</em>':v==='bad'?`${BUM}<i>💣</i>`:l==='bad'?'<i>💣</i>':'')});
     set(r.querySelector('.aC'),`<small>${fin?'Koniec':'Wybiera'}</small>${t.who.face}<b class="aN" style="font-size:${fit(t.who.name,5,36)}">${e(t.who.name)}</b>`);
-    set(r.querySelector('.pP'),t.res==='boom'?'<b class="z">BUM!</b><small>Punkty z tej rundy przepadły</small>':fin?`<b class="g">+${t.pot}</b><small>${t.res==='all'?'Całe pole czyste!':'Zabrane w porę'}</small>`:`<b>${t.pot}</b><small>${t.pot?odm(t.pot,'punkt','punkty','punktów')+' do zabrania':'punktów na razie'}</small>`,o?'in':'');
-    set(r.querySelector('.pM'),fin?'':`<small>Ukryte miny</small><span>${'💣'.repeat(q.mines||3)}</span>`);tog(r,'pBoom',t.res==='boom')}
+    set(r.querySelector('.pP'),t.res==='boom'?`<b class="z">${t.loss?'−'+t.loss:'BUM!'}</b><small>${t.loss?'Mina zabiera '+pkt(t.loss):'Punkty z tej rundy przepadły'}</small>`:fin?`<b class="g">+${t.pot}</b><small>${t.res==='all'?'Całe pole czyste!':'Zabrane w porę'}</small>`:`<b>${t.pot}</b><small>${t.pot?odm(t.pot,'punkt','punkty','punktów')+' do zabrania':'punktów na razie'}</small>`,o?'in':'');
+    set(r.querySelector('.pM'),fin?'':`<span>${'💣'.repeat(q.mines||3)}</span><small class="pL">${(l=>l?`Mina: <b>−${l} pkt</b>`:'Mina bez kary')((t.pot+1)*(t.mul??1))}</small>`);tog(r,'pBoom',t.res==='boom')}
 };
 
 // 3. Głuchy telefon: t={ph:'wait'|'work'|'show',st:0..3,n:2|4,pl,sent:[id],t0,len,no,all,word,L:[{k:'d',by,l:[{c,p}]}|{k:'t',by,x}],open,res:''|'ok'|'bad'}; word i L dopiero w 'show', po jednym

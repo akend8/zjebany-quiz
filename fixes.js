@@ -41,12 +41,18 @@ const FIX2=[
  {id:'zq-map',f:'desc',old:'Zeskanujcie kod QR z TV i postawcie pinezkę na mapie Polski. Kto będzie najbliżej, zgarnia punkty. Kto wskaże Bałtyk w Tatrach, wiadomo.',v:'Postaw pinezkę na mapie Polski. Miałeś to na geografii, ale byłeś na wagarach. Kto najbliżej, bierze punkty.'},
  {id:'zq-map',f:'famDesc',old:'',v:'Postaw pinezkę na mapie Polski. Bez nawigacji i bez pytania taty. Kto najbliżej, bierze punkty.'},
 ];
+// V1.189: w Polu minowym mina zabiera punkty (życzenie Adriana)
+const KEY3='zq-fix-desc-3';
+const FIX3=[
+ {id:'zq-pol',f:'desc',old:'Dziewięć pól, a trzy to miny. Odkrywasz po jednym i zbierasz punkty. Możesz przestać albo iść dalej, aż pierdolnie.\n1 pkt za dobre pole · Mina zabiera punkty z tej rundy',v:'Dziewięć pól, a trzy to miny. Odkrywasz po jednym i zbierasz punkty. Możesz przestać albo iść dalej, aż pierdolnie.\n1 pkt za dobre pole · Mina zabiera tyle, o ile grasz'},
+ {id:'zq-pol',f:'famDesc',old:'Dziewięć pól, a trzy to miny. Odkrywasz po jednym i zbierasz punkty. Możesz przestać, kiedy chcesz.\n1 pkt za dobre pole · Mina zabiera punkty z tej rundy',v:'Dziewięć pól, a trzy to miny. Odkrywasz po jednym i zbierasz punkty. Możesz przestać, kiedy chcesz.\n1 pkt za dobre pole · Mina zabiera tyle, o ile grasz'},
+];
 let done=false;
-function run(){const L=[...(localStorage.getItem(KEY)?[]:FIX),...(localStorage.getItem(KEY2)?[]:FIX2)];if(done||!L.length||!window.ZQ?.db)return;done=true;
+function run(){const L=[...(localStorage.getItem(KEY)?[]:FIX),...(localStorage.getItem(KEY2)?[]:FIX2),...(localStorage.getItem(KEY3)?[]:FIX3)];if(done||!L.length||!window.ZQ?.db)return;done=true;
   const un=ZQ.db.collection('categories').onSnapshot(async s=>{if(s.metadata?.fromCache)return;if(!s.docs.length){done=false;return}try{un&&un()}catch{}
     const by={};s.docs.forEach(d=>by[d.id]=d.data());const ch={};
     for(const x of L){const c=ch[x.id]||by[x.id];if(!c||(c[x.f]||'').trim()!==x.old)continue;(ch[x.id]=ch[x.id]||{...c})[x.f]=x.v}
-    try{for(const id in ch)await ZQ.db.doc('categories/'+id).set(ch[id]);localStorage.setItem(KEY,'1');localStorage.setItem(KEY2,'1');if(Object.keys(ch).length)console.log('Poprawione opisy:',Object.keys(ch))}catch(e){console.error(e);done=false}
+    try{for(const id in ch)await ZQ.db.doc('categories/'+id).set(ch[id]);localStorage.setItem(KEY,'1');localStorage.setItem(KEY2,'1');localStorage.setItem(KEY3,'1');if(Object.keys(ch).length)console.log('Poprawione opisy:',Object.keys(ch))}catch(e){console.error(e);done=false}
   },e=>{console.error(e);done=false});}
 window.ZQfix=run;
 // Do V1.146 edytor na komputerze liczył punkt zbliżenia od całej ramki 388×260, razem z czarnymi pasami po bokach zdjęcia.
