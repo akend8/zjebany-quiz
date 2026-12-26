@@ -310,6 +310,7 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 }
 
 /* rozegrane quizy i pytania */
+.zTm{font-size:15px;font-weight:800}.zTm small{font-size:12px;color:var(--m);font-weight:600}
 .zDn,.wasF{cursor:pointer;font-weight:800;background:var(--p2);border:1px solid var(--b);border-radius:10px;padding:4px 12px}.zDn small,.wasF small{color:var(--m);font-weight:600}
 .zDn input,.wasF input{width:20px;height:20px;flex:none;accent-color:#3ddc97}
 .zDone{border-style:dashed}.zDone h3{color:#9adcb8}
