@@ -964,7 +964,9 @@ function* fitGen(b){
     N.forEach((n,i)=>{if(n&&r[i][0]>r[i][1]+1)n.style.fontSize=`calc(var(--tn) * ${Math.max(.55,r[i][1]/r[i][0]*.97).toFixed(3)})`});yield;
     const m=Math.max(0,...T.map(t=>t.offsetHeight));T.forEach(t=>t.style.minHeight=m+'px')};
   let f=1;b.style.setProperty('--fz',f);yield* eq();
-  for(let i=0;i<4;i++){yield;const R=b.getBoundingClientRect();if(R.bottom<=lim)break;f=Math.max(.3,f*Math.max(.5,Math.min(.95,(lim-R.top)/R.height)));b.style.setProperty('--fz',f);yield* eq()}
+  // tablica stoi na środku, więc za wysoka ucieka też górą: liczy się miejsce od górnej krawędzi ekranu, a nie od jej początku
+  const mt=innerHeight*.015;
+  for(let i=0;i<9;i++){yield;const R=b.getBoundingClientRect();if(R.bottom<=lim+1&&R.top>=mt-1)break;const g=(lim-Math.max(R.top,mt))/R.height;f=Math.max(.3,f*Math.max(.5,g<.9?(g+(lim-R.top)/R.height)/2:Math.min(.98,(g+1)/2)));b.style.setProperty('--fz',f);yield* eq()}
   b.dataset.fk=fk;fitMem.set(fk,{f,h:T[0]?.style.minHeight||'',n:N.map(n=>n?.style.fontSize||'')});
 }
 function fitBoard(){const b=document.querySelector('.tv #stage .board');if(b)for(const _ of fitGen(b));}
