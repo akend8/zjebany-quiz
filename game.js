@@ -34,6 +34,8 @@ function penAdd(n){const P=n.pen,p=P?.d&&!P.done&&n.players.find(x=>x.id===P.p);
 let penT=0;
 function penPay(id){if(S?.pen?.id===id&&S.pen.d&&!S.pen.done)act(n=>{penAdd(n);n.fx={id:uid(),type:n.pen.d>0?'plus':'minus',p:n.pen.p,d:n.pen.d}})}
 const quizList=()=>quizzes&&quizzes.length?quizzes:[{id:'zjeb',name:'Zjeb-any Quiz',style:'zjeb',cats:null}];
+// quiz wybrany do nowej gry; bez wyboru pierwszy, który nie jest odhaczony w edytorze jako rozegrany
+let draftTap=false;const dQz=()=>quizList().find(x=>x.id===draftQuiz&&(!x.done||draftTap))||quizList().find(z=>!z.done)||quizList()[0];
 const inQuiz=(c,qz)=>{qz=qz===undefined?S?.quiz:qz;if(!qz?.cats)return true;return !!c&&(qz.cats.includes(c.id)||qz.cats.includes(c.parent))};
 function rec(n,pid,ok){const p=n.players?.find(x=>x.id===pid);if(!p)return;const t=p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0});
   if(ok){t.ok++;t.row++;t.best=Math.max(t.best,t.row);t.brow=0}else{t.bad++;t.row=0;t.brow++;if(t.brow>=2)n.penDue=pid}}
@@ -361,7 +363,7 @@ function pilRender(){
   if(ph==='setup'){
     if(!draftPlayers)draftPlayers=(S?.players?.map(p=>p.name))||['',''];saveDraft();
     h=`<h2>Nowa gra</h2><p class="lead">Na telewizorze otwórz adres <b>is.gd/zjebquiz</b> (albo ${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv). Pokaże się 4-cyfrowy kod.</p>${codeBox()}
-    ${quizList().length>1?`<label>Który quiz gramy?</label><div class="seg${quizList().length>2?' qzL':''}">${quizList().map(z=>`<button type="button" data-qz="${esc(z.id)}" class="${(draftQuiz||quizList()[0].id)===z.id?'on':''}">${ZQquiz.ico(z,quizList())} ${esc(z.name)}</button>`).join('')}</div>`:''}<div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
+    ${quizList().length>1?`<label>Który quiz gramy?</label><div class="seg${quizList().length>2?' qzL':''}">${[...quizList()].sort((a,b)=>!!a.done-!!b.done).map(z=>`<button type="button" data-qz="${esc(z.id)}" class="${dQz()===z?'on':''}"${z.done?' style="opacity:.6"':''}>${ZQquiz.ico(z,quizList())} ${esc(z.name)}${z.done?' · ✓ rozegrany':''}</button>`).join('')}</div>`:''}<div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
     <label>${draftMode==='team'?'Drużyny':'Gracze'}</label>
     <div class="plist">${draftPlayers.map((n,i)=>`<div><input type="text" data-i="${i}" value="${esc(n)}" placeholder="${draftMode==='team'?'Nazwa drużyny':'Imię'} ${i+1}"><button type="button" data-rm="${i}">Usuń</button></div>`).join('')}</div><p class="hint dupM" id="dupM" hidden></p>
     <div class="act">${B('addp','+ Dodaj '+(draftMode==='team'?'drużynę':'gracza'),'alt')}</div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`;
@@ -898,7 +900,7 @@ function pilClick(e){
   // kasowanie i kończenie gry dopiero po drugim kliknięciu
   if(b.dataset.sure&&!b.classList.contains('sure')){const t=b.textContent;b.classList.add('sure');b.textContent='Na pewno? Kliknij jeszcze raz';setTimeout(()=>{b.classList.remove('sure');b.textContent=t},3000);return}
   const a=b.dataset.a;
-  if(b.dataset.qz){draftQuiz=b.dataset.qz;return pilRender()}
+  if(b.dataset.qz){draftQuiz=b.dataset.qz;draftTap=true;return pilRender()}
   if(b.dataset.m){draftMode=b.dataset.m;return pilRender()}
   if(b.dataset.rm){draftPlayers.splice(+b.dataset.rm,1);namesSend();return pilRender()}
   if(b.dataset.adj){const d=+b.dataset.adj,id=b.dataset.p;return act(n=>{const p=n.players.find(x=>x.id===id);p.score+=d;n.fx={id:uid(),type:d>0?'plus':'minus',p:id,d}})}
@@ -937,7 +939,7 @@ function pilClick(e){
     if(names.length<2)return toast('Potrzeba minimum 2 graczy');
     if(dupName(names)){dupCheck();return toast('Dwa takie same imiona: '+dupName(names))}
     PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}chan?.send({type:'broadcast',event:'picsClear',payload:{}});
-    const QZ=quizList().find(x=>x.id===draftQuiz)||quizList()[0];
+    const QZ=dQz();
     S={g:uid(),v:0,gt:Date.now()};UNDO=null;
     return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='ready';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;n.trapDone=[];const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);for(const k of Object.keys(by)){const par=catOf(k)?.parent;if(par&&by[k].length<5){(by[par]=by[par]||[]).push(...by[k]);delete by[k]}}n.traps=Object.values(by).map(rnd)})
   }

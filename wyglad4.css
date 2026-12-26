@@ -22,9 +22,9 @@
 /* mapa: kod i twarze pod pytaniem */
 .w4 .tv .mapB .fon4.map4{grid-template-columns:minmax(0,1fr);justify-items:center;gap:1.8vh;width:auto}
 .w4 .tv .mapB .vinfo{max-width:none;margin-top:1vh}
-.w4 .tv .mapB .fon4.map4 .qr{width:32vh;height:32vh;padding:1.2vh}
-.w4 .tv .mapB.mapL .fon4.map4 .qr{width:27vh;height:27vh}
-.w4 .tv .mapB .fon4.map4.r2{gap:1vh}.w4 .tv .mapB .fon4.map4.r2 .qr{width:23vh;height:23vh;padding:.9vh}.map4.r2 .fonI{gap:.5vh}
+.w4 .tv .mapB .fon4.map4 .qr{width:27vh;height:27vh;padding:1.1vh}
+.w4 .tv .mapB.mapL .fon4.map4 .qr{width:23vh;height:23vh;padding:.9vh}
+.w4 .tv .mapB .fon4.map4.r2{gap:1vh}.w4 .tv .mapB .fon4.map4.r2 .qr{width:21vh;height:21vh;padding:.8vh}.map4.r2 .fonI{gap:.5vh}
 .map4 .fonI{justify-items:center;text-align:center;gap:.9vh}.w4 .tv .map4 .fonI>b{font:900 4.6vh/1.05 Montserrat}.map4 .fonI>p{display:none}
 .map4 .fonF{grid-template-columns:repeat(var(--k),calc(var(--cw)*.76));margin-top:.4vh;gap:.5vh 0}.map4 .fonF .fc{--h:calc(var(--fh)*.66)}.map4 .fonF em{display:none}
 .map4 .fonF>span.ok .fc::after{width:3.2vh;height:3.2vh;font:900 2.2vh/3.2vh Montserrat}
