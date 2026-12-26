@@ -765,6 +765,1506 @@
 "points": 1,
 "quizzes": [],
 "createdAt": 1798600000149
+},
+{
+"id": "zq-fin-51",
+"cat": "zq-fin",
+"text": "Jak nazywa się stolica Turcji?",
+"answer": "Ankara",
+"wrong": [
+"Stambuł",
+"Izmir",
+"Antalya"
+],
+"note": "Stambuł jest dużo większy, ale to nie stolica.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000150
+},
+{
+"id": "zq-fin-52",
+"cat": "zq-fin",
+"text": "Który narząd produkuje insulinę?",
+"answer": "Trzustka",
+"wrong": [
+"Wątroba",
+"Nerka",
+"Żołądek"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000151
+},
+{
+"id": "zq-fin-53",
+"cat": "zq-fin",
+"text": "Którego gazu jest najwięcej w powietrzu?",
+"answer": "Azotu",
+"wrong": [
+"Tlenu",
+"Dwutlenku węgla",
+"Wodoru"
+],
+"note": "Azotu jest około 78%, tlenu 21%.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000152
+},
+{
+"id": "zq-fin-54",
+"cat": "zq-fin",
+"text": "Kto namalował „Bitwę pod Grunwaldem”?",
+"answer": "Jan Matejko",
+"wrong": [
+"Wojciech Kossak",
+"Józef Chełmoński",
+"Stanisław Wyspiański"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000153
+},
+{
+"id": "zq-fin-55",
+"cat": "zq-fin",
+"text": "Z czego robi się tofu?",
+"answer": "Z soi",
+"wrong": [
+"Z ryżu",
+"Z kokosa",
+"Z mleka owczego"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000154
+},
+{
+"id": "zq-fin-56",
+"cat": "zq-fin",
+"text": "Który papież był tuż przed Franciszkiem?",
+"answer": "Benedykt XVI",
+"wrong": [
+"Jan Paweł II",
+"Leon XIV",
+"Paweł VI"
+],
+"note": "Leon XIV jest po Franciszku.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000155
+},
+{
+"id": "zq-fin-57",
+"cat": "zq-fin",
+"text": "Ile serc ma ośmiornica?",
+"answer": "3",
+"wrong": [
+"1",
+"2",
+"8"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000156
+},
+{
+"id": "zq-fin-58",
+"cat": "zq-fin",
+"text": "Z jakiego kraju pochodzi ABBA?",
+"answer": "Ze Szwecji",
+"wrong": [
+"Z Norwegii",
+"Z Danii",
+"Z Finlandii"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000157
+},
+{
+"id": "zq-fin-59",
+"cat": "zq-fin",
+"text": "Ile punktów daje trafiony rzut wolny w koszykówce?",
+"answer": "1",
+"wrong": [
+"2",
+"3",
+"4"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000158
+},
+{
+"id": "zq-fin-60",
+"cat": "zq-fin",
+"text": "Czym płaci się w Szwajcarii?",
+"answer": "Frankiem",
+"wrong": [
+"Euro",
+"Koroną",
+"Marką"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000159
+},
+{
+"id": "zq-fin-61",
+"cat": "zq-fin",
+"text": "Jak nazywa się stolica Brazylii?",
+"answer": "Brasília",
+"wrong": [
+"Rio de Janeiro",
+"São Paulo",
+"Salvador"
+],
+"note": "Zbudowali ją od zera w kilka lat, stolicą jest od 1960 roku.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000160
+},
+{
+"id": "zq-fin-62",
+"cat": "zq-fin",
+"text": "Kto był pierwszym człowiekiem w kosmosie?",
+"answer": "Jurij Gagarin",
+"wrong": [
+"Neil Armstrong",
+"Buzz Aldrin",
+"Mirosław Hermaszewski"
+],
+"note": "W 1961 roku. Hermaszewski był pierwszym Polakiem.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000161
+},
+{
+"id": "zq-fin-63",
+"cat": "zq-fin",
+"text": "Jaki pierwiastek ma symbol Fe?",
+"answer": "Żelazo",
+"wrong": [
+"Fosfor",
+"Fluor",
+"Złoto"
+],
+"note": "Od łacińskiego słowa ferrum.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000162
+},
+{
+"id": "zq-fin-64",
+"cat": "zq-fin",
+"text": "Które z tych zwierząt jest rybą?",
+"answer": "Konik morski",
+"wrong": [
+"Delfin",
+"Orka",
+"Foka"
+],
+"note": "Reszta to ssaki.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000163
+},
+{
+"id": "zq-fin-65",
+"cat": "zq-fin",
+"text": "Z czego robi się guacamole?",
+"answer": "Z awokado",
+"wrong": [
+"Z groszku",
+"Z oliwek",
+"Z ogórka"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000164
+},
+{
+"id": "zq-fin-66",
+"cat": "zq-fin",
+"text": "Kto napisał „Wesele”?",
+"answer": "Stanisław Wyspiański",
+"wrong": [
+"Adam Mickiewicz",
+"Aleksander Fredro",
+"Gabriela Zapolska"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000165
+},
+{
+"id": "zq-fin-67",
+"cat": "zq-fin",
+"text": "Kto zagrał Franka Dolasa?",
+"answer": "Marian Kociniak",
+"wrong": [
+"Roman Wilhelmi",
+"Wiesław Gołas",
+"Jan Kobuszewski"
+],
+"note": "W filmie „Jak rozpętałem drugą wojnę światową”.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000166
+},
+{
+"id": "zq-fin-68",
+"cat": "zq-fin",
+"text": "Kto wyreżyserował „Titanica”?",
+"answer": "James Cameron",
+"wrong": [
+"Steven Spielberg",
+"Ridley Scott",
+"George Lucas"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000167
+},
+{
+"id": "zq-fin-69",
+"cat": "zq-fin",
+"text": "Z jakiego miasta pochodzili Beatlesi?",
+"answer": "Z Liverpoolu",
+"wrong": [
+"Z Londynu",
+"Z Manchesteru",
+"Z Birmingham"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000168
+},
+{
+"id": "zq-fin-70",
+"cat": "zq-fin",
+"text": "Ile trwa runda w zawodowym boksie mężczyzn?",
+"answer": "3 minuty",
+"wrong": [
+"2 minuty",
+"4 minuty",
+"5 minut"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000169
+},
+{
+"id": "zq-fin-71",
+"cat": "zq-fin",
+"text": "Gdzie człowiek ma najmniejszą kość?",
+"answer": "W uchu",
+"wrong": [
+"W nosie",
+"W palcu u nogi",
+"W nadgarstku"
+],
+"note": "Nazywa się strzemiączko i ma około 3 milimetrów.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000170
+},
+{
+"id": "zq-fin-72",
+"cat": "zq-fin",
+"text": "W którym roku zaczął się XXI wiek?",
+"answer": "2001",
+"wrong": [
+"2000",
+"1999",
+"2010"
+],
+"note": "Nie było roku zerowego, więc wiek zaczyna się od jedynki.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000171
+},
+{
+"id": "zq-fin-73",
+"cat": "zq-fin",
+"text": "Jak nazywały się Katowice w latach 1953–1956?",
+"answer": "Stalinogród",
+"wrong": [
+"Bierutowo",
+"Gierkowo",
+"Węglogród"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000172
+},
+{
+"id": "zq-fin-74",
+"cat": "zq-fin",
+"text": "Nad jaką rzeką leży Wrocław?",
+"answer": "Nad Odrą",
+"wrong": [
+"Nad Wartą",
+"Nad Wisłą",
+"Nad Notecią"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000173
+},
+{
+"id": "zq-fin-75",
+"cat": "zq-fin",
+"text": "Ile pól ma szachownica?",
+"answer": "64",
+"wrong": [
+"32",
+"81",
+"100"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000174
+},
+{
+"id": "zq-fin-76",
+"cat": "zq-fin",
+"text": "Jak nazywa się stolica Nowej Zelandii?",
+"answer": "Wellington",
+"wrong": [
+"Auckland",
+"Christchurch",
+"Queenstown"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000175
+},
+{
+"id": "zq-fin-77",
+"cat": "zq-fin",
+"text": "Kto sprzedał Amerykanom Alaskę?",
+"answer": "Rosja",
+"wrong": [
+"Kanada",
+"Wielka Brytania",
+"Francja"
+],
+"note": "W 1867 roku, za nieco ponad 7 milionów dolarów.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000176
+},
+{
+"id": "zq-fin-78",
+"cat": "zq-fin",
+"text": "Która planeta jest najbliżej Słońca?",
+"answer": "Merkury",
+"wrong": [
+"Wenus",
+"Mars",
+"Ziemia"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000177
+},
+{
+"id": "zq-fin-79",
+"cat": "zq-fin",
+"text": "Który ptak potrafi lecieć do tyłu?",
+"answer": "Koliber",
+"wrong": [
+"Jaskółka",
+"Sokół",
+"Dzięcioł"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000178
+},
+{
+"id": "zq-fin-80",
+"cat": "zq-fin",
+"text": "Z jakiej ryby jest czarny kawior?",
+"answer": "Z jesiotra",
+"wrong": [
+"Z łososia",
+"Z dorsza",
+"Ze śledzia"
+],
+"note": "Z łososia jest czerwony.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000179
+},
+{
+"id": "zq-fin-81",
+"cat": "zq-fin",
+"text": "Kto napisał „Zbrodnię i karę”?",
+"answer": "Fiodor Dostojewski",
+"wrong": [
+"Lew Tołstoj",
+"Antoni Czechow",
+"Michaił Bułhakow"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000180
+},
+{
+"id": "zq-fin-82",
+"cat": "zq-fin",
+"text": "W jakim mieście mieszkają Kiepscy?",
+"answer": "We Wrocławiu",
+"wrong": [
+"W Łodzi",
+"W Katowicach",
+"W Warszawie"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000181
+},
+{
+"id": "zq-fin-83",
+"cat": "zq-fin",
+"text": "Jaką pigułkę bierze Neo w „Matriksie”?",
+"answer": "Czerwoną",
+"wrong": [
+"Niebieską",
+"Zieloną",
+"Białą"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000182
+},
+{
+"id": "zq-fin-84",
+"cat": "zq-fin",
+"text": "Kto nagrał „Nothing Else Matters”?",
+"answer": "Metallica",
+"wrong": [
+"Guns N’ Roses",
+"Nirvana",
+"Scorpions"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000183
+},
+{
+"id": "zq-fin-85",
+"cat": "zq-fin",
+"text": "Ile setów trzeba wygrać, żeby wygrać mecz siatkówki?",
+"answer": "3",
+"wrong": [
+"2",
+"4",
+"5"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000184
+},
+{
+"id": "zq-fin-86",
+"cat": "zq-fin",
+"text": "Ile krwi ma w sobie dorosły człowiek?",
+"answer": "Około 5 litrów",
+"wrong": [
+"Około 2 litrów",
+"Około 10 litrów",
+"Około 15 litrów"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000185
+},
+{
+"id": "zq-fin-87",
+"cat": "zq-fin",
+"text": "Ile województw ma Polska?",
+"answer": "16",
+"wrong": [
+"14",
+"18",
+"49"
+],
+"note": "49 było ich przed 1999 rokiem.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000186
+},
+{
+"id": "zq-fin-88",
+"cat": "zq-fin",
+"text": "Kto jest na banknocie 200 zł?",
+"answer": "Zygmunt I Stary",
+"wrong": [
+"Jan III Sobieski",
+"Władysław II Jagiełło",
+"Kazimierz III Wielki"
+],
+"note": "Kazimierz jest na 50, Jagiełło na 100, a Sobieski na 500.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000187
+},
+{
+"id": "zq-fin-89",
+"cat": "zq-fin",
+"text": "Które „morze” jest tak naprawdę jeziorem?",
+"answer": "Morze Martwe",
+"wrong": [
+"Morze Czerwone",
+"Morze Czarne",
+"Morze Białe"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000188
+},
+{
+"id": "zq-fin-90",
+"cat": "zq-fin",
+"text": "Ile to jest 7 razy 8?",
+"answer": "56",
+"wrong": [
+"54",
+"48",
+"63"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000189
+},
+{
+"id": "zq-fin-91",
+"cat": "zq-fin",
+"text": "Jak nazywa się stolica Maroka?",
+"answer": "Rabat",
+"wrong": [
+"Casablanca",
+"Marrakesz",
+"Fez"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000190
+},
+{
+"id": "zq-fin-92",
+"cat": "zq-fin",
+"text": "Którego cesarza oskarżano o podpalenie Rzymu?",
+"answer": "Nerona",
+"wrong": [
+"Kaligulę",
+"Augusta",
+"Trajana"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000191
+},
+{
+"id": "zq-fin-93",
+"cat": "zq-fin",
+"text": "Co mierzy skala Beauforta?",
+"answer": "Siłę wiatru",
+"wrong": [
+"Siłę trzęsienia ziemi",
+"Ostrość papryki",
+"Twardość kamieni"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000192
+},
+{
+"id": "zq-fin-94",
+"cat": "zq-fin",
+"text": "Ile garbów ma dromader?",
+"answer": "1",
+"wrong": [
+"2",
+"3",
+"Żadnego"
+],
+"note": "Dwa garby ma baktrian.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000193
+},
+{
+"id": "zq-fin-95",
+"cat": "zq-fin",
+"text": "Z jakiego kraju pochodzi feta?",
+"answer": "Z Grecji",
+"wrong": [
+"Z Turcji",
+"Z Włoch",
+"Z Hiszpanii"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000194
+},
+{
+"id": "zq-fin-96",
+"cat": "zq-fin",
+"text": "Kto napisał „Hobbita”?",
+"answer": "J.R.R. Tolkien",
+"wrong": [
+"J.K. Rowling",
+"C.S. Lewis",
+"George R.R. Martin"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000195
+},
+{
+"id": "zq-fin-97",
+"cat": "zq-fin",
+"text": "Kto wyreżyserował „Misia”?",
+"answer": "Stanisław Bareja",
+"wrong": [
+"Juliusz Machulski",
+"Marek Koterski",
+"Andrzej Wajda"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000196
+},
+{
+"id": "zq-fin-98",
+"cat": "zq-fin",
+"text": "Jak ma na imię żona Shreka?",
+"answer": "Fiona",
+"wrong": [
+"Arielka",
+"Roszpunka",
+"Bella"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000197
+},
+{
+"id": "zq-fin-99",
+"cat": "zq-fin",
+"text": "Kto nagrał „Autobiografię”?",
+"answer": "Perfect",
+"wrong": [
+"Lady Pank",
+"Maanam",
+"Budka Suflera"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000198
+},
+{
+"id": "zq-fin-100",
+"cat": "zq-fin",
+"text": "Ile kilometrów ma maraton?",
+"answer": "Około 42",
+"wrong": [
+"Około 36",
+"Około 50",
+"Około 60"
+],
+"note": "Dokładnie 42 kilometry i 195 metrów.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000199
+},
+{
+"id": "zq-fin-101",
+"cat": "zq-fin",
+"text": "Którą witaminę skóra robi sobie na słońcu?",
+"answer": "D",
+"wrong": [
+"A",
+"C",
+"B12"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000200
+},
+{
+"id": "zq-fin-102",
+"cat": "zq-fin",
+"text": "Z jakiego kraju pochodzi Nokia?",
+"answer": "Z Finlandii",
+"wrong": [
+"Ze Szwecji",
+"Z Japonii",
+"Z Korei Południowej"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000201
+},
+{
+"id": "zq-fin-103",
+"cat": "zq-fin",
+"text": "Jakie jezioro jest największe w Polsce?",
+"answer": "Śniardwy",
+"wrong": [
+"Mamry",
+"Hańcza",
+"Gopło"
+],
+"note": "Hańcza jest najgłębsza.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000202
+},
+{
+"id": "zq-fin-104",
+"cat": "zq-fin",
+"text": "Ile minut ma doba?",
+"answer": "1440",
+"wrong": [
+"1240",
+"2400",
+"3600"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000203
+},
+{
+"id": "zq-fin-105",
+"cat": "zq-fin",
+"text": "Który z tych owoców jest dla botanika jagodą?",
+"answer": "Banan",
+"wrong": [
+"Truskawka",
+"Malina",
+"Jeżyna"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000204
+},
+{
+"id": "zq-fin-106",
+"cat": "zq-fin",
+"text": "Jak nazywa się stolica Kazachstanu?",
+"answer": "Astana",
+"wrong": [
+"Ałmaty",
+"Taszkent",
+"Biszkek"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000205
+},
+{
+"id": "zq-fin-107",
+"cat": "zq-fin",
+"text": "Jak nazywał się pierwszy pies na orbicie?",
+"answer": "Łajka",
+"wrong": [
+"Biełka",
+"Striełka",
+"Szarik"
+],
+"note": "W 1957 roku, na pokładzie Sputnika 2.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000206
+},
+{
+"id": "zq-fin-108",
+"cat": "zq-fin",
+"text": "Który metal jest płynny w temperaturze pokojowej?",
+"answer": "Rtęć",
+"wrong": [
+"Ołów",
+"Cyna",
+"Cynk"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000207
+},
+{
+"id": "zq-fin-109",
+"cat": "zq-fin",
+"text": "Które z tych zwierząt ma najdłuższą ciążę?",
+"answer": "Słoń",
+"wrong": [
+"Żyrafa",
+"Koń",
+"Niedźwiedź"
+],
+"note": "Prawie dwa lata.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000208
+},
+{
+"id": "zq-fin-110",
+"cat": "zq-fin",
+"text": "Co to jest calzone?",
+"answer": "Złożona pizza",
+"wrong": [
+"Gruby makaron",
+"Kawa z likierem",
+"Słodka bułka"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000209
+},
+{
+"id": "zq-fin-111",
+"cat": "zq-fin",
+"text": "Kto napisał „Quo vadis”?",
+"answer": "Henryk Sienkiewicz",
+"wrong": [
+"Bolesław Prus",
+"Adam Mickiewicz",
+"Eliza Orzeszkowa"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000210
+},
+{
+"id": "zq-fin-112",
+"cat": "zq-fin",
+"text": "Kto zagrał Franza Maurera w „Psach”?",
+"answer": "Bogusław Linda",
+"wrong": [
+"Marek Kondrat",
+"Cezary Pazura",
+"Janusz Gajos"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000211
+},
+{
+"id": "zq-fin-113",
+"cat": "zq-fin",
+"text": "Jak nazywa się szkoła Harry’ego Pottera?",
+"answer": "Hogwart",
+"wrong": [
+"Durmstrang",
+"Beauxbatons",
+"Narnia"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000212
+},
+{
+"id": "zq-fin-114",
+"cat": "zq-fin",
+"text": "Który wokalista naprawdę nazywał się Farrokh Bulsara?",
+"answer": "Freddie Mercury",
+"wrong": [
+"David Bowie",
+"George Michael",
+"Elton John"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000213
+},
+{
+"id": "zq-fin-115",
+"cat": "zq-fin",
+"text": "W jakim sporcie zdobywa się przyłożenie?",
+"answer": "W futbolu amerykańskim",
+"wrong": [
+"W baseballu",
+"W hokeju",
+"W krykiecie"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000214
+},
+{
+"id": "zq-fin-116",
+"cat": "zq-fin",
+"text": "Która część oka ma kolor?",
+"answer": "Tęczówka",
+"wrong": [
+"Źrenica",
+"Siatkówka",
+"Rogówka"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000215
+},
+{
+"id": "zq-fin-117",
+"cat": "zq-fin",
+"text": "W którym roku była bitwa pod Grunwaldem?",
+"answer": "1410",
+"wrong": [
+"1385",
+"1466",
+"1510"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000216
+},
+{
+"id": "zq-fin-118",
+"cat": "zq-fin",
+"text": "Które jezioro jest najgłębsze na świecie?",
+"answer": "Bajkał",
+"wrong": [
+"Wiktoria",
+"Titicaca",
+"Loch Ness"
+],
+"note": "Ma ponad 1600 metrów głębokości.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000217
+},
+{
+"id": "zq-fin-119",
+"cat": "zq-fin",
+"text": "Ile strun mają skrzypce?",
+"answer": "4",
+"wrong": [
+"3",
+"5",
+"6"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000218
+},
+{
+"id": "zq-fin-120",
+"cat": "zq-fin",
+"text": "Jaki kolor ma skóra niedźwiedzia polarnego?",
+"answer": "Czarny",
+"wrong": [
+"Biały",
+"Różowy",
+"Żółty"
+],
+"note": "Białe jest tylko futro.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000219
+},
+{
+"id": "zq-fin-121",
+"cat": "zq-fin",
+"text": "Jakie miasto jest stolicą Szwajcarii?",
+"answer": "Berno",
+"wrong": [
+"Zurych",
+"Genewa",
+"Bazylea"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000220
+},
+{
+"id": "zq-fin-122",
+"cat": "zq-fin",
+"text": "Kto był pierwszym prezydentem USA?",
+"answer": "George Washington",
+"wrong": [
+"Abraham Lincoln",
+"Thomas Jefferson",
+"John Adams"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000221
+},
+{
+"id": "zq-fin-123",
+"cat": "zq-fin",
+"text": "Która planeta jest najgorętsza?",
+"answer": "Wenus",
+"wrong": [
+"Merkury",
+"Mars",
+"Jowisz"
+],
+"note": "Merkury jest bliżej Słońca, ale Wenus trzyma ciepło pod chmurami.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000222
+},
+{
+"id": "zq-fin-124",
+"cat": "zq-fin",
+"text": "Jak nazywa się dom bobra?",
+"answer": "Żeremie",
+"wrong": [
+"Gawra",
+"Barłóg",
+"Matecznik"
+],
+"note": "W gawrze śpi niedźwiedź.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000223
+},
+{
+"id": "zq-fin-125",
+"cat": "zq-fin",
+"text": "Z czego robi się cydr?",
+"answer": "Z jabłek",
+"wrong": [
+"Z winogron",
+"Ze śliwek",
+"Z porzeczek"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000224
+},
+{
+"id": "zq-fin-126",
+"cat": "zq-fin",
+"text": "Kto napisał „Ferdydurke”?",
+"answer": "Witold Gombrowicz",
+"wrong": [
+"Stanisław Lem",
+"Czesław Miłosz",
+"Bruno Schulz"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000225
+},
+{
+"id": "zq-fin-127",
+"cat": "zq-fin",
+"text": "Jak miał na imię Pawlak z „Samych swoich”?",
+"answer": "Kazimierz",
+"wrong": [
+"Władysław",
+"Stanisław",
+"Józef"
+],
+"note": "Władysław to był Kargul.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000226
+},
+{
+"id": "zq-fin-128",
+"cat": "zq-fin",
+"text": "Jakie auto było wehikułem czasu w „Powrocie do przyszłości”?",
+"answer": "DeLorean",
+"wrong": [
+"Ferrari",
+"Cadillac",
+"Mustang"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000227
+},
+{
+"id": "zq-fin-129",
+"cat": "zq-fin",
+"text": "Kto nagrał „Smells Like Teen Spirit”?",
+"answer": "Nirvana",
+"wrong": [
+"Pearl Jam",
+"Oasis",
+"Green Day"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000228
+},
+{
+"id": "zq-fin-130",
+"cat": "zq-fin",
+"text": "Ile złotych medali olimpijskich ma Adam Małysz?",
+"answer": "Żadnego",
+"wrong": [
+"1",
+"2",
+"3"
+],
+"note": "Ma trzy srebrne i jeden brązowy.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000229
+},
+{
+"id": "zq-fin-131",
+"cat": "zq-fin",
+"text": "Gdzie człowiek ma mięsień czworogłowy?",
+"answer": "W udzie",
+"wrong": [
+"W ramieniu",
+"W brzuchu",
+"W łydce"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000230
+},
+{
+"id": "zq-fin-132",
+"cat": "zq-fin",
+"text": "W jakich górach leży Śnieżka?",
+"answer": "W Karkonoszach",
+"wrong": [
+"W Tatrach",
+"W Bieszczadach",
+"W Pieninach"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000231
+},
+{
+"id": "zq-fin-133",
+"cat": "zq-fin",
+"text": "Nad jakim morzem leży Dubrownik?",
+"answer": "Nad Adriatyckim",
+"wrong": [
+"Nad Egejskim",
+"Nad Czarnym",
+"Nad Czerwonym"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000232
+},
+{
+"id": "zq-fin-134",
+"cat": "zq-fin",
+"text": "Ile boków ma znak STOP?",
+"answer": "8",
+"wrong": [
+"6",
+"5",
+"10"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000233
+},
+{
+"id": "zq-fin-135",
+"cat": "zq-fin",
+"text": "Jaki kolor ma czarna skrzynka w samolocie?",
+"answer": "Pomarańczowy",
+"wrong": [
+"Czarny",
+"Srebrny",
+"Niebieski"
+],
+"note": "Żeby łatwiej było ją znaleźć.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000234
+},
+{
+"id": "zq-fin-136",
+"cat": "zq-fin",
+"text": "Jak nazywa się stolica Chorwacji?",
+"answer": "Zagrzeb",
+"wrong": [
+"Split",
+"Dubrownik",
+"Zadar"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000235
+},
+{
+"id": "zq-fin-137",
+"cat": "zq-fin",
+"text": "Który król dowodził odsieczą Wiednia?",
+"answer": "Jan III Sobieski",
+"wrong": [
+"Stefan Batory",
+"Władysław II Jagiełło",
+"Zygmunt III Waza"
+],
+"note": "W 1683 roku.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000236
+},
+{
+"id": "zq-fin-138",
+"cat": "zq-fin",
+"text": "Jaki wzór ma sól kuchenna?",
+"answer": "NaCl",
+"wrong": [
+"NaOH",
+"HCl",
+"CO₂"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000237
+},
+{
+"id": "zq-fin-139",
+"cat": "zq-fin",
+"text": "Który ssak naprawdę lata?",
+"answer": "Nietoperz",
+"wrong": [
+"Polatucha",
+"Lotopałanka",
+"Lemur"
+],
+"note": "Reszta tylko skacze albo szybuje.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000238
+},
+{
+"id": "zq-fin-140",
+"cat": "zq-fin",
+"text": "Z jakiego kraju pochodzi gulasz?",
+"answer": "Z Węgier",
+"wrong": [
+"Z Czech",
+"Z Austrii",
+"Z Rumunii"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000239
+},
+{
+"id": "zq-fin-141",
+"cat": "zq-fin",
+"text": "Kto napisał „Małego Księcia”?",
+"answer": "Antoine de Saint-Exupéry",
+"wrong": [
+"Juliusz Verne",
+"Victor Hugo",
+"Albert Camus"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000240
+},
+{
+"id": "zq-fin-142",
+"cat": "zq-fin",
+"text": "Kto zagrał Kilera?",
+"answer": "Cezary Pazura",
+"wrong": [
+"Jerzy Stuhr",
+"Marek Kondrat",
+"Zbigniew Zamachowski"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000241
+},
+{
+"id": "zq-fin-143",
+"cat": "zq-fin",
+"text": "Jak nazywa się miasto Batmana?",
+"answer": "Gotham",
+"wrong": [
+"Metropolis",
+"Springfield",
+"Sin City"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000242
+},
+{
+"id": "zq-fin-144",
+"cat": "zq-fin",
+"text": "Kto nagrał „Zawsze tam, gdzie ty”?",
+"answer": "Lady Pank",
+"wrong": [
+"Perfect",
+"Kombi",
+"Bajm"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000243
+},
+{
+"id": "zq-fin-145",
+"cat": "zq-fin",
+"text": "Gdzie były pierwsze piłkarskie mistrzostwa świata?",
+"answer": "W Urugwaju",
+"wrong": [
+"W Brazylii",
+"W Anglii",
+"We Włoszech"
+],
+"note": "W 1930 roku i wygrał je Urugwaj.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000244
+},
+{
+"id": "zq-fin-146",
+"cat": "zq-fin",
+"text": "Gdzie człowiek ma ślimaka?",
+"answer": "W uchu",
+"wrong": [
+"W kolanie",
+"W oku",
+"W brzuchu"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000245
+},
+{
+"id": "zq-fin-147",
+"cat": "zq-fin",
+"text": "W jakim mieście urodził się Mikołaj Kopernik?",
+"answer": "W Toruniu",
+"wrong": [
+"W Krakowie",
+"We Fromborku",
+"W Gdańsku"
+],
+"note": "",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000246
+},
+{
+"id": "zq-fin-148",
+"cat": "zq-fin",
+"text": "Który kraj ma najwięcej mieszkańców?",
+"answer": "Indie",
+"wrong": [
+"Chiny",
+"USA",
+"Indonezja"
+],
+"note": "Wyprzedziły Chiny w 2023 roku.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000247
+},
+{
+"id": "zq-fin-149",
+"cat": "zq-fin",
+"text": "Która pustynia jest największa na świecie?",
+"answer": "Antarktyda",
+"wrong": [
+"Sahara",
+"Gobi",
+"Kalahari"
+],
+"note": "Pustynia to miejsce, gdzie prawie nie pada. Sahara jest największa z gorących.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000248
+},
+{
+"id": "zq-fin-150",
+"cat": "zq-fin",
+"text": "Ile miesięcy ma co najmniej 28 dni?",
+"answer": "12",
+"wrong": [
+"1",
+"6",
+"11"
+],
+"note": "Każdy miesiąc ma co najmniej 28 dni.",
+"points": 1,
+"quizzes": [],
+"createdAt": 1798600000249
 }
 ]
 }

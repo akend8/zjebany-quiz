@@ -294,3 +294,17 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 .tvp .p-pol{grid-template-columns:repeat(3,1fr);gap:4px;width:90%}.tvp .p-pol i{font-size:10px;padding:3px 4px;min-width:0;overflow:hidden}.tvp .p-pol i.m{border-color:#b3202f}
 .tvp .p-kol{grid-template-columns:repeat(5,1fr);gap:4px;width:94%}.tvp .p-kol i{flex-direction:column;gap:2px;font-size:8.5px;padding:4px 2px;text-align:center;min-width:0;overflow:hidden}.tvp .p-kol u{font-size:18px;line-height:1.2;text-decoration:none}.tvp .p-kol b{margin:0;font-size:9px}
 #gloP{width:40%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px #e9b949}
+/* ostatnia runda: gotowe zestawy pytań */
+.sets{white-space:normal;border-color:#8a6d1c;background:rgba(255,210,63,.08)}.sets p{margin:8px 0;color:#fff;font-weight:700}
+.setG{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.setG button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:62px;padding:9px 6px;border-radius:10px;border:1px solid var(--b);background:none;color:#fff;font:inherit;cursor:pointer}
+.setG button b{all:unset;font-weight:800;font-size:15px}.setG small{font-size:12px;color:var(--m)}.setG i{font-style:normal;font-size:12px;color:var(--m)}
+.setG .on{border-color:var(--qc,#3ddc97);background:color-mix(in srgb,var(--qc,#3ddc97) 20%,transparent)}.setG .on small{color:var(--qc,#3ddc97);font-weight:800}.setG .part{border-style:dashed;border-color:var(--qc,#3ddc97)}.setG button:disabled{opacity:.6;cursor:default}
+.sets .qzs.big .qzc::before{display:none}.sets .qzs.big .qzc.on::before{display:inline}
+/* laptop i kilka quizów: odpowiedź i quizy schodzą pod pytanie, bo obok zostawało na nie za mało miejsca */
+@media (min-width:761px) and (max-width:1800px){
+.tbl.mq .th,.tbl.mq .tr{grid-template-columns:24px 20px 34px 60px minmax(0,1fr) auto}
+.tbl.mq .th span:nth-child(n+6){display:none}
+.tbl.mq .tr{grid-template-areas:"c h n i q t" "c h n i a p" "c h n i z z";gap:3px 10px;padding-top:9px;padding-bottom:9px}
+.tbl.mq .tr>input{grid-area:c}.tbl.mq .tr>.h{grid-area:h}.tbl.mq .tr>.no{grid-area:n}.tbl.mq .tr>.thumb{grid-area:i}.tbl.mq .tr>.qt{grid-area:q}.tbl.mq .tr>.qa{grid-area:a}.tbl.mq .tr>.pts{grid-area:p;justify-self:end}.tbl.mq .tr>.tg{grid-area:t;justify-content:flex-end}.tbl.mq .tr>.qzs{grid-area:z;margin-top:3px}
+}
