@@ -9,9 +9,15 @@ const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefgh
 const listeners={};
 const cache={};
 async function load(coll){
-  const {data,error}=await sb.from('docs').select('id,data').eq('coll',coll);
-  if(error)throw error;
-  cache[coll]=data.map(r=>({id:r.id,data:r.data})).sort((a,b)=>(a.data.createdAt||0)-(b.data.createdAt||0));
+  // baza oddaje najwyżej 1000 wierszy na jedno zapytanie, więc dobieramy kolejne porcje, aż będą wszystkie
+  const all=new Map();let from=0,total=null,n;
+  do{
+    const {data,error,count}=await sb.from('docs').select('id,data',from?undefined:{count:'exact'}).eq('coll',coll).order('id').range(from,from+999);
+    if(error)throw error;
+    for(const r of data)all.set(r.id,r);
+    n=data.length;from+=n;total??=count;
+  }while(n&&(total==null||from<total));
+  cache[coll]=[...all.values()].map(r=>({id:r.id,data:r.data})).sort((a,b)=>(a.data.createdAt||0)-(b.data.createdAt||0));
   emit(coll);
 }
 function emit(coll){
