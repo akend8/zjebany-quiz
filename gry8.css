@@ -1,0 +1,58 @@
+/* „Gdzie to masz?” na TV (gry8.js). W ruchu tylko położenie, rozmiar i przezroczystość. */
+.c4 .hbA{display:flex;align-items:stretch;justify-content:center;gap:3.4vh;width:100%;height:100%}
+.c4 .hbL1{flex:1;min-width:0;max-width:104vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
+.c4 .hbQ,.c4 .hbD{width:100%;display:flex;flex-direction:column;align-items:center;gap:3vh}
+.c4 .hbG{font-weight:900;line-height:1.12;text-align:center;text-wrap:balance;padding:2.4vh 4.4vh;border-radius:1.8vh;background:linear-gradient(180deg,#6b1a2a,#3a0d17);box-shadow:0 0 0 .4vh #e9b949,0 0 0 .8vh #5d3b0d,0 1.4vh 3vh rgba(0,0,0,.5);animation:c4In .5s cubic-bezier(.2,1.2,.4,1) both}
+.c4 .hbM{display:grid;justify-items:center;gap:1vh;text-align:center}.c4 .hbM b{font-weight:900;font-size:5vh;line-height:1.1;color:#ffe2a0}.c4 .hbM span{font-weight:700;font-size:3vh}
+.c4 .hbB{width:74vh;height:2.2vh;border-radius:2vh;overflow:hidden;background:#1c070b;box-shadow:0 0 0 .3vh #a8701d}
+.c4 .hbB i{display:block;height:100%;border-radius:2vh;background:linear-gradient(90deg,#c8902f,#ffe2a0);transform-origin:0 50%;animation:hbCzas var(--len,30s) var(--e,0s) linear both}
+@keyframes hbCzas{to{transform:scaleX(0)}}
+.c4 .hbP{position:relative;flex:none;display:flex;gap:1.2vh;padding:0 1vh}
+.c4 .hbP::before{content:"";position:absolute;inset:-1.4vh -1vh;border-radius:2.4vh;background:radial-gradient(ellipse at 50% 42%,#54202a,#22090e 72%);box-shadow:0 0 0 .4vh #c8902f,0 0 0 .8vh #4a2f0c,0 1.6vh 3.4vh rgba(0,0,0,.5)}
+.c4 .hbF{position:relative;width:28.75vh;height:69vh;animation:c4Pop .5s cubic-bezier(.2,1.1,.4,1) both}.c4 .hbF:nth-child(2){animation-delay:.12s}
+.c4 .hbF>img,.c4 .hbX>img:not(.ce),.c4 .hbC img:not(.ce){position:absolute;inset:0;width:100%;height:100%;display:block}
+.c4 .hbF>u{position:absolute;left:0;top:0;text-decoration:none;font-weight:800;font-size:2.4vh;line-height:1;padding:.8vh 1.3vh;border-radius:9vh;color:#ffe2a0;background:#3a0d17;box-shadow:inset 0 0 0 .25vh #a8701d}
+.c4 .hbF .sk{transition:opacity .6s}.c4.fin .hbF .sk{opacity:.26}
+.c4 .hbX,.c4 .hbY{position:absolute;inset:0}.c4 .hbY{z-index:2}.c4 .ce{position:absolute;display:block}
+.c4 .hbX>img{opacity:.78}.c4 .hbX>.ce{opacity:1}
+.c4.zyw .hbX>img:not(.ce){animation:hbWar .7s both}@keyframes hbWar{from{opacity:0}}
+.c4.zyw .hbX>.ce{animation:hbCel .5s .7s cubic-bezier(.2,1.2,.4,1) backwards,hbPuls .9s 1.3s 4 ease-in-out}@keyframes hbCel{from{opacity:0;transform:scale(1.6)}}@keyframes hbPuls{50%{transform:scale(1.14)}}
+.c4 .hbY svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.c4 .hbY g{animation:hbWar .3s calc(.35s + var(--j)*.55s) both}
+.c4 .hbN{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);display:grid;place-items:center;animation:hbPin .5s calc(.15s + var(--j)*.55s) cubic-bezier(.3,1.3,.5,1) both}
+.c4 .hbN .fc{--h:calc(var(--d)*.94)}@keyframes hbPin{from{opacity:0;transform:translateY(-12vh) scale(1.5)}}
+.c4 .hbN.z .fc{opacity:.6}
+.c4 .hbN.w::after{content:"";position:absolute;inset:-.5vh;border-radius:50%;border:.6vh solid #35c26a}
+.c4 .hbW1{width:100%;display:grid;justify-items:center;gap:1.1vh;text-align:center}.c4 .in .hbW1{animation:c4Pop .5s .9s cubic-bezier(.2,1.2,.4,1) both}
+.c4 .hbW1 b{font-weight:900;line-height:1.05;color:#34090f;padding:1.5vh 4vh;border-radius:1.6vh;background:linear-gradient(180deg,#ffe9b8,#e9b949 60%,#c8902f);box-shadow:0 0 0 .4vh #5d3b0d,0 1.4vh 3vh rgba(0,0,0,.5)}
+.c4 .hbW1 span{font-weight:700;font-size:3vh;line-height:1.25;text-wrap:balance}
+.c4 .hbE{width:100%;display:flex;align-items:center;justify-content:center;gap:3vh}
+.c4 .hbC{position:relative;flex:none;width:38vh;height:38vh;border-radius:50%;overflow:hidden;background:#22090e;box-shadow:0 0 0 .9vh #e9b949,0 0 0 1.4vh #5d3b0d,0 1.6vh 3vh rgba(0,0,0,.55)}
+.c4 .hbC>div{position:absolute}.c4 .hbC .sk{opacity:.26}
+.c4.zyw .hbC{animation:c4Pop .5s 1.5s cubic-bezier(.2,1.1,.4,1) both}
+.c4 .hbR{flex:1;min-width:0;max-width:52vh;display:grid;gap:1.1vh}
+.c4 .hbR>div{display:flex;align-items:center;gap:1.4vh;min-width:0;padding:.5vh 1.4vh .5vh .6vh;border-radius:1.4vh;background:rgba(18,5,8,.62)}
+.c4.zyw .hbR>div{animation:c4Row .4s calc(1.9s + var(--j)*.12s) both}
+.c4 .hbR .fc{--h:calc(6.4vh*var(--k,1));flex:none}.c4 .hbR p{flex:1;min-width:0;margin:0;display:grid;gap:.3vh}
+.c4 .hbR p b{font-weight:800;font-size:calc(2.8vh*var(--k,1));line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c4 .hbR p span{font-weight:700;font-size:calc(2.4vh*var(--k,1));line-height:1.1;color:#e6c9a0}
+.c4 .hbR .w{background:#0f4424;box-shadow:inset 0 0 0 .3vh #35c26a}.c4 .hbR .w p span{color:#9df0b8}
+.c4 .hbR em{flex:none;font-weight:900;font-size:calc(4vh*var(--k,1));line-height:1;color:#fff}
+.c4 .hbR.dw{grid-template-columns:1fr 1fr;gap:.8vh;max-width:62vh}.c4 .hbR.dw .fc{--h:calc(5vh*var(--k,1))}.c4 .hbR.dw>div{gap:.8vh;padding-right:.8vh}.c4 .hbR.dw p b{font-size:calc(2.4vh*var(--k,1))}.c4 .hbR.dw p span{font-size:calc(2vh*var(--k,1))}.c4 .hbR.dw em{font-size:3.2vh}
+.c4 .hbK{position:absolute;right:0;bottom:-3.4vh;font-weight:600;font-size:1.5vh;opacity:.55}
+/* Telefon gracza (cialo.js) */
+.hbT{display:flex;flex-direction:column;gap:10px;width:100%;height:100%;min-height:0;font-family:Montserrat,sans-serif}
+.hbV{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#54202a,#22090e 75%);box-shadow:inset 0 0 0 2px #a8701d;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.hbV.obr2{animation:hbObr .3s both}@keyframes hbObr{50%{transform:scaleX(.02)}}
+.hbS{position:absolute;left:0;top:0;width:900px;height:2160px;transform-origin:0 0}.hbS.an{transition:transform .35s cubic-bezier(.3,.9,.4,1)}
+.hbS img{position:absolute;inset:0;width:900px;height:2160px;display:block;pointer-events:none}
+.hbI{position:absolute;width:0;height:0}.hbI[hidden]{display:none}.hbI svg{position:absolute;left:-17px;bottom:0;width:34px;height:48px;overflow:visible}.hbI.hop svg{animation:hbHop .3s cubic-bezier(.3,1.4,.5,1) both}@keyframes hbHop{from{opacity:0;transform:translateY(-26px)}}
+.hbV .hbL{position:absolute;left:12px;top:12px;padding:6px 14px;border-radius:99px;font-weight:800;font-size:15px;color:#ffe2a0;background:#3a0d17;box-shadow:inset 0 0 0 1.5px #a8701d;pointer-events:none}
+.hbV .hbZ{position:absolute;right:10px;top:10px;min-height:44px;padding:0 16px;border:0;border-radius:99px;font:800 15px Montserrat,sans-serif;color:#2a1503;background:#e9b949}.hbV .hbZ[hidden]{display:none}
+.hbV .hbH{position:absolute;left:0;right:0;bottom:0;margin:0;padding:18px 12px 10px;text-align:center;font-weight:700;font-size:15px;color:#fff3d6;background:linear-gradient(transparent,rgba(18,5,8,.9));pointer-events:none}
+.hbU{flex:none;display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.hbU button{min-height:58px;border:0;border-radius:16px;font:800 17px/1.15 Montserrat,sans-serif;color:#fff3d6;background:#5a1623;box-shadow:inset 0 0 0 1.5px #a8701d}
+.hbU .hbW{color:#fff;background:#157a3c;box-shadow:inset 0 0 0 1.5px #35c26a}.hbU .hbW:disabled{opacity:.45}
+/* przy wielu graczach całe imiona zamiast „Maks…”: szersze pola i dwa wiersze */
+.c4 .hbL1 .gF{gap:1.4vh .8vh}.c4 .hbL1 .gF>i{width:15.3vh;align-content:start}.c4 .hbL1 .gF>i>b{max-width:100%;font-size:2.2vh;line-height:1.1;white-space:normal;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.c4 .hbL1 .gF>i>u{right:calc(50% - 7vh*var(--k,1))}
+.c4 .hbL1 .gF[style*="0.66"]{gap:1.4vh .6vh}.c4 .hbL1 .gF[style*="0.66"]>i{width:13.9vh}.c4 .hbL1 .gF[style*="0.66"]>i>b{font-size:2vh}

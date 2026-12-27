@@ -1,0 +1,12 @@
+Obrazki ciała (skóra, kości, mięśnie, narządy, podświetlenia) powstały z darmowego modelu 3D:
+
+BodyParts3D, © The Database Center for Life Science, licencja CC BY 4.0
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+https://creativecommons.org/licenses/by/4.0/
+
+Pakiety użyte do przygotowania (CC BY 4.0):
+- @dagno/anatomy-model 0.1.2 (na podstawie Human Atlas, https://github.com/vinaysingh-05/human-atlas)
+- open-anatomy-3d 0.1.0 (https://github.com/MervinR07/open-anatomy-3d): wątroba, serce, mózg, duże naczynia
+
+Zmiany: własne kolory i światło, widok z przodu i z tyłu, dodane bokserki, płuca odtworzone z drzewa oskrzeli i naczyń, podświetlenia wybranych części.
+Podpis „Model ciała: BodyParts3D © DBCLS, CC BY 4.0” musi być widoczny w grze.

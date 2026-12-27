@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+<title>Gdzie to masz? Telefon gracza (przykład)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gry8.css?v=1">
+<style>
+*{box-sizing:border-box}
+body{position:fixed;inset:0;margin:0;display:flex;justify-content:center;color:#fff3d6;background:#12090a url(tlo.jpg) center/cover;font-family:Montserrat,sans-serif}
+main{width:min(100%,520px);height:100%;display:flex;flex-direction:column;gap:10px;padding:12px}
+header{flex:none;display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:13px;color:#e6c9a0}
+h1{flex:none;margin:0;font-weight:900;font-size:clamp(20px,6.2vw,28px);line-height:1.15;text-align:center;text-wrap:balance;color:#ffe2a0}
+#gra{flex:1;min-height:0}
+#wyn{flex:none;display:grid;gap:8px;text-align:center;padding:12px;border-radius:16px;background:#3a0d17;box-shadow:inset 0 0 0 2px #e9b949}
+#wyn[hidden]{display:none}
+#wyn b{font-weight:900;font-size:22px;line-height:1.1}#wyn.ok b{color:#7ee29b}#wyn.zle b{color:#ff8a92}
+#wyn p{margin:0;font-weight:700;font-size:15px;line-height:1.35}
+#wyn button{min-height:52px;border:0;border-radius:14px;font:800 17px Montserrat,sans-serif;color:#2a1503;background:#e9b949}
+footer{flex:none;text-align:center;font-weight:600;font-size:10px;opacity:.6}
+.koniec .hbU,.koniec .hbH{display:none}
+.hbS .od{animation:od .6s both}.hbS .sk2{transition:opacity .5s;opacity:.26}
+.hbS .ce{position:absolute!important;inset:auto!important;animation:od .4s .4s both,ce .9s .9s 3 ease-in-out}
+@keyframes od{from{opacity:0}}@keyframes ce{50%{transform:scale(1.12)}}
+</style>
+</head>
+<body>
+<main>
+<header><span id="nr"></span><span id="pkt"></span></header>
+<h1 id="pyt"></h1>
+<div id="gra"></div>
+<div id="wyn" hidden></div>
+<footer id="pod"></footer>
+</main>
+<script src="cialo/miejsca.js?v=1"></script>
+<script src="cialo/przyklady.js?v=1"></script>
+<script src="cialo.js?v=1"></script>
+<script>
+// Telefon gracza do wypróbowania. W prawdziwej grze odpowiedź pokaże się na TV, tutaj od razu na telefonie
+const Z=window.ZQ_CIALO_PRZ,C=window.ZQ_CIALO,$=s=>document.querySelector(s);let i=0,pkt=0;
+$('#pod').textContent=C.podpis;
+function pokaz(){const q=Z[i],W=$('#wyn');W.hidden=true;$('main').className='';$('#nr').textContent=`Pytanie ${i+1} z ${Z.length}`;$('#pkt').textContent=`Trafione: ${pkt}`;$('#pyt').textContent=q.text;
+  const M=window.ZQ_MIEJSCA[q.cel],T=C.tel($('#gra'),{wyslij:p=>{const r=C.traf(q.cel,p),s=M.s.includes(p.s)?p.s:M.s[0],b=M[s].b;if(r.ok)pkt++;$('#pkt').textContent=`Trafione: ${pkt}`;$('main').className='koniec';
+    W.className=r.ok?'ok':'zle';W.innerHTML='<b></b><p></p><button type="button"></button>';W.children[0].textContent=r.ok?'Trafione!':r.zla?'Zła strona ciała':`${r.d} cm obok`;W.children[1].textContent=`${q.nazwa}. ${q.note}`;W.children[2].textContent=i+1<Z.length?'Następne pytanie ▶':'Od początku ↺';W.children[2].onclick=()=>{i=(i+1)%Z.length;if(!i)pkt=0;pokaz()};W.hidden=false;
+    requestAnimationFrame(()=>{T.widok(s,b[0]+b[2]/2,b[1]+b[3]/2);const S=T.scena,I=S.querySelector('img');I.className='sk2';I.insertAdjacentHTML('afterend',`<img class="od" src="cialo/${M.w}_${s}.webp" alt=""><img class="ce" src="cialo/cel_${q.cel}_${s}.webp" alt="" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px">`)})}})}
+pokaz();
+</script>
+</body>
+</html>
