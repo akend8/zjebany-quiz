@@ -21,9 +21,9 @@ function scena(){if(G)return G;const cv=document.createElement('canvas');G={cv,S
 function bezKarty(){if(G.brak)return;const S=new D3.Rzut();S.poch=.07;S.H=1.92;try{G.S?.g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}G.cv.remove();G.brak=true;G.S=S;S.rozmiar=(w,h)=>{S.w=w;S.h=h};S.obj={};S.usun=()=>{};if(G.box)zdjecia()}
 const zdjecia=()=>{G.box.insertAdjacentHTML('afterbegin','<img class="hcF" src="cialo/3d/stoi_p.webp" alt=""><img class="hcF" src="cialo/3d/stoi_t.webp" alt=""><img class="hcD" alt="">');wymiar()};
 // Rozgrzewka przy opisie kategorii: postać i trzy warstwy trafiają na kartę graficzną, zanim otworzy się pytanie
-function grzej(){const g=scena();if(g.brak||g.grz)return;g.grz=1;const W=['kosci','miesnie','narzady'],nast=()=>{const w=W.shift();if(!w||G!==g||g.brak)return;(g.S.obj[w]?Promise.resolve():D3.warstwa(g.S,w)).then(()=>{if(G===g&&!g.box?.isConnected&&g.S.w===64)g.S.rysuj([w])}).catch(()=>{}).then(()=>setTimeout(nast,350))};const czek=()=>{if(G!==g||g.brak)return;g.ok?(rozrysuj(g),setTimeout(nast,300)):setTimeout(czek,150)};czek()}
+function grzej(){const g=scena();if(g.brak||g.grz)return;g.grz=1;const W=['kosci','miesnie','narzady'],nast=()=>{const w=W.shift();if(!w||G!==g||g.brak)return;(g.S.obj[w]?Promise.resolve():D3.warstwa(g.S,w)).then(()=>{if(G===g&&!g.box?.isConnected)D3.przeswietl(g.S,w,.5,.5)}).catch(()=>{}).then(()=>setTimeout(nast,350))};const czek=()=>{if(G!==g||g.brak)return;g.ok?(rozrysuj(g),setTimeout(nast,300)):setTimeout(czek,150)};czek()}
 // pierwsza klatka jest najcięższa (wysłanie siatek), więc idzie na płótno, którego jeszcze nie widać
-const rozrysuj=g=>{if(!g.S.w){g.S.rozmiar(64,64);g.S.rysuj()}};
+const rozrysuj=g=>{if(!g.S.w){g.S.rozmiar(Math.round(innerHeight*PW/100),Math.round(innerHeight*PH/100));D3.przeswietl(g.S,null,1)}};
 const zwolnij=()=>{if(!G||G.box?.isConnected)return;try{G.S?.g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}G=null;D3.zapomnij()};
 // Drobiazgi (strzemiączko, przysadka) dostają złotą obwódkę, żeby było je widać z kanapy
 function obw(c){const q=window.ZQ_CIALO3.punkty(c),a=window.ZQ_M3[c].k*RAD,o=[Math.sin(a),0,Math.cos(a)];let m=-1e9,w=0;for(let i=0;i<q.length;i+=3){const d=q[i]*o[0]+q[i+2]*o[2]+(q[i]>0?8:0);if(d>m){m=d;w=i}}
@@ -68,6 +68,8 @@ addEventListener('resize',()=>{if(G?.box?.isConnected)wymiar()});
 
 const opis=r=>r.brak?'bez pinezki':r.ok?'Trafione!':`${r.d} cm obok`;
 const lista=t=>{const n=t.R.length,k=n>12?.72:n>6?.86:1;return`<div class="hbR hcR${n>6?' dw':''}" style="--k:${k}">${t.R.map((r,i)=>{const p=t.pl.find(y=>y.id===r.id)||{name:'?',face:''};return`<div class="${r.w?'w':''}" style="--j:${i}">${p.face}<p><b>${e(p.name)}</b><span>${r.w&&!r.ok?`najbliżej, ${opis(r)}`:opis(r)}</span></p>${r.w?`<em>+${r.w}</em>`:''}</div>`}).join('')}</div>`};
+// długie pytanie i dwuwierszowe imiona: lewa strona trochę maleje, zamiast wchodzić na pasek z kategorią
+const ciasno=(r,k)=>{const L=r.querySelector('.hbL1');if(!L||r.__c===k||!L.clientHeight)return;r.__c=k;const D=[...L.children];D.forEach(x=>x.style.zoom='');const h=D.reduce((a,x)=>a+x.offsetHeight,0)+innerHeight*.03,z=Math.min(1,L.clientHeight/h);if(z<1)D.forEach(x=>x.style.zoom=z.toFixed(3))};
 // t={ph:'wait'|'work'|'pins'|'show',pl,sent:[id],t0,len,P:[{id,x,y,z (mm),a,b (stopnie),kol}] (od 'pins'),cel,nazwa,note,R:[{id,ok,d,w}] (w 'show')}
 const cialo={
   html:()=>`<div class="hbA"><div class="hbL1"><div class="hbQ"></div><div class="hbD"></div></div><div class="hcP"><div class="hcO"></div><div class="hcC"></div><div class="hcY"></div></div></div><small class="hbK hcK">${e(window.ZQ_CIALO3.podpis)}</small>`,
@@ -77,6 +79,7 @@ const cialo={
     set(r.querySelector('.hbQ'),fin?`<div class="hbW1"><b style="font-size:${nazwa(t.nazwa)}">${e(t.nazwa)}</b><span>${e(t.note)}</span></div>`:`<div class="hbG" style="font-size:${roz(q.text,7.2,t.pl.length>6?1450:1750)}">${e(q.text)}</div>`,o&&fin?'in':'');
     set(D,fin?`<div class="hbE">${lista(t)}</div>`:pin?'<div class="hbM"><b>No to patrzymy…</b><span>Kto wie, gdzie to jest, a kto strzelał?</span></div>':`<div class="hbM"><b>${work?'Pokażcie to na telefonach!':'Telefony do ręki!'}</b><span>${work?'Kręcisz ciałem, klikasz miejsce i wysyłasz':'Każdy dostanie na telefon tego typa'}</span></div>${work?'<div class="hbB"><i></i></div>':''}<div class="gW">${faces(t.pl)}${work?'':qr()}</div>`);
     if(!pin)r.querySelectorAll('.gF i').forEach(x=>tog(x,'on',t.sent?.includes(x.dataset.id)));
+    ciasno(r,t.ph+t.pl.length+innerHeight);
     postac(r,t,!!o);r.querySelectorAll('.hcN').forEach(x=>{const w=fin&&t.R.find(y=>y.id===x.dataset.id);tog(x,'w',w&&w.w);tog(x,'z',w&&!w.w)})}
 };
 Object.assign(window.ZQ_C4.M,{cialo});Object.assign(window.ZQ_CIALO3,{krok,grzej,zwolnij,bezKarty:()=>{scena();bezKarty()}});window.ZQ_CIALO3.scenaTV=()=>G;

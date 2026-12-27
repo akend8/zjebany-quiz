@@ -1,0 +1,50 @@
+/* Nowe przejścia i efekty (efekty.js). Klasy zaczynają się od ef. W ruchu tylko położenie, obrót, rozmiar i przezroczystość. */
+.efZ{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none;contain:strict}
+.efZ>*{will-change:transform}
+/* 1a. złote ostrza */
+.efB{position:absolute;top:-6vh;width:29vw;height:112vh;transform:translateX(-170vw) skewX(-14deg);background:linear-gradient(90deg,#e9b949 0 .5vh,#5d3b0d .5vh .8vh,#6b1a2a .8vh 30%,#8e2238 62%,#52121f calc(100% - .8vh),#5d3b0d calc(100% - .8vh) calc(100% - .5vh),#ffe2a0 calc(100% - .5vh))}
+.efB.b{background:linear-gradient(90deg,#e9b949 0 .5vh,#5d3b0d .5vh .8vh,#3a0d17 .8vh 30%,#561627 62%,#2a0810 calc(100% - .8vh),#5d3b0d calc(100% - .8vh) calc(100% - .5vh),#ffe2a0 calc(100% - .5vh))}
+.efL{position:absolute;left:50%;top:50%;width:34vh;height:34vh;margin:-17vh;border-radius:50%;opacity:0;background:url(lew.webp) center/cover;box-shadow:0 0 0 .9vh #e9b949,0 0 0 1.7vh #5d3b0d,0 2vh 5vh rgba(0,0,0,.6)}
+/* 1b. talia kart */
+.efK{position:absolute;width:25.4vw;height:34vh;opacity:0;background:url(fx/ef-karta.webp) center/100% 100% no-repeat}
+.efT{position:absolute;inset:0;opacity:0;background:#3a0d17}
+/* 1c. proporce */
+.efP{position:absolute;top:-4vh;width:20.6vw;height:128vh;transform:translateY(-134vh)}
+.efP>i{position:absolute;inset:0;background:url(fx/ef-korona.webp) 50% 38%/10vw auto no-repeat,linear-gradient(90deg,#4a0f1c,#8e2238 22%,#6b1a2a 50%,#932840 76%,#43101b);clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%)}
+.efP>u{position:absolute;inset:0;background:linear-gradient(180deg,#ffe2a0,#e9b949 50%,#8a5a14);clip-path:polygon(0 0,2.6% 0,2.6% 86.6%,50% 98.2%,97.4% 86.6%,97.4% 0,100% 0,100% 88%,50% 100%,0 88%)}
+/* 2. monety: każda to jeden punkt */
+.efM{position:fixed;left:0;top:0;z-index:62;width:10.4vh;height:10.4vh;margin:-5.2vh;pointer-events:none;will-change:transform,opacity}
+.efM>i{position:absolute;inset:0;border-radius:50%;background:url(fx/ef-moneta.webp) center/contain no-repeat;box-shadow:0 0 0 .4vh #3a230a;will-change:transform}
+/* 3. korona zmienia głowę */
+.efC{position:fixed;left:0;top:0;z-index:63;pointer-events:none;font-size:3.4vh;line-height:1;width:3.4vh;height:3.4vh;margin:-1.7vh;will-change:transform}
+.efC>i{display:block;font-style:normal;will-change:transform}
+.efN{position:fixed;left:50%;bottom:14vh;z-index:39;transform:translate(-50%,0);display:flex;align-items:center;gap:2.4vh;padding:1.2vh 4.4vh 1.2vh 1.6vh;border-radius:99px;white-space:nowrap;pointer-events:none;background:linear-gradient(180deg,#ffe9b8,#e9b949 60%,#c8902f);box-shadow:0 0 0 .4vh #5d3b0d,0 1.6vh 3.6vh rgba(0,0,0,.55);color:#34090f;font-family:Montserrat,sans-serif;will-change:transform,opacity}
+.efN .fc{--h:10vh;flex:none}
+.efN p{margin:0;display:grid;gap:.2vh}.efN small{font-weight:800;font-size:2.5vh}.efN b{font-weight:900;font-size:4.8vh;line-height:1.05}
+/* 4. seria w ogniu: płomień stoi za buźką i nie zajmuje miejsca w pasku */
+.efO{position:relative;grid-area:1/1/3/2;align-self:end;justify-self:center;width:0;height:0;pointer-events:none}
+.tv .score .efO>i{position:absolute;bottom:-.4vh;width:6.2vh;height:11vh;left:-3.1vh;margin:0;border:0;border-radius:0;box-shadow:none;transform-origin:50% 100%;background:url(fx/ef-plomien.webp) center bottom/100% 100% no-repeat;animation:efOg .62s ease-in-out infinite alternate;will-change:transform}
+.tv .score .efO>i:nth-child(1){left:-4.9vh;height:8vh;width:4.6vh;animation-duration:.54s;animation-delay:-.2s}
+.tv .score .efO>i:nth-child(2){left:.3vh;height:8.4vh;width:3.9vh;animation-duration:.7s;animation-delay:-.45s}
+.score>div:has(.efO)>.av{position:relative;z-index:1;grid-column:1}.score>div:has(.efO)>.sNm{grid-area:1/2}.score>div:has(.efO)>b{grid-area:2/2}
+.tv .score.tight .efO>i{zoom:.78}.tv .score.r2 .efO{position:absolute;left:2.2vh;bottom:0}.tv .score.r2 .efO>i{zoom:.6}
+@keyframes efOg{0%{transform:scale(.94,.84) rotate(-3deg);opacity:.86}100%{transform:scale(1.04,1.08) rotate(3deg);opacity:1}}
+/* 5. sylwester: zegar do północy i odliczanie (sylwester.js), klasy sy */
+.syO{position:fixed;inset:0;z-index:70;overflow:hidden;contain:strict;font-family:Montserrat,sans-serif;color:#ffe9b8;background:radial-gradient(circle at 12% 18%,#fff 0 .16vh,transparent .3vh),radial-gradient(circle at 24% 42%,#ffe2a0 0 .14vh,transparent .3vh),radial-gradient(circle at 38% 12%,#fff 0 .12vh,transparent .26vh),radial-gradient(circle at 71% 16%,#fff 0 .18vh,transparent .34vh),radial-gradient(circle at 86% 36%,#ffe2a0 0 .14vh,transparent .3vh),radial-gradient(circle at 93% 11%,#fff 0 .14vh,transparent .28vh),radial-gradient(circle at 7% 62%,#fff 0 .12vh,transparent .26vh),radial-gradient(circle at 80% 60%,#fff 0 .12vh,transparent .26vh),radial-gradient(ellipse at 50% 108%,#8e2238,#3a0d17 45%,transparent 72%),linear-gradient(180deg,#0c0310,#23081a 55%,#3a0d17)}
+.syO>*{will-change:transform,opacity}
+.syC{position:absolute;left:50%;top:46%;width:74vh;height:74vh;margin:-37vh}
+.syC svg{width:100%;height:100%;display:block;overflow:visible}
+.syH{position:absolute;left:50%;top:50%;width:1.1vh;height:33vh;margin:-33vh 0 0 -.55vh;border-radius:1vh;background:linear-gradient(180deg,#fff6d8,#e9b949 60%,#8a5a14);transform-origin:50% 100%;will-change:transform}
+.syN{position:absolute;left:0;right:0;top:46%;height:40vh;margin-top:-20vh;display:grid;place-items:center;font-weight:900;font-size:36vh;line-height:1;opacity:0;color:#ffd76a;-webkit-text-stroke:.5vh #5d3b0d;paint-order:stroke fill}
+.syN.d2{font-size:29vh;letter-spacing:-1.5vh}
+.syT{position:absolute;left:0;right:0;bottom:5vh;text-align:center;font-weight:900;font-size:5vh}
+.syR{position:absolute;left:0;right:0;top:15vh;display:flex;justify-content:center;gap:1.4vh}
+.syR b{font-weight:900;font-size:35vh;line-height:1;color:#ffd76a;-webkit-text-stroke:.6vh #5d3b0d;paint-order:stroke fill;will-change:transform,opacity}
+.syZy{position:absolute;left:0;right:0;top:53vh;text-align:center;font-weight:900;font-size:7.4vh;line-height:1.1;color:#fff}
+.syF{position:absolute;left:3vw;right:3vw;bottom:5vh;display:flex;justify-content:center;flex-wrap:wrap;gap:1.4vh 2.4vh}
+.syF>span{position:relative;display:grid;justify-items:center;gap:.6vh;font-weight:800;font-size:2.4vh;color:#ffe9b8;max-width:17vh;will-change:transform}.syF .fc{--h:12vh}.syF.duzo .fc{--h:8.6vh}.syF.duzo>span{font-size:2vh;max-width:13vh}
+.syF>span>u{position:absolute;right:-1.6vh;top:5.4vh;font-size:5vh;line-height:1;text-decoration:none;will-change:transform}.syF.duzo>span>u{font-size:3.8vh;top:3.6vh}
+.syB{position:absolute;left:0;top:0;width:70vh;height:70vh;margin:-35vh;opacity:0;background:center/contain no-repeat}
+.syK{position:absolute;left:0;top:0;width:.7vh;height:5vh;margin:-2.5vh -.35vh;border-radius:1vh;opacity:0;background:linear-gradient(180deg,#fff6d8,#e9b949 40%,transparent)}
+.syW{position:absolute;inset:0;background:#fff6d8;opacity:0}
+.syZ{position:fixed;right:2vh;top:1.6vh;z-index:39;display:flex;align-items:center;gap:1vh;padding:.7vh 2vh .7vh 1.2vh;border-radius:99px;font:800 2.4vh Montserrat,sans-serif;color:#ffe9b8;background:#3a0d17;box-shadow:0 0 0 .3vh #e9b949}.syZ b{font-weight:900;font-size:3vh;color:#ffd76a;font-variant-numeric:tabular-nums}
