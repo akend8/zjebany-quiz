@@ -18,19 +18,11 @@ vec3 e=L*vec3(.98,.9,.8)*(.3+.7*a)+mix(vec3(.17,.10,.10),vec3(.27,.26,.30),h)*a+
 float f=1.-max(n.z,0.),r=f*f*f;float sp=pow(max(dot(n,normalize(vec3(-.42,.5,1.757))),0.),w.z);
 vec3 q=d*e+vec3(1.,.9,.78)*(sp*z.x*a)+vec3(1.,.72,.45)*(r*z.y*(.3+.7*a));q=mix(q,q*q*(3.-2.*q),.18);float al=c.a*(z.w>.5?.22+.95*pow(1.-max(n.z,0.),1.4):1.);al=min(al,1.);gl_FragColor=vec4(sqrt(clamp(q,0.,1.))*al,al);}`;
 const pob={};const plik=n=>pob[n]||(pob[n]=fetch(n).then(r=>{if(!r.ok)throw Error(n);return r.arrayBuffer()}).catch(e=>{delete pob[n];throw e}));
-const obr=n=>pob[n]||(pob[n]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete pob[n];no(Error(n))};i.src=n}));
+const obr=n=>pob[n]||(pob[n]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(()=>ok(i),()=>ok(i));i.onerror=()=>{delete pob[n];no(Error(n))};i.src=n}));
 function rozpakuj(b){const v=new DataView(b),L=v.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,L)));let o=8+L;h.p=new Uint16Array(b,o,h.n*4);o+=h.n*8;h.nr=new Int8Array(b,o,h.n*4);o+=h.n*4;if(h.uv){h.u=new Uint16Array(b,o,h.n*2);o+=h.n*4}if(h.kol){h.k=new Uint8Array(b,o,h.n*4);o+=h.n*4}h.i=h.n<65536?new Uint16Array(b,o,h.t*3):new Uint32Array(b,o,h.t*3);return h}
-class Scena{
-  constructor(cv,{dpr=2,tlo=false}={}){this.cv=cv;this.maxDpr=dpr;const g=this.g=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});if(!g)throw Error('webgl');
-    this.u32=!!g.getExtension('OES_element_index_uint');this.vao=g.getExtension('OES_vertex_array_object');this.obj={};this.kat=0;this.poch=0;this.zoom=1;this.fok=[0,.865,0];this.H=1.86;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.zgub=true});cv.addEventListener('webglcontextrestored',()=>{this.zgub=false;this.start();const O=this.obj;this.obj={};for(const k in O)if(O[k].src)this.dodaj(k,...O[k].src)});this.start()}
-  start(){const g=this.g,sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(x));return x},p=this.pr=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,FS));['p','n','u','k'].forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)&&!g.isContextLost())throw Error(g.getProgramInfoLog(p));g.useProgram(p);this.U=Object.fromEntries(['M','R','o','s','gr','ur','t','c','w','z'].map(n=>[n,g.getUniformLocation(p,n)]));g.enable(g.DEPTH_TEST);g.clearColor(0,0,0,0);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
-  // siatka z pliku; st: kolor, tekstura, sss (miękkie światło skóry), polysk, moc, brzeg, alfa, ciecie
-  async dodaj(id,url,st={}){const [b,im]=await Promise.all([plik(url),st.tex?obr(st.tex):null]);if(this.zgub)return;const g=this.g,h=rozpakuj(b),buf=(t,a)=>{const x=g.createBuffer();g.bindBuffer(t,x);g.bufferData(t,a,g.STATIC_DRAW);return x},o={n:h.t*3,typ:h.n<65536?g.UNSIGNED_SHORT:g.UNSIGNED_INT,meta:h,st:{...st},src:[url,st],wid:st.wid!==false,alfa:1};
-    if(h.n>65535&&!this.u32)throw Error('u32');o.b=[buf(g.ARRAY_BUFFER,h.p),buf(g.ARRAY_BUFFER,h.nr),h.u?buf(g.ARRAY_BUFFER,h.u):null,h.k?buf(g.ARRAY_BUFFER,h.k):null];o.ib=buf(g.ELEMENT_ARRAY_BUFFER,h.i);
-    if(im){o.t=g.createTexture();g.bindTexture(g.TEXTURE_2D,o.t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);const a=g.getExtension('EXT_texture_filter_anisotropic');if(a)g.texParameteri(g.TEXTURE_2D,a.TEXTURE_MAX_ANISOTROPY_EXT,4)}
-    this.obj[id]=o;return o}
-  usun(id){const o=this.obj[id],g=this.g;if(!o)return;o.b.forEach(b=>b&&g.deleteBuffer(b));g.deleteBuffer(o.ib);if(o.t)g.deleteTexture(o.t);delete this.obj[id]}
-  rozmiar(w,h){const d=Math.min(this.maxDpr,devicePixelRatio||1)*(this.skala||1),W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));this.w=w;this.h=h;if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H}}
+// sam rzut: wystarcza do pinezek na nieruchomych obrazkach, gdy TV nie ma 3D
+class Rzut{
+  constructor(){this.kat=0;this.poch=0;this.zoom=1;this.fok=[0,.865,0];this.H=1.86;this.w=this.h=0}
   // rzut równoległy: ile metrów ma wysokość okna
   macierz(){const a=this.kat,b=this.poch,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);const R=[ca,sa*sb,-sa*cb,0,cb,sb,sa,-ca*sb,ca*cb];this.R=R;const mh=this.H/this.zoom,mw=mh*this.w/this.h,x=2/mw,y=2/mh,z=-1/2.2;
     // środek okna patrzy na punkt fok
@@ -41,6 +33,18 @@ class Scena{
   skad(){const [x,y,z]=this.oko(),g=180/Math.PI;return[Math.round((Math.atan2(x,z)*g+360)%360),Math.round(Math.asin(Math.max(-1,Math.min(1,y)))*g)]}
   // kierunek, z którego patrzymy (od ciała do oka), w układzie ciała
   oko(){const R=this.R;return[R[2],R[5],R[8]]}
+}
+class Scena extends Rzut{
+  constructor(cv,{dpr=2}={}){super();this.cv=cv;this.maxDpr=dpr;const g=this.g=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});if(!g)throw Error('webgl');
+    this.u32=!!g.getExtension('OES_element_index_uint');this.vao=g.getExtension('OES_vertex_array_object');this.obj={};cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.zgub=true});cv.addEventListener('webglcontextrestored',()=>{this.zgub=false;this.start();const O=this.obj;this.obj={};for(const k in O)if(O[k].src)this.dodaj(k,...O[k].src)});this.start()}
+  start(){const g=this.g,sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(x));return x},p=this.pr=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,VS));g.attachShader(p,sh(g.FRAGMENT_SHADER,FS));['p','n','u','k'].forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)&&!g.isContextLost())throw Error(g.getProgramInfoLog(p));g.useProgram(p);this.U=Object.fromEntries(['M','R','o','s','gr','ur','t','c','w','z'].map(n=>[n,g.getUniformLocation(p,n)]));g.enable(g.DEPTH_TEST);g.clearColor(0,0,0,0);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA)}
+  // siatka z pliku; st: kolor, tekstura, sss (miękkie światło skóry), polysk, moc, brzeg, alfa, ciecie
+  async dodaj(id,url,st={}){const [b,im]=await Promise.all([plik(url),st.tex?obr(st.tex):null]);if(this.zgub)return;const g=this.g,h=rozpakuj(b),buf=(t,a)=>{const x=g.createBuffer();g.bindBuffer(t,x);g.bufferData(t,a,g.STATIC_DRAW);return x},o={n:h.t*3,typ:h.n<65536?g.UNSIGNED_SHORT:g.UNSIGNED_INT,meta:h,st:{...st},src:[url,st],wid:st.wid!==false,alfa:1};
+    if(h.n>65535&&!this.u32)throw Error('u32');o.b=[buf(g.ARRAY_BUFFER,h.p),buf(g.ARRAY_BUFFER,h.nr),h.u?buf(g.ARRAY_BUFFER,h.u):null,h.k?buf(g.ARRAY_BUFFER,h.k):null];o.ib=buf(g.ELEMENT_ARRAY_BUFFER,h.i);
+    if(im){o.t=g.createTexture();g.bindTexture(g.TEXTURE_2D,o.t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);const a=g.getExtension('EXT_texture_filter_anisotropic');if(a)g.texParameteri(g.TEXTURE_2D,a.TEXTURE_MAX_ANISOTROPY_EXT,4)}
+    this.obj[id]=o;return o}
+  usun(id){const o=this.obj[id],g=this.g;if(!o)return;o.b.forEach(b=>b&&g.deleteBuffer(b));g.deleteBuffer(o.ib);if(o.t)g.deleteTexture(o.t);delete this.obj[id]}
+  rozmiar(w,h){const d=Math.min(this.maxDpr,devicePixelRatio||1)*(this.skala||1),W=Math.max(1,Math.round(w*d)),H=Math.max(1,Math.round(h*d));this.w=w;this.h=h;if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H}}
   // kliknięty piksel -> punkt na skórze; gdy obok ciała, najbliższy punkt do 44 px
   traf(ids,px,py){let w=null,m=-9;for(const dok of [1,0]){for(const id of ids){const r=this.obj[id]&&this._traf(id,px,py,dok);if(r&&r[1]>m){m=r[1];w=r[0]}}if(w)return w}return null}
   _traf(id,px,py,dok){const o=this.obj[id];this.macierz();const {p,i,nr,n,t}=o.meta,R=this.R,T=this.T,k=this.h/(this.H/this.zoom),X=(px-this.w/2)/k,Y=(this.h/2-py)/k,S=SK/65535;if(!o.xy||o.xy.length!==n*3)o.xy=new Float32Array(n*3);const q=o.xy;
@@ -70,5 +74,6 @@ const wczesniej=(w,k)=>{const P=['skora','boks','oczy','wlosy','brwi'].flatMap(n
 // prześwietlenie: warstwa, na niej złote miejsce (widać je też zza kości), na końcu ciało jak ze szkła
 const przeswietl=(S,w,al,moc=.55)=>{const O=S.obj;for(const k of ['skora','boks'])if(O[k])O[k].alfa=al;for(const k of ['oczy','brwi','wlosy'])if(O[k])O[k].wid=al>.6;
   if(al>.996||!O[w])return S.rysuj(['oczy','skora','boks','brwi','wlosy']);S.rysuj([w,'cel']);if(O.cel&&moc>0){const a=O.cel.alfa;O.cel.alfa=moc;S.rysuj(['cel'],true);O.cel.alfa=a}S.rysuj(['oczy','skora','boks','brwi','wlosy'],true)};
-window.ZQ_3D={przeswietl,postac,warstwa,cel,wczesniej,Scena,plik,obr,rozpakuj,MIN,SK,BAZA};
+const zapomnij=()=>{for(const k in pob)delete pob[k]};
+window.ZQ_3D={zapomnij,Rzut,przeswietl,postac,warstwa,cel,wczesniej,Scena,plik,obr,rozpakuj,MIN,SK,BAZA};
 })();

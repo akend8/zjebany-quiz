@@ -13,10 +13,18 @@ const krok=n=>n>8?.5:n>5?.65:.8; // co ile sekund wpada kolejna pinezka
 const kol=P=>P.map((p,i)=>i).sort((i,j)=>((P[i].a+45)%360)-((P[j].a+45)%360)); // kolejność: od przodu dookoła
 const lerp=(a,b,k)=>a+(b-a)*k,gl=k=>k<=0?0:k>=1?1:k*k*(3-2*k),kr=a=>((a%360)+540)%360-180;
 
-// ----- jedna scena na cały wieczór: to samo płótno wędruje do kolejnych pytań -----
+// ----- jedna scena na całą kategorię: to samo płótno wędruje do kolejnych pytań -----
 let G=null;
 function scena(){if(G)return G;const cv=document.createElement('canvas');G={cv,S:null,kat:0,al:1,zoom:1,fok:[0,.865,0],cel:null,war:null,wolno:0,n:0};
-  try{G.S=new D3.Scena(cv,{dpr:1.5});G.S.poch=.07;G.S.H=1.92;D3.postac(G.S).then(()=>{G.ok=true}).catch(()=>{})}catch{G.brak=true}return G}
+  try{G.S=new D3.Scena(cv,{dpr:1.5});G.S.poch=.07;G.S.H=1.92;const g=G;D3.postac(G.S).then(()=>{g.ok=true}).catch(()=>{setTimeout(()=>{if(G===g&&!g.ok)G.box?bezKarty():G=null},4000)})}catch{bezKarty()}return G}
+// Bez karty graficznej (albo gdy TV zupełnie nie wyrabia): dwa gotowe zdjęcia postaci na zmianę, a w odpowiedzi zdjęcie miejsca
+function bezKarty(){if(G.brak)return;const S=new D3.Rzut();S.poch=.07;S.H=1.92;try{G.S?.g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}G.cv.remove();G.brak=true;G.S=S;S.rozmiar=(w,h)=>{S.w=w;S.h=h};S.obj={};S.usun=()=>{};if(G.box)zdjecia()}
+const zdjecia=()=>{G.box.insertAdjacentHTML('afterbegin','<img class="hcF" src="cialo/3d/stoi_p.webp" alt=""><img class="hcF" src="cialo/3d/stoi_t.webp" alt=""><img class="hcD" alt="">');wymiar()};
+// Rozgrzewka przy opisie kategorii: postać i trzy warstwy trafiają na kartę graficzną, zanim otworzy się pytanie
+function grzej(){const g=scena();if(g.brak||g.grz)return;g.grz=1;const W=['kosci','miesnie','narzady'],nast=()=>{const w=W.shift();if(!w||G!==g||g.brak)return;(g.S.obj[w]?Promise.resolve():D3.warstwa(g.S,w)).then(()=>{if(G===g&&!g.box?.isConnected&&g.S.w===64)g.S.rysuj([w])}).catch(()=>{}).then(()=>setTimeout(nast,350))};const czek=()=>{if(G!==g||g.brak)return;g.ok?(rozrysuj(g),setTimeout(nast,300)):setTimeout(czek,150)};czek()}
+// pierwsza klatka jest najcięższa (wysłanie siatek), więc idzie na płótno, którego jeszcze nie widać
+const rozrysuj=g=>{if(!g.S.w){g.S.rozmiar(64,64);g.S.rysuj()}};
+const zwolnij=()=>{if(!G||G.box?.isConnected)return;try{G.S?.g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}G=null;D3.zapomnij()};
 // Drobiazgi (strzemiączko, przysadka) dostają złotą obwódkę, żeby było je widać z kanapy
 function obw(c){const q=window.ZQ_CIALO3.punkty(c),a=window.ZQ_M3[c].k*RAD,o=[Math.sin(a),0,Math.cos(a)];let m=-1e9,w=0;for(let i=0;i<q.length;i+=3){const d=q[i]*o[0]+q[i+2]*o[2]+(q[i]>0?8:0);if(d>m){m=d;w=i}}
   let n=0,x=0,y=0,z=0,r=0;for(const f of [0,1])for(let i=0;i<q.length;i+=3){const d=Math.hypot(q[i]-q[w],q[i+1]-q[w+1],q[i+2]-q[w+2]);if(d<60){if(f)r=Math.max(r,Math.hypot(q[i]-x/n,q[i+1]-y/n,q[i+2]-z/n));else{n++;x+=q[i];y+=q[i+1];z+=q[i+2]}}}return r<45?[x/n/1e3,y/n/1e3,z/n/1e3]:null}
@@ -30,30 +38,31 @@ function pinezki(box,t,zyw){const Y=box.querySelector('.hcY');if(!t.P){Y.replace
   G.pin={kl,d,K,t0:zyw?performance.now():-1e9,L:t.P.map((p,i)=>({x:p.x/1e3,y:p.y/1e3,z:p.z/1e3,a:p.a,n:[0,0,1],j:K.indexOf(i),el:Y.children[i]}))};G.pin.b=null}
 function klatka(now){if(!G.box?.isConnected){G.leci=false;return}requestAnimationFrame(klatka);const dt=Math.min(60,now-(G.t||now))/1e3;
   // TV nie wyrabia: mniejsza rozdzielczość, w ostateczności co druga klatka
-  if(G.ok&&dt>0){G.wolno=lerp(G.wolno,dt>.038?1:0,.05);if(++G.n>50&&G.wolno>.6&&(G.S.skala||1)>.5){G.S.skala=(G.S.skala||1)-.2;G.n=0;G.wolno=0;wymiar()}}
-  G.t=now;const S=G.S,t=G.st;if(!S||!S.w||!G.ok)return;if(G.ks===undefined)G.ks=now;const P=G.pin,s=(now-G.f0)/1e3;let cel=null,al=1,zo=1,fo=[0,.865,0];
+  if(G.ok&&dt>0){G.wolno=lerp(G.wolno,dt>.038?1:0,.05);if(++G.n>50&&G.wolno>.6&&(G.S.skala||1)>.5){G.S.skala=(G.S.skala||1)-.2;G.n=0;G.wolno=0;wymiar()}
+    G.zle=lerp(G.zle||0,dt>.13?1:0,.04);if(G.n>40&&G.zle>.85&&!window.ZQ_3DTEST)bezKarty()}
+  G.t=now;const S=G.S,t=G.st;if(!S||!S.w||!(G.ok||G.brak))return;if(G.ks===undefined)G.ks=now;const P=G.pin,s=(now-G.f0)/1e3;let cel=null,al=1,zo=1,fo=[0,.865,0];
   if(t.ph==='pins'&&P?.L.length){const q=(now-P.t0)/1e3,st=krok(P.L.length),i=Math.floor((q-.1)/st);if(i<P.L.length)cel=t.P[P.K[Math.max(0,i)]].a;else if(q<P.L.length*st+1)cel=t.P[P.K[P.L.length-1]].a}
   if(t.ph==='show'){const M=window.ZQ_M3[t.cel];cel=M.k+(s>1?Math.sin((s-1)*.75)*24*gl((s-1)/2):0);al=lerp(1,G.war==='miesnie'?.12:.34,gl((s-.5)/.9));
     // na zmianę: cała postać i zbliżenie na miejsce
-    const b=M.b,w=Math.hypot(b[3]-b[0],b[5]-b[2]),z=G.ob?3.6:Math.max(1.15,Math.min(3.4,Math.min(1.02/Math.max(b[4]-b[1],.12),.86/Math.max(w,.12)))),f=(s-3.4)/11,u=f<0?0:f%1,k=gl(u*11/1.5)*(1-gl((u*11-6)/1.5));zo=lerp(1,z,k);const c=G.ob||[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2],v=z>1.3?1:.6;fo=[c[0]*k*v,lerp(.865,c[1],k*v),c[2]*k*v]}
+    const b=M.b,w=Math.hypot(b[3]-b[0],b[5]-b[2]),z=G.ob?3.6:Math.max(1.15,Math.min(3.4,Math.min(1.02/Math.max(b[4]-b[1],.12),.86/Math.max(w,.12)))),f=(s-5.8)/11,u=f<0?0:f%1,k=gl(u*11/1.5)*(1-gl((u*11-6)/1.5));zo=lerp(1,z,k);const c=G.ob||[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2],v=z>1.3?1:.6;fo=[c[0]*k*v,lerp(.865,c[1],k*v),c[2]*k*v]}
   if(cel===null)G.v=lerp(G.v||0,t.ph==='pins'?26:30,1-Math.exp(-dt*3));else{const r=kr(cel-G.kat);G.v=Math.max(-300,Math.min(300,r*(t.ph==='show'?4.2:7)))}
-  G.kat+=G.v*dt;S.patrz(G.kat);S.zoom=zo;S.fok=fo;G.zo=zo;
-  if(t.ph==='show'&&S.obj.cel&&S.obj[G.war]){const m=.45+.3*Math.sin(s*5)*(s<6?1:.35);D3.przeswietl(S,G.war,al,m)}else D3.przeswietl(S,null,1);
+  G.kat+=G.v*dt;if(G.brak){zo=1;fo=[0,.865,0];const p=cel===null?now%10000<5000:Math.abs(kr(cel))<=90;G.kat=p?0:180;const F=G.box.querySelectorAll('.hcF');F[0].style.opacity=p?1:0;F[1].style.opacity=p?0:1}S.patrz(G.kat);S.zoom=zo;S.fok=fo;G.zo=zo;
+  if(G.brak)S.macierz();else if(t.ph==='show'&&S.obj.cel&&S.obj[G.war]){const m=.45+.3*Math.sin(s*5)*(s<6?1:.35);D3.przeswietl(S,G.war,al,m)}else D3.przeswietl(S,null,1);
   const vh=G.h/PH,O=S.rzut([0,0,0]);G.box.querySelector('.hcO').style.transform=`translate(${O[0].toFixed(1)}px,${O[1].toFixed(1)}px) scale(${zo.toFixed(3)})`;
   const C=G.box.querySelector('.hcC'),ob=t.ph==='show'&&S.obj.cel&&s>1.1&&G.ob;C.style.opacity=ob?1:0;if(ob){const [x,y]=S.rzut(ob);C.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(1+.16*Math.sin(s*5)).toFixed(3)})`}
   if(P){const wsp=t.ph==='show',kl=wsp?'s':'p';
-    if(P.dla!==kl){P.dla=kl;if(!P.norm){P.norm=1;P.L.forEach(p=>{const Q=[p.x,p.y,p.z],k=S.obj.skora&&['skora','boks'].filter(q=>S.obj[q])[p.y>.75&&p.y<.98&&Math.abs(p.x)<.19?1:0];if(k)p.n=S.normalna(k,Q)})}P.z=P.b;P.b=kule(P.L,wsp?window.ZQ_M3[t.cel].k:0,P.d,wsp);P.tz=now}
+    if(P.dla!==kl){P.dla=kl;if(!P.norm){P.norm=1;P.L.forEach(p=>{if(G.brak){const a=p.a*RAD;p.n=[Math.sin(a),0,Math.cos(a)];return}const Q=[p.x,p.y,p.z],k=S.obj.skora&&['skora','boks'].filter(q=>S.obj[q])[p.y>.75&&p.y<.98&&Math.abs(p.x)<.19?1:0];if(k)p.n=S.normalna(k,Q)})}P.z=P.b;P.b=kule(P.L,wsp?window.ZQ_M3[t.cel].k:0,P.d,wsp);P.tz=now}
     const ok=S.oko(),st=krok(P.L.length),mz=gl((now-P.tz)/900);
     P.L.forEach((p,i)=>{const q=(now-P.t0)/1e3-.45-p.j*st,h=q<=0?0:q>=.34?1:1-(1-q/.34)**3,B=P.b[i],Z=P.z?.[i]||B,b=[0,1,2].map(j=>lerp(Z[j],B[j],mz)),A=S.rzut([p.x,p.y,p.z]),C=S.rzut(b),n=p.n[0]*ok[0]+p.n[1]*ok[1]+p.n[2]*ok[2],w=Math.max(.16,Math.min(1,.16+(n+.3)*2.4));
       const x=lerp(A[0],C[0],h),y=lerp(A[1],C[1],h)-(1-h)*vh*9,dx=x-A[0],dy=y-A[1],l=Math.hypot(dx,dy),E=p.el.children;p.el.style.opacity=h?1:0;p.el.style.zIndex=Math.round((C[2]+1)*100);
       E[0].style.transform=`translate(${A[0].toFixed(1)}px,${A[1].toFixed(1)}px) rotate(${Math.atan2(dy,dx).toFixed(4)}rad) scaleX(${(l/100).toFixed(4)})`;E[0].style.opacity=w;E[1].style.transform=`translate(${A[0].toFixed(1)}px,${A[1].toFixed(1)}px)`;E[1].style.opacity=w;
       E[2].style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(.6+.4*h).toFixed(3)})`;E[2].style.opacity=Math.max(.35,w)})}}
 const wymiar=()=>{const b=G.box;if(!b||!G.S)return;G.h=b.clientHeight;G.S.rozmiar(b.clientWidth,b.clientHeight)};
-function postac(r,t,zyw){const box=r.querySelector('.hcP');if(!box)return;scena();if(G.brak){tog(r,'bez3d',true);return}
-  if(G.box!==box){G.box=box;box.prepend(G.cv);G.pin=null;G.S.usun('cel');G.cel=null;G.kat=zyw?-70:0;G.v=0;requestAnimationFrame(wymiar);wymiar()}
+function postac(r,t,zyw){const box=r.querySelector('.hcP');if(!box)return;scena();
+  if(G.box!==box){G.box=box;if(G.brak)zdjecia();else box.prepend(G.cv);G.pin=null;G.S.usun('cel');G.cel=null;G.kat=zyw?-70:0;G.v=0;requestAnimationFrame(wymiar);wymiar()}
   const f=t.ph+(t.t0||'');if(G.fk!==f){G.fk=f;G.f0=performance.now()-(zyw?0:2600)}G.st=t;
-  if(t.ph==='show'&&G.cel!==t.cel){const M=window.ZQ_M3[t.cel],c=G.cel=t.cel;G.ob=obw(c);G.S.usun('cel');if(G.war&&G.war!==M.w)G.S.usun(G.war);G.war=M.w;Promise.all([G.S.obj[M.w]?0:D3.warstwa(G.S,M.w),D3.cel(G.S,c)]).then(()=>{if(G.cel!==c)G.S.usun('cel')}).catch(()=>{})}
-  if(t.ph!=='show'&&G.cel){G.S.usun('cel');G.cel=null}
+  if(t.ph==='show'&&G.cel!==t.cel){const M=window.ZQ_M3[t.cel],c=G.cel=t.cel;G.ob=obw(c);G.S.usun('cel');if(G.war&&G.war!==M.w)G.S.usun(G.war);G.war=M.w;if(G.brak){const D=G.box.querySelector('.hcD');D.src=`cialo/3d/min/${c}.webp`;D.style.opacity=1}else Promise.all([G.S.obj[M.w]?0:D3.warstwa(G.S,M.w),D3.cel(G.S,c)]).then(()=>{if(G.cel!==c)G.S.usun('cel')}).catch(()=>{})}
+  if(t.ph!=='show'&&G.cel){G.S.usun('cel');G.cel=null;const D=box.querySelector('.hcD');if(D)D.style.opacity=0}
   pinezki(box,t,zyw&&t.ph==='pins');if(!G.leci){G.leci=true;G.t=0;requestAnimationFrame(klatka)}}
 addEventListener('resize',()=>{if(G?.box?.isConnected)wymiar()});
 
@@ -70,5 +79,5 @@ const cialo={
     if(!pin)r.querySelectorAll('.gF i').forEach(x=>tog(x,'on',t.sent?.includes(x.dataset.id)));
     postac(r,t,!!o);r.querySelectorAll('.hcN').forEach(x=>{const w=fin&&t.R.find(y=>y.id===x.dataset.id);tog(x,'w',w&&w.w);tog(x,'z',w&&!w.w)})}
 };
-Object.assign(window.ZQ_C4.M,{cialo});window.ZQ_CIALO3.krok=krok;window.ZQ_CIALO3.scenaTV=()=>G;
+Object.assign(window.ZQ_C4.M,{cialo});Object.assign(window.ZQ_CIALO3,{krok,grzej,zwolnij,bezKarty:()=>{scena();bezKarty()}});window.ZQ_CIALO3.scenaTV=()=>G;
 })();

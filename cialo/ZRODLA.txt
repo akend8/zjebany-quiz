@@ -8,10 +8,10 @@ Pakiety użyte do przygotowania (CC BY 4.0):
 - @dagno/anatomy-model 0.1.2 (na podstawie Human Atlas, https://github.com/vinaysingh-05/human-atlas)
 - open-anatomy-3d 0.1.0 (https://github.com/MervinR07/open-anatomy-3d): wątroba, serce, mózg, duże naczynia
 
-Zmiany: własne kolory i światło, widok z przodu i z tyłu, dodane bokserki, płuca odtworzone z drzewa oskrzeli i naczyń, podświetlenia wybranych części.
+Zmiany: własne kolory i światło, siatki uproszczone, dodane bokserki, płuca odtworzone z drzewa oskrzeli i naczyń, podświetlenia wybranych części.
 Podpis „Model ciała: BodyParts3D © DBCLS, CC BY 4.0” musi być widoczny w grze.
 
-Wersja 3D (cialo/3d/):
+Pliki w cialo/3d/:
 - skóra, twarz, oczy, brwi i włosy: MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier), licencja CC0. Kształt dopasowany do szkieletu z BodyParts3D.
 - kości, mięśnie, narządy i złote miejsca: BodyParts3D (c) DBCLS, CC BY 4.0, siatki uproszczone i pokolorowane.
 - bokserki: własna siatka i wzór.

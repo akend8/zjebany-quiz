@@ -1,4 +1,40 @@
-/* „Gdzie to masz?” w 3D. Klasy zaczynają się od hc */
+/* „Gdzie to masz?” w 3D (gry9.js na TV, cialo3.js na telefonie). Klasy zaczynają się od hb i hc. W ruchu tylko położenie, rozmiar i przezroczystość. */
+/* ----- TV: pytanie, czas i lista wyników ----- */
+.c4 .hbA{display:flex;align-items:stretch;justify-content:center;gap:3.4vh;width:100%;height:100%}
+.c4 .hbL1{flex:1;min-width:0;max-width:104vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh}
+.c4 .hbQ,.c4 .hbD{width:100%;display:flex;flex-direction:column;align-items:center;gap:3vh}
+.c4 .hbG{font-weight:900;line-height:1.12;text-align:center;text-wrap:balance;padding:2.4vh 4.4vh;border-radius:1.8vh;background:linear-gradient(180deg,#6b1a2a,#3a0d17);box-shadow:0 0 0 .4vh #e9b949,0 0 0 .8vh #5d3b0d,0 1.4vh 3vh rgba(0,0,0,.5);animation:c4In .5s cubic-bezier(.2,1.2,.4,1) both}
+.c4 .hbM{display:grid;justify-items:center;gap:1vh;text-align:center}
+.c4 .hbM b{font-weight:900;font-size:5vh;line-height:1.1;color:#ffe2a0}
+.c4 .hbM span{font-weight:700;font-size:3vh}
+.c4 .hbB{width:74vh;height:2.2vh;border-radius:2vh;overflow:hidden;background:#1c070b;box-shadow:0 0 0 .3vh #a8701d}
+.c4 .hbB i{display:block;height:100%;border-radius:2vh;background:linear-gradient(90deg,#c8902f,#ffe2a0);transform-origin:0 50%;animation:hbCzas var(--len,30s) var(--e,0s) linear both}
+@keyframes hbCzas{to{transform:scaleX(0)}}
+.c4 .hbW1{width:100%;display:grid;justify-items:center;gap:1.1vh;text-align:center}
+.c4 .in .hbW1{animation:c4Pop .5s .9s cubic-bezier(.2,1.2,.4,1) both}
+.c4 .hbW1 b{font-weight:900;line-height:1.05;color:#34090f;padding:1.5vh 4vh;border-radius:1.6vh;background:linear-gradient(180deg,#ffe9b8,#e9b949 60%,#c8902f);box-shadow:0 0 0 .4vh #5d3b0d,0 1.4vh 3vh rgba(0,0,0,.5)}
+.c4 .hbW1 span{font-weight:700;font-size:3vh;line-height:1.25;text-wrap:balance}
+.c4 .hbE{width:100%;display:flex;align-items:center;justify-content:center;gap:3vh}
+.c4 .hbR{flex:1;min-width:0;max-width:52vh;display:grid;gap:1.1vh}
+.c4 .hbR>div{display:flex;align-items:center;gap:1.4vh;min-width:0;padding:.5vh 1.4vh .5vh .6vh;border-radius:1.4vh;background:rgba(18,5,8,.62)}
+.c4.zyw .hbR>div{animation:c4Row .4s calc(1.9s + var(--j)*.12s) both}
+.c4 .hbR .fc{--h:calc(6.4vh*var(--k,1));flex:none}
+.c4 .hbR p{flex:1;min-width:0;margin:0;display:grid;gap:.3vh}
+.c4 .hbR p b{font-weight:800;font-size:calc(2.8vh*var(--k,1));line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c4 .hbR p span{font-weight:700;font-size:calc(2.4vh*var(--k,1));line-height:1.1;color:#e6c9a0}
+.c4 .hbR .w{background:#0f4424;box-shadow:inset 0 0 0 .3vh #35c26a}
+.c4 .hbR .w p span{color:#9df0b8}
+.c4 .hbR em{flex:none;font-weight:900;font-size:calc(4vh*var(--k,1));line-height:1;color:#fff}
+.c4 .hbR.dw{grid-template-columns:1fr 1fr;gap:.8vh;max-width:62vh}
+.c4 .hbR.dw .fc{--h:calc(5vh*var(--k,1))}
+.c4 .hbR.dw>div{gap:.8vh;padding-right:.8vh}
+.c4 .hbR.dw p b{font-size:calc(2.4vh*var(--k,1))}
+.c4 .hbR.dw p span{font-size:calc(2vh*var(--k,1))}
+.c4 .hbR.dw em{font-size:3.2vh}
+.c4 .hbK{position:absolute;right:0;bottom:-3.8vh;font-weight:600;font-size:1.5vh;opacity:.55}
+/* przy wielu graczach całe imiona zamiast „Maks…”: szersze pola i dwa wiersze */
+.c4 .hbL1 .gF{gap:1.4vh .8vh}.c4 .hbL1 .gF>i{width:15.3vh;align-content:start}.c4 .hbL1 .gF>i>b{max-width:100%;font-size:2.2vh;line-height:1.1;white-space:normal;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.c4 .hbL1 .gF>i>u{right:calc(50% - 7vh*var(--k,1))}
+.c4 .hbL1 .gF[style*="0.66"]{gap:1.4vh .6vh}.c4 .hbL1 .gF[style*="0.66"]>i{width:13.9vh}.c4 .hbL1 .gF[style*="0.66"]>i>b{font-size:2vh}
 /* ----- telefon ----- */
 .hcT{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;height:100%;min-height:0;font-family:Montserrat,sans-serif}
 .hcV{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:radial-gradient(ellipse at 50% 40%,#5d2530,#22090e 74%);box-shadow:inset 0 0 0 2px #c8902f}
@@ -18,7 +54,8 @@
 .c4 .hcN b{position:absolute;left:calc(var(--d)/-2);top:calc(var(--d)/-2);width:var(--d);height:var(--d);display:grid;place-items:center}.c4 .hcN .fc{--h:calc(var(--d)*.94)}
 .c4 .hcN.z .fc{opacity:.55}.c4 .hcN.w b::after{content:"";position:absolute;inset:-.5vh;border-radius:50%;border:.6vh solid #35c26a}
 .c4 .hcR{max-width:70vh}.c4 .hcR.dw{max-width:92vh}
-.c4.bez3d .hcP::after{content:"Ten TV nie pokaże 3D";position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:3vh}
+/* bez karty graficznej: gotowe zdjęcia */
+.c4 .hcF{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .5s}.c4 .hcD{position:absolute;right:1.4vh;bottom:1.4vh;z-index:900;width:30vh;height:30vh;border-radius:50%;opacity:0;background:#22090e;box-shadow:0 0 0 .7vh #e9b949,0 0 0 1.1vh #5d3b0d;transition:opacity .5s}
 /* wejście kategorii: rentgen (wejscia.js, skan) */
 .wxsk{position:absolute;top:6vh;width:42.4vh;height:88vh}.wxsk.l{left:calc(13vw - 21.2vh)}.wxsk.r{left:calc(87vw - 21.2vh)}
 .wxsk>i{position:absolute;inset:0;overflow:hidden}.wxsk>i>i{position:absolute;inset:0}.wxsk img{width:100%;height:100%;display:block}

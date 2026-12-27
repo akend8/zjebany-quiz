@@ -14,7 +14,7 @@ function wynik(cel,pins,v=2){const R=pins.map(p=>({...p,...traf(cel,p),w:0})),ok
 function tel(box,{pin=null,wyslij}={}){
   box.innerHTML=`<div class="hcT"><div class="hcV"><canvas></canvas><i class="hcI" hidden><svg viewBox="0 0 40 56" aria-hidden="true"><path d="M20 55C16 42 3 33 3 19a17 17 0 0 1 34 0c0 14-13 23-17 36Z" fill="#e9b949" stroke="#3a0d17" stroke-width="3"/><circle cx="20" cy="19" r="7" fill="#b3202f"/></svg></i><p class="hcL">Wczytuję postać…</p><button type="button" class="hcZ" hidden>🔍 Oddal</button><p class="hcH"></p></div><div class="hcU"><button type="button" class="hcW" disabled>Wybierz miejsce</button></div></div>`;
   const $=s=>box.querySelector(s),V=$('.hcV'),P=$('.hcI'),SR=[0,.865,0];let S,nor=null,done=false,brudne=true,auto=!pin,vk=0,cel=null,t0=0,zyje=true,odk=null;
-  try{S=new(D3().Scena)($('canvas'),{dpr:2.5})}catch{box.querySelector('.hcL').textContent='Ten telefon nie pokaże 3D. Weź telefon sąsiada.';return{get pin(){return null},odblokuj(){}}}
+  try{S=new(D3().Scena)($('canvas'),{dpr:2.5})}catch{box.querySelector('.hcL').textContent='Ten telefon nie pokaże postaci. Kliknij „To nie ja” i postaw pinezkę na telefonie sąsiada.';return{get pin(){return null},odblokuj(){}}}
   if(pin)S.patrz(pin.a);
   const ile=()=>S.h/(S.H/S.zoom); // piksele na metr
   const stan=()=>{const W=$('.hcW');W.disabled=!pin||done;W.textContent=done?'Wysłane ✓':pin?'✓ Tutaj!':'Wybierz miejsce';$('.hcH').textContent=pin?'Popraw kliknięciem albo wyślij':'Kręć palcem i kliknij miejsce'};
@@ -46,5 +46,7 @@ function tel(box,{pin=null,wyslij}={}){
   stan();new ResizeObserver((_,o)=>{if(!box.isConnected)return o.disconnect();S.rozmiar(V.clientWidth,V.clientHeight);brudne=true}).observe(V);S.rozmiar(V.clientWidth,V.clientHeight);
   D3().postac(S).then(()=>{$('.hcL')?.remove();brudne=true}).catch(()=>{const l=$('.hcL');if(l)l.textContent='Nie wczytało się. Odśwież stronę.'});requestAnimationFrame(petla);
   return{get pin(){return pin},odblokuj(){done=false;stan()},odkryj,S,pokaz(a,f,z){auto=false;S.patrz(a);S.poch=0;if(f)S.fok=[...f];S.zoom=z||1;brudne=true}}}
-window.ZQ_CIALO3={traf,wynik,tel,punkty,podpis:'Model ciała: BodyParts3D © DBCLS, CC BY 4.0'};
+// pinezka z telefonu: same liczby w rozsądnym zakresie
+const pin=v=>{const p={};for(const [k,a,b] of [['x',-700,700],['y',-60,1850],['z',-500,500],['a',0,360],['b',-90,90]]){const n=+v?.[k];if(!(n>=a&&n<=b))return null;p[k]=Math.round(n)}return p};
+window.ZQ_CIALO3={pin,traf,wynik,tel,punkty,podpis:'Model ciała: BodyParts3D © DBCLS, CC BY 4.0'};
 })();

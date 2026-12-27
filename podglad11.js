@@ -6,7 +6,7 @@ const e=window.ZQ_C4.kit.e,$=s=>document.querySelector(s),Z=window.ZQ_CIALO_PRZ3
 const pic=x=>{const c=document.createElement('canvas');c.width=c.height=260;const k=c.getContext('2d');k.font='220px sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(x,130,142);return c.toDataURL('image/png')};
 const P=N.map(([id,name,color])=>({id,name,color,score:0,st:{ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0}}));
 const D=['Masz na telefonie typa w gaciach. Kręcisz nim i klikasz, gdzie jest dana kość, mięsień albo narząd. Potem wszyscy widzą, kto się zna, a kto wsadził śledzionę w kolano.\nTrafienie = 2 pkt · Nikt nie trafił? Najbliżej = 1 pkt','Masz na telefonie postać. Kręcisz nią i klikasz, gdzie jest dana kość, mięsień albo narząd. Potem wszyscy widzą, kto gdzie wskazał.\nTrafienie = 2 pkt · Nikt nie trafił? Najbliżej = 1 pkt'];
-const CT=f=>[{id:'cialo',name:'Gdzie to masz?',color:'#e9b949',icon:'🦴',parent:'',desc:D[f],all:true,cialo3:1}];
+const CT=f=>[{id:'cialo',name:'Gdzie to masz?',color:'#e9b949',icon:'🦴',parent:'',desc:D[f],all:true,cialo:true}];
 // obok kilka innych kategorii, żeby było widać wejście z prawdziwego menu
 const INNE=[['Muzyka','🎵'],['Filmy','🎬'],['Gdzie to jest?','🗺️'],['Kalambury','✏️'],['Krzywe mordy','🤪']].map(([name,icon],i)=>({id:'in'+i,name,icon,color:['#ff4d6d','#4cc9f0','#3ddc97','#ffd23f','#c77dff'][i],parent:'',desc:''}));
 const {sfx,face}=window.__pg.kit;window.ZQ_C4.sfx=sfx;let PL=[];
