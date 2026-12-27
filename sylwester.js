@@ -41,6 +41,7 @@ async function odlicz({zostalo=15,twarze=[],rok,sfx={},trwa=26,lekko,koniec}={})
     at(trwa*1000,()=>{if(O!==O1)return;an(O1,[{opacity:1},{opacity:0}],600).finished.then(()=>{if(O===O1)stop();koniec?.()}).catch(()=>{})})});
 }
 // zegar w rogu: ile do północy (do = czas w ms)
-function zegar(do_){document.querySelector('.syZ')?.remove();if(!do_)return;const z=el('syZ','🕛 Do północy <b></b>');document.body.append(z);const f=()=>{if(!z.isConnected)return;const s=Math.max(0,Math.ceil((do_-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60;z.lastChild.textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0');setTimeout(f,1000-Date.now()%1000+15)};f()}
+let Zd=0;
+function zegar(do_){Zd=do_;const j=document.querySelector('.syZ');document.body.classList.toggle('syOn',!!do_);if(!do_)return j?.remove();if(j)return;const z=el('syZ','Do północy<b></b>');document.body.append(z);const f=()=>{if(!z.isConnected)return;const s=Math.max(0,Math.ceil((Zd-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60;z.lastChild.textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0');setTimeout(f,1000-Date.now()%1000+15)};f()}
 window.ZQ_SYL={odlicz,zegar,stop,grzej};
 })();

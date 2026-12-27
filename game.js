@@ -263,7 +263,7 @@ function send(){
   if(!chan)return;lastSend=Date.now();
   // głuchy telefon: rysunki i hasła zostają na pilocie, TV i telefony dostają w view tylko to, co teraz potrzebne
   const {W,wd,...tg}=S.tg||{},{fin,...st}=S;
-  chan.send({type:'broadcast',event:'state',payload:{...st,...(W?{tg}:{}),view:viewFor()}}).catch?.(e=>console.error(e));
+  chan.send({type:'broadcast',event:'state',payload:{...st,...(W?{tg}:{}),now:Date.now(),view:viewFor()}}).catch?.(e=>console.error(e));
 }
 function tvConnect(forced){
   if(forced){localStorage.setItem('zq-tvcode',forced);if(chan){ZQ.sb.removeChannel(chan);chan=null}}
@@ -272,7 +272,7 @@ function tvConnect(forced){
   chanCode=code;tvRender();setTimeout(qrSVG,1500);
   if(!ZQ.sb){return}
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
-  chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;stAt=Date.now();take(payload);for(const k in g5Buf)if(g5Got(g5Buf[k].v))delete g5Buf[k]}});
+  chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;stAt=Date.now();sylAt(payload.now);take(payload);sylTv();for(const k in g5Buf)if(g5Got(g5Buf[k].v))delete g5Buf[k]}});
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(v?.skip&&pkey(v.name)){SKIP[pkey(v.name)]=1;try{localStorage.setItem('zq-skip',JSON.stringify(SKIP))}catch{}picArrived();return}if(savePic(v?.name,v?.img)){delete SKIP[pkey(v.name)];picArrived()}});
   chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.pin[v.from]=v});
   chan.on('broadcast',{event:'draw'},({payload:v})=>{if(!v||!S||v.q!==S.qId)return;if(drawS.q!==S.qId)drawS={q:S.qId,st:[]};if(v.clear){drawS.st=[];drawAll();return}const p=v.p||[];if(!p.length)return;const s={c:v.c,w:v.w,p};drawS.st.push(s);const cv=$('#dcv');if(cv){cv.dataset.d=1;drawSeg(cv,s,0)}});
@@ -304,13 +304,50 @@ let UNDO=null;try{UNDO=JSON.parse(localStorage.getItem('zq-undo')||'null')}catch
 const canUndo=()=>S?.phase==='answer'&&!!UNDO&&UNDO.g===S.g&&UNDO.q===S.qId;
 function undoRes(){
   const U=UNDO;clearTimeout(penT);UNDO=null;
-  act(n=>{const cur=Object.fromEntries(n.players.map(p=>[p.id,p.score])),P=n.pen,look={gfx:n.gfx,lite:n.lite,gt:n.gt};
+  act(n=>{const cur=Object.fromEntries(n.players.map(p=>[p.id,p.score])),P=n.pen,look={gfx:n.gfx,lite:n.lite,gt:n.gt,syl:n.syl};
     for(const k of Object.keys(n))delete n[k];Object.assign(n,JSON.parse(JSON.stringify(U.s)),look);
     // punkty poprawione ręcznie już po wyniku zostają, punkty z koła kary znikają razem z karą
     for(const p of n.players)if(U.after[p.id]!=null&&cur[p.id]!=null)p.score+=cur[p.id]-U.after[p.id]-(P?.done&&P.p===p.id?P.d:0);
     n.menu=false;n.fx=null;n.re=uid();if(n.duel)n.duel.tid=null;if(n.auc?.run)n.auc.run=uid();if(n.drawT)n.drawT=uid();if(n.lek)n.lek.all=true;if(n.tg?.w){const {u=[]}=n.tg,p=u.pop();if(p)n.tg={...p,u}}});
 }
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+
+/* ---------------- SYLWESTER ---------------- */
+// S.syl={z:północ, p:koniec próby, rok}. Czasy są z telefonu prowadzącego, bo zegar TV może się spóźniać albo spieszyć.
+let sylL=[],sylI=0,sylD=0;
+const SYLP=15000,SYLT=26000;
+// różnica zegarów telefonu i TV: z ostatnich wiadomości bierzemy tę, która doszła najszybciej
+const sylAt=t=>{if(t>0){sylL.push(t-Date.now());if(sylL.length>8)sylL.shift()}};
+const sylCele=()=>[S?.syl?.z,S?.syl?.p].filter(t=>t>0).sort((a,b)=>a-b);
+function sylTv(){
+  const K=window.ZQ_SYL;if(mode!=='tv'||!K)return;
+  const L=sylCele(),off=sylL.length?Math.max(...sylL):0,now=Date.now()+off;
+  if(sylD&&!L.includes(sylD)){sylD=0;K.stop();duckUntil=0;tvBg();document.querySelectorAll('[data-sym]').forEach(e=>{e.muted=false;delete e.dataset.sym})}
+  const t=L.find(x=>x-now>-SYLT-1500),left=t-now;
+  // zegar stoi w rogu przy punktach, więc pasek z punktami trzeba wtedy ułożyć jeszcze raz
+  const zeg=t=>{const b=document.body.classList,j=b.contains('syOn');K.zegar(t);b.toggle('syFn',S?.phase==='final');if(j!==b.contains('syOn'))tvScore()};
+  if(!t){zeg(0);clearInterval(sylI);sylI=0;return}
+  if(!sylI)sylI=setInterval(sylTv,250);
+  if(left>SYLP){K.grzej();return zeg(t-off)}
+  zeg(0);if(sylD===t||left<-9000||$('#unlock'))return;sylD=t;
+  duckUntil=Date.now()+left+SYLT;tvBg();document.querySelectorAll('video,audio').forEach(e=>{if(!e.muted&&!e.paused){e.muted=true;e.dataset.sym=1}});
+  K.odlicz({zostalo:Math.max(0,left/1000),rok:S.syl.rok,twarze:(S.players||[]).map(p=>({html:faceHTML(p),imie:p.name})),sfx,trwa:SYLT/1000,lekko:gfxOf()==='lite',koniec(){duckUntil=0;tvBg();document.querySelectorAll('[data-sym]').forEach(e=>{e.muted=false;delete e.dataset.sym})}});
+}
+// pilot: od 27 grudnia do 1 stycznia w Menu jest ramka „Sylwester”, a sam zegar do północy włącza się 31 grudnia
+const sylPn=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()};
+const sylTrwa=()=>sylCele().some(t=>t-Date.now()<SYLP+6000&&t-Date.now()>-SYLT);
+function sylBox(B){
+  const d=new Date(),M=d.getMonth(),D=d.getDate();if(!(M===11&&D>=27||M===0&&D===1))return'';
+  const on=S.syl?.z>Date.now(),trwa=sylTrwa(),dz=M===11&&D===31;
+  return `<div class="box"><div class="lab">🎆 Sylwester</div><div class="act">${trwa?B('sylX','✕ Przerwij odliczanie','bad'):`${dz?B('sylZ',on?'✓ Zegar do północy działa<small>kliknij, żeby go wyłączyć</small>':'🕛 Włącz zegar do północy',on?'ok':''):''}${B('sylP','🎆 Odliczanie na próbę<small>20 sekund i fajerwerki</small>','alt')}`}</div><div class="note">${trwa?'Leci na TV. Gra czeka pod spodem.':dz?(on?'Zegar jest w rogu TV. O północy odliczanie i fajerwerki włączą się same. Tuż przed północą nie zaczynaj nowego pytania.':'Po włączeniu w rogu TV pokaże się zegar, a o północy same ruszą odliczanie i fajerwerki.'):M?'Zegar do północy włączysz tutaj 31 grudnia. Dziś możesz zrobić próbę.':'Możesz jeszcze raz puścić odliczanie i fajerwerki.'}</div></div>`;
+}
+function sylClk(a){
+  const now=Date.now(),rok=new Date(now+7*864e5).getFullYear(),z=S.syl?.z>now?S.syl.z:0;let Y;
+  if(a==='sylZ')Y={z:z?0:sylPn(),rok};
+  else if(a==='sylP'){if(z&&z-now<90000)return toast('Zaraz północ, odliczanie ruszy samo');Y={z,p:now+20000,rok}}
+  else Y={z:sylTrwa()&&z&&z-now<SYLP+6000?0:z,rok};
+  act(n=>{n.syl=Y.z||Y.p?Y:null});clearTimeout(window.__sylT);if(Y.p)window.__sylT=setTimeout(softDraw,20000+SYLT+300);
+}
 
 /* ---------------- PILOT ---------------- */
 let draftPlayers=null,draftMode='solo';
@@ -531,7 +568,7 @@ function pilRender(){
   }
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
   if(menu){bk=['menu','Wróć do gry'];bar='';
-    h=`<h2>Menu</h2>${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div></div>`:''}
+    h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div></div>`:''}
     <div class="box"><div class="lab">Wygląd TV</div><div class="row2">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>B('gfx_'+k,l,gfxOf()===k?'ok':'alt')).join('')}</div></div>${codeBox()}
     ${['final','end','ready','intro'].includes(ph)?'':finQs().length?`<div class="box"><div class="lab">Koniec wieczoru</div><div class="act">${B('finNew',`👑 Ostatnia runda<small>pytań: ${finQs().length}</small>`,'',' data-sure="1"')}</div><div class="note">Punkty z gry dają przewagę na start, a wygrać może każdy.</div></div>`:`<div class="box"><div class="lab">Koniec wieczoru</div><div class="note">👑 Ostatnia runda nie ma jeszcze pytań w tym quizie. Zaznacz je w edytorze w kategorii „Ostatnia runda”.</div></div>`}
     <div class="box"><div class="lab">Gra</div><div class="act">${ph==='intro'||ph==='ready'?'':B('toWheel','Skocz do koła fortuny','alt')}<a class="btnA" href="pc.html">✏️ Edytor pytań</a>${B('end','Zakończ grę i pokaż podium','alt',' data-sure="1"')}${B('newgame','Nowa gra (kasuje wyniki)','bad',' data-sure="1"')}</div></div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`}
@@ -1014,6 +1051,7 @@ function pilClick(e){
   if(a==='castGo')return castGo();
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
+  if(/^syl[ZPX]$/.test(a))return sylClk(a);
   if(a==='addp'){draftPlayers.push('');pilRender();const ins=root.querySelectorAll('.plist input');ins[ins.length-1]?.focus();return}
   if(a==='bgNext'||a==='bgPrev'){chan?.send({type:'broadcast',event:'bgNext',payload:{d:a==='bgPrev'?-1:1}});toast(a==='bgPrev'?'Poprzedni utwór':'Następny utwór');return}
   if(a==='slPrev'||a==='slNext'){chan?.send({type:'broadcast',event:'slide',payload:{d:a==='slNext'?1:-1}});return}
@@ -1024,7 +1062,7 @@ function pilClick(e){
     if(dupName(names)){dupCheck();return toast('Dwa takie same imiona: '+dupName(names))}
     PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}chan?.send({type:'broadcast',event:'picsClear',payload:{}});
     const QZ=dQz();
-    S={g:uid(),v:0,gt:Date.now()};UNDO=null;
+    S={g:uid(),v:0,gt:Date.now(),syl:S?.syl};UNDO=null;
     return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='ready';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;n.trapDone=[];const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);for(const k of Object.keys(by)){const par=catOf(k)?.parent;if(par&&by[k].length<5){(by[par]=by[par]||[]).push(...by[k]);delete by[k]}}n.traps=Object.values(by).map(rnd)})
   }
   if(a==='startShow'){anUntil=0;return act(n=>{n.phase='intro';n.introHi=true;n.introSelfie=false})}
@@ -1104,7 +1142,7 @@ function pilClick(e){
   }
   if(a?.startsWith('fin'))return finClick(a,b);
   if(a==='end')return act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.menu=false;n.phase='end'});
-  if(a==='newgame'){draftPlayers=S?.players?.map(p=>p.name)||null;draftMode=S?.mode||'solo';S={g:uid(),v:0,gt:Date.now()};UNDO=null;return act(n=>{n.phase='setup'})}
+  if(a==='newgame'){draftPlayers=S?.players?.map(p=>p.name)||null;draftMode=S?.mode||'solo';S={g:uid(),v:0,gt:Date.now(),syl:S?.syl};UNDO=null;return act(n=>{n.phase='setup'})}
 }
 document.addEventListener('click',pilClick);
 document.addEventListener('change',e=>{const id=e.target?.dataset?.selfie;if(mode!=='pilot'||!id||!e.target.files?.[0])return;const p=pl(id);shrinkPic(e.target.files[0],img=>{if(p&&savePic(p.name,img)){chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img}});toast('Selfie '+p.name+' zapisane');draw()}})});
@@ -1306,7 +1344,7 @@ function crownUpd(quiet){
 }
 // Do wejścia banera tablica pokazuje stary wynik, żeby nie zdradzała, czy odpowiedź była dobra
 let fxHold=null;
-const scoreOf=p=>{const f=S.fx;return fxBootDone&&f&&f.d&&S.phase==='answer'&&(f.type==='ok'||f.type==='bad')&&(f.id!==seenFx||f.id===fxHold)&&[f.p,...(f.also||[])].includes(p.id)?p.score-f.d:p.score};
+const scoreOf=p=>{const f=S.fx;return fxBootDone&&f&&f.d&&(S.phase==='answer'||f.id===fxHold)&&(f.type==='ok'||f.type==='bad')&&(f.id!==seenFx||f.id===fxHold)&&[f.p,...(f.also||[])].includes(p.id)?p.score-f.d:p.score};
 // Pasek wyników: gdy imiona nie wchodzą w jeden rząd, najpierw się zwęża, a potem dzieli na dwa równe rzędy, żeby nikt nie został sam w drugim
 let scSig='',scLvl=0;
 function tvScore(){
@@ -1314,8 +1352,8 @@ function tvScore(){
   const show=S?.players&&!['setup','ready','intro','final','end'].includes(S.phase);
   el.hidden=!show;if(!show)return;
   const cu=zkoTurn();const draw=()=>{const k=scLvl===3?Math.ceil(S.players.length/2):99;el.classList.toggle('many',scLvl>0);el.classList.toggle('tight',scLvl===2);el.classList.toggle('r2',scLvl===3);el.style.setProperty('--k',k);
-  el.innerHTML=[...S.players].map((p,i)=>`${i===k?'<s class="brk"></s>':''}<div class="${p.id===cu?'cur':''}${p.id===S.picker&&p.id!==cu?' pk':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${window.ZQ_EF?.ogien?.(p,scoreOf(p)!==p.score||Date.now()<crownHold)||''}${picOf(p)||W4()?AV(p,'s'):'<i></i>'}<span class="sNm">${esc(p.name)}</span><b>${scoreOf(p)}</b></div>`).join('')};
-  const sig=JSON.stringify([W4(),innerWidth,innerHeight,document.fonts?.status,S.players.map(p=>[p.name,!!picOf(p)])]);
+  el.innerHTML=[...S.players].map((p,i)=>{const og=window.ZQ_EF?.ogien?.(p,scoreOf(p)!==p.score||Date.now()<crownHold)||'';return `${i===k?'<s class="brk"></s>':''}<div class="${p.id===cu?'cur':''}${p.id===S.picker&&p.id!==cu?' pk':''}${og?' efH':''}" data-p="${esc(p.id)}" style="--c:${esc(p.color)}">${og}${picOf(p)||W4()?AV(p,'s'):'<i></i>'}<span class="sNm">${esc(p.name)}</span><b>${scoreOf(p)}</b></div>`}).join('')};
+  const sig=JSON.stringify([W4(),document.body.classList.contains('syOn'),innerWidth,innerHeight,document.fonts?.status,S.players.map(p=>[p.name,!!picOf(p)])]);
   if(sig===scSig)draw();
   else for(scSig=sig,scLvl=S.players.length>6?1:0;;scLvl++){draw();const d=el.querySelectorAll('div');if(scLvl===3||!d.length||d[0].offsetTop===d[d.length-1].offsetTop)break}
   if(crownG!==S.g){crownG=S.g;crownHold=0;crownId=leadId()}
@@ -1460,7 +1498,8 @@ function sceneLeave(st,ph,kph){
   if((was===kph&&kph==='question'&&tvPhaseKey.split('|')[4]===String(S?.qId??'')))return 0;
   if(was==='category'&&(ph==='desc'||ph==='question')){const d=catPick(st);if(d)return d}
   if(was==='question')document.querySelector('video.castV')?.classList.remove('on');
-  if(lastTvPh==='answer'&&ph!=='question'&&gfxOf()!=='lite'){const d=window.ZQ_EF?.zaslon?.();if(d)return d}
+  // zasłona zabiera ze sobą baner i lecące punkty, więc na nowym ekranie wynik jest już gotowy. Gdy banera jeszcze nie było, wejdzie na nowym ekranie
+  if(lastTvPh==='answer'&&ph!=='question'&&gfxOf()!=='lite'){const d=window.ZQ_EF?.zaslon?.();if(d){if(!fxHold){fxTm.forEach(clearTimeout);fxTm.clear()}setTimeout(()=>{if(!fxHold){fxCancel();crownUpd(true)}},d-40);return d}}
   st.classList.remove('sceneIn');st.classList.add('sceneOut');return 240;
 }
 function tvRender(){
@@ -2126,7 +2165,7 @@ function tvAnswer(){
 // timery banera i lecących punktów, żeby dało się je skasować przy cofnięciu wyniku
 const fxTm=new Set();
 const fxSet=(f,ms)=>{const t=setTimeout(()=>{fxTm.delete(t);f()},ms);fxTm.add(t);return t};
-function fxCancel(){fxHold=null;fxTm.forEach(clearTimeout);fxTm.clear();fxW=null;crownHold=0;document.querySelectorAll('.verdict,.pFly,.ptSp,.ldrMsg,.efM,.efC,.efN').forEach(e=>e.remove());$('#stage')?.classList.remove('trapHold')}
+function fxCancel(){fxHold=null;fxTm.forEach(clearTimeout);fxTm.clear();fxW=null;crownHold=0;document.querySelectorAll('.verdict,.pFly,.ptSp,.ldrMsg').forEach(e=>e.remove());window.ZQ_EF?.dosc?.();$('#stage')?.classList.remove('trapHold')}
 // nowa pułapka zasłania cały ekran, więc kończy się od razu, gdy gra poszła dalej (odpowiedź albo powrót do kategorii)
 function trapEnd(v){v.classList.add('puOut');setTimeout(()=>v.remove(),520);clearTimeout(window.__trapT);
   const st=$('#stage');if(st){st.classList.remove('trapHold','sceneIn');void st.offsetWidth;st.classList.add('sceneIn')}
