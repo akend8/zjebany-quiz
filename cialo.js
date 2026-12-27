@@ -7,8 +7,8 @@ const brzeg=(P,x,y)=>{let m=1e9;for(const p of P)for(let i=0,j=p.length-2;i<p.le
 // Jak daleko pinezka jest od miejsca. Zła strona ciała to zawsze pudło i liczy się jak 20 cm dalej
 function traf(cel,pin){const M=window.ZQ_MIEJSCA[cel],zla=!M.s.includes(pin.s),o=M[zla?M.s[0]:pin.s].p,x=zla?W-pin.x:pin.x,d=srodek(o,x,pin.y)?0:brzeg(o,x,pin.y)/CM;
   return{d:zla?Math.round(d)+OBOK:d<=TOL?0:Math.max(2,Math.round(d)),zla,ok:!zla&&d<=TOL}}
-// Trafienie = 2 pkt dla każdego. Gdy nie trafi nikt, najbliższa pinezka dostaje 1 pkt
-function wynik(cel,pins){const R=pins.map(p=>({...p,...traf(cel,p),w:0})),ok=R.some(r=>r.ok),m=Math.min(...R.map(r=>r.d));R.forEach(r=>{r.w=r.ok?2:!ok&&r.d===m?1:0});return R.sort((a,b)=>b.w-a.w||a.d-b.d)}
+// Trafienie = v pkt dla każdego. Gdy nie trafi nikt, najbliższa pinezka dostaje 1 pkt
+function wynik(cel,pins,v=2){const R=pins.map(p=>({...p,...traf(cel,p),w:0})),ok=R.some(r=>r.ok),m=Math.min(...R.map(r=>r.d));R.forEach(r=>{r.w=r.ok?v:!ok&&r.d===m?1:0});return R.sort((a,b)=>b.w-a.w||a.d-b.d)}
 
 // Ekran na telefonie: pierwsze kliknięcie stawia pinezkę i przybliża, następne ją poprawia. Dwa palce też przybliżają
 function tel(box,{pin=null,wyslij}={}){

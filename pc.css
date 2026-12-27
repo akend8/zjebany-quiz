@@ -411,3 +411,5 @@ button.fd{border-radius:6px}button.fd:hover{background:#2a2d36;color:#fff}.fd.o{
 @media (max-width:1250px){.nw .logo{display:none}.nw .main{grid-template-columns:205px minmax(0,1fr) 310px}.nw .nwF,.nw .bulk.nwF{flex-wrap:wrap}.nw .bulk.nwF{padding:6px 8px}.nwSeg button{padding:5px 8px;font-size:12px}
 .nw .center.qz1 .oth,.nw .center.qz1 .th span:nth-last-child(2){display:none}.nw .center.qz1 .nwH .th,.nw .center.qz1 .tbl .tr{grid-template-columns:18px 22px 40px minmax(0,1.5fr) minmax(0,1fr) 34px 92px;gap:7px}.nw .center .nwA{font-size:12px;padding:0 6px}
 .nw .thumb{width:40px}.nw .top .btn,.nw .tabs button{padding:8px 10px;font-size:13px}.nwH .ch{flex-wrap:wrap}.nw .nwH .th{letter-spacing:.04em}.nwQa .zFt .btn{flex:none}.nwQ{grid-template-columns:220px 320px minmax(0,1fr)}}
+/* gdzie to masz: miejsce z bliska w podglądzie pytania */
+.tvp .celP{position:relative;flex:none;height:54%;margin-top:12px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#22090e;box-shadow:0 0 0 2px #e9b949}.tvp .celP>div{position:absolute}.tvp .celP img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}

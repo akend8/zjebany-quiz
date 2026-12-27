@@ -75,8 +75,8 @@ const nHints=()=>(S?.hints?.sec?1:0)+(S?.hints?.txt?1:0);
 // Kategorie, w których coś się robi: mina (selfie), rys (wszyscy rysują), tele (telepatia we dwoje), tylem (tyłem do TV), szp (szpieg), gp (gra na P). Ich stan siedzi w S.tg.
 // Cztery kategorie z własnym ekranem na TV (cztery.js): ank (tablica odpowiedzi), znik (co zniknęło), wiem (więcej czy mniej), nitka (po nitce do kłębka). Dane pytania siedzą w q.items, stan też w S.tg.
 const C4K=['ank','znik','wiem','nitka'],isC4=k=>C4K.includes(k),C4MIN={ank:3,znik:6,wiem:3,nitka:4};
-// Gry z gry4.js: malarz (fałszywy malarz), skala, tabu (zakazane słowa), kolej (ustaw po kolei), globus. Z gry6.js: stoper, pole (pole minowe), gluchy (głuchy telefon na rysunki). Z gry7.js: zkola (hasło z koła), czarna (czarne historie)
-const G5K=['malarz','skala','tabu','kolej','globus','stoper','pole','gluchy','zkola','czarna'],isG5=k=>G5K.includes(k);
+// Gry z gry4.js: malarz (fałszywy malarz), skala, tabu (zakazane słowa), kolej (ustaw po kolei), globus. Z gry6.js: stoper, pole (pole minowe), gluchy (głuchy telefon na rysunki). Z gry7.js: zkola (hasło z koła), czarna (czarne historie). Z gry8.js: cialo (gdzie to masz)
+const G5K=['malarz','skala','tabu','kolej','globus','stoper','pole','gluchy','zkola','czarna','cialo'],isG5=k=>G5K.includes(k);
 const TGK=['mina','rys','tele','tylem','szp','gp',...C4K,...G5K],tgK=q=>{const c=catOf(q?.cat);return c&&TGK.find(k=>cFlag(c,k))||''},tgGal=k=>k==='mina'||k==='rys';
 const OPT_NO=['duel','auc','vote','num','map','bomb','draw','lyrics','faces','trzy',...TGK];
 // Trzy w jednym: obrazek, w którym siedzą powiedzenia. Odpowiedź ma każde w osobnej linijce, a numery odgadniętych siedzą w S.tg.ok
@@ -234,13 +234,13 @@ const CENS=[CR('s?kurw'+L,'kurczę'),CR('pierdoleni[ea]','ściema'),CR('(?:wy|s|
 const clean=t=>typeof t==='string'?CENS.reduce((a,[re,to])=>a.replace(re,(m,g)=>{const x=to.replace('$1',typeof g==='string'?g:'');return m[0]!==m[0].toLowerCase()?x[0].toUpperCase()+x.slice(1):x}),t):t;
 // ikonka kategorii: własna z edytora albo dobrana automatycznie
 function catIcon(c){if(!c)return'';if(c.icon)return c.icon;const p=catOf(c.parent);
-  const f=k=>cFlag(c,k);if(f('map'))return'🗺️';if(f('vote'))return'🗳️';if(f('num'))return'🔢';if(f('auc'))return'💰';if(f('bomb'))return'💣';if(f('draw'))return'✏️';if(f('mina'))return'😜';if(f('rys'))return'🎨';if(f('tele'))return'🧠';if(f('tylem'))return'🙈';if(f('szp'))return'🕵️';if(f('gp'))return'🅿️';if(f('ank'))return'📊';if(f('znik'))return'👀';if(f('wiem'))return'⚖️';if(f('nitka'))return'🧶';if(f('malarz'))return'🖌️';if(f('skala'))return'🧭';if(f('tabu'))return'🤐';if(f('kolej'))return'🔀';if(f('globus'))return'🌍';if(f('stoper'))return'⏱️';if(f('pole'))return'💥';if(f('gluchy'))return'📞';if(f('zkola'))return'🔤';if(f('czarna'))return'🕯️';if(f('fin'))return'👑';if(f('duel'))return'⚔️';if(f('lyrics'))return'🎤';if(f('rev'))return'🔄';if(f('trzy'))return'🧩';if(f('faces'))return'🤪';if(f('quote'))return'💬';
+  const f=k=>cFlag(c,k);if(f('map'))return'🗺️';if(f('vote'))return'🗳️';if(f('num'))return'🔢';if(f('auc'))return'💰';if(f('bomb'))return'💣';if(f('draw'))return'✏️';if(f('mina'))return'😜';if(f('rys'))return'🎨';if(f('tele'))return'🧠';if(f('tylem'))return'🙈';if(f('szp'))return'🕵️';if(f('gp'))return'🅿️';if(f('ank'))return'📊';if(f('znik'))return'👀';if(f('wiem'))return'⚖️';if(f('nitka'))return'🧶';if(f('malarz'))return'🖌️';if(f('skala'))return'🧭';if(f('tabu'))return'🤐';if(f('kolej'))return'🔀';if(f('globus'))return'🌍';if(f('stoper'))return'⏱️';if(f('pole'))return'💥';if(f('gluchy'))return'📞';if(f('zkola'))return'🔤';if(f('czarna'))return'🕯️';if(f('cialo'))return'🦴';if(f('fin'))return'👑';if(f('duel'))return'⚔️';if(f('lyrics'))return'🎤';if(f('rev'))return'🔄';if(f('trzy'))return'🧩';if(f('faces'))return'🤪';if(f('quote'))return'💬';
   const n=(c.name+' '+(p?.name||'')).toLowerCase();
   const R=[[/piłk|futbol|klub|mecz/,'⚽'],[/muz|piosen|melod|ucho/,'🎵'],[/emoji/,'😀'],[/film|kino|serial/,'🎬'],[/herb|staroc/,'🛡️'],[/focus|zdj|foto/,'📸'],[/cytat|wielcy/,'💬'],[/geograf|mapa|miast/,'🌍'],[/jedzen|kuchn/,'🍔'],[/gr[ay]|gier/,'🎮'],[/my|nas|ekip/,'🍻']];
   for(const [re,ic] of R)if(re.test(n))return ic;
   const ids=new Set([c.id,...cats.filter(x=>x.parent===c.id).map(x=>x.id)]),Q=qs.filter(q=>ids.has(q.cat));
   if(Q.some(q=>q.audioId))return'🎵';if(Q.some(q=>q.videoId))return'🎬';if(Q.some(q=>q.imageId))return'🖼️';return'❓'}
-const ALLPLAY=c=>['auc','num','map','vote','bomb','mina','rys','szp','ank','malarz','skala','globus','stoper','gluchy','zkola','czarna'].some(k=>cFlag(c,k));
+const ALLPLAY=c=>['auc','num','map','vote','bomb','mina','rys','szp','ank','malarz','skala','globus','stoper','gluchy','zkola','czarna','cialo'].some(k=>cFlag(c,k));
 const revIdOf=q=>q.revClip&&q.revClip.a===q.audioId&&q.revClip.from===(+q.audioStart||0)?q.revClip.id:null;
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
@@ -666,10 +666,12 @@ const tabCards=q=>qLines(q).map(l=>{const i=l.indexOf(':');return i<1?[l]:[l.sli
 const kolL=q=>(Array.isArray(q?.items)?q.items:[]).map(r=>[0,1,2].map(i=>g5S(r?.[i]))).filter(r=>r[1]).map(r=>[r[0]||'❔',r[1],r[2]]).slice(0,5);
 // kafelki A–E: na którym miejscu powinien stać każdy z nich; nigdy nie leżą od razu dobrze ani dokładnie odwrotnie
 function kolOrd(q){const r=g5Rnd(q),o=[0,1,2,3,4];for(let t=0;t<12;t++){for(let i=4;i>0;i--){const j=r(i+1);[o[i],o[j]]=[o[j],o[i]]}if(o.filter((x,i)=>x===i).length<2&&o.join()!=='4,3,2,1,0')break}return o}
-const g5Bad=(q,k)=>k==='skala'?g5Ends(q).every(Boolean)?'':'Ta skala nie ma wpisanych obu końców.':k==='tabu'?tabCards(q).length?'':'To pytanie nie ma haseł z zakazanymi słowami.':k==='kolej'?kolL(q).length===5?'':'To pytanie nie ma pięciu rzeczy do ułożenia.':k==='globus'?q?.kraj?'':'To pytanie nie ma wybranego państwa.':k==='stoper'?stoSec(q)?'':'To pytanie nie ma wpisanej liczby sekund, od 5 do 90.':k==='pole'?poleL(q).length===9?'':'To pytanie nie ma sześciu dobrych pól i trzech min.':k==='gluchy'?qLines(q).length?'':'To pytanie nie ma wpisanych haseł.':k==='zkola'?zkoU(q)?'':'To pytanie nie ma wpisanego hasła.':k==='czarna'?g5S(q?.text)&&g5S(q?.answer)?'':'Ta historia nie ma wpisanej treści albo rozwiązania.':'';
+const g5Bad=(q,k)=>k==='skala'?g5Ends(q).every(Boolean)?'':'Ta skala nie ma wpisanych obu końców.':k==='tabu'?tabCards(q).length?'':'To pytanie nie ma haseł z zakazanymi słowami.':k==='kolej'?kolL(q).length===5?'':'To pytanie nie ma pięciu rzeczy do ułożenia.':k==='globus'?q?.kraj?'':'To pytanie nie ma wybranego państwa.':k==='stoper'?stoSec(q)?'':'To pytanie nie ma wpisanej liczby sekund, od 5 do 90.':k==='pole'?poleL(q).length===9?'':'To pytanie nie ma sześciu dobrych pól i trzech min.':k==='gluchy'?qLines(q).length?'':'To pytanie nie ma wpisanych haseł.':k==='zkola'?zkoU(q)?'':'To pytanie nie ma wpisanego hasła.':k==='czarna'?g5S(q?.text)&&g5S(q?.answer)?'':'Ta historia nie ma wpisanej treści albo rozwiązania.':k==='cialo'?q?.cel&&(!window.ZQ_MIEJSCA||window.ZQ_MIEJSCA[q.cel])?'':'To pytanie nie ma wybranego miejsca na ciele.':'';
 function g5View(q,k){const A=S.phase==='answer',T=S.tg||{},w=t=>fam()?clean(t):t;
   if(k==='zkola'){const u=zkoU(q);return u?{k:u.k,L:window.ZQ_ZKOLA.zakryj(u.R,T.used||[],A)}:{}}
   if(k==='czarna')return{hints:czaH(q).slice(0,T.h||0).map(w),...(A?{sol:w(g5S(q.answer))}:{})};
+  // miejsce na ciele leci do TV, gdy nikt już nie może ruszyć pinezki: TV wczytuje wtedy obrazki odpowiedzi
+  if(k==='cialo')return A?{cel:q.cel,nazwa:w(g5S(q.answer)),note:w(g5S(q.note))}:T.ph==='work'?{age:Date.now()-T.t0,len:CIA_S}:T.ph==='pins'?{pre:q.cel}:{};
   if(k==='stoper')return A?{sec:stoSec(q)}:T.ph==='run'?{age:Date.now()-T.t0}:{};
   if(k==='pole'){const L=poleL(q),o=L.length===9?poleOrd(q):[];return{tiles:o.map(i=>w(L[i])),...(A?{map:o.map(i=>i>5?'bad':'ok')}:{})}}
   if(k==='gluchy')return gluView(T,w);
@@ -678,10 +680,10 @@ function g5View(q,k){const A=S.phase==='answer',T=S.tg||{},w=t=>fam()?clean(t):t
   if(k==='tabu'){const C=tabCards(q);return{text:'',n:C.length,card:!A&&T.run&&T.ord?.length?C[T.ord[0]].map(w):null}}
   if(k==='kolej'){const L=kolL(q),o=L.length===5?kolOrd(q):[];return{ends:g5Ends(q).map(w),tiles:o.map(i=>[L[i][0],w(L[i][1])]),...(A?{val:o.map(i=>w(L[i][2])),ord:o}:{})}}
   return A?{kraj:q.kraj}:{}}
-// Mapa świata (59 KB) dochodzi dopiero, gdy jest potrzebna
-let swP=null;
-const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?'+(document.querySelector('script[src*="game.js"]')?.src.split('?')[1]||'');s.onload=ok;s.onerror=()=>{s.remove();setTimeout(()=>{swP=null},3000);no()};document.head.append(s)}));
-const swiatDraw=()=>{if(!window.ZQ_SWIAT)swiat().then(()=>draw()).catch(()=>setTimeout(draw,3500))};
+// Mapa świata (59 KB) i miejsca na ciele (43 KB) dochodzą dopiero, gdy są potrzebne
+const dolacz=(src,is)=>{let p=null;return()=>is()?Promise.resolve():p||(p=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src+'?'+(document.querySelector('script[src*="game.js"]')?.src.split('?')[1]||'');s.onload=ok;s.onerror=()=>{s.remove();setTimeout(()=>{p=null},3000);no()};document.head.append(s)}))};
+const swiat=dolacz('swiat.js',()=>window.ZQ_SWIAT),miejsca=dolacz('cialo/miejsca.js',()=>window.ZQ_MIEJSCA),dolDraw=f=>f().then(()=>draw()).catch(()=>setTimeout(draw,3500));
+const swiatDraw=()=>{if(!window.ZQ_SWIAT)dolDraw(swiat)};
 /* --- ostatnia runda (final.js, tron.js): cała gra daje tylko przewagę na start, a wygrywa ten, kto pierwszy dojdzie do 8. Pytania z odpowiedziami A, B, C, D z kategorii z flagą fin.
    Stan S.fin: {look,ph:start|adv|q|show|go|win,rd:{id:1},pos,d,no,q,run,t0,used,pick:{id:nr},fix,ok,duel,nx,prev,win,w0,plain,back}. Do TV i telefonów leci tylko view.fin. --- */
 const FIN_TOP=8,FIN_S=20,FIN_N={schody:['Schody do tronu','schodek','schodki','schodków'],kufle:['Pełny kufel','kreska','kreski','kresek']};
@@ -763,12 +765,13 @@ function tvFinal(){
   const L=finTop(),best=L[0]&&!F.plain&&L[0].id!==F.win?{name:L[0].name,pts:L[0].score}:null;
   window.ZQ_FINAL.show(b,{...F,pl:L.map(p=>({id:p.id,name:p.name,color:p.color,pts:p.score,pos:F.pos[p.id]||0,d:F.d[p.id]||0,face:faceHTML(p)})),t0:finR.t,w0:finR.t,best,v:1,fam:fam()});
   if(was&&was.replace('!','')!==F.ph){if(F.ph==='show')F.sent.some(id=>F.pick[id]===F.ok)?sfx.ok():sfx.bad();else if(F.ph!=='win')sfx.whoosh()}}
-// Wiadomości z telefonów: line = kreska, mv = głos na malarza, pos = wskazówka, geo = pinezka, gin i gout = gotowość, stop = czas stopera, gw = rysunek albo opis. Telefon i TV powtarzają je, aż pilot potwierdzi.
+// Wiadomości z telefonów: line = kreska, mv = głos na malarza, pos = wskazówka, geo = pinezka, gin i gout = gotowość, stop = czas stopera, gw = rysunek albo opis, cia = pinezka na ciele. Telefon i TV powtarzają je, aż pilot potwierdzi.
 let g5Buf={},stAt=Date.now();
 function g5Got(v){if(v.q==='fin')return finGot(v);const T=S?.tg||{};if(S?.phase!=='question'||v.q!==S.qId)return true;const k=v.k;
   if(k==='line')return T.st!=='draw'||T.run!==v.r||T.i!==v.i;if(k==='mv')return T.st!=='vote'||T.run!==v.r||T.votes?.[v.from]===v.to;
   if(k==='pos')return T.ph!=='guess'||T.pos?.[v.from]===v.v;
   if(k==='gin')return!!T.ph||!!T.rd?.[v.from];if(k==='gout')return!!T.ph||!T.rd?.[v.from];if(k==='stop')return T.ph!=='run'||T.run!==v.r||T.sent?.[v.from]!=null;if(k==='gw')return T.ph!=='work'||T.run!==v.r||T.i!==v.i||!!T.sent?.[v.from];
+  if(k==='cia'){const p=T.pins?.[v.from];return T.ph!=='work'||T.run!==v.r||!!p&&p.s===v.s&&p.x===v.x&&p.y===v.y}
   if(k==='geo'){const p=T.pins?.[v.from];return !!p&&p.lat===v.lat&&p.lon===v.lon}return true}
 setInterval(()=>{if(mode!=='tv'||!chan)return;for(const [k,b] of Object.entries(g5Buf))if(g5Got(b.v)||b.n++>5)delete g5Buf[k];else chan.send({type:'broadcast',event:'g5',payload:b.v})},2500);
 const g5Line=p=>{const c=(x,m)=>Math.max(0,Math.min(m,Math.round(x)));return Array.isArray(p)&&p.length&&p.length<=120&&p.every(a=>Array.isArray(a)&&isFinite(a[0])&&isFinite(a[1]))?p.map(a=>[c(a[0],1000),c(a[1],700)]):null};
@@ -779,9 +782,10 @@ function g5In(v){if(v?.q==='fin')return finIn(v);if(!v?.from||!S?.players?.some(
   if(k==='malarz'&&v.k==='line'){const d=g5Line(v.p);if(d&&v.from===malTurn(T))act(n=>{const T=n.tg;T.lines.push({p:v.from,i:T.i,d});if(++T.i>=T.all)T.st='vote'})}
   else if(k==='malarz'&&v.k==='mv'){if(v.from!==v.to&&IN.includes(v.from)&&IN.includes(v.to))act(n=>{n.tg.votes={...n.tg.votes,[v.from]:v.to}})}
   else if(k==='skala'&&v.k==='pos'){if(v.from!==T.who&&isFinite(v.v))act(n=>{n.tg.pos={...n.tg.pos,[v.from]:Math.max(0,Math.min(100,Math.round(v.v)))}})}
-  else if((k==='stoper'||k==='gluchy')&&(v.k==='gin'||v.k==='gout'))act(n=>{const rd={...n.tg?.rd};if(v.k==='gin')rd[v.from]=1;else delete rd[v.from];n.tg={...n.tg,rd}})
+  else if((k==='stoper'||k==='gluchy'||k==='cialo')&&(v.k==='gin'||v.k==='gout'))act(n=>{const rd={...n.tg?.rd};if(v.k==='gin')rd[v.from]=1;else delete rd[v.from];n.tg={...n.tg,rd}})
   else if(k==='stoper'&&v.k==='stop'){if(v.ms>=1000&&v.ms<6e5)act(n=>{n.tg.sent[v.from]=Math.round(v.ms)})}
   else if(k==='gluchy'&&v.k==='gw'){if(IN.includes(v.from))act(n=>gluPut(n,v.from,T.i%2?{x:g5S(v.x).replace(/\s+/g,' ').slice(0,60)}:{d:window.ZQ_RYS.ok(v.d)?v.d:''}))}
+  else if(k==='cialo'&&v.k==='cia'){if((v.s==='f'||v.s==='b')&&v.x>=0&&v.x<=900&&v.y>=0&&v.y<=2160)act(n=>{n.tg.pins={...n.tg.pins,[v.from]:{s:v.s,x:+v.x,y:+v.y}}})}
   else if(k==='globus'&&v.k==='geo'&&isFinite(v.lat)&&isFinite(v.lon))act(n=>{n.tg={...(n.tg||{}),pins:{...(n.tg?.pins||{}),[v.from]:{lat:+v.lat,lon:+v.lon}}}})}
 function malEnd(n){const T=n.tg,got={},pts={};for(const [a,b] of Object.entries(T.votes)){got[b]=(got[b]||0)+1;if(b===T.spy)pts[a]=MAL_P}
   const V=Object.values(got),mx=Math.max(...V),hit=got[T.spy]===mx&&V.filter(x=>x===mx).length===1;let W=Object.keys(pts);if(!hit){pts[T.spy]=MAL_P;W=[T.spy,...W]}
@@ -898,10 +902,28 @@ function g6Pil(q,k,T,B){
   const c=T.no,R=T.R[c],nx=['Pokaż rysunek ▶','Co z tego wyszło? ▶',T.n>2?'Pokaż rysunek ▶':'','Ostatni opis ▶'][T.open],W=gluWho(T,c),V=T.W[c];
   return[`<div class="box"><div class="lab">Hasło ${c+1} z ${m}</div><div class="val ans">${esc(T.wd[c])}</div>${V.slice(0,T.open).map((x,i)=>`<div class="val">${i%2?'💬':'✏️'} <b style="color:${esc(pl(W[i])?.color)}">${esc(pl(W[i])?.name)}</b>${i%2?': '+esc(x.x||'bez opisu'):''}</div>`).join('')}${T.open===T.n&&R==null?`<p class="hint" style="margin:8px 0 0">Czy ostatni opis to dalej to samo hasło? Ty decydujesz. Jeśli tak, po 1 pkt dostają: ${esc(W.map(x=>pl(x)?.name).join(', '))}.</p>`:''}</div><div class="mini">${c||T.open?B('gluBack','↶ Cofnij','alt'):''}${B('gluEnd','Zakończ rundę','alt',' data-sure="1"')}</div>`,
     T.open<T.n?B('gluOpen',nx):R==null?B('gluOk',`✓ Przetrwało<small>+1 pkt, osób: ${W.length}</small>`,'ok')+B('gluBad','✗ Przepadło<small>bez punktów</small>','bad'):B('gluCh','Następne hasło ▶')]}
+/* --- gdzie to masz (ekran w gry8.js, telefony i liczenie w cialo.js). Stan: {rd,ph:work|pins,run,t0,pins:{id:{s,x,y}},res}. Trafienie daje q.points każdemu, a gdy nie trafi nikt, najbliższa pinezka ma 1 pkt --- */
+const CIA_S=30;
+function g8Click(a,q){
+  if(a==='ciaGo')return act(n=>{n.tg={rd:n.tg?.rd||{},ph:'work',run:uid(),t0:Date.now(),pins:{}}});
+  if(a==='ciaPins')return act(n=>{n.tg.ph='pins'});
+  if(a==='ciaBack')return act(n=>{Object.assign(n.tg,{ph:'work',run:uid(),t0:Date.now()})});
+  if(a==='ciaAgain')return act(n=>{n.tg={rd:n.tg?.rd||{}}});
+  if(a==='ciaEnd'){if(!window.ZQ_MIEJSCA?.[q?.cel])return;return act(n=>{const T=n.tg,v=+q.points||2,L=Object.entries(T.pins).filter(([id])=>n.players.some(p=>p.id===id)).map(([id,p])=>({id,...p})),R=window.ZQ_CIALO.wynik(q.cel,L,v),W=R.filter(r=>r.w);
+    T.res=[...R.map(({id,ok,d,zla,w})=>({id,ok,d,zla,w})),...n.players.filter(p=>!T.pins[p.id]).map(p=>({id:p.id,brak:1,w:0}))];n.phase='answer';n.last=W.length?'ok':'none';n.fx=null;if(!W.length)return;
+    for(const r of W){n.players.find(p=>p.id===r.id).score+=r.w;rec(n,r.id,true)}n.current=W[0].id;n.fx={id:uid(),type:'ok',p:W[0].id,also:W.slice(1).map(r=>r.id),d:W[0].w,txt:W[0].ok?'TRAFIONE!':'NAJBLIŻEJ!'}})}}
+function g8Pil(q,T,B,chk){
+  const off=t=>`<button type="button" disabled>${t}</button>`,all=S.players,m=all.length,v=+q?.points||2,P=T.pins||{},n=all.filter(p=>P[p.id]).length,r=all.filter(p=>T.rd?.[p.id]).length;if(!window.ZQ_MIEJSCA)dolDraw(miejsca);
+  if(!T.ph)return[`<div class="box"><div class="lab">🦴 Telefony gotowe: ${r} z ${m}</div><p class="hint" style="margin:6px 0">Każdy skanuje kod z TV i klika swoje imię. Ktoś bez telefonu? Postawi pinezkę na cudzym, gdy tamta osoba już wyśle swoją.</p>${chk(all,id=>T.rd?.[id])}</div>`,B('ciaGo',`▶ Rusza czas<small>telefony: ${r} z ${m}</small>`)];
+  if(T.ph==='work'){if(!pTimerStart[T.run])pTimerStart[T.run]=T.t0;
+    return[`<div class="box duelP"><div class="lab">🦴 Pinezki: ${n} z ${m} <span class="ptimer" id="pTimer" data-from="${esc(T.run)}" data-len="${CIA_S}"></span></div><p class="hint" style="margin:6px 0">Trafienie: +${v} pkt dla każdego. Nikt nie trafi? Najbliższa osoba ma +1 pkt. Po czasie też można jeszcze wysłać, dopóki nie pokażesz pinezek.</p>${chk(all,id=>P[id])}</div><div class="mini">${B('ciaAgain','🔁 Od nowa','alt',' data-sure="1"')}</div>`,
+      B('ciaPins',n?`Pokaż pinezki ▶<small>wysłane: ${n} z ${m}</small>`:'Nikt nic nie wysłał, dalej',n===m?'':'alt',n?'':' data-sure="1"')]}
+  return[`<div class="box"><div class="lab">🦴 Na TV widać pinezki: ${n}</div><p class="hint" style="margin:6px 0">Teraz nikt już nic nie zmieni. Pogadajcie, kto ma rację, i pokaż odpowiedź.</p><div class="mini">${B('ciaBack','↶ Wróć, ktoś jeszcze nie wysłał','alt')}</div></div>`,window.ZQ_MIEJSCA?B('ciaEnd','Gdzie to jest? ▶'):off('⏳ Wczytuję ciało…')]}
 function g5Click(a,b){
   if(Date.now()-g5Clk<(a==='kolPut'?120:a==='stoHand'?0:350))return;g5Clk=Date.now();const q=qOf(S.qId);
   if(/^(sto|pole|glu)/.test(a))return g6Click(a,b,q);
   if(/^(zko|cza)/.test(a))return g7Click(a,b,q);
+  if(/^cia/.test(a))return g8Click(a,q);
   if(a==='malSkip')return act(n=>{const T=n.tg;if(++T.i>=T.all)T.st='vote'});
   if(a==='malUndo')return act(n=>{const T=n.tg,l=T.lines.pop();if(!l)return;T.i=l.i;T.st='draw';T.votes={}});
   if(a==='malVote')return act(n=>{n.tg.st='vote'});
@@ -928,6 +950,7 @@ function g5Ans(q,k,T,ask){const nm=id=>`<b style="color:${esc(pl(id)?.color)}">$
   if(k==='pole'){const L=poleL(q);return`<div class="lab">Dobre pola</div><div class="val">${esc(L.slice(0,6).join(', '))}</div><div class="lab" style="margin-top:10px">Miny</div><div class="val">${esc(L.slice(6).join(', '))}</div>${note}`}
   if(k==='zkola')return`<div class="lab">Hasło</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${note}`;
   if(k==='czarna')return`<div class="lab">Rozwiązanie</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${T.win?`<div class="val">Rozwiązuje: ${nm(T.win)}</div>`:''}${note}`;
+  if(k==='cialo')return`<div class="lab">Miejsce</div><div class="val ans">${esc(q?.answer||'(brak, wpisz w edytorze)')}</div>${(T.res||[]).map(x=>`<div class="val">${nm(x.id)}: ${x.brak?'bez pinezki':x.ok?'trafione':x.zla?'zła strona ciała':x.d+' cm obok'}</div>`).join('')}${note}`;
   return note||'<div class="lab">Koniec rundy</div>'}
 const g5Ask=(q,k,T,ask)=>k==='gluchy'?['Głuchy telefon',ask?'Każdy dostaje inne hasło i nie zna haseł innych osób. Zobaczysz je na końcu, razem ze wszystkimi.':(T.wd||[]).map((x,i)=>`${T.R?.[i]?'✓':'✗'} ${esc(x)}`).join('\n')]:k==='skala'?['Skala',esc(g5Ends(q).join(' ↔ '))]:k==='tabu'?['Hasła, widzi je cała ekipa oprócz osoby, która zgaduje',gpAll(q).map((t,i)=>`${T.ok?.includes(i)?'✓':ask&&!T.bad?.includes(i)?'·':'✗'} ${esc(t)}`).join('\n')]:[k==='malarz'?'Temat, widać go na TV':k==='zkola'?'Podpowiedź na TV':k==='czarna'?'Historia':'Pytanie',esc(q?.text||'')];
 // Przyciski i opis na pilocie: [treść, dolny pasek, przycisk „wróć”]
@@ -949,6 +972,7 @@ function g5Pil(q,k,T,B,names){
     return[`<div class="box"><div class="lab">🔀 ${P.length<5?`Co jest na ${P.length+1}. miejscu?`:'Ułożone, można sprawdzić'}</div><p class="hint" style="margin:6px 0">Od: <b>${esc(E[0])}</b> do: <b>${esc(E[1])}</b>. Klikaj po kolei to, co mówi ${esc(who?.name)}. Drugie kliknięcie cofa.</p><div class="act c4L">${o.map((i,x)=>{const s=P.indexOf(x);return`<button type="button" data-a="kolPut" data-n="${x}" class="${s<0?'':'on'}"><span>${'ABCDE'[x]} · ${esc(L[i][0])} ${esc(fam()?clean(L[i][1]):L[i][1])}</span><small>${s<0?'':(s+1)+'. miejsce'}</small></button>`}).join('')}</div></div>`,P.length<5?off(`Wybierz ${P.length+1}. miejsce`):B('kolOk',`Sprawdź ▶<small>komplet +3, jeden błąd +1, gorzej ${S.picker?'−'+l:'bez kary'}</small>`)]}
   if(k==='stoper'||k==='pole'||k==='gluchy')return g6Pil(q,k,T,B);
   if(k==='zkola'||k==='czarna')return g7Pil(q,k,{...c4Def(k),...T},B);
+  if(k==='cialo')return g8Pil(q,T,B,chk);
   const n=Object.keys(T.pins||{}).length,v=+q?.points||2;if(!window.ZQ_SWIAT)swiatDraw();
   return[`<div class="box"><div class="lab">🌍 Pinezki: ${n} z ${S.players.length}</div><p class="hint" style="margin:6px 0">Każdy skanuje kod z TV, kręci globusem i stawia pinezkę. Najbliżej: +${v} pkt. W samym państwie: 0 km.</p>${chk(S.players,id=>T.pins?.[id])}</div>`,!n?off('⏳ Czekam na pinezki…'):window.ZQ_SWIAT?B('gloEnd',`✓ Koniec, pokaż wynik<small>pinezki: ${n} z ${S.players.length}</small>`):off('⏳ Wczytuję mapę świata…')]}
 function triFin(n,N){const v=n.tg.ok.length,p=n.players.find(x=>x.id===n.current);p.score+=v;n.last='ok';n.phase='answer';rec(n,p.id,true);n.fx={id:uid(),type:'ok',p:p.id,d:v,txt:v===N?'KOMPLET!':`${v} Z ${N}!`}}
@@ -1042,7 +1066,7 @@ function pilClick(e){
   if(a==='tylEnd')return act(tylFin);
   if(/^spy/.test(a||''))return spyClick(a);
   if(/^gp/.test(a||''))return gpClick(a);
-  if(/^(mal|ska|kol|glo|sto|pole|glu|zko|cza)[A-Z]/.test(a||''))return g5Click(a,b);
+  if(/^(mal|ska|kol|glo|sto|pole|glu|zko|cza|cia)[A-Z]/.test(a||''))return g5Click(a,b);
   if(a==='teleShow')return act(teleFin);
   if(a==='tgOpen')return act(n=>{const T=n.tg,o=Object.keys(T.sent||{});for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}T.st='vote';T.ord=o;T.votes={}});
   if(a==='tgEnd')return act(n=>{const c={};for(const t of Object.values(n.tg.votes||{}))c[t]=(c[t]||0)+1;tgFin(n,Object.entries(c).map(([p,k])=>({p,k:-k})).sort((a,b)=>a.k-b.k))});
@@ -1527,6 +1551,7 @@ function tvRender(){
       setTimeout(()=>{const n=V()?.nx;if(n&&actx&&S?.phase==='desc')revSeg(n).catch(e=>console.error(e))},900);
       // globus: mapa świata wczytuje się, kiedy opis już stoi, żeby pytanie otworzyło się bez przycięcia
       setTimeout(()=>{if(S?.phase==='desc'&&V()?.cats.find(c=>c.id===S.catId)?.globus)swiat().catch(()=>{})},2400);
+      if(c?.cialo)setTimeout(()=>{if(S?.phase==='desc'&&S.catId===c.id)ciaImg()},1600);
     }
     else if(ph==='question'||ph==='answer'){
       const q=qOf(S.qId),c=catOf(q?.cat);
@@ -1649,6 +1674,7 @@ function autoDesc(c){
   if(c.tele)return'TELEPATIA! Wybierasz drugą osobę. Oboje wpisujecie na telefonach po 3 słowa na ten sam temat.\nBez narad i podglądania. Każde wspólne słowo to 1 pkt dla obu osób.';
   if(c.zkola)return TX('Kręcisz kołem i podajesz literę. Jest w haśle? Pula rośnie i grasz dalej. Nie ma? Kręci następny zjeb.','Kręcisz kołem i podajesz literę. Jest w haśle? Pula rośnie i grasz dalej. Nie ma? Kręci następna osoba.')+`\nHasło = cała pula, do ${ZKO_MAX} pkt · Złe hasło = −${ZKO_BAD}`;
   if(c.czarna)return`Na ekranie jest dziwna historia, a Wy pytacie, co się stało. Prowadzący mówi tylko „tak”, „nie” albo „bez znaczenia”.\nKto rozwiąże = ${CZA_P} pkt · Każda podpowiedź = 1 pkt mniej`;
+  if(c.cialo)return TX('Na TV stoi typ w gaciach, a Ty pokazujesz na telefonie, gdzie jest dana kość, mięsień albo narząd. Potem wszyscy widzą, kto się zna, a kto wsadził śledzionę w kolano.','Na TV stoi postać, a Ty pokazujesz na telefonie, gdzie jest dana kość, mięsień albo narząd. Potem wszyscy widzą, kto gdzie wskazał.')+'\nTrafienie = 2 pkt · Nikt nie trafił? Najbliżej = 1 pkt';
   if(c.ank)return'Zadaliśmy pytanie, a Wy zgadujecie, co ludzie odpowiadali. Każdy po kolei podaje jedną odpowiedź.\nNajczęstsza = 3 pkt · Druga = 2 · Reszta = 1 · Trzy X i koniec';
   if(c.znik)return'Patrzysz na stół przez 10 sekund. Potem jedna rzecz zniknie, a reszta zmieni miejsca. Powiedz, czego brakuje.\n15 sekund na odpowiedź';
   if(c.wiem)return'Mówisz, czy następna rzecz ma więcej czy mniej. Możesz grać dalej albo zabrać punkty.\nEtap 1 = 1 pkt · Etap 5 = 5 pkt · Pudło zabiera tyle samo';
@@ -1697,7 +1723,7 @@ function tvZoom(){
   if(pts&&catOf(q?.cat)?.lyrics){pts.textContent=`Za ${Math.max(1,3-nHints())} pkt`;pts.hidden=S.phase==='answer'}
   if(catOf(q?.cat)?.lyrics)lkSync(q);else if(lkKey){lkKey='';clearTimeout(lkT)}
   if(catOf(q?.cat)?.lyrics){}else if(pts&&catOf(q?.cat)?.faces){pts.textContent='Za 1 do 3 pkt';pts.hidden=S.phase==='answer'}
-  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'tylem')?'1 pkt za hasło':q?.tri?S.phase==='answer'?'':'1 pkt za powiedzenie':cFlag(cc,'tele')?'1 pkt za wspólne słowo':cFlag(cc,'szp')?S.phase==='answer'?'':`Szpieg ${SPY_P} pkt · miejsce ${SPY_L} pkt`:cFlag(cc,'gp')?'1 pkt za hasło dla obu':cFlag(cc,'ank')?'Od 1 do 3 pkt':cFlag(cc,'wiem')?'Do 5 pkt':cFlag(cc,'nitka')?'Od 4 do 1 pkt':cFlag(cc,'tabu')?'1 pkt za hasło dla obu':cFlag(cc,'kolej')?'Do 3 pkt':cFlag(cc,'malarz')||cFlag(cc,'skala')?'Za 3 pkt':cFlag(cc,'globus')||cFlag(cc,'stoper')?`Za ${+q?.points||2} pkt`:cFlag(cc,'pole')?'1 pkt za pole':cFlag(cc,'gluchy')?'1 pkt za hasło':cFlag(cc,'zkola')?`Pula do ${ZKO_MAX} pkt`:cFlag(cc,'czarna')?`Do ${CZA_P} pkt`:cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
+  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'tylem')?'1 pkt za hasło':q?.tri?S.phase==='answer'?'':'1 pkt za powiedzenie':cFlag(cc,'tele')?'1 pkt za wspólne słowo':cFlag(cc,'szp')?S.phase==='answer'?'':`Szpieg ${SPY_P} pkt · miejsce ${SPY_L} pkt`:cFlag(cc,'gp')?'1 pkt za hasło dla obu':cFlag(cc,'ank')?'Od 1 do 3 pkt':cFlag(cc,'wiem')?'Do 5 pkt':cFlag(cc,'nitka')?'Od 4 do 1 pkt':cFlag(cc,'tabu')?'1 pkt za hasło dla obu':cFlag(cc,'kolej')?'Do 3 pkt':cFlag(cc,'malarz')||cFlag(cc,'skala')?'Za 3 pkt':cFlag(cc,'globus')||cFlag(cc,'stoper')?`Za ${+q?.points||2} pkt`:cFlag(cc,'pole')?'1 pkt za pole':cFlag(cc,'gluchy')?'1 pkt za hasło':cFlag(cc,'zkola')?`Pula do ${ZKO_MAX} pkt`:cFlag(cc,'czarna')?`Do ${CZA_P} pkt`:cFlag(cc,'cialo')?`Trafienie ${+q?.points||2} pkt`:cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
   if(pts&&!catOf(q?.cat)?.faces&&!catOf(q?.cat)?.lyrics)pts.hidden=!pts.textContent;
   if(pts&&catOf(q?.cat)?.vote)pts.hidden=true;
   if(!im||!q)return;
@@ -1867,6 +1893,10 @@ function c4Tv(k,q){
   else if(k==='nitka'&&t.h>o.h)sfx.stamp();
   else if(k!=='znik'||t.ph!==o.ph)sfx.whoosh();
 }
+// „Gdzie to masz?”: postać i warstwy wczytują się już przy opisie, a podświetlenie miejsca przy pinezkach, żeby nic nie skoczyło przy odkryciu
+let ciaL={};
+const ciaPic=n=>{if(ciaL[n])return;const i=ciaL[n]=new Image();i.onerror=()=>{delete ciaL[n]};i.src=`cialo/${n}.webp`;i.decode?.().catch(()=>{})};
+function ciaImg(cel){miejsca().then(()=>{const M=cel&&window.ZQ_MIEJSCA[cel];for(const s of M?M.s:[])ciaPic('cel_'+cel+'_'+s)}).catch(()=>{});for(const n of ['skora','kosci','miesnie','narzady'])for(const s of 'fb')ciaPic(n+'_'+s)}
 // Gry z gry4.js i gry6.js. Hasło malarza, cel skali, państwo, dobra kolejność, miny i cel stopera trafiają na stronę TV dopiero przy odkryciu.
 let g5R={k:null,t:0},stoR=null;
 // Stoper: zegar tyka nierówno, żeby mylić
@@ -1874,12 +1904,15 @@ function stoTick(run,ms){stoR=run;setTimeout(()=>{if(stoR!==run||S?.phase!=='que
 function g5Tv(b,k,q,T,A){
   const M=window.ZQ_C4,key=JSON.stringify([T,A,S.current,S.spyOut,q.card,Object.values(PICS).map(x=>x.length)]);if(b.dataset.k===key)return;
   if(k==='globus'&&!window.ZQ_SWIAT)swiat().then(()=>{b.dataset.k='';if(b.isConnected)tvGame()}).catch(()=>setTimeout(()=>{if(b.isConnected){b.dataset.k='';tvGame()}},3500));
+  if(k==='cialo'){ciaImg(q.pre||q.cel);if(A&&!window.ZQ_MIEJSCA){miejsca().then(()=>b.isConnected&&tvGame()).catch(()=>setTimeout(()=>b.isConnected&&tvGame(),3500));return}}
   const P=L=>L.map(p=>({id:p.id,name:p.name,color:p.color,face:faceHTML(p)})),o=b.__t;let t;
   if(k==='malarz')t={ph:A?'show':T.st||'wait',pl:P(S.players.filter(p=>T.st?T.ord.includes(p.id):!(S.spyOut||[]).includes(p.id))),seen:Object.keys(T.seen||{}),lines:(T.lines||[]).map(l=>({c:malInk(pl(l.p)?.color),p:l.d})),turn:T.st==='draw'?malTurn(T):null,n:Math.min(T.all||0,(T.i||0)+1),all:T.all,voted:Object.keys(T.votes||{}),got:T.got,pts:T.pts,hit:T.hit,...(A?{fake:T.spy,word:q.loc}:{})};
   else if(k==='skala')t={ph:A?'show':T.ph||'clue',pl:P(S.players),who:T.who||S.current,sent:Object.keys(T.pos||{}),pos:A?T.pos:{},win:T.win||[],near:T.near,...(A?{tgt:q.tgt}:{})};
   else if(k==='tabu'){if(T.run&&g5R.k!==T.run)g5R={k:T.run,t:Date.now()};t={ph:A?'end':T.run?'run':T.b?'wait':'pick',pl:P([pl(S.current),pl(T.b)].filter(Boolean)),ok:(T.ok||[]).length,all:q.n,card:q.card,i:T.n||0,was:T.was,len:GP_S,t0:g5R.t,log:T.log||[]}}
   else if(k==='kolej'){if(q.tiles?.length!==5)return;t={ph:A?'show':'ask',put:T.put||[],val:q.val,right:q.ord,bad:T.bad,d:T.d}}
   else if(k==='stoper'){if(T.ph==='run'&&g5R.k!==T.run){g5R={k:T.run,t:Date.now()-(q.age||0)};if(!A)stoTick(T.run,Math.max(500,3600-(q.age||0)))}t={ph:A?'show':T.ph==='run'?'run':'wait',pl:P(S.players),sent:Object.keys((T.ph?T.sent:T.rd)||{}),t0:g5R.t,...(A?{sec:q.sec,res:T.res||[]}:{})}}
+  else if(k==='cialo'){if(T.ph==='work'&&g5R.k!==T.run)g5R={k:T.run,t:Date.now()-(q.age||0)};if(A&&!window.ZQ_MIEJSCA[q.cel])return;
+    t={ph:A?'show':T.ph||'wait',pl:P(S.players),sent:Object.keys((T.ph?T.pins:T.rd)||{}),t0:g5R.t,len:q.len,P:T.ph==='pins'||A?Object.entries(T.pins||{}).filter(([id])=>pl(id)).map(([id,p])=>({id,...p,kol:pl(id).color})):[],...(A?{cel:q.cel,nazwa:q.nazwa||'',note:q.note||'',R:T.res||[]}:{})}}
   else if(k==='pole'){if(q.tiles?.length!==9)return;const w=pl(S.current)||{};t={who:{name:w.name||'',face:faceHTML(w)},open:T.open||{},pot:T.pot||0,loss:T.loss,mul:c4Mul(),res:A?T.res:'',map:q.map}}
   else if(k==='gluchy'){const r=T.run+'|'+T.i;if(T.ph==='work'&&g5R.k!==r)g5R={k:r,t:Date.now()-(q.age||0)};const O=T.ph?T.ord.map(pl).filter(Boolean):S.players;
     t=T.ph==='show'?{ph:'show',n:T.n,pl:P(O),no:T.no+1,all:T.ord.length,word:q.word||'',open:T.open,L:(q.L||[]).map(l=>l.k==='d'?{k:'d',by:l.by,l:window.ZQ_RYS.dec(l.d)}:l),res:T.R?.[T.no]==null?'':T.R[T.no]?'ok':'bad'}:{ph:T.ph||'wait',st:T.i||0,n:T.n||(S.players.length>3?4:2),pl:P(O),sent:Object.keys((T.ph?T.sent:T.rd)||{}),t0:g5R.t,len:q.len}}
@@ -1896,6 +1929,8 @@ function g5Tv(b,k,q,T,A){
     if(o.ph==='run')return t.msg[1]==='z'?sfx.bad():sfx.ok();
     if(t.used.length>o.used.length)return t.bad.length>o.bad.length?sfx.bad():sfx.ok();
     if(t.gain<0&&!o.gain)return sfx.bad();if(t.ph!==o.ph)sfx.whoosh();return}
+  if(k==='cialo'){if(t.ph===o.ph){if(t.sent.length>o.sent.length)sfx.tick();return}
+    if(t.ph==='pins')t.P.forEach((_,i)=>at(400+i*550,()=>sfx.tick()));else{sfx.whoosh();if(A)at(1500,()=>t.R.some(r=>r.ok)?sfx.win():t.R.some(r=>r.w)?sfx.ok():sfx.bad())}return}
   if(k==='czarna'){if(t.ph!==o.ph||t.hints.length!==o.hints.length)sfx.whoosh();else if(t.n>o.n)t.last==='t'?sfx.ok():t.last==='n'?sfx.tick():sfx.whoosh();return}
   if(k==='gluchy'&&t.ph==='show'){if(t.res&&!o.res)t.res==='ok'?sfx.win():sfx.bad();else if(t.open!==o.open||t.no!==o.no||t.ph!==o.ph)sfx.whoosh();return}
   if(A&&o.ph!=='show'&&o.ph!=='end'){if(k==='malarz')at(500,()=>sfx.win());else if(k==='skala'){sfx.drum(1);at(1700,()=>sfx.win())}else if(k==='tabu')t.ok?sfx.win():sfx.whoosh();else if(k==='kolej'){sfx.drum(2);at(3000,()=>t.d>0?sfx.win():sfx.bad())}else{sfx.drum(1.6);at(2000,()=>sfx.win())}return}
@@ -2096,7 +2131,7 @@ function tvFx(){
   if(tr&&(S.phase!=='question'||S.qId!==tr.dataset.q))trapEnd(tr);
   if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
   if(!f||f.id===seenFx)return;seenFx=f.id;
-  const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(tgK(qOf(S.qId))==='mina'||tgK(qOf(S.qId))==='rys'?4200:isC4(tgK(qOf(S.qId)))?S.tg?.auto?4600:S.tg?.res==='take'?2400:3400:isG5(tgK(qOf(S.qId)))?{malarz:4400,skala:4400,tabu:1600,kolej:5600,globus:4200+(S.tg?.res||[]).length*160,stoper:1500+(S.tg?.res||[]).length*450,pole:S.tg?.res==='boom'?1900:1300,gluchy:0,zkola:2600,czarna:5200}[tgK(qOf(S.qId))]:qOf(S.qId)?.tri?(S.tg?.ok||[]).length>=qOf(S.qId).tri.length?1500:3600:qOf(S.qId)?.answerImageId||qOf(S.qId)?.opts?3600:2800):0;
+  const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(tgK(qOf(S.qId))==='mina'||tgK(qOf(S.qId))==='rys'?4200:isC4(tgK(qOf(S.qId)))?S.tg?.auto?4600:S.tg?.res==='take'?2400:3400:isG5(tgK(qOf(S.qId)))?{malarz:4400,skala:4400,tabu:1600,kolej:5600,globus:4200+(S.tg?.res||[]).length*160,stoper:1500+(S.tg?.res||[]).length*450,pole:S.tg?.res==='boom'?1900:1300,gluchy:0,zkola:2600,czarna:5200,cialo:3600+(S.tg?.res||[]).length*120}[tgK(qOf(S.qId))]:qOf(S.qId)?.tri?(S.tg?.ok||[]).length>=qOf(S.qId).tri.length?1500:3600:qOf(S.qId)?.answerImageId||qOf(S.qId)?.opts?3600:2800):0;
   crownHold=Date.now()+W+3500;fxHold=W?f.id:null;fxSet(()=>showFx(f),W);
   if(W)fxSet(()=>fxWarm(f),W-900);
 }

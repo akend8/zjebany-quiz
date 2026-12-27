@@ -39,7 +39,7 @@
 .c4 .hbR .w{background:#0f4424;box-shadow:inset 0 0 0 .3vh #35c26a}.c4 .hbR .w p span{color:#9df0b8}
 .c4 .hbR em{flex:none;font-weight:900;font-size:calc(4vh*var(--k,1));line-height:1;color:#fff}
 .c4 .hbR.dw{grid-template-columns:1fr 1fr;gap:.8vh;max-width:62vh}.c4 .hbR.dw .fc{--h:calc(5vh*var(--k,1))}.c4 .hbR.dw>div{gap:.8vh;padding-right:.8vh}.c4 .hbR.dw p b{font-size:calc(2.4vh*var(--k,1))}.c4 .hbR.dw p span{font-size:calc(2vh*var(--k,1))}.c4 .hbR.dw em{font-size:3.2vh}
-.c4 .hbK{position:absolute;right:0;bottom:-3.4vh;font-weight:600;font-size:1.5vh;opacity:.55}
+.c4 .hbK{position:absolute;right:0;bottom:-3.8vh;font-weight:600;font-size:1.5vh;opacity:.55}
 /* Telefon gracza (cialo.js) */
 .hbT{display:flex;flex-direction:column;gap:10px;width:100%;height:100%;min-height:0;font-family:Montserrat,sans-serif}
 .hbV{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#54202a,#22090e 75%);box-shadow:inset 0 0 0 2px #a8701d;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}

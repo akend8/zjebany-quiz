@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gry8.css?v=1.194">
 <meta name="theme-color" content="#2a1812">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -58,6 +59,13 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 .spyC .f{font-size:16px}.spyC .f i{font-style:normal;font-size:44px}
 .spyN{background:#1b1c21;border-radius:14px;padding:14px 16px;margin:0 0 14px;text-align:center;font:700 17px/1.4 Montserrat;color:#d4d4d8}.spyN b{color:#fff}.spyN p{margin:6px 0 0;font:900 21px/1.25 Montserrat;color:#ffe2a0}
 .gpW{font:900 40px/1.1 Montserrat;text-align:center;color:#fff;background:#9c1a30;border:3px solid #e9b949;border-radius:20px;padding:46px 12px;margin:0 0 14px;overflow-wrap:anywhere}
+/* V1.194 gdzie to masz: postać na cały ekran, strona się nie przewija */
+.ciaE{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:12px;background:radial-gradient(circle at 50% 0,#3a2019,#0f0a08 70%) #0f0a08}
+.ciaE header{flex:none;display:flex;align-items:center;gap:10px}.ciaE header span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 16px Montserrat;color:#d4d4d8}.ciaE header b{color:var(--c)}
+.ciaE header button{flex:none;min-height:44px;padding:0 14px;font-size:15px;border-left:0;border-radius:12px}
+.ciaE .rysT{flex:none;margin:0;font-size:24px}.ciaE h2{flex:none;margin:0;font:900 clamp(19px,6vw,26px)/1.15 Montserrat;text-align:center;text-wrap:balance;color:#ffe2a0}
+.ciaE>div{flex:1;min-height:0;width:100%;max-width:520px;margin:0 auto}
+.ciaE .hbU button{border-left:0;padding:0 12px;text-align:center}.ciaE .hbV .hbZ{border-left:0}
 /* V1.179 malarz, skala, globus */
 .tarcza{display:block;width:100%;height:auto}#skD{touch-action:none;cursor:pointer;margin:0 0 4px}
 .spyC .tarcza{width:82%}.spyC.sk{height:270px}.spyC.sm{height:130px;margin-top:14px}.spyC.sm .f{font-size:15px;gap:4px}.spyC.sm span b{font-size:21px}.spyC.sm .r{font-size:14px;gap:4px}
@@ -77,11 +85,12 @@ label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-g
 <img class="lew" src="lew.webp" alt=""><h1>Mocny Wieczór</h1>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.193"></script>
+<script src="config.js?v=1.194"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.193"></script>
-<script src="tel5.js?v=1.193"></script>
-<script src="cut.js?v=1.193"></script>
+<script src="geo.js?v=1.194"></script>
+<script src="tel5.js?v=1.194"></script>
+<script src="cialo.js?v=1.194"></script>
+<script src="cut.js?v=1.194"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -115,11 +124,11 @@ setInterval(spySay,2500);
 let g5Out={},g5One='',malSt={p:null},malPad=null,malHere='',skV=50,gloSt=null,gloCtl=null,swP=null;
 const ink=c=>/^#[0-9a-f]{6}$/i.test(c||'')?'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.7).toString(16).padStart(2,'0')).join(''):'#111';
 const malTurn=()=>S.tg.ord[S.tg.i%S.tg.ord.length];
-const g5Got=v=>{if(v.q==='fin')return finGot(v);const T=S?.tg||{};if(S?.phase!=='question'||v.q!==S.qId)return true;if(v.k==='gin')return!!T.ph||!!T.rd?.[v.from];if(v.k==='gout')return!!T.ph||!T.rd?.[v.from];if(v.k==='stop')return T.ph!=='run'||T.run!==v.r||T.sent?.[v.from]!=null;if(v.k==='gw')return T.ph!=='work'||T.run!==v.r||T.i!==v.i||!!T.sent?.[v.from];if(v.k==='line')return T.st!=='draw'||T.run!==v.r||T.i!==v.i;if(v.k==='mv')return T.st!=='vote'||T.run!==v.r||T.votes?.[v.from]===v.to;if(v.k==='pos')return T.ph!=='guess'||T.pos?.[v.from]===v.v;const p=T.pins?.[v.from];return!!p&&p.lat===v.lat&&p.lon===v.lon};
+const g5Got=v=>{if(v.q==='fin')return finGot(v);const T=S?.tg||{};if(S?.phase!=='question'||v.q!==S.qId)return true;if(v.k==='gin')return!!T.ph||!!T.rd?.[v.from];if(v.k==='gout')return!!T.ph||!T.rd?.[v.from];if(v.k==='stop')return T.ph!=='run'||T.run!==v.r||T.sent?.[v.from]!=null;if(v.k==='gw')return T.ph!=='work'||T.run!==v.r||T.i!==v.i||!!T.sent?.[v.from];if(v.k==='cia'){const p=T.pins?.[v.from];return T.ph!=='work'||T.run!==v.r||!!p&&p.s===v.s&&p.x===v.x&&p.y===v.y}if(v.k==='line')return T.st!=='draw'||T.run!==v.r||T.i!==v.i;if(v.k==='mv')return T.st!=='vote'||T.run!==v.r||T.votes?.[v.from]===v.to;if(v.k==='pos')return T.ph!=='guess'||T.pos?.[v.from]===v.v;const p=T.pins?.[v.from];return!!p&&p.lat===v.lat&&p.lon===v.lon};
 const g5Pend=k=>Object.values(g5Out).filter(o=>o.v.k===k&&o.v.q===S.qId).map(o=>o.v.from);
 function g5Send(k,from,x,t){const v={q:S.qId,r:S.tg?.run,k,from,...x};g5Out[k+from]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v});navigator.vibrate?.(40);flash=t;me=null;app.dataset.k='';draw()}
 setInterval(()=>{for(const [k,o] of Object.entries(g5Out)){if(g5Got(o.v))delete g5Out[k];else if(o.n++>7){delete g5Out[k];if(S)draw()}else ch.send({type:'broadcast',event:'g5',payload:o.v})}},2500);
-const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?v=1.193';s.onload=ok;s.onerror=()=>{s.remove();swP=null;no()};document.head.append(s)}));
+const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?v=1.194';s.onload=ok;s.onerror=()=>{s.remove();swP=null;no()};document.head.append(s)}));
 const hold=(front,back,cls)=>`<button type="button" class="spyC ${cls||''}${spyOn?' on':''}" id="spyC"><span class="f"><i>🤫</i><b>Przytrzymaj palec</b>${front}</span><span class="r">${back}</span></button>`;
 const malCard=(id,q)=>S.tg.spy===id?'🖌️<b>Ty ściemniasz!</b>Nie znasz hasła. Patrz, co rysują inni, i udawaj, że wiesz.':`🖌️<b>${esc(q.loc)}</b>To jest hasło. Jedna osoba go nie zna i będzie udawać.`;
 // gra na P: hasła widzi tylko telefon osoby, która kliknęła „To ja opisuję”
@@ -154,6 +163,28 @@ function g6Draw(P,q,c){
   if(d)gBl=window.ZQ_BLOK($('#mal'),gPad.st,()=>{const b=$('#gOk');if(b)b.disabled=!gPad.st.L.length});
   else{window.ZQ_RYS.show($('#gIm'),window.ZQ_RYS.dec(G.d));if(!G.d)$('#gIm').insertAdjacentHTML('afterend','<p class="msg" style="margin:0 0 12px;font-size:15px">Pusta kartka, ktoś nie zdążył. Wymyśl coś!</p>');$('#gTx').oninput=e=>{$('#gOk').disabled=!e.target.value.trim()}}
   const f=()=>{const e=$('#gT');if(!e){clearInterval(gI);return}const l=Math.max(0,gLeft());e.textContent=l+' s';e.classList.toggle('low',l<=5);if(!l){clearInterval(gI);gWork()}};gI=setInterval(f,250);f()}
+// Gdzie to masz: imię klika się przed startem, a po wysłaniu pinezki ten sam telefon może przejąć ktoś, kto nie ma swojego
+let cP={k:'',pin:null,c:null},cI=0,cSk=0;
+const cDone=id=>!!S.tg?.pins?.[id]||g5Out['cia'+id]?.v.r===S.tg?.run;
+function cSend(p){const id=gId.id;if(!p||S?.tg?.ph!=='work'||cDone(id))return;clearInterval(cI);g5Send('cia',id,{s:p.s,x:p.x,y:p.y},'');flash=''}
+function g8Draw(P,q){
+  const T=S.tg||{},id=gId.k===gKey()&&P.some(p=>p.id===gId.id)?gId.id:'',my=P.find(p=>p.id===id),go=(k,h)=>{if(app.dataset.k===k)return false;clearInterval(cI);app.dataset.k=k;$('#sub').textContent='';app.innerHTML=h;return true},
+    who=L=>`<div class="list who">${L.map(p=>`<button data-gme="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div>`;
+  if(!cSk){cSk=1;for(const s of 'fb')new Image().src=`cialo/skora_${s}.webp`}
+  if(T.ph==='pins')return go('g8p','<p class="msg">Patrz na telewizor 📺<br>Zobaczymy, kto gdzie to ma.</p>');
+  if(!T.ph){
+    if(!id){const L=P.filter(p=>!T.rd?.[p.id]);return go(['g8n',S.qId,L.map(p=>p.id)].join(),`<div class="step">🦴 Kim jesteś?</div>${L.length?who(L):'<p class="msg">Wszyscy gotowi ✓<br>Patrzcie na telewizor 📺</p>'}`)}
+    if(!T.rd?.[id]&&!g5Out['gin'+id]){const v={q:S.qId,k:'gin',from:id};g5Out['gin'+id]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v})}
+    return go(['g8r',S.qId,id].join(),`<div class="whoBar" style="--c:${esc(my.color)}"><span>Grasz jako <b>${esc(my.name)}</b></span></div><div class="step">🦴 Gotowe!</div><p class="msg" style="margin:0 0 20px">Za chwilę zobaczysz tu postać i masz 30 sekund.<br>Klikasz miejsce, o które pyta telewizor, i wysyłasz.</p><button class="skip" id="gNo">To nie ja</button>`)}
+  if(gT.k!==T.run)gT={k:T.run,t:Date.now()-(q.age||0)};
+  if(!id||cDone(id)){const L=P.filter(p=>!cDone(p.id)&&(!id||!T.rd?.[p.id])),ok=id&&cDone(id);
+    return go(['g8w',T.run,id,L.map(p=>p.id)].join(),`${ok?`<div class="step">📍 Pinezka wysłana ✓</div><p class="msg" style="margin:0 0 22px">${L.length?'Nie mów, gdzie jest Twoja!':'Nie mów, gdzie jest Twoja!<br>Wynik pokaże telewizor 📺'}</p>${L.length?'<div class="qs">Ktoś nie ma telefonu? Podaj mu swój i niech kliknie imię:</div>':''}`:`<div class="step">🦴 Kim jesteś?</div><div class="qs">${esc(q.text)}</div>`}${L.length?who(L):ok?'':'<p class="msg">Wszyscy wysłali ✓<br>Patrzcie na telewizor 📺</p>'}`)}
+  const K=['g8k',T.run,id].join();if(app.dataset.k===K&&$('.ciaE'))return;
+  const mk=S.qId+id;if(cP.k!==mk)cP={k:mk,pin:null,c:null};else cP.pin=cP.c?.pin||cP.pin;
+  app.dataset.k='';go(K,`<div class="ciaE"><header style="--c:${esc(my.color)}"><span>Grasz jako <b>${esc(my.name)}</b></span><div class="rysT" id="cT"></div><button id="cNo">To nie ja</button></header><h2>${esc(q.text)}</h2><div id="cB"></div></div>`);
+  cP.c=window.ZQ_CIALO.tel($('#cB'),{pin:cP.pin,wyslij:cSend});
+  // kto zdąży postawić pinezkę, ale nie kliknie „Tutaj!”, temu wyśle się sama, gdy minie czas
+  const late=Date.now()-gT.t>=3e4,f=()=>{const e=$('#cT');if(!e){clearInterval(cI);return}const l=Math.max(0,Math.ceil(30-(Date.now()-gT.t)/1000));e.textContent=l?l+' s':'Po czasie!';e.style.fontSize=l?'':'15px';e.classList.toggle('low',l<=5);if(!l&&!late&&cP.c?.pin)cSend(cP.c.pin)};cI=setInterval(f,250);f()}
 // Ostatnia runda (też cztery odpowiedzi): jeden telefon to jedna osoba do końca gry. Kliknięta odpowiedź idzie sama, gdy skończy się czas.
 let fT={k:'',t:0},fS={k:'',i:null},fI=0;
 const finNow=()=>['final','end'].includes(S?.phase)?S.view?.fin:null,finId=()=>gId.k===S.g+'|fin'&&S.players.some(p=>p.id===gId.id)?gId.id:'';
@@ -222,6 +253,7 @@ function draw(){
     app.innerHTML=!on?`<div class="step">🧭 Skala</div><p class="msg">Skojarzenie wymyśla <b>${esc(a?.name)}</b>.<br>Reszta słucha i za chwilę ustawi wskazówki.</p><button class="send" id="iSk">🧭 To ja (${esc(a?.name)})</button>`
       :`<div class="step">🧭 Twój cel</div>${hold('żeby zobaczyć, gdzie jest cel. Nikomu nie pokazuj!',window.ZQ_TARCZA(q.tgt,1),'sk')}<div class="ends"><b>◀ ${esc(q.ends?.[0])}</b><b>${esc(q.ends?.[1])} ▶</b></div><p class="msg" style="margin-top:0">Powiedz na głos jedno skojarzenie, które pasuje dokładnie w zielone pole.</p>`;return}
   if(S.phase==='question'&&(c?.stoper||c?.gluchy))return g6Draw(P,q,c);
+  if(S.phase==='question'&&c?.cialo)return g8Draw(P,q);
   const kind=kindOf(),gv=galVote(),K=kind&&aKey();
   if(!me&&!kind&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}
   if(kind&&askedQ!==K){askedQ=K;me=null;spyOn=spyHeld=false;app.dataset.k='';skV=50;gloSt=null;if((kind==='szp'||kind==='mvo')&&spyIds().length===1)me=spyIds()[0];pin=null;shotImg='';rysOn=false;clearInterval(rysI);if(gv&&lastBy[S.qId]?.length===1)me=lastBy[S.qId][0]}
@@ -306,6 +338,7 @@ document.addEventListener('click',e=>{
   if(b.id==='gNo'&&S.phase==='final'){const id=gId.id;delete g5Out['fgin'+id];gWho('');return finSay('gout',id,{})}
   if(b.dataset.gme){gWho(b.dataset.gme);delete g5Out['gout'+gId.id];if(S.tg?.ph)return draw();return gSay('gin',{})}
   if(b.id==='gNo'){delete g5Out['gin'+gId.id];gSay('gout',{});gWho('');return draw()}
+  if(b.id==='cNo'){gWho('');cP={k:'',pin:null,c:null};return draw()}
   if(b.id==='stopB')return gSay('stop',{ms:Date.now()-gT.t});
   if(b.id==='gOk')return gWork();
   if(b.id==='gUn')return gBl?.undo();

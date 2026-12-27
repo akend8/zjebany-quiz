@@ -1,4 +1,4 @@
-// Gra „Gdzie to masz?” do wypróbowania (podglad.html?cialo): na dole przyciski jak na pilocie, osobno telefon gracza. Nie jest jeszcze w grze.
+// Gra „Gdzie to masz?” do wypróbowania (podglad.html?cialo): na dole przyciski jak na pilocie, osobno telefon gracza. W grze od V1.194.
 (()=>{
 if(!window.__cialo)return;
 const N=[['p1','Mocny','#ff4d6d','😎'],['p2','Natka','#ffd23f','🤪'],['p3','Piter','#3ddc97','🥴'],['p4','Kinga','#4cc9f0','🤠'],['p5','Seba','#c77dff','😜']];
