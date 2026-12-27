@@ -143,6 +143,15 @@ const FX={
    s.at(t/1000+.05,x=>{s.osc(d>0?196:233,x,.16,{type:'triangle',vol:.2});s.osc(d>0?233:294,x+.18,.3,{type:'triangle',vol:.2})})});
   s.at(2.42,t=>s.noise(t,.3,{vol:.16,bp:2200,q:.9,to:500}));
  },
+ // rentgen: po bokach kafelka stoi postać z przodu i z tyłu, a linia zjeżdża w dół i zostawia sam szkielet
+ skan(b,f,w,s){
+  const a=1050,z=2150,L='linear',ob=n=>`<img src="cialo/3d/we_${n}.webp" alt="">`;
+  [['p',-1],['t',1]].forEach(([n,d])=>{const o=mk(b,'wxsk '+(d<0?'l':'r'),`<i><i>${ob('s'+n)}</i></i><i><i>${ob('k'+n)}</i></i>`),[S,K]=o.children,ox=T(d*60+'vh');
+   an(o,[[480,ox,EO],[980,T()],[2420,T(),EI],[2950,ox]]);
+   an(S,[[a,T(0,'0%'),L],[z,T(0,'100%')]]);an(S.firstChild,[[a,T(0,'0%'),L],[z,T(0,'-100%')]]);an(K,[[a,T(0,'-100%'),L],[z,T(0,'0%')]]);an(K.firstChild,[[a,T(0,'100%'),L],[z,T(0,'0%')]])});
+  an(mk(b,'wxbm'),[[a-160,{...T(0,'5vh','scaleX(0)'),opacity:1},EO],[a,{...T(0,'5vh','scaleX(1)'),opacity:1},L],[z,{...T(0,'95vh','scaleX(1)'),opacity:1}],[z+220,{...T(0,'95vh','scaleX(0)'),opacity:1}]]);
+  s.at(.5,t=>s.noise(t,.4,{vol:.14,bp:500,q:.8,to:1800}));s.at(a/1000,t=>{s.osc(150,t,1.1,{type:'triangle',vol:.16,slide:520});s.noise(t,1.1,{vol:.05,bp:2400,q:3,to:5200})});[0,.13].forEach(x=>s.at(z/1000+x,t=>s.osc(1240,t,.09,{vol:.16})));
+ },
  // litery P lecą w górę po obu stronach kafelka
  literaP(b,f,w,s){
   [6,88,20,74,12,82,2,93].forEach((x,i)=>{const t=560+i*150,u=i%2?1:-1,z=1+(i%3)*.25;an(mk(b,'wxN wxgp'+(i%3),'P',`left:${x}vw`),[[t,{...T(0,'0',`rotate(${-14*u}deg) scale(${z})`),opacity:1},'ease-out'],[t+900,{...T(0,'-66vh',`rotate(${10*u}deg) scale(${z})`),opacity:1}],[t+1300,{...T(0,'-92vh',`rotate(${-6*u}deg) scale(${z})`),opacity:0}]]);s.at(t/1000,x=>{s.noise(x,.04,{vol:.3,bp:500,q:1.2});s.osc(180+i*38,x,.09,{vol:.22,slide:120+i*30})})});
@@ -152,7 +161,7 @@ const FX={
   s.at(1.18,t=>{s.osc(95,t,.3,{vol:.5,slide:45});s.noise(t,.12,{vol:.4,bp:260,q:.7})});s.at(2.34,t=>s.noise(t,.7,{vol:.14,bp:300,q:.7,to:900}));
  }};
 // Najpierw rodzaj kategorii, potem nazwa. Podkategorie biorą wejście od głównej, a kategoria bez swojego motywu dostaje drzwi z lwem.
-const FLAG=[['bomb','bomba'],['duel','miecze'],['zoom','aparat'],['auc','mlotek'],['draw','olowek'],['rys','kredki'],['vote','rece'],['num','liczby'],['map','pinezka'],['mina','miny'],['tele','telepatia'],['tylem','obrot'],['szp','szpieg'],['gp','literaP'],['ank','rece'],['znik','kurtyna'],['wiem','liczby'],['rev','plyta'],['lyrics','plyta'],['trzy','kredki'],['malarz','kredki'],['skala','rece'],['tabu','obrot'],['kolej','liczby'],['globus','pinezka'],['stoper','kola'],['pole','bomba'],['gluchy','kredki'],['zkola','kola'],['czarna','szpieg'],['cialo','pinezka']];
+const FLAG=[['bomb','bomba'],['duel','miecze'],['zoom','aparat'],['auc','mlotek'],['draw','olowek'],['rys','kredki'],['vote','rece'],['num','liczby'],['map','pinezka'],['mina','miny'],['tele','telepatia'],['tylem','obrot'],['szp','szpieg'],['gp','literaP'],['ank','rece'],['znik','kurtyna'],['wiem','liczby'],['rev','plyta'],['lyrics','plyta'],['trzy','kredki'],['malarz','kredki'],['skala','rece'],['tabu','obrot'],['kolej','liczby'],['globus','pinezka'],['stoper','kola'],['pole','bomba'],['gluchy','kredki'],['zkola','kola'],['czarna','szpieg'],['cialo3','skan'],['cialo','pinezka']];
 const NAME=[[/gwiazdk/,'gwiazdka'],[/prawda|ściem|sciem|fałsz/,'wykres'],[/służył|sluzyl|staroc|stare/,'kola'],[/muz|piosen|karaoke/,'plyta'],[/film|serial|kino|bajk/,'kurtyna'],[/piłk|pilk|sport/,'pilka']];
 const key=c=>{if(!c)return'';const g=FLAG.find(([k])=>c[k]);if(g)return g[1];if(c.kind==='music')return'plyta';const n=String(c.name||'').toLowerCase(),m=NAME.find(([r])=>r.test(n));return m?m[1]:c.quote?'kolumny':c.faces?'miny':''};
 window.ZQ_CATFX=({w,c,top},snd)=>{
