@@ -152,6 +152,29 @@ const FX={
   an(mk(b,'wxbm'),[[a-160,{...T(0,'5vh','scaleX(0)'),opacity:1},EO],[a,{...T(0,'5vh','scaleX(1)'),opacity:1},L],[z,{...T(0,'95vh','scaleX(1)'),opacity:1}],[z+220,{...T(0,'95vh','scaleX(0)'),opacity:1}]]);
   s.at(.5,t=>s.noise(t,.4,{vol:.14,bp:500,q:.8,to:1800}));s.at(a/1000,t=>{s.osc(150,t,1.1,{type:'triangle',vol:.16,slide:520});s.noise(t,1.1,{vol:.05,bp:2400,q:3,to:5200})});[0,.13].forEach(x=>s.at(z/1000+x,t=>s.osc(1240,t,.09,{vol:.16})));
  },
+ // Fachowiec: po obu stronach kafelka spadają warstwy cegieł, a na końcu mur się rozsuwa
+ cegly(b,f,w,s){
+  const N=7,row=o=>`<svg viewBox="0 0 300 100" preserveAspectRatio="none"><rect width="300" height="100" fill="#d9c7a8"/>${[0,1,2,3].map(i=>{const x=i*100-(o?50:0);return `<rect x="${x+3}" y="5" width="94" height="90" rx="4" fill="${['#b5482f','#a63f2a','#bf5537','#9c3a28'][(i*3+o*2)%4]}"/><rect x="${x+3}" y="5" width="94" height="16" rx="4" fill="#fff" opacity=".13"/><rect x="${x+3}" y="80" width="94" height="15" rx="4" fill="#000" opacity=".16"/>`}).join('')}</svg>`;
+  for(const d of[-1,1]){const o=mk(b,'wxmu '+(d<0?'l':'r'));an(o,[[2260,T(),IO],[2980,T(d*102+'%')]]);
+   for(let i=0;i<N;i++){const t=430+i*150+(d>0?60:0);an(mk(o,'wxce',row(i%2),`bottom:${(i*100/N).toFixed(3)}%`),[[t,T(0,'-104vh'),EI],[t+330,T()],[t+390,T(0,'-1.1vh')],[t+450,T()]])}}
+  for(let i=0;i<N;i++)s.at((760+i*150)/1000,t=>{s.noise(t,.07,{vol:.34,bp:420+i*50,q:1.1});s.osc(120+i*9,t,.09,{type:'triangle',vol:.3,slide:62})});
+  s.at(2.28,t=>s.noise(t,.65,{vol:.18,bp:260,q:.7,to:620}));
+ },
+ // Podaj mi…: narzędzia albo babskie rzeczy latają łukiem z jednej strony na drugą
+ rzuty(b,f,w,s,c){
+  const L=/zalot|bab|kobie|dam|mak|kosm/i.test(c?.name||'')?['👠','👜','💄','👗','💅','👒','👛','👠']:['🔨','🔧','🔩','⛏️','⚙️','📏','🔨','🔧'];
+  L.forEach((n,i)=>{const d=i%2?-1:1,t=470+i*185,o=mk(i%3?b:f,'wxrz',`<i>${n}</i>`,`top:${[58,74,50,80,64,54,78,60][i]}vh`),h=[52,60,40,66,48,44,62,50][i];
+   an(o,[[t,{...T(d>0?'-20vw':'104vw'),opacity:1}],[t+1150,{...T(d>0?'104vw':'-20vw'),opacity:1}]]);
+   an(o.firstChild,[[t,T(0,'0',`rotate(${-40*d}deg)`),'cubic-bezier(.2,.7,.6,1)'],[t+575,T(0,`-${h}vh`,`rotate(${170*d}deg)`),'cubic-bezier(.4,0,.8,.3)'],[t+1150,T(0,'0',`rotate(${400*d}deg)`)]]);
+   s.at(t/1000,x=>s.noise(x,.32,{vol:.13,bp:700+i*90,q:1,to:2400}))});
+  s.at(2.05,t=>{s.osc(1900,t,.05,{vol:.12});s.osc(1420,t+.04,.16,{vol:.12});s.noise(t,.05,{vol:.3,bp:2600,q:1.4})});
+ },
+ // Mejk-Ap: odciski szminki jeden po drugim, a na końcu odlatują jak całusy
+ calusy(b,f,w,s){
+  [[7,58,-16],[80,16,14],[17,12,12],[74,62,-12],[2,30,20],[88,42,8],[25,68,-8],[66,4,-18]].forEach(([x,y,r],i)=>{const t=480+i*165,z=1+(i*5%3)*.16,q=`rotate(${r}deg)`;
+   an(mk(b,'wxca','💋',`left:${x}vw;top:${y}vh`),[[t-1,{...T(0,'0',`${q} scale(${z*1.9})`),opacity:0}],[t,{...T(0,'0',`${q} scale(${z*1.9})`),opacity:.4},EO],[t+190,{...T(0,'0',`${q} scale(${z*.92})`),opacity:1}],[t+290,{...T(0,'0',`${q} scale(${z})`),opacity:1}],[2180+i*50,{...T(0,'0',`${q} scale(${z})`),opacity:1},'ease-in'],[2760+i*50,{...T(0,'-22vh',`${q} scale(${z*.7})`),opacity:0}]]);
+   s.at(t/1000+.05,k=>{s.osc(620+i*45,k,.07,{vol:.16,slide:1500+i*60});s.noise(k+.05,.035,{vol:.24,bp:2300,q:2.2})})});
+ },
  // litery P lecą w górę po obu stronach kafelka
  literaP(b,f,w,s){
   [6,88,20,74,12,82,2,93].forEach((x,i)=>{const t=560+i*150,u=i%2?1:-1,z=1+(i%3)*.25;an(mk(b,'wxN wxgp'+(i%3),'P',`left:${x}vw`),[[t,{...T(0,'0',`rotate(${-14*u}deg) scale(${z})`),opacity:1},'ease-out'],[t+900,{...T(0,'-66vh',`rotate(${10*u}deg) scale(${z})`),opacity:1}],[t+1300,{...T(0,'-92vh',`rotate(${-6*u}deg) scale(${z})`),opacity:0}]]);s.at(t/1000,x=>{s.noise(x,.04,{vol:.3,bp:500,q:1.2});s.osc(180+i*38,x,.09,{vol:.22,slide:120+i*30})})});
@@ -161,7 +184,7 @@ const FX={
   s.at(1.18,t=>{s.osc(95,t,.3,{vol:.5,slide:45});s.noise(t,.12,{vol:.4,bp:260,q:.7})});s.at(2.34,t=>s.noise(t,.7,{vol:.14,bp:300,q:.7,to:900}));
  }};
 // Najpierw rodzaj kategorii, potem nazwa. Podkategorie biorą wejście od głównej, a kategoria bez swojego motywu dostaje drzwi z lwem.
-const FLAG=[['bomb','bomba'],['duel','miecze'],['zoom','aparat'],['auc','mlotek'],['draw','olowek'],['rys','kredki'],['vote','rece'],['num','liczby'],['map','pinezka'],['mina','miny'],['tele','telepatia'],['tylem','obrot'],['szp','szpieg'],['gp','literaP'],['ank','rece'],['znik','kurtyna'],['wiem','liczby'],['rev','plyta'],['lyrics','plyta'],['trzy','kredki'],['malarz','kredki'],['skala','rece'],['tabu','obrot'],['kolej','liczby'],['globus','pinezka'],['stoper','kola'],['pole','bomba'],['gluchy','kredki'],['zkola','kola'],['czarna','szpieg'],['cialo','skan']];
+const FLAG=[['bomb','bomba'],['duel','miecze'],['zoom','aparat'],['auc','mlotek'],['draw','olowek'],['rys','kredki'],['vote','rece'],['num','liczby'],['map','pinezka'],['mina','miny'],['tele','telepatia'],['tylem','obrot'],['szp','szpieg'],['gp','literaP'],['ank','rece'],['znik','kurtyna'],['wiem','liczby'],['rev','plyta'],['lyrics','plyta'],['trzy','kredki'],['malarz','kredki'],['skala','rece'],['tabu','obrot'],['kolej','liczby'],['globus','pinezka'],['stoper','kola'],['pole','bomba'],['gluchy','kredki'],['zkola','kola'],['czarna','szpieg'],['cialo','skan'],['dom','cegly'],['buzia','calusy'],['podaj','rzuty']];
 const NAME=[[/gwiazdk/,'gwiazdka'],[/prawda|ściem|sciem|fałsz/,'wykres'],[/służył|sluzyl|staroc|stare/,'kola'],[/muz|piosen|karaoke/,'plyta'],[/film|serial|kino|bajk/,'kurtyna'],[/piłk|pilk|sport/,'pilka']];
 const key=c=>{if(!c)return'';const g=FLAG.find(([k])=>c[k]);if(g)return g[1];if(c.kind==='music')return'plyta';const n=String(c.name||'').toLowerCase(),m=NAME.find(([r])=>r.test(n));return m?m[1]:c.quote?'kolumny':c.faces?'miny':''};
 window.ZQ_CATFX=({w,c,top},snd)=>{
@@ -170,7 +193,7 @@ window.ZQ_CATFX=({w,c,top},snd)=>{
  // Budowanie dopiero, gdy kafelek już leci: start jego ruchu nie przycina. Zegar liczony od kliknięcia.
  const go=performance.now(),t0=snd.T0();
  setTimeout(()=>{if(!w.isConnected)return;const b=document.createElement('div'),f=document.createElement('div');b.className='catFx';f.className='catFx fr';T0=go;
-  document.querySelector('.tv').append(b,f);FX[k](b,f,w,{...snd,at:(d,fn)=>{if(snd.on())fn(t0+d)}});
+  document.querySelector('.tv').append(b,f);FX[k](b,f,w,{...snd,at:(d,fn)=>{if(snd.on())fn(t0+d)}},c);
   setTimeout(()=>{b.remove();f.remove()},D-120)},140);
 };
 })();

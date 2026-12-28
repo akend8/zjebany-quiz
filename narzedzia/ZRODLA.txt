@@ -47,3 +47,63 @@ szublera.webp: „Calibro di plastica 1.jpg”, autor: User:cav, licencja: domen
 walek.webp: „Bigoudi.JPG”, autor: Paternel 1, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Bigoudi.JPG
 waserwaga.webp: „Nivelilo.jpg”, autor: nieznany, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Nivelilo.jpg
 zalotka.webp: „Eyelash-curler.jpg”, autor: Shelley, licencja: CC BY 2.0, https://commons.wikimedia.org/wiki/File:Eyelash-curler.jpg
+beret.webp: „Beret, cream with felt appliques.jpg”, autor: Peloponnesian Folklore Foundation, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Beret%2C_cream_with_felt_appliques.jpg
+betoniarka.webp: „2012-04 Prosigk 05.jpg”, autor: Ralf Lotys, licencja: CC BY 3.0, https://commons.wikimedia.org/wiki/File:2012-04_Prosigk_05.jpg
+blyszczyk.webp: „Lipgloss.jpg”, autor: Liwe-photos Photography, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Lipgloss.jpg
+broszka.webp: „2025.07.27 Vintage costume jewellery Flea Market Minsk 02.jpg”, autor: Tess Mattew, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2025.07.27_Vintage_costume_jewellery_Flea_Market_Minsk_02.jpg
+calowka.webp: „Cinta métrica adaptada (braille).jpg”, autor: Poniol60, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Cinta_m%C3%A9trica_adaptada_%28braille%29.jpg
+cienie.webp: „Anastasia Beverly Hills makeup palette.jpg”, autor: Honey_souls, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Anastasia_Beverly_Hills_makeup_palette.jpg
+diadem.webp: „BERLIN IRONWORK TIARA (Hunt museum).jpg”, autor: {Artist / Designer /Maker :} Johann Conrad Philipp Geiss (attrib), licencja: domena publiczna albo CC0, https://commons.wikimedia.org/wiki/File:BERLIN_IRONWORK_TIARA_%28Hunt_museum%29.jpg
+druciak.webp: „Drahtbürste aus Spremberg1.jpg”, autor: Muldentaler2, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Drahtb%C3%BCrste_aus_Spremberg1.jpg
+fascynator.webp: „Grijs-groene dameshoed, haarnet van voile met paarse en lila zijden bloemen, objectnr 65888.JPG”, autor: Jean Martory, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Grijs-groene_dameshoed%2C_haarnet_van_voile_met_paarse_en_lila_zijden_bloemen%2C_objectnr_65888.JPG
+frotka.webp: „Vaga-scrunchie-render.webp”, autor: Battyboy663, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Vaga-scrunchie-render.webp
+grzebien.webp: „Cai luoc.jpg”, autor: vi:User:Bdanh, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Cai_luoc.jpg
+grzechotka.webp: „Cricchetto Beta.jpg”, autor: Cav, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Cricchetto_Beta.jpg
+imbus.webp: „Allen keys.jpg”, autor: Scott Ehardt, licencja: domena publiczna albo CC0, https://commons.wikimedia.org/wiki/File:Allen_keys.jpg
+japonki.webp: „Ashanti Footwear.jpg”, autor: Dhee jah, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Ashanti_Footwear.jpg
+kalosze.webp: „BOOTS.jpg”, autor: Haogenarchive, licencja: domena publiczna albo CC0, https://commons.wikimedia.org/wiki/File:BOOTS.jpg
+kardigan.webp: „Example of binge knitting.jpg”, autor: Hallands kulturhistoriska museum, licencja: CC BY 4.0, https://commons.wikimedia.org/wiki/File:Example_of_binge_knitting.jpg
+kilof.webp: „23.Piquetas y tozuelo de pica.jpg”, autor: Juan R. Lascorz, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:23.Piquetas_y_tozuelo_de_pica.jpg
+klamra.webp: „Catches.jpg”, autor: DIVYALAKSHWIN, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Catches.jpg
+klapki.webp: „20250221 Umbro slippers.jpg”, autor: Rakoon, licencja: domena publiczna albo CC0, https://commons.wikimedia.org/wiki/File:20250221_Umbro_slippers.jpg
+klej.webp: „HotGlue.jpg”, autor: Catarina mota, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:HotGlue.jpg
+klosz.webp: „Zwarte haarvilten pothoed, objectnr 78321.JPG”, autor: Museum Rotterdam, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Zwarte_haarvilten_pothoed%2C_objectnr_78321.JPG
+kokarda.webp: „Blue bow tie with white hearts in Israel, May 2024 09.jpg”, autor: Chenspec, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Blue_bow_tie_with_white_hearts_in_Israel%2C_May_2024_09.jpg
+kolek.webp: „Dübel 13042026.jpg”, autor: Fornax, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:D%C3%BCbel_13042026.jpg
+kowbojki.webp: „Balcontiag-01.jpg”, autor: This file is lacking, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Balcontiag-01.jpg
+kozaki.webp: „Bordeauxrode leren knielaarzen met rechte schacht, zeer hoge hak, objectnr 69533-1-2.JPG”, autor: Ciro Bissanti, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Bordeauxrode_leren_knielaarzen_met_rechte_schacht%2C_zeer_hoge_hak%2C_objectnr_69533-1-2.JPG
+krajzega.webp: „Baukreissäge mit Schwammerl.jpg”, autor: Leo Miregalitheo, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Baukreiss%C3%A4ge_mit_Schwammerl.jpg
+lakier.webp: „Andreia 107 e 79 (Higicol).jpg”, autor: Joana Afonso ❤ ℒℯ Vℯrƞis, licencja: CC BY 2.0, https://commons.wikimedia.org/wiki/File:Andreia_107_e_79_%28Higicol%29.jpg
+lutownica.webp: „Electric soldering iron.jpg”, autor: Александр Александрович Москвин, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Electric_soldering_iron.jpg
+miernik.webp: „Multimetar.jpg”, autor: Momcilo Stokanovic, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Multimetar.jpg
+mlot.webp: „2016-366-327 Thor Went Out for Coffee (30819423400).jpg”, autor: cogdogblog, licencja: domena publiczna albo CC0, https://commons.wikimedia.org/wiki/File:2016-366-327_Thor_Went_Out_for_Coffee_%2830819423400%29.jpg
+mlotek.webp: „Carpenter's hammer.JPG”, autor: Kszapsza, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Carpenter%27s_hammer.JPG
+motylek.webp: „ARFISA 43.jpg”, autor: ARFISA Representaciones, SCP, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:ARFISA_43.jpg
+mule.webp: „Catherine great's shoes.jpg”, autor: shakko, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Catherine_great%27s_shoes.jpg
+naparstek.webp: „Alferga dedal, Galiza.jpg”, autor: Luis Miguel Bugallo Sánchez, licencja: CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Alferga_dedal%2C_Galiza.jpg
+nerka.webp: „Fannypack2a.jpg”, autor: nieznany, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Fannypack2a.jpg
+nozprety.webp: „Bolt Cutter.jpg”, autor: Daniel R. Blume, licencja: CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Bolt_Cutter.jpg
+oksfordy.webp: „Acorn captoes side.JPG”, autor: ASuitableWardrobe, licencja: CC BY 3.0, https://commons.wikimedia.org/wiki/File:Acorn_captoes_side.JPG
+opaska.webp: „Headband.PNG”, autor: WillMak050389, licencja: domena publiczna albo CC0, https://commons.wikimedia.org/wiki/File:Headband.PNG
+pikowka.webp: „02-Product-Shots-1124x1406px (1).jpg”, autor: Teeraza88, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:02-Product-Shots-1124x1406px_%281%29.jpg
+ramoneska.webp: „2017.05.19 Capital TransPride Weekend Washington, DC USA 5068 (34386777810).jpg”, autor: nieznany, licencja: CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:2017.05.19_Capital_TransPride_Weekend_Washington%2C_DC_USA_5068_%2834386777810%29.jpg
+rekawiczki.webp: „Gants de soirée Chaumont 31620.jpg”, autor: G.Garitan, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Gants_de_soir%C3%A9e_Chaumont_31620.jpg
+rybacki.webp: „Barret-camp-esp-2026.JPG”, autor: Joan Rocaguinard, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Barret-camp-esp-2026.JPG
+rzesy.webp: „2012-11-19 Eyelash extensions at the Shilin Night Market.jpg”, autor: Maya-Anaïs Y., licencja: CC BY 2.0, https://commons.wikimedia.org/wiki/File:2012-11-19_Eyelash_extensions_at_the_Shilin_Night_Market.jpg
+seger.webp: „File 4.png”, autor: Sizllee, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:File_4.png
+siekiera.webp: „Anika.jpg”, autor: Beherdolf, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Anika.jpg
+silikon.webp: „Caulkinggun 000000.jpg”, autor: Mwnuk, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Caulkinggun_000000.jpg
+suszarka.webp: „Alaska Haartrockner.jpg”, autor: Zeitlupe, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Alaska_Haartrockner.jpg
+szczypce.webp: „FlachrundzangeGerade.jpg”, autor: Ralf Pfeifer, licencja: CC BY 4.0, https://commons.wikimedia.org/wiki/File:FlachrundzangeGerade.jpg
+szekla.webp: „D-sluiting.JPG”, autor: S.J. de Waard, licencja: CC BY 3.0, https://commons.wikimedia.org/wiki/File:D-sluiting.JPG
+szlauch.webp: „9568Baliuag, Bulacan Proper Poblacion 31.jpg”, autor: Judgefloro, licencja: domena publiczna albo CC0, https://commons.wikimedia.org/wiki/File:9568Baliuag%2C_Bulacan_Proper_Poblacion_31.jpg
+sznur.webp: „Märkenöör ja (täite)kriidi purk.jpg”, autor: .Toon, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:M%C3%A4rken%C3%B6%C3%B6r_ja_%28t%C3%A4ite%29kriidi_purk.jpg
+sztyblety.webp: „AustralianElasticSidedBoots.JPG”, autor: User, licencja: domena publiczna albo CC0, https://commons.wikimedia.org/wiki/File:AustralianElasticSidedBoots.JPG
+taczka.webp: „Carretilla Herragro campo.jpg”, autor: Jaimehloaiza, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Carretilla_Herragro_campo.jpg
+trytytka.webp: „Bridas de nylon blancas y negras.jpg”, autor: Precygrap, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Bridas_de_nylon_blancas_y_negras.jpg
+uciosowa.webp: „14 Caixa de bispeis (2).jpg”, autor: RaquelRendo, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:14_Caixa_de_bispeis_%282%29.jpg
+uggi.webp: „SuperUgg.JPG”, autor: Rettinghaus, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:SuperUgg.JPG
+walekm.webp: „Farbenroller.jpg”, autor: M. Prinz, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Farbenroller.jpg
+winkiel.webp: „Bronze ruler. Han Dynasty 206 BCE to CE 220. Excavated in Zichang County. Shaanxi History Museum, Xi'an.jpg”, autor: John Hill, licencja: CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Bronze_ruler._Han_Dynasty_206_BCE_to_CE_220._Excavated_in_Zichang_County._Shaanxi_History_Museum%2C_Xi%27an.jpg
+worek.webp: „HK TST 尖沙咀 Tsim Sha Tsui 海洋中心 Ocean Centre 海港城 Harbour City 商場 mall December 2020 SS2 07.jpg”, autor: MingUsuam Kimz, licencja: CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:HK_TST_%E5%B0%96%E6%B2%99%E5%92%80_Tsim_Sha_Tsui_%E6%B5%B7%E6%B4%8B%E4%B8%AD%E5%BF%83_Ocean_Centre_%E6%B5%B7%E6%B8%AF%E5%9F%8E_Harbour_City_%E5%95%86%E5%A0%B4_mall_December_2020_SS2_07.jpg
+wsuwka.webp: „Bobby pin.jpg”, autor: Larry D. Moore, licencja: CC BY 4.0, https://commons.wikimedia.org/wiki/File:Bobby_pin.jpg

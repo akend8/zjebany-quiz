@@ -12,7 +12,7 @@ const krok=n=>n>8?.6:n>5?.75:.95,lerp=(a,b,k)=>a+(b-a)*k,gl=k=>k<=0?0:k>=1?1:k*k
 // kolejność pinezek: najpierw te na całym domu, potem bez dachu i w środku, a w każdej grupie dookoła
 const kol=P=>P.map((p,i)=>i).sort((i,j)=>(P[i].w||0)-(P[j].w||0)||((P[i].a+45)%360)-((P[j].a+45)%360));
 
-// ----- jedna scena na kategorię: to samo płótno wędruje do kolejnych pytań -----
+// ----- jedna scena na kategorię: to samo płótno wędruje do kolejnych pytań. TV bez 3D dostaje gotowe zdjęcia (dom/min, buzia/min) -----
 let G=null;
 function scena(typ){if(G&&G.typ===typ)return G;if(G)zwolnij(true);const T=Z.TYPY[typ],cv=document.createElement('canvas');const g=G={typ,T,cv,S:null,kat:0,poch:T.poch,wolno:0,n:0};
   try{g.S=T.nowa(cv,{dpr:1.5});g.S.H=T.HTV;g.S.fok=[...T.fok];g.S.poch=T.poch;g.S.wczytaj().then(()=>{g.ok=true}).catch(()=>{if(G===g)g.brak=true})}catch{g.brak=true}return g}
@@ -49,7 +49,7 @@ function klatka(now){const g=G;if(!g?.box?.isConnected){if(g)g.leci=false;return
 const wymiar=()=>{const b=G?.box;if(!b||!G.S)return;G.h=b.clientHeight;G.S.rozmiar(b.clientWidth,b.clientHeight)};
 function postac(r,typ,t,zyw){const box=r.querySelector('.hcP');if(!box)return;const g=scena(typ);
   if(g.box!==box){g.box=box;box.prepend(g.cv);g.pin=null;g.cel=null;if(g.S){g.S.cel=null;g.S.zmaz?.()}g.kat=zyw?(typ==='dom'?-70:-30):0;g.v=0;requestAnimationFrame(wymiar);wymiar()}
-  if(g.brak){if(!box.querySelector('.hdN'))box.insertAdjacentHTML('beforeend','<p class="hdN">Ten telewizor nie pokaże 3D</p>');return}
+  if(g.brak){const w=t.ph==='show'?t.cel:'_'+(typ==='dom'&&t.ph==='pins'?Math.max(0,...(t.P||[]).map(x=>x.w||0)):0);let i=box.querySelector('.hdN');if(!i){i=document.createElement('img');i.className='hdN';i.alt='';box.append(i)}const u=`${typ}/min/${w}.webp`;if(i.dataset.u!==u){i.dataset.u=u;i.src=u}return}
   const f=t.ph+(t.t0||'');if(g.fk!==f){g.fk=f;g.f0=performance.now()-(zyw?0:2600)}g.st=t;
   if(t.ph==='show'&&g.cel!==t.cel){g.cel=t.cel;if(typ==='dom'){g.S.cel=t.cel;g.S.celA=1}else g.S.maska(t.cel)}
   if(t.ph!=='show'&&g.cel){g.cel=null;g.S.cel=null;g.S.zmaz?.()}
@@ -61,7 +61,7 @@ const lista=t=>{const n=t.R.length,k=n>12?.72:n>6?.86:1;return`<div class="hbR h
 const ciasno=(r,k)=>{const L=r.querySelector('.hbL1');if(!L||r.__c===k||!L.clientHeight)return;r.__c=k;const D=[...L.children];D.forEach(x=>x.style.zoom='');const h=D.reduce((a,x)=>a+x.offsetHeight,0)+innerHeight*.03,z=Math.min(1,L.clientHeight/h);if(z<1)D.forEach(x=>x.style.zoom=z.toFixed(3))};
 // t={ph:'wait'|'work'|'pins'|'show',pl,sent:[id],t0,len,P:[{id,x,y,z,a,b,w,kol}] (od 'pins'),cel,nazwa,note,R:[{id,ok,op,w}] (w 'show')}
 const gra=typ=>({
-  html:()=>`<div class="hbA"><div class="hbL1"><div class="hbQ"></div><div class="hbD"></div></div><div class="hcP${typ==='dom'?' hdD':' hdB'}"><div class="hcC"></div><div class="hcY"></div></div></div>`,
+  html:()=>`<div class="hbA${typ==='dom'?' hdW':''}"><div class="hbL1"><div class="hbQ"></div><div class="hbD"></div></div><div class="hcP${typ==='dom'?' hdD':' hdB'}"><div class="hcC"></div><div class="hcY"></div></div></div>`,
   sync(r,q,t,o){const N=Z.TYPY[typ].napis,fin=t.ph==='show',pin=t.ph==='pins'||fin,work=t.ph==='work',D=r.querySelector('.hbD');
     if(work&&r.__t0!==t.t0){r.__t0=t.t0;r.style.setProperty('--e',-Math.max(0,(Date.now()-t.t0)/1000).toFixed(2)+'s')}r.style.setProperty('--len',(t.len||30)+'s');
     tog(r,'fin',fin);tog(r,'pin',pin);tog(r,'zyw',!!o);
@@ -75,7 +75,8 @@ const gra=typ=>({
 const foto={
   html:()=>`<div class="hdF"><div class="hdT"></div><div class="hdK"></div><div class="hdP"></div></div>`,
   sync(r,q,t,o){const fin=t.ph==='show';tog(r,'fin',fin);tog(r,'zyw',!!o);
-    set(r.querySelector('.hdT'),`<span>${e(q.przed)}</span><b style="font-size:${Math.min(11,76/String(q.co).length).toFixed(2)}vh">${e(q.co)}</b>`);
+    const co=String(q.co||''),n=co.length,dl=n>16,sl=Math.max(...co.split(/\s+/).map(x=>x.length),1);
+    set(r.querySelector('.hdT'),`${q.przed?`<span>${e(q.przed)}</span>`:''}<b${dl?' class="dl"':''} style="font-size:${(dl?Math.min(7.4,94/sl,Math.sqrt((fin?1500:2300)/n)):Math.min(11,76/n)).toFixed(2)}vh">${e(co)}</b>`);
     set(r.querySelector('.hdK'),t.op.map((u,i)=>`<div class="hdI" style="--j:${i}"><div><img src="${e(u)}" alt=""><p></p></div><i>${'ABCD'[i]}</i></div>`).join(''));
     r.querySelectorAll('.hdI').forEach((x,i)=>{tog(x,'ok',fin&&i===t.ok);tog(x,'zle',fin&&i===t.wy&&i!==t.ok);tog(x,'nie',fin&&i!==t.ok);tog(x,'wy',!fin&&i===t.wy);set(x.querySelector('p'),fin?e(t.nz[i]):'')});
     set(r.querySelector('.hdP'),fin?`<p>${e(t.note)}</p>`:'',o&&fin?'in':'')}

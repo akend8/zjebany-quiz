@@ -1,11 +1,13 @@
 /* „Fachowiec”, „Mejk-Ap”, „Podaj mi majzel!”, „Podaj mi zalotkę!” (gry10.js na TV, pin3d.js na telefonie). Nowe klasy: hd. Reszta wspólna z gry9.css. */
 .c4 .hcP.hdD{width:88vh;background:radial-gradient(ellipse at 50% 42%,#7a3a40,#2a0c12 74%)}
 .c4 .hcP.hdB{width:60vh}
-.c4 .hdN{position:absolute;inset:0;margin:0;display:grid;place-items:center;font-weight:800;font-size:3vh;color:#ffe2a0}
+.c4 .hbL1 .gW{max-width:100%}.c4 .hdW .gW{gap:1.6vh}.c4 .hdW .gF>i{width:13.9vh}
+.c4 .hdN{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .c4 .hdF{display:grid;grid-template:auto auto/minmax(0,1fr) 92vh;column-gap:6vh;row-gap:3.6vh;align-content:center;width:100%;max-width:170vh;height:100%;margin:0 auto}
 .c4 .hdT{align-self:end;display:flex;flex-direction:column;align-items:center;gap:1.6vh;animation:c4In .5s cubic-bezier(.2,1.2,.4,1) both}
 .c4 .hdT span{font-weight:800;font-size:6.4vh;line-height:1.1;color:#ffe2a0;white-space:nowrap}
 .c4 .hdT b{font-weight:900;line-height:1.02;color:#34090f;padding:1.4vh 3vh 1.8vh;border-radius:2vh;background:linear-gradient(180deg,#ffe9b8,#e9b949 60%,#c8902f);box-shadow:0 0 0 .4vh #5d3b0d,0 1.4vh 3vh rgba(0,0,0,.5);text-align:center;white-space:nowrap}
+.c4 .hdT b.dl{white-space:normal;text-wrap:balance;line-height:1.12;max-width:100%}
 .c4 .hdK{grid-area:1/2/3/3;align-self:center;margin-top:1.4vh;display:grid;grid-template-columns:repeat(2,1fr);gap:2.6vh}
 .c4 .hdI{position:relative;animation:c4Pop .45s calc(.15s + var(--j)*.1s) cubic-bezier(.2,1.2,.4,1) both}
 .c4 .hdI div{position:relative;overflow:hidden;border-radius:1.8vh;background:#1d070c;box-shadow:0 0 0 .4vh #c8902f,0 0 0 .8vh #4a2f0c,0 1.4vh 3vh rgba(0,0,0,.5)}
@@ -24,6 +26,11 @@
 .c4 .in .hdI p,.c4 .hdP.in p{animation:c4Pop .45s .35s cubic-bezier(.2,1.2,.4,1) both}
 /* telefon: trzy widoki domu */
 .hdZ{position:absolute;left:8px;right:8px;top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(20,4,8,.72)}
-.hdZ button{min-height:42px;padding:0 4px;border:0;border-radius:11px;font:800 14px Montserrat,sans-serif;color:#ffe2a0;background:transparent}
+.hdZ button{display:grid;place-items:center;text-align:center;min-height:42px;padding:0 4px;border:0;border-radius:11px;font:800 14px Montserrat,sans-serif;color:#ffe2a0;background:transparent}
 .hdZ button.on{color:#2a1503;background:#e9b949}
 .hcZ.hdO{top:66px}
+/* wejścia kategorii: cegły, rzuty, całusy (wejscia.js) */
+.wxmu{position:absolute;top:0;bottom:0;width:31vw}.wxmu.l{left:0}.wxmu.r{right:0}
+.wxce{position:absolute;left:0;width:100%;height:calc(100%/7 + 1px)}.wxce svg{display:block;width:100%;height:100%}
+.wxrz{position:absolute;left:0;opacity:0}.wxrz>i{display:block;font-style:normal;font-size:19vh;line-height:1.2}
+.wxca{position:absolute;font-style:normal;font-size:23vh;line-height:1.1;opacity:0}

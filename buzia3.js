@@ -32,5 +32,5 @@ class Buzia extends D3.Scena{
   // punkt pod palcem w metrach sceny; włosy zasłaniają skórę, ale liczy się skóra
   klik(px,py){return this.traf(['skora'],px,py)}
 }
-window.ZQ_BUZ={Buzia,FOK,wczesniej:()=>Promise.all(Object.keys(STYL).flatMap(k=>[D3.plik(BAZA+k+'.c3'+V),D3.obr(BAZA+k+'.webp'+V)]))};
+window.ZQ_BUZ={Buzia,FOK,maska:k=>D3.obr(BAZA+'m/'+k+'.webp'+V),wczesniej:()=>Promise.all(Object.keys(STYL).flatMap(k=>[D3.plik(BAZA+k+'.c3'+V),D3.obr(BAZA+k+'.webp'+V)]))};
 })();

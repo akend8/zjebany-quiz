@@ -413,3 +413,11 @@ button.fd{border-radius:6px}button.fd:hover{background:#2a2d36;color:#fff}.fd.o{
 .nw .thumb{width:40px}.nw .top .btn,.nw .tabs button{padding:8px 10px;font-size:13px}.nwH .ch{flex-wrap:wrap}.nw .nwH .th{letter-spacing:.04em}.nwQa .zFt .btn{flex:none}.nwQ{grid-template-columns:220px 320px minmax(0,1fr)}}
 /* gdzie to masz: miejsce z bliska w podglądzie pytania */
 .tvp .celP{position:relative;flex:none;height:54%;margin-top:12px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#22090e;box-shadow:0 0 0 2px #e9b949}.tvp .celP>div{position:absolute}.tvp .celP img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+
+/* Fachowiec, Mejk-Ap i Podaj mi… */
+.tvp .celP.kw{aspect-ratio:1.22;border-radius:10px}.tvp .celP.kw img{object-fit:cover}
+.podR{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center}.podR small{display:block;margin:0 0 4px;font-weight:700;color:var(--m)}.podR.ok small{color:#3ddc97}
+.podI{height:78px;padding:0;border:2px dashed var(--b);border-radius:12px;overflow:hidden;background:#1b1d24;color:var(--m);font:700 13px Montserrat;cursor:pointer}.podI img{display:block;width:100%;height:100%;object-fit:cover}.podI:has(img){border-style:solid}.podR.ok .podI{border-color:#3ddc97}
+.podH{margin:16px 0 8px;color:#fff;font:800 15px Montserrat}.podG{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.podG button{padding:0 0 6px;border:1px solid var(--b);border-radius:10px;overflow:hidden;background:#1b1d24;color:#fff;font:700 12px/1.2 Montserrat;cursor:pointer}.podG img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:6px}.podG span{display:block;padding:0 6px}.podG .uz{opacity:.4}
+.tvp .p-pod{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:88%}.tvp .p-pod i{display:grid;place-items:center;aspect-ratio:4/3;border-radius:6px;overflow:hidden;border:2px solid #c8902f;background:#22090e;font-style:normal}.tvp .p-pod i.ok{border-color:#35c26a}.tvp .p-pod img{width:100%;height:100%;object-fit:cover;display:block}
