@@ -1,0 +1,29 @@
+/* „Fachowiec”, „Mejk-Ap”, „Podaj mi majzel!”, „Podaj mi zalotkę!” (gry10.js na TV, pin3d.js na telefonie). Nowe klasy: hd. Reszta wspólna z gry9.css. */
+.c4 .hcP.hdD{width:88vh;background:radial-gradient(ellipse at 50% 42%,#7a3a40,#2a0c12 74%)}
+.c4 .hcP.hdB{width:60vh}
+.c4 .hdN{position:absolute;inset:0;margin:0;display:grid;place-items:center;font-weight:800;font-size:3vh;color:#ffe2a0}
+.c4 .hdF{display:grid;grid-template:auto auto/minmax(0,1fr) 92vh;column-gap:6vh;row-gap:3.6vh;align-content:center;width:100%;max-width:170vh;height:100%;margin:0 auto}
+.c4 .hdT{align-self:end;display:flex;flex-direction:column;align-items:center;gap:1.6vh;animation:c4In .5s cubic-bezier(.2,1.2,.4,1) both}
+.c4 .hdT span{font-weight:800;font-size:6.4vh;line-height:1.1;color:#ffe2a0;white-space:nowrap}
+.c4 .hdT b{font-weight:900;line-height:1.02;color:#34090f;padding:1.4vh 3vh 1.8vh;border-radius:2vh;background:linear-gradient(180deg,#ffe9b8,#e9b949 60%,#c8902f);box-shadow:0 0 0 .4vh #5d3b0d,0 1.4vh 3vh rgba(0,0,0,.5);text-align:center;white-space:nowrap}
+.c4 .hdK{grid-area:1/2/3/3;align-self:center;margin-top:1.4vh;display:grid;grid-template-columns:repeat(2,1fr);gap:2.6vh}
+.c4 .hdI{position:relative;animation:c4Pop .45s calc(.15s + var(--j)*.1s) cubic-bezier(.2,1.2,.4,1) both}
+.c4 .hdI div{position:relative;overflow:hidden;border-radius:1.8vh;background:#1d070c;box-shadow:0 0 0 .4vh #c8902f,0 0 0 .8vh #4a2f0c,0 1.4vh 3vh rgba(0,0,0,.5)}
+.c4 .hdI img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:opacity .4s}
+.c4 .hdI i{position:absolute;left:-1.6vh;top:-1.6vh;width:7.6vh;height:7.6vh;display:grid;place-items:center;border-radius:50%;font-style:normal;font-weight:900;font-size:4.7vh;color:#34090f;background:linear-gradient(180deg,#ffe9b8,#e9b949 60%,#c8902f);box-shadow:0 0 0 .4vh #5d3b0d}
+.c4 .hdI p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:1vh 1.4vh 1.2vh;text-align:center;font-weight:800;font-size:3vh;line-height:1.15;color:#ffe2a0;background:rgba(20,4,8,.86);text-wrap:balance}
+.c4 .hdI p:empty{display:none}
+.c4 .hdI.nie img{opacity:.42}
+.c4 .hdI.wy::after,.c4 .hdI.ok::after,.c4 .hdI.zle::after{content:"";position:absolute;inset:-.4vh;border-radius:2.2vh;box-shadow:0 0 0 1vh #ffe2a0;pointer-events:none}
+.c4 .hdI.ok::after{box-shadow:0 0 0 1.1vh #35c26a}.c4 .hdI.zle::after{box-shadow:0 0 0 1.1vh #e0394a}
+.c4 .hdI.wy i,.c4 .hdI.ok i,.c4 .hdI.zle i{z-index:1}
+.c4 .hdI.ok i{background:#35c26a;color:#fff}.c4 .hdI.zle i{background:#e0394a;color:#fff}
+.c4 .hdI.ok p{color:#fff;background:#14713a}
+.c4 .hdP{min-height:17vh;padding:0 1vh}
+.c4 .hdP p{margin:0;text-align:center;font-weight:700;font-size:3.6vh;line-height:1.3;text-wrap:balance}
+.c4 .in .hdI p,.c4 .hdP.in p{animation:c4Pop .45s .35s cubic-bezier(.2,1.2,.4,1) both}
+/* telefon: trzy widoki domu */
+.hdZ{position:absolute;left:8px;right:8px;top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(20,4,8,.72)}
+.hdZ button{min-height:42px;padding:0 4px;border:0;border-radius:11px;font:800 14px Montserrat,sans-serif;color:#ffe2a0;background:transparent}
+.hdZ button.on{color:#2a1503;background:#e9b949}
+.hcZ.hdO{top:66px}
