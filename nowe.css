@@ -256,6 +256,8 @@ html.nowe,html.nowe body.game{overflow:hidden}
 .tv .tW{font:800 4.2vh/1.1 Montserrat;text-align:center;padding:1.6vh 2vh;border-radius:1.6vh;background:rgba(255,255,255,.07);color:#a99c94;overflow-wrap:anywhere;animation:tgIn .45s both}
 .tv .tW.hit{background:linear-gradient(180deg,#f3cd6b,#c9922d);color:#24140c}
 .tv .teleR i{font:900 5vh Montserrat;font-style:normal;text-align:center;color:#6d615b;animation:tgIn .45s both}.tv .teleR i.hit{color:#e9b949}
+/* V1.201: pięć par słów, długie hasło w jednym wierszu mniejszą czcionką */
+.tv .teleR{gap:.9vh 1vh}.tv .tW{padding:0 1.5vh;height:6.4vh;display:flex;align-items:center;justify-content:center}.tv .teleR i{line-height:1}.tv .teleN{margin-top:0}
 .tv .teleN{font-size:4.4vh}.tv .teleN b{color:#e9b949}
 .tv .tgWho{display:flex;flex-wrap:wrap;gap:1vh}.tv .tgWho>span{position:relative;display:block}.tv .tgWho .av.s{width:7vh;height:7vh}.tv .tgWho>span.ok::after{content:"✓";position:absolute;right:-.7vh;bottom:-.7vh;width:3.2vh;height:3.2vh;border-radius:50%;background:#22c55e;color:#04240f;font:900 2.3vh/3.2vh Montserrat;text-align:center;box-shadow:0 0 0 .35vh #1a0e0b}
 .tv .galV{display:flex;align-items:center;justify-content:center;gap:5vh}

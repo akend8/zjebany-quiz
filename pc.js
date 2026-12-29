@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.200';
+const VER='1.201';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -85,7 +85,7 @@ const TYPES=[
  {k:'draw',i:'✏️',n:'Kalambury',d:'Hasło do narysowania na telefonie',flag:'draw'},
  {k:'mina',i:'😜',n:'Zrób taką minę',d:'Wszyscy robią selfie z miną i głosują',flag:'mina'},
  {k:'rys',i:'🎨',n:'Wszyscy rysują',d:'Każdy rysuje to samo, potem głosowanie',flag:'rys'},
- {k:'tele',i:'🧠',n:'Telepatia',d:'Dwie osoby wpisują po 3 słowa',flag:'tele'},
+ {k:'tele',i:'🧠',n:'Telepatia',d:'Dwie osoby wpisują po 5 słów',flag:'tele'},
  {k:'tylem',i:'🙈',n:'Tyłem do TV',d:'Ekipa tłumaczy hasła, 60 sekund',flag:'tylem'},
  {k:'szp',i:'🕵️',n:'Szpieg',d:'Każdy zna miejsce, tylko szpieg nie',flag:'szp'},
  {k:'gp',i:'🅿️',n:'Gra na P',d:'Opisywanie haseł samymi słowami na P',flag:'gp'},
@@ -152,7 +152,7 @@ const c4Tx2=n=>`${n} ${n===1?'hasło':n%10>1&&n%10<5&&(n<12||n>14)?'hasła':'has
 const qtTxt=q=>typeOf(q)==='tabu'?tabL(q).map(a=>a[0]).join(', '):typeOf(q)==='gluchy'?gluL(q).join(', '):q.text;
 const qaTxt=q=>G5.includes(typeOf(q))?g5Qa(q):C4.includes(typeOf(q))?c4Qa(q):typeOf(q)==='trzy'?triL(q).length>1?`<span class="qa">${esc(triL(q).join(' · '))}</span>`:'<span class="qa miss">wpisz powiedzenia</span>':q.answer?`<span class="qa">${esc(q.answer)}</span>`:NOANS.includes(typeOf(q))?'<span class="qa"></span>':'<span class="qa miss">brak odpowiedzi</span>';
 const c4Qa=q=>{const k=typeOf(q),n=c4Ok(q).length;return n<C4MIN[k]||k==='nitka'&&!q.answer?`<span class="qa miss">${k==='nitka'&&!q.answer?'brak odpowiedzi':`za mało wierszy: ${n} z ${C4MIN[k]}`}</span>`:`<span class="qa">${k==='nitka'?esc(q.answer):c4Tx(k,n)}</span>`};
-const ptsTxt=q=>{const ty=typeOf(q);if(ty==='ank')return'3→1';if(ty==='wiem')return'1→5';if(ty==='nitka')return'4→1';if(ty==='zoom'||ty==='music'||ty==='rev')return'3→1';if(ty==='faces')return'3→0';if(ty==='vote'||ty==='bomb')return'–';if(ty==='draw')return'2+1';if(ty==='tele'||ty==='trzy')return'0→3';if(ty==='szp')return'3/4';if(ty==='malarz'||ty==='skala')return'3';if(ty==='kolej')return'3/1';if(ty==='pole')return'0→6';if(ty==='zkola')return'1→6';if(ty==='czarna')return'3→1';if(CEL[ty])return(q.points||2)+'/1';if(ty==='tabu')return'0→'+(tabL(q).length||0);if(ty==='tylem'||ty==='gp')return'0→'+(String(q.text||'').split(/\n+/).filter(x=>x.trim()).length||0);return esc(q.points||1)};
+const ptsTxt=q=>{const ty=typeOf(q);if(ty==='ank')return'3→1';if(ty==='wiem')return'1→5';if(ty==='nitka')return'4→1';if(ty==='zoom'||ty==='music'||ty==='rev')return'3→1';if(ty==='faces')return'3→0';if(ty==='vote'||ty==='bomb')return'–';if(ty==='draw')return'2+1';if(ty==='tele')return'0→5';if(ty==='trzy')return'0→3';if(ty==='szp')return'3/4';if(ty==='malarz'||ty==='skala')return'3';if(ty==='kolej')return'3/1';if(ty==='pole')return'0→6';if(ty==='zkola')return'1→6';if(ty==='czarna')return'3→1';if(CEL[ty])return(q.points||2)+'/1';if(ty==='tabu')return'0→'+(tabL(q).length||0);if(ty==='tylem'||ty==='gp')return'0→'+(String(q.text||'').split(/\n+/).filter(x=>x.trim()).length||0);return esc(q.points||1)};
 
 /* ---------- start ---------- */
 (async()=>{
@@ -160,7 +160,7 @@ const ptsTxt=q=>{const ty=typeOf(q);if(ty==='ank')return'3→1';if(ty==='wiem')r
   db.collection('settings').onSnapshot(s=>{usageSoon();ready.s=1;const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;penPk=d?.data().pick||null;penPkF=d?.data().pickFam||null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
   window.ZQfix?.();
   let subDone=false;const subOnce=()=>{if(subDone||!ready.c||!ready.q)return;subDone=true;window.ZQfixSub?.(qs,cats)};
-  db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.c=1;render();subOnce()},fail);
+  db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()})).map(c=>window.ZQfixCat?.(c)||c).sort(byT);ready.c=1;render();subOnce()},fail);
   db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).sort(byT);ready.q=1;render();usageSoon();window.ZQfixZoom?.(qs);revSoon();subOnce()},fail);
 })();
 
@@ -311,7 +311,7 @@ function drawQForm(R){
   else if(ty==='draw')h+=F.text('Hasło do narysowania')+`<div class="sum">Zgadujący dostaje 2 pkt, rysujący 1 pkt.</div>`+F.note();
   else if(ty==='mina')h+=F.text('Mina do zrobienia','<small>(np. Właśnie widzisz rachunek za wesele)</small>')+F.pts([1,2,3])+`<div class="sum">Każdy robi selfie telefonem, potem głosowanie. Punkty dostaje najlepsza mina.</div>`+F.note();
   else if(ty==='rys')h+=F.text('Co rysują','<small>(wszyscy to samo)</small>')+F.pts([1,2,3])+`<div class="sum">Każdy ma 30 sekund na swoim telefonie, potem głosowanie. Punkty dostaje najlepszy rysunek.</div>`+F.note();
-  else if(ty==='tele')h+=F.text('Temat','<small>(np. 3 rzeczy, które Polak zawsze bierze na wakacje)</small>')+`<div class="sum">Dwie osoby wpisują po 3 słowa. Każde wspólne słowo to 1 pkt dla obu.</div>`+F.note();
+  else if(ty==='tele')h+=F.text('Temat','<small>(np. Co Polak zawsze bierze na wakacje?)</small>')+`<div class="sum">Dwie osoby wpisują po 5 słów. Każde wspólne słowo to 1 pkt dla obu.</div>`+F.note();
   else if(ty==='tylem')h+=F.text('Hasła','<small>(każde w osobnej linijce, najlepiej 3)</small>')+`<div class="sum">60 sekund na wszystkie. Każde zgadnięte hasło to 1 pkt, więc ile haseł, tyle punktów do wzięcia.</div>`+F.note();
   else if(ty==='szp')h+=F.ans('Miejsce','<small>(widzą je wszyscy oprócz szpiega)</small>','Np. 🏋️ Siłownia')+`<div class="f"><label for="fSpq">Twoje pytania o to miejsce <small>(każde w osobnej linijce, mogą zostać puste)</small></label><textarea class="in" id="fSpq" data-spq style="min-height:150px" placeholder="Np. Po czym poznać, że ktoś jest tam pierwszy raz?">${esc((d.items||[]).join('\n'))}</textarea></div><div class="sum">Gra miesza je z gotowymi pytaniami, które pasują do każdego miejsca. Pytanie widać na TV, więc nie może zdradzać miejsca. Wskazanie szpiega: +3 albo −3 pkt. Szpieg zgaduje miejsce: +4 albo −4 pkt. Po pierwszej próbie, dobrej czy złej, runda się kończy.</div>`+F.note();
   else if(ty==='gp')h+=F.text('Hasła','<small>(jedno słowo w linijce, najlepiej 5)</small>')+`<div class="sum">60 sekund na wszystkie. Jedna osoba opisuje hasła tylko słowami na P, druga zgaduje. Ile haseł zgadną, tyle punktów dostają obie.</div>`+F.note();
@@ -646,7 +646,7 @@ function pickIco(i){const Z=quizList(),z=Z[i];if(!z)return;const my=qzIco(z),bus
   const off=()=>{o.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')off()};
   o.onclick=e=>{const b=e.target.closest('[data-ic]');if(e.target!==o&&!b)return;off();if(b?.dataset.ic)saveQuizzes(quizList().map(x=>x.id===z.id?{...x,ico:b.dataset.ic}:x))};document.addEventListener('keydown',k);document.body.append(o)}
 // Ile potrwa quiz: sekundy na jedno pytanie danego rodzaju, razem z wyborem osoby, opisem kategorii, odpowiedzią i punktami (przy ok. 6 osobach)
-const QSEC={text:60,img:60,abcd:60,zoom:75,faces:75,music:75,rev:80,lyrics:90,video:75,trzy:90,duel:90,auc:100,bomb:120,draw:120,vote:90,num:85,map:85,globus:90,mina:120,rys:130,tele:90,tylem:100,gp:90,tabu:100,szp:340,ank:150,znik:60,wiem:80,nitka:75,malarz:240,skala:120,kolej:90,stoper:60,pole:90,gluchy:270,zkola:190,czarna:240,cialo:90,dom:90,buzia:90,podaj:60};
+const QSEC={text:60,img:60,abcd:60,zoom:75,faces:75,music:75,rev:80,lyrics:90,video:75,trzy:90,duel:90,auc:100,bomb:120,draw:120,vote:90,num:85,map:85,globus:90,mina:120,rys:130,tele:110,tylem:100,gp:90,tabu:100,szp:340,ank:150,znik:60,wiem:80,nitka:75,malarz:240,skala:120,kolej:90,stoper:60,pole:90,gluchy:270,zkola:190,czarna:240,cialo:90,dom:90,buzia:90,podaj:60};
 // Do tego: pułapki i koła kary (średnio na pytanie), początek z zasadami i selfie razem z podium oraz ostatnia runda, w której gra tylko część pytań
 const QSEC_KARY=8,QSEC_START=480,QSEC_FIN=360;
 function quizSec(L){let s=0,fin=false;for(const q of L){const c=catOf(q.cat);if(cF(c,'fin')){fin=true;continue}const t=typeOf(q);s+=(QSEC[t==='duel'&&cF(c,'auc')?'auc':t]||60)+QSEC_KARY}return s||fin?s+QSEC_START+(fin?QSEC_FIN:0):0}

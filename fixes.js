@@ -72,6 +72,8 @@ window.ZQfixZoom=async list=>{
 };
 // V1.181: gdy podkategorie Pojedynku i Licytacji zniknęły, a edytor nie widział wszystkich pytań (limit 1000), część pytań
 // została w skasowanej podkategorii. Takie pytania przechodzą do kategorii głównej.
+// V1.201: Telepatia ma 5 słów. Opis zapisany w bazie mówi jeszcze o trzech, więc poprawiamy go przy wczytaniu.
+window.ZQfixCat=c=>{if(!c.tele)return c;const f=x=>typeof x==='string'?x.replace(/\b(3|trzy) słowa/g,'5 słów'):x;return{...c,desc:f(c.desc),famDesc:f(c.famDesc),def:f(c.def)}};
 window.ZQfixSub=async(list,cats)=>{
   const has=id=>cats.some(c=>c.id===id),lost=(list||[]).filter(q=>{const p=/^(zq-duel|zq-auc)-/.exec(q.cat||'')?.[1];return p&&!has(q.cat)&&has(p)});
   for(let i=0;i<lost.length;i+=8)await Promise.all(lost.slice(i,i+8).map(async({id,...d})=>{try{await ZQ.db.doc('questions/'+id).set({...d,cat:/^zq-(duel|auc)/.exec(d.cat)[0]})}catch(e){console.error(e)}}));
