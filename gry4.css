@@ -144,3 +144,5 @@
 .c4 .tV u{width:19vh;height:22vh;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-weight:900;font-size:13vh;color:#e9b949;background:#250910;box-shadow:inset 0 0 0 .5vh #e9b949}
 .c4 .tV small{font-size:2.8vh}
 .c4 .gW{display:flex;align-items:center;justify-content:center;gap:3vh;width:88vh}.c4 .gW .gF{flex:1}
+/* gry dla dwojga: kto pauzuje, bo ta para grała ostatnio */
+.tv .pairN{margin:2.4vh auto 0;font:800 2.9vh/1.25 Montserrat;color:#f0d9a8;text-align:center;max-width:120vh}

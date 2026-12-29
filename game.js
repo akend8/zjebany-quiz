@@ -227,6 +227,13 @@ function tgVote(v){if(!tgQ(v,tgGal)||S.tg?.st!=='vote'||v.from===v.to||!S.tg.ord
 // V1.201: Telepatia ma 5 słów (pomysł Adriana). Tyle samo pól jest w vote.html.
 const TELE_N=5;
 const tgPair=()=>S?.tg?.b?[S.current,S.tg.b]:[];
+// Telepatia, Gra na P i Zakazane słowa: ta sama para nie gra dwa razy z rzędu (V1.203). lastPair zapisuje się przy wyniku, więc cofnięcie wyniku też ją cofa
+const PAIRK=['tele','gp','tabu'],pairKey=(a,b)=>[a,b].sort().join('|');
+const pairBan=id=>!!S?.lastPair&&S.players.length>2&&S.lastPair===pairKey(S.current,id);
+const pairOut=()=>S.players.find(p=>p.id!==S.current&&pairBan(p.id));
+const pairPick=()=>`<div class="pick">${S.players.filter(p=>p.id!==S.current).map(p=>{const x=pairBan(p.id);return `<button type="button" data-tgwith="${esc(p.id)}" style="--c:${esc(p.color)}${x?';opacity:.4':''}">${esc(p.name)}${x?' <small>ta para grała ostatnio</small>':''}</button>`}).join('')}</div>`;
+// Trafienie w punkt w Zgadnij liczbę, Gdzie to jest? i Stoperze: 1 pkt więcej niż za najbliżej
+const EXACT={num:0,map:10,stoper:.1},exPts=(k,d,v)=>d<=EXACT[k]?v+1:v;
 function tgWords(v){if(!tgQ(v,k=>k==='tele')||!tgPair().includes(v.from)||!Array.isArray(v.w)||S.tg.words?.[v.from])return;
   const w=Array.from({length:TELE_N},(_,i)=>String(v.w[i]||'').trim().slice(0,40));act(n=>{const T=n.tg;T.words={...(T.words||{}),[v.from]:w};const [a,b]=[T.words[n.current],T.words[T.b]];if(a&&b)T.m=tgMatch(a,b)})}
 // To samo słowo mimo wielkości liter, ogonków, literówki albo innej końcówki. Prowadzący i tak może poprawić ręcznie.
@@ -312,6 +319,7 @@ window.addEventListener('hashchange',mount);
 function act(fn){
   const was=S,n=JSON.parse(JSON.stringify(S||{}));fn(n);n.v=(S?.v||0)+1;
   if(was?.phase==='question'&&n.phase==='answer'){UNDO={g:n.g,q:n.qId,s:was,after:Object.fromEntries(n.players.map(p=>[p.id,p.score]))};try{localStorage.setItem('zq-undo',JSON.stringify(UNDO))}catch{}}
+  if(was?.phase==='question'&&n.phase==='answer'&&was.tg?.b&&PAIRK.includes(tgK(qOf(was.qId))))n.lastPair=pairKey(was.current,was.tg.b);
   S=n;stayOn();pilRender();send();
 }
 // „Cofnij wynik”: stan sprzed kliknięcia Dobrze/Źle
@@ -399,6 +407,8 @@ const fit4=(t,w,l,max)=>{const W=String(t).split(/\s+/).map(txtW),sum=W.reduce((
 const fon4=(b,t,L,cls='')=>{const n=L.length,k=n>6?Math.ceil(n/2):n||1,cw=Math.min(20,96/k),h=n>6?Math.min(10.4,cw-3.4):Math.min(14,cw-3.4);
   return `<div class="fon4${n>6?' r2':''}${cls?' '+cls:''}"><div class="qr" id="vqr"></div><div class="fonI"><b>${b}</b><p>${t}</p>${n?`<div class="fonF" style="--k:${k};--cw:${cw.toFixed(1)}vh;--fh:${h.toFixed(1)}vh">${L.map(p=>`<span data-tgp="${esc(p.id)}">${faceHTML(p)}<em style="font-size:${fit4(p.name,cw-.8,2,2.8)}vh">${esc(p.name)}</em></span>`).join('')}</div>`:''}<div class="fonC" id="tgCnt"></div></div></div>`};
 const faceRow=(L,cls=()=>'',extra=()=>'')=>{const n=L.length,per=n>7?Math.ceil(n/2):n||1,h=Math.min(n>7?11:n>5?18:22,150/per-4.5),cw=Math.min(150/per,h+9),fs=t=>Math.min(n>7?3:3.6,(cw-1.6)/Math.max(...String(t).split(/\s+/).map(txtW))).toFixed(2);return `<div class="fRow${n>7?' duzo':''}" style="--n:${n};--k:${per};--fh:${h.toFixed(1)}vh;--cw:${cw.toFixed(1)}vh">${L.map((p,i)=>`<span class="${cls(p)}" style="--c:${esc(p.color)};--i:${i}">${faceHTML(p,'',extra(p))}<b style="font-size:${fs(p.name)}vh">${esc(p.name)}</b></span>`).join('')}</div>`};
+// Twarze do wyboru w grach dla dwojga; ostatni partner jest przygaszony, z krótkim wyjaśnieniem pod spodem
+const pairRow=()=>{const o=pairOut();return faceRow(S.players.filter(p=>p.id!==S.current),p=>p===o?'off':'los')+(o?`<div class="pairN">${esc(o.name)} tym razem pauzuje, bo ta para grała ostatnio</div>`:'')};
 const DU=(p,cls,extra,body)=>NOWE?faceHTML(p,cls,extra):window.DUDE?window.DUDE(p,cls,extra,body??dudeBody(p),AV):AV(p,'vd');
 function paradeSync(){const pr=document.getElementById('parade');if(!pr||!window.DUDE)return;for(const p of S?.players||[]){if(!picOf(p))continue;const ex=pr.querySelector(`[data-pp="${CSS.escape(p.id)}"]`);if(ex){const im=ex.querySelector('.dHead img');if(im&&im.getAttribute('src')!==picOf(p)){im.src=picOf(p);im.classList.toggle('cut',isCut(picOf(p)));im.parentNode.classList.toggle('cut',isCut(picOf(p)))}else if(!im){const h=ex.querySelector('.dHead');if(h){h.innerHTML=AV(p,'dh')+(h.querySelector('.curl')?.outerHTML||'');h.classList.toggle('cut',isCut(picOf(p)))}}continue}pr.insertAdjacentHTML('beforeend',`<span data-pp="${esc(p.id)}">${DU(p,'run')}</span>`)}}
 function selfieChips(){return (S?.players||[]).map(p=>{const h=!!picOf(p),k=!h&&SKIP[pkey(p.name)];return `<div class="sch${h?' has':k?' skip':''}"><i class="sQ" style="--c:${esc(p.color)}">${h?'📸':k?'–':'?'}</i><span>${esc(p.name)}</span><em>${h?'✓ jest':k?'bez selfie':'⏳ czeka'}</em></div>`}).join('')}
@@ -510,7 +520,7 @@ function pilRender(){
         h+=`<div class="box duelP"><div class="lab">Hasło ${n+1} z ${W.length} · zgadnięte: ${n}</div><div class="val"><b style="font-size:1.4em">${esc(W[T.ord[0]]||'')}</b> <span class="ptimer" id="pTimer" data-from="${esc(T.run)}" data-len="${TYL_S}"></span></div><div class="mini">${over?B('tylOk','✓ Zdążyli jeszcze z tym','alt'):B('tylEnd','Zakończ wcześniej','alt',' data-sure="1"')}</div></div>`;
         bar=over?B('tylEnd',`Koniec czasu ▶<small>${n?'+'+n+' pkt':'nic nie zgadnięte'}</small>`):B('tylOk','✓ Zgadnięte<small>+1 pkt</small>','ok')+B('tylSkip',`↻ Pomiń<small>wróci na końcu</small>`,'alt')}
     }else if(ask&&tg==='tele'){
-      if(!T.b)h+=`<div class="box"><div class="lab">🧠 Z kim ${esc(who?.name)} ma telepatię?</div>${names('tgwith',S.players.filter(p=>p.id!==S.current))}</div>`;
+      if(!T.b)h+=`<div class="box"><div class="lab">🧠 Z kim ${esc(who?.name)} ma telepatię?</div>${pairPick()}</div>`;
       else{const [a,b]=tgPair().map(pl),WA=T.words?.[a?.id],WB=T.words?.[b?.id],n=tgHits(T);
         if(T.m){h+=`<div class="box"><div class="lab">Co jest tym samym? Popraw, jeśli trzeba</div><p class="hint" style="margin:6px 0">Nad przyciskami są słowa pierwszej osoby (${esc(a?.name)}). Kliknij pasujące słowo, które wpisała druga osoba (${esc(b?.name)}). Drugie kliknięcie odznacza.</p>${WA.map((w,i)=>`<div class="tgM"><b>${esc(w||'(puste)')}</b><div class="pick">${WB.map((x,j)=>T.m[i]===j||T.m[i]<0&&!T.m.includes(j)?`<button type="button" data-tgm="${i},${j}" class="${T.m[i]===j?'on':''}">${T.m[i]===j?'✓ ':''}${esc(x||'(puste)')}</button>`:'').join('')}</div></div>`).join('')}</div>`;
           bar=B('teleShow',`Pokaż na TV ▶<small>${n?'+'+n+' pkt dla obu osób':'zero trafień, bez punktów'}</small>`)}
@@ -542,7 +552,7 @@ function pilRender(){
         bar=B('spyNext',`Następne pytanie ▶<small>odpowiada ${esc(nx?.name)}</small>`)}
     }else if(ask&&tg==='gp'){
       const W=qLines(q),n=(T.ok||[]).length,over=T.run&&tgOver===T.run,b=pl(T.b);
-      if(!T.b)h+=`<div class="box"><div class="lab">🅿️ Kto zgaduje hasła, które opisuje ${esc(who?.name)}?</div>${names('tgwith',S.players.filter(p=>p.id!==S.current))}</div>`;
+      if(!T.b)h+=`<div class="box"><div class="lab">🅿️ Kto zgaduje hasła, które opisuje ${esc(who?.name)}?</div>${pairPick()}</div>`;
       else if(!T.run){h+=`<div class="box"><div class="lab">🅿️ ${esc(who?.name)} opisuje, ${esc(b?.name)} zgaduje</div><p class="hint" style="margin:6px 0">${esc(who?.name)} skanuje kod z TV i klika „To ja opisuję”. Hasła widzi tylko na swoim telefonie i opisuje je samymi słowami na P. Jak będzie gotowe, odpal czas.</p><div class="mini">${B('gpShow',T.show?'✓ Hasła będą widoczne na TV':'📺 Bez telefonu? Pokaż hasła na TV',T.show?'ok':'alt')}</div>${T.show?`<p class="hint" style="margin:6px 0">${esc(b?.name)} siada tyłem do telewizora.</p>`:''}</div>`;bar=B('gpGo',`▶ Start ${GP_S} s`)}
       else{if(!pTimerStart[T.run])pTimerStart[T.run]=T.t0||Date.now();
         h+=`<div class="box duelP"><div class="lab">Hasło ${n+(T.bad||[]).length+1} z ${W.length} · zgadnięte: ${n}</div><div class="val"><b style="font-size:1.4em">${esc(W[T.ord[0]]||'')}</b> <span class="ptimer" id="pTimer" data-from="${esc(T.run)}" data-len="${GP_S}"></span></div><div class="mini">${over?B('gpOk','✓ Zdążyli jeszcze z tym','alt'):B('gpBad','🚫 Padło słowo nie na P','alt')+B('gpEnd','Zakończ wcześniej','alt',' data-sure="1"')}</div></div>`;
@@ -556,11 +566,11 @@ function pilRender(){
         bar=nv?B('tgEnd',`✓ Koniec, pokaż wyniki<small>głosy: ${nv} z ${of+1}</small>`):'<button type="button" disabled>⏳ Czekam na głosy…</button>'}
     }else if(ask&&(f('vote')||f('map')||f('num'))){
       const k=f('vote')?'vote':f('map')?'map':'num',n=Object.keys((k==='vote'?S.votes:k==='map'?S.pins:S.guesses)||{}).length,of=S.players.length+(k==='vote'?1:0),pt=+q?.points||(k==='map'?2:1);
-      const T={vote:['Głosy','Znajomi skanują kod QR z TV i głosują telefonami. Kogo wybiorą, ten kręci kołem kary. Bez punktów.'],map:['Pinezki',`Znajomi skanują kod QR z TV i stawiają pinezkę na mapie. Najbliżej = +${pt} pkt.`],num:['Odpowiedzi',`Znajomi skanują kod QR z TV i wpisują liczbę na telefonie. Nikt nie widzi cudzych odpowiedzi. Najbliżej = +${pt} pkt.`]}[k];
+      const T={vote:['Głosy','Znajomi skanują kod QR z TV i głosują telefonami. Kogo wybiorą, ten kręci kołem kary. Bez punktów.'],map:['Pinezki',`Znajomi skanują kod QR z TV i stawiają pinezkę na mapie. Najbliżej = +${pt} pkt, a do ${EXACT.map} km od celu +${pt+1}.`],num:['Odpowiedzi',`Znajomi skanują kod QR z TV i wpisują liczbę na telefonie. Nikt nie widzi cudzych odpowiedzi. Najbliżej = +${pt} pkt, a trafienie co do sztuki +${pt+1}.`]}[k];
       const err=k==='map'&&!q?.geo?'To pytanie nie ma zaznaczonego miejsca na mapie. Dodaj je w edytorze.':k==='num'&&numVal(q?.answer)==null?'Odpowiedź w tym pytaniu nie zawiera liczby. Popraw ją w edytorze.':'';
       h+=`<div class="box"><div class="lab">${T[0]}: ${n} z ${of}</div><p class="hint" style="margin:6px 0">${T[1]}</p>${err?`<p class="hint" style="color:#ff4d6d">${err}</p>`:''}</div>`;
       if(k==='vote')h+=`<div class="box"><div class="lab">Twój głos (prowadzący)</div><div class="pick c2">${S.players.map(p=>`<button type="button" data-hvote="${esc(p.id)}" class="${S.votes?.host===p.id?'on':''}" style="--c:${esc(p.color)}">${esc(p.name)}</button>`).join('')}</div></div>`;
-      if(k==='num')h+=`<details class="box"><summary class="lab">Ktoś bez telefonu? Wybierz zwycięzcę ręcznie</summary><div class="lab" style="margin-top:8px">Kto był najbliżej? (+${pt})</div>${names('numwin',S.players)}<div class="mini"><button type="button" class="alt" data-numwin="-">Nikt, pokaż odpowiedź</button></div></details>`;
+      if(k==='num')h+=`<details class="box"${numDet===S.qId?' open':''} data-numdet><summary class="lab">Ktoś bez telefonu? Wybierz zwycięzcę ręcznie</summary><div class="mini">${B('numX',numX===S.qId?`✓ Trafienie co do sztuki: +${pt+1}`:`Trafienie co do sztuki? Kliknij: +${pt+1}`,numX===S.qId?'ok':'alt')}</div><div class="lab" style="margin-top:8px">${numX===S.qId?'Kto trafił':'Kto był najbliżej'}? (+${numX===S.qId?pt+1:pt})</div>${names('numwin',S.players)}<div class="mini"><button type="button" class="alt" data-numwin="-">Nikt, pokaż odpowiedź</button></div></details>`;
       bar=n&&!err?B(k+'End',`✓ Koniec, pokaż wyniki<small>${T[0].toLowerCase()}: ${n} z ${of}</small>`):`<button type="button" disabled>${err?'Nie da się rozstrzygnąć':'⏳ Czekam na telefony…'}</button>`;
     }else if(ask){
       const st=Math.min(S.zoomStep||0,3),tools=[];
@@ -666,7 +676,7 @@ function tylFin(n){const v=n.tg.ok.length,q=qOf(n.qId),p=n.players.find(x=>x.id=
   if(v){p.score+=v;n.last='ok';rec(n,p.id,true);n.fx={id:uid(),type:'ok',p:p.id,d:v}}
   else{const l=n.picker?(n.selfPick?2:1)*qLoss(q):0;p.score-=l;n.last='bad';rec(n,p.id,false);n.fx={id:uid(),type:'bad',p:p.id,d:-l,txt:rnd(fam()?MOCK_FAM:MOCK)}}}
 /* --- szpieg: wszyscy znają miejsce, jedna losowa osoba nie. S.tg: st (deal = rozdawanie, play = pytania), spy, seen, ord i n (kolejka), ask (kto i na co odpowiada), acc (podejrzenie), clr (oczyszczeni), loc (szpieg zgaduje) --- */
-const SPY_P=3,SPY_L=4,SPY_MIN=3;let spyPeek=null,spyHold=false,spyDet=false,spyClk=0;
+const SPY_P=3,SPY_L=4,SPY_MIN=3;let numDet=null,numX=null,spyPeek=null,spyHold=false,spyDet=false,spyClk=0;
 const spyIn=n=>(n?.players||[]).filter(p=>!(n.tg?.st?n.tg.out:n.spyOut||[]).includes(p.id));
 const spyCard=(spy,loc,mal)=>mal?spy?'🖌️<b>Ty ściemniasz!</b>Nie znasz hasła. Patrz, co rysują inni, i udawaj, że wiesz.':`🖌️<b>${esc(loc)}</b>To jest hasło. Jedna osoba go nie zna i będzie udawać.`:spy?'🕵️<b>Jesteś szpiegiem!</b>Nie znasz miejsca. Słuchaj innych i udawaj, że wiesz.':`📍<b>${esc(loc)}</b>To jest miejsce. Jedna osoba go nie zna, bo jest szpiegiem.`;
 // Pytania prowadzącego, dobre do każdego miejsca. Własne pytania miejsca siedzą w q.items.
@@ -701,7 +711,7 @@ function spyClick(a){
 document.addEventListener('pointerdown',e=>{const c=mode==='pilot'&&e.target.closest?.('[data-hold]');if(!c)return;spyHold=true;c.classList.add('on')});
 for(const ev of ['pointerup','pointercancel','blur'])addEventListener(ev,()=>{if(!spyHold)return;spyHold=false;document.querySelector('.spyC.on')?.classList.remove('on')});
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('[data-hold]'))e.preventDefault()});
-document.addEventListener('toggle',e=>{if(e.target.dataset?.spydet!=null)spyDet=e.target.open},true);
+document.addEventListener('toggle',e=>{if(e.target.dataset?.spydet!=null)spyDet=e.target.open;if(e.target.dataset?.numdet!=null)numDet=e.target.open?S?.qId:null},true);
 /* --- gra na P: jedna osoba opisuje hasła samymi słowami na P, druga zgaduje. Ile haseł, tyle punktów dla obu --- */
 const GP_S=60;
 const gpAll=q=>tgK(q)==='tabu'?tabCards(q).map(c=>c[0]):qLines(q);
@@ -936,7 +946,7 @@ function g6Click(a,b,q){
   if(a==='stoHand'){const id=b.dataset.n,ms=Date.now()-S.tg.t0;return S.tg.sent[id]==null&&act(n=>{n.tg.sent[id]=ms})}
   if(a==='stoAgain'||a==='gluAgain')return act(n=>{c4Got(n,n.tg?.got,null);n.tg={rd:n.tg?.rd||{}}});
   if(a==='stoEnd')return act(n=>{const T=n.tg,g=stoSec(q),v=+q.points||2,R=Object.entries(T.sent).map(([id,ms])=>{const s=Math.round(ms/10)/100,d=+(s-g).toFixed(2);return{p:id,id,s,d,k:Math.abs(d)}}).filter(r=>n.players.some(p=>p.id===r.p)).sort((x,y)=>x.k-y.k);if(!R.length)return;
-    T.res=[...R.map(r=>({id:r.id,s:r.s,d:r.d,w:r.k===R[0].k?v:0})),...n.players.filter(p=>T.rd[p.id]&&T.sent[p.id]==null).map(p=>({id:p.id,s:null}))];n.phase='answer';closest(n,R,'k',v,R[0].k<=.1?'IDEALNIE!':'NAJBLIŻEJ! '+nPL(R[0].k)+' s')});
+    T.res=[...R.map(r=>({id:r.id,s:r.s,d:r.d,w:r.k===R[0].k?exPts('stoper',r.k,v):0})),...n.players.filter(p=>T.rd[p.id]&&T.sent[p.id]==null).map(p=>({id:p.id,s:null}))];n.phase='answer';closest(n,R,'k',exPts('stoper',R[0].k,v),R[0].k<=EXACT.stoper?'IDEALNIE!':'NAJBLIŻEJ! '+nPL(R[0].k)+' s')});
   if(a==='poleHit'){const i=+b.dataset.n;return c4Act((n,T)=>{T.open=T.open||{};if(T.open[i])return;const bad=poleOrd(q)[i]>5;T.open[i]=bad?'bad':'ok';n.fx=null;
     if(!bad){T.pot=(T.pot||0)+1;if(T.pot===6)poleTake(n,'all');return}
     // mina zabiera tyle, o ile gracz właśnie grał (jak w „Więcej czy mniej”)
@@ -1031,7 +1041,7 @@ function g5Pil(q,k,T,B,names){
     const R=S.players.filter(p=>p.id!==T.who),n=Object.keys(T.pos).length;
     return[`<div class="box"><div class="lab">🧭 Wskazówki: ${n} z ${R.length}</div><p class="hint" style="margin:6px 0">Każdy oprócz ${nm(T.who)} ustawia wskazówkę na telefonie. Najbliżej: +${SKA_P} pkt. Jeśli ktoś trafi w cel, ${esc(pl(T.who)?.name)} też dostaje +${SKA_P}.</p>${chk(R,id=>T.pos[id]!=null)}</div>${n?'':`<div class="mini">${B('skaBack','↶ Jeszcze bez wskazówek','alt')}</div>`}`,n?B('skaEnd',`Odsłoń ▶<small>wskazówki: ${n} z ${R.length}</small>`):off('⏳ Czekam na wskazówki…')]}
   if(k==='tabu'){const W=tabCards(q),n=(T.ok||[]).length,over=T.run&&tgOver===T.run,b=pl(T.b);
-    if(!T.b)return[`<div class="box"><div class="lab">🤐 Kto zgaduje hasła, które tłumaczy ${esc(who?.name)}?</div>${names('tgwith',S.players.filter(p=>p.id!==S.current))}</div>`,''];
+    if(!T.b)return[`<div class="box"><div class="lab">🤐 Kto zgaduje hasła, które tłumaczy ${esc(who?.name)}?</div>${pairPick()}</div>`,''];
     if(!T.run)return[`<div class="box"><div class="lab">🤐 ${esc(who?.name)} tłumaczy, ${esc(b?.name)} zgaduje</div><p class="hint" style="margin:6px 0">${esc(b?.name)} siada tyłem do TV. Hasło i pięć zakazanych słów widać na TV, więc reszta pilnuje. Padnie zakazane słowo, hasło przepada.</p></div>`,B('gpGo',`▶ Start ${GP_S} s`)];
     if(!pTimerStart[T.run])pTimerStart[T.run]=T.t0||Date.now();const c=W[T.ord[0]]||[];
     return[`<div class="box duelP"><div class="lab">Hasło ${n+(T.bad||[]).length+1} z ${W.length} · zgadnięte: ${n}</div><div class="val"><b style="font-size:1.4em">${esc(c[0])}</b> <span class="ptimer" id="pTimer" data-from="${esc(T.run)}" data-len="${GP_S}"></span></div><p class="hint" style="margin:6px 0;color:#ff9aa1">Zakazane: ${esc(c.slice(1).join(', '))}</p><div class="mini">${over?B('gpOk','✓ Zdążyli jeszcze z tym','alt'):B('gpBad','🚫 Padło zakazane słowo','alt')+B('gpEnd','Zakończ wcześniej','alt',' data-sure="1"')}</div></div>`,over?B('gpEnd',`Koniec czasu ▶<small>${n?'+'+n+' pkt dla obu osób':'nic nie zgadnięte'}</small>`):B('gpOk','✓ Zgadnięte<small>+1 pkt dla obu</small>','ok')+B('gpSkip','↻ Pomiń<small>wróci na końcu</small>','alt')]}
@@ -1067,13 +1077,13 @@ function pilClick(e){
   if(b.dataset.spyshow){spyPeek=b.dataset.spyshow;spyHold=false;pilRender();scrollTo(0,0);return}
   if(b.dataset.spya){const id=b.dataset.spya;return act(n=>{n.tg.acc={p:id}})}
   if(b.dataset.spyb){const id=b.dataset.spyb;return act(n=>{n.tg.acc.to=id})}
-  if(b.dataset.tgwith){const id=b.dataset.tgwith;return act(n=>{n.tg={b:id}})}
+  if(b.dataset.tgwith){const id=b.dataset.tgwith;if(pairBan(id)){toast('Ta para grała już ostatnio. Wybierz kogoś innego');return}return act(n=>{n.tg={b:id}})}
   if(b.dataset.tgm){const [i,j]=b.dataset.tgm.split(',').map(Number);return act(n=>{const m=n.tg.m,on=m[i]===j;m.forEach((x,k)=>{if(x===j)m[k]=-1});m[i]=on?-1:j})}
   if(b.dataset.tgn){const k=+b.dataset.tgn;return act(n=>{n.tg.n=k;teleFin(n)})}
   if(b.dataset.tghost){const id=b.dataset.tghost;return act(n=>{n.tg.votes={...(n.tg.votes||{}),host:id}})}
   if(b.dataset.tgwin){const id=b.dataset.tgwin;return act(n=>tgFin(n,[{p:id,k:0}]))}
   if(b.dataset.bombp){const id=b.dataset.bombp;return act(n=>{n.phase='answer';n.last='ok';n.penDue=id;n.bombP=id;n.fx=null})}
-  if(b.dataset.numwin){const id=b.dataset.numwin,q=qOf(S.qId),v=+q?.points||1;return act(n=>{n.phase='answer';if(id==='-'){n.last='none';n.fx=null;return}const p=n.players.find(x=>x.id===id);p.score+=v;n.current=id;n.last='ok';rec(n,id,true);n.fx={id:uid(),type:'ok',p:id,d:v,txt:'NAJBLIŻEJ!'}})}
+  if(b.dataset.numwin){const id=b.dataset.numwin,q=qOf(S.qId),X=numX===S.qId,v=(+q?.points||1)+(X?1:0);return act(n=>{n.phase='answer';if(id==='-'){n.last='none';n.fx=null;return}const p=n.players.find(x=>x.id===id);p.score+=v;n.current=id;n.last='ok';rec(n,id,true);n.fx={id:uid(),type:'ok',p:id,d:v,txt:X?'IDEALNIE!':'NAJBLIŻEJ!'}})}
   if(b.dataset.folder){const id=b.dataset.folder;return act(n=>{n.catParent=id})}
   if(a==='folderUp')return act(n=>{n.catParent=null});
   if(b.dataset.cat){const id=b.dataset.cat,c=catOf(id),par=catOf(c?.parent);
@@ -1127,8 +1137,9 @@ function pilClick(e){
   if(a==='aucPlus'){const q=qOf(S.qId),v=+q?.points||1;return act(n=>{const A=n.auc;A.count=(A.count||0)+1;if(A.count>=A.bid){const p=n.players.find(x=>x.id===A.who);p.score+=v;n.current=A.who;n.last='ok';n.phase='answer';A.done='ok';rec(n,A.who,true);A.run=null;n.fx={id:uid(),type:'ok',p:A.who,d:v,txt:'DAŁ RADĘ!'}}})}
   if(a==='aucFail'){const q=qOf(S.qId),l=+q?.points||1;return act(n=>{const A=n.auc,p=n.players.find(x=>x.id===A.who);p.score-=l;n.current=A.who;n.last='bad';n.phase='answer';A.done='bad';rec(n,A.who,false);A.run=null;n.fx={id:uid(),type:'bad',p:A.who,d:-l,txt:rnd(fam()?MOCK_FAM:MOCK)}})}
   if(a==='penSpin'){act(n=>{const pid=n.penDue;n.pen={id:uid(),p:pid,...penWheel()};n.penDue=null;const p=n.players.find(x=>x.id===pid);if(p?.st)p.st.brow=0});clearTimeout(penT);if(S.pen.d)penT=setTimeout(penPay,6600,S.pen.id);return}
+  if(a==='numX'){numX=numX===S.qId?null:S.qId;return pilRender()}
   if(a==='numEnd'){const q=qOf(S.qId),v=+q?.points||1,val=numVal(q?.answer);if(val==null)return;return act(n=>{const R=Object.entries(n.guesses||{}).map(([p,g])=>({p,g,d:Math.abs(g-val)})).sort((a,b)=>a.d-b.d);n.numRes=R;n.phase='answer';if(!R.length){n.last='none';n.fx=null;return}
-    closest(n,R,'d',v,R[0].d===0?'IDEALNIE!':'NAJBLIŻEJ!')})}
+    closest(n,R,'d',exPts('num',R[0].d,v),R[0].d===0?'IDEALNIE!':'NAJBLIŻEJ!')})}
   if(a==='drawGo')return act(n=>{n.drawT=uid()});
   if(/^c4/.test(a||''))return c4Click(a,b);
   if(a==='tylGo')return act(n=>{n.tg={run:uid(),t0:Date.now(),ord:qLines(qOf(n.qId)).map((_,i)=>i),ok:[]}});
@@ -1144,7 +1155,7 @@ function pilClick(e){
   if(a==='bombGo')return act(n=>{n.bomb={id:uid(),dur:20+Math.floor(Math.random()*41)}});
   if(a==='bombBoom')return act(n=>{if(n.bomb)n.bomb.boom=true});
   if(a==='mapEnd'){const q=qOf(S.qId),v=+q?.points||2,G=window.ZQ_GEO;if(!q?.geo||!G)return;return act(n=>{const R=Object.entries(n.pins||{}).map(([p,ll])=>({p,km:Math.round(G.km(ll,q.geo))})).sort((a,b)=>a.km-b.km);n.mapRes=R;n.phase='answer';if(!R.length){n.last='none';return}
-    closest(n,R,'km',v,'NAJBLIŻEJ! '+R[0].km+' km')})}
+    closest(n,R,'km',exPts('map',R[0].km,v),(R[0].km<=EXACT.map?'W PUNKT! ':'NAJBLIŻEJ! ')+R[0].km+' km')})}
   if(a==='voteEnd')return act(n=>{const c={};for(const t of Object.values(n.votes||{}))c[t]=(c[t]||0)+1;const mx=Math.max(0,...Object.values(c)),win=Object.keys(c).filter(k=>c[k]===mx);n.vwin=win;n.phase='answer';n.last='ok';
     if(win.length){const w=rnd(win);n.penDue=w;n.fx={id:uid(),type:'vote',p:w}}});
   if(a==='hintSec')return act(n=>{n.hints={...(n.hints||{}),sec:true};n.play={id:uid(),step:0}});
@@ -1811,7 +1822,7 @@ function tvZoom(){
   if(pts&&catOf(q?.cat)?.lyrics){pts.textContent=`Za ${Math.max(1,3-nHints())} pkt`;pts.hidden=S.phase==='answer'}
   if(catOf(q?.cat)?.lyrics)lkSync(q);else if(lkKey){lkKey='';clearTimeout(lkT)}
   if(catOf(q?.cat)?.lyrics){}else if(pts&&catOf(q?.cat)?.faces){pts.textContent='Za 1 do 3 pkt';pts.hidden=S.phase==='answer'}
-  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'tylem')?'1 pkt za hasło':q?.tri?S.phase==='answer'?'':'1 pkt za powiedzenie':cFlag(cc,'tele')?'1 pkt za wspólne słowo':cFlag(cc,'szp')?S.phase==='answer'?'':`Szpieg ${SPY_P} pkt · miejsce ${SPY_L} pkt`:cFlag(cc,'gp')?'1 pkt za hasło dla obu':cFlag(cc,'ank')?'Od 1 do 3 pkt':cFlag(cc,'wiem')?'Do 5 pkt':cFlag(cc,'nitka')?'Od 4 do 1 pkt':cFlag(cc,'tabu')?'1 pkt za hasło dla obu':cFlag(cc,'kolej')?'Do 3 pkt':cFlag(cc,'malarz')||cFlag(cc,'skala')?'Za 3 pkt':cFlag(cc,'globus')||cFlag(cc,'stoper')?`Za ${+q?.points||2} pkt`:cFlag(cc,'pole')?'1 pkt za pole':cFlag(cc,'gluchy')?'1 pkt za hasło':cFlag(cc,'zkola')?`Pula do ${ZKO_MAX} pkt`:cFlag(cc,'czarna')?`Do ${CZA_P} pkt`:isG8(TGK.find(k=>cFlag(cc,k)))?`Trafienie ${+q?.points||2} pkt`:cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
+  else if(pts)pts.textContent=q?.audioId?(S.phase==='answer'?'':`Fragment ${MZ(q)[Math.min(step,MUSMAX)][0]} s · za ${MZ(q)[Math.min(step,MUSMAX)][1]} pkt`):q?.zoom?(S.phase==='answer'?'':`Za ${ZL[step][1]} pkt`):(()=>{const cc=catOf(q?.cat);return cFlag(cc,'draw')?'Za 2 pkt':cFlag(cc,'tylem')?'1 pkt za hasło':q?.tri?S.phase==='answer'?'':'1 pkt za powiedzenie':cFlag(cc,'tele')?'1 pkt za wspólne słowo':cFlag(cc,'szp')?S.phase==='answer'?'':`Szpieg ${SPY_P} pkt · miejsce ${SPY_L} pkt`:cFlag(cc,'gp')?'1 pkt za hasło dla obu':cFlag(cc,'ank')?'Od 1 do 3 pkt':cFlag(cc,'wiem')?'Do 5 pkt':cFlag(cc,'nitka')?'Od 4 do 1 pkt':cFlag(cc,'tabu')?'1 pkt za hasło dla obu':cFlag(cc,'kolej')?'Do 3 pkt':cFlag(cc,'malarz')||cFlag(cc,'skala')?'Za 3 pkt':cFlag(cc,'globus')?`Za ${+q?.points||2} pkt`:cFlag(cc,'num')||cFlag(cc,'map')||cFlag(cc,'stoper')?(v=>`Najbliżej ${v} pkt · w punkt ${v+1}`)(+q?.points||(cFlag(cc,'num')?1:2)):cFlag(cc,'pole')?'1 pkt za pole':cFlag(cc,'gluchy')?'1 pkt za hasło':cFlag(cc,'zkola')?`Pula do ${ZKO_MAX} pkt`:cFlag(cc,'czarna')?`Do ${CZA_P} pkt`:isG8(TGK.find(k=>cFlag(cc,k)))?`Trafienie ${+q?.points||2} pkt`:cFlag(cc,'bomb')||cFlag(cc,'vote')?'':`Za ${+q?.points||1} pkt`})();
   if(pts&&!catOf(q?.cat)?.faces&&!catOf(q?.cat)?.lyrics)pts.hidden=!pts.textContent;
   if(pts&&catOf(q?.cat)?.vote)pts.hidden=true;
   if(!im||!q)return;
@@ -1925,7 +1936,7 @@ function tgTv(k,q,g){const T=S.tg||{},ask=S.phase==='question',vh=innerHeight/10
     const w=W[T.ord[0]]||'',lw=Math.max(...w.split(/\s+/).map(x=>x.length),1),fs=Math.min(17,118/(.74*lw),w.length>17?12:17),sg=T.run+T.ok.length;
     if(tylSeen!==sg){if(tylSeen.startsWith(T.run)&&T.ok.length)sfx.ok();else sfx.whoosh();tylSeen=sg}
     return{html:`<div class="tyl"><div class="tylW" style="font-size:${fs.toFixed(1)}vh">${esc(w)}</div><div class="tylT"><div class="timer" id="tvTimer"></div><div class="tylD">${W.map((_,i)=>`<i class="${i<T.ok.length?'ok':''}">${i<T.ok.length?'✓':''}</i>`).join('')}</div></div></div>`,run:T.run}}
-  if(k==='tele'){if(!T.b)return{html:`<div class="gmsg">${W4()?`<b style="color:${esc(cur?.color)}">${esc(cur?.name)}</b>`:esc(cur?.name)} wybiera, z kim ma telepatię…</div>${W4()?faceRow(S.players.filter(p=>p.id!==S.current),()=>'los'):''}`};
+  if(k==='tele'){if(!T.b)return{html:`<div class="gmsg">${W4()?`<b style="color:${esc(cur?.color)}">${esc(cur?.name)}</b>`:esc(cur?.name)} wybiera, z kim ma telepatię…</div>${W4()?pairRow():''}`};
     const B=pl(T.b),card=p=>`<div class="dcard" data-tgp="${esc(p?.id)}" style="--c:${esc(p?.color)}">${bigAV(p)}<b>${esc(p?.name)}</b><small class="t0">myśli…</small><small class="t1">✓ gotowe</small></div>`;
     if(ask)return{html:`<div class="duel tele">${card(cur)}<div class="vs"><div class="qr" id="vqr"></div><small>Wpiszcie po ${TELE_N} słów.<br>Bez podglądania!</small></div>${card(B)}</div>`,cnt:' '};
     const A=T.words?.[S.current],C=T.words?.[T.b],n=tgHits(T),end=`<div class="gmsg teleN"${A&&C&&T.n==null?` style="animation-delay:${(.4+TELE_N*.5).toFixed(1)}s"`:''}>${n?`Wspólne słowa: <b>${n}</b>`:'Zero wspólnych. Gadajcie ze sobą częściej!'}</div>`;if(!A||!C||T.n!=null)return{html:end};
@@ -1934,7 +1945,7 @@ function tgTv(k,q,g){const T=S.tg||{},ask=S.phase==='question',vh=innerHeight/10
   if(k==='szp')return spyTv(T,ask,q);
   if(k==='gp'){const W=qLines(q),B=pl(T.b),card=(p,t)=>`<div class="dcard" style="--c:${esc(p?.color)}">${bigAV(p)}<b>${esc(p?.name)}</b><small>${t}</small></div>`;
     if(!ask)return{html:`<div class="tylR${W.length>4?' sm':''}">${W.map((t,i)=>`<div class="${T.ok?.includes(i)?'ok':'no'}" style="animation-delay:${(.2+i*.2).toFixed(2)}s"><i>${T.ok?.includes(i)?'✓':'✗'}</i>${esc(t)}</div>`).join('')}</div>`};
-    if(!T.b)return{html:`<div class="gmsg"><b style="color:${esc(cur?.color)}">${esc(cur?.name)}</b> wybiera, kto zgaduje…</div>${W3()?faceRow(S.players.filter(p=>p.id!==S.current),()=>'los'):''}`};
+    if(!T.b)return{html:`<div class="gmsg"><b style="color:${esc(cur?.color)}">${esc(cur?.name)}</b> wybiera, kto zgaduje…</div>${W3()?pairRow():''}`};
     if(!T.run)return{html:`<div class="duel tele">${card(cur,'opisuje')}<div class="vs">${T.show?'<div class="gpB">P</div>':`<div class="qr" id="vqr"></div>`}<small>${T.show?`${esc(B?.name)} siada<br>tyłem do TV!`:`Kod skanuje tylko<br>${esc(cur?.name)}`}</small></div>${card(B,'zgaduje')}</div>`};
     const done=T.ok.length+T.bad.length,sg=T.run+done,dots=`<div class="tylD">${W.map((_,i)=>`<i class="${i<T.ok.length?'ok':i<done?'no':''}">${i<T.ok.length?'✓':i<done?'✗':''}</i>`).join('')}</div>`,tm='<div class="timer" id="tvTimer"></div>';
     if(tylSeen!==sg){if(tylSeen.startsWith(T.run)&&done)T.ok.length>gpN?sfx.ok():sfx.bad();else sfx.whoosh();tylSeen=sg;gpN=T.ok.length}
@@ -1997,7 +2008,7 @@ function g5Tv(b,k,q,T,A){
   const P=L=>L.map(p=>({id:p.id,name:p.name,color:p.color,face:faceHTML(p)})),o=b.__t;let t;
   if(k==='malarz')t={ph:A?'show':T.st||'wait',pl:P(S.players.filter(p=>T.st?T.ord.includes(p.id):!(S.spyOut||[]).includes(p.id))),seen:Object.keys(T.seen||{}),lines:(T.lines||[]).map(l=>({c:malInk(pl(l.p)?.color),p:l.d})),turn:T.st==='draw'?malTurn(T):null,n:Math.min(T.all||0,(T.i||0)+1),all:T.all,voted:Object.keys(T.votes||{}),got:T.got,pts:T.pts,hit:T.hit,...(A?{fake:T.spy,word:q.loc}:{})};
   else if(k==='skala')t={ph:A?'show':T.ph||'clue',pl:P(S.players),who:T.who||S.current,sent:Object.keys(T.pos||{}),pos:A?T.pos:{},win:T.win||[],near:T.near,...(A?{tgt:q.tgt}:{})};
-  else if(k==='tabu'){if(T.run&&g5R.k!==T.run)g5R={k:T.run,t:Date.now()};t={ph:A?'end':T.run?'run':T.b?'wait':'pick',pl:P([pl(S.current),pl(T.b)].filter(Boolean)),ok:(T.ok||[]).length,all:q.n,card:q.card,i:T.n||0,was:T.was,len:GP_S,t0:g5R.t,log:T.log||[]}}
+  else if(k==='tabu'){if(T.run&&g5R.k!==T.run)g5R={k:T.run,t:Date.now()};t={ph:A?'end':T.run?'run':T.b?'wait':'pick',ban:!A&&!T.b&&pairOut()?.name||'',pl:P([pl(S.current),pl(T.b)].filter(Boolean)),ok:(T.ok||[]).length,all:q.n,card:q.card,i:T.n||0,was:T.was,len:GP_S,t0:g5R.t,log:T.log||[]}}
   else if(k==='kolej'){if(q.tiles?.length!==5)return;t={ph:A?'show':'ask',put:T.put||[],val:q.val,right:q.ord,bad:T.bad,d:T.d}}
   else if(k==='stoper'){if(T.ph==='run'&&g5R.k!==T.run){g5R={k:T.run,t:Date.now()-(q.age||0)};if(!A)stoTick(T.run,Math.max(500,3600-(q.age||0)))}t={ph:A?'show':T.ph==='run'?'run':'wait',pl:P(S.players),sent:Object.keys((T.ph?T.sent:T.rd)||{}),t0:g5R.t,...(A?{sec:q.sec,res:T.res||[]}:{})}}
   else if(isG8(k)){if(T.ph==='work'&&g5R.k!==T.run)g5R={k:T.run,t:Date.now()-(q.age||0)};if(A&&!G8M[k].M()[q.cel])return;

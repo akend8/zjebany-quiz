@@ -66,14 +66,25 @@ let litD=false;const LIT=[['lh6fbe3c39t0dveu9k32','persolany','personalny']];
 window.ZQfixLit=async list=>{if(litD||!list?.length)return;
   for(const [id,a,b] of LIT){const q=list.find(x=>x.id===id);if(!q)continue;litD=true;if(!String(q.answer||'').includes(a))continue;const {id:_,...d}=q;try{await ZQ.db.doc('questions/'+id).set({...d,answer:d.answer.replace(a,b)})}catch(e){console.error(e);litD=false}}};
 window.ZQfixZoom=async list=>{
-  window.ZQfixLit(list);
+  await window.ZQfixPts(list);window.ZQfixLit(list);
   for(const {id,...d} of list||[]){if(!d.imageId||!old(d.zoom)||busy.has(id))continue;busy.add(id);
     try{const [iw,ih]=await size(ZQ.imgUrl(d.imageId));await ZQ.db.doc('questions/'+id).set({...d,zoom:window.ZQfixPoint(d.zoom,iw,ih)});console.log('Poprawiony punkt zbliżenia:',d.answer||id)}catch(e){console.error(e);busy.delete(id)}}
 };
 // V1.181: gdy podkategorie Pojedynku i Licytacji zniknęły, a edytor nie widział wszystkich pytań (limit 1000), część pytań
 // została w skasowanej podkategorii. Takie pytania przechodzą do kategorii głównej.
 // V1.201: Telepatia ma 5 słów. Opis zapisany w bazie mówi jeszcze o trzech, więc poprawiamy go przy wczytaniu.
-window.ZQfixCat=c=>{if(!c.tele)return c;const f=x=>typeof x==='string'?x.replace(/\b(3|trzy) słowa/g,'5 słów'):x;return{...c,desc:f(c.desc),famDesc:f(c.famDesc),def:f(c.def)}};
+// V1.203: za trafienie w punkt jest 3 pkt, więc dopisujemy to do zasad trzech kategorii. Własnych opisów to nie rusza.
+const EX={num:'Co do sztuki',map:'Do 10 km od celu',stoper:'Do 0,1 s od celu'};
+window.ZQfixCat=c=>{const k=Object.keys(EX).find(k=>c[k]);if(!c.tele&&!k)return c;
+  const f=c.tele?x=>x.replace(/\b(3|trzy) słowa/g,'5 słów'):x=>x.replace(/\s*(Kto najbliżej, bierze punkty\.|Najbliżej = 2 pkt)\s*$/,'\nNajbliżej = 2 pkt · '+EX[k]+' = 3 pkt'),g=x=>typeof x==='string'?f(x):x;
+  return{...c,desc:g(c.desc),famDesc:g(c.famDesc),def:g(c.def)}};
+// V1.203: równe punkty w kategorii (życzenie Adriana). Raz, jednym zapisem razem ze znacznikiem w bazie, żeby późniejsze zmiany z edytora zostały.
+const PTS={wielcyludzie01:[1,2],'zq-stare':[1,2],'zq-gwiazdka':[1,2],'zq-prawda':[1,2],'zq-auc':[2,3]},KEYP='zq-fix-pts-1';let ptsD=false;
+window.ZQfixPts=async list=>{if(ptsD||!list?.length||localStorage.getItem(KEYP))return;ptsD=true;
+  try{if(!(await ZQ.db.doc('settings/fixpts1').get()).exists){
+      const L=list.filter(q=>PTS[q.cat]&&(+q.points||1)===PTS[q.cat][0]);
+      await ZQ.db.many([...L.map(({id,...d})=>({coll:'questions',id,data:{...d,points:PTS[d.cat][1]}})),{coll:'settings',id:'fixpts1',data:{at:Date.now(),n:L.length}}]);console.log('Wyrównane punkty:',L.length)}
+    localStorage.setItem(KEYP,'1')}catch(e){console.error(e);ptsD=false}};
 window.ZQfixSub=async(list,cats)=>{
   const has=id=>cats.some(c=>c.id===id),lost=(list||[]).filter(q=>{const p=/^(zq-duel|zq-auc)-/.exec(q.cat||'')?.[1];return p&&!has(q.cat)&&has(p)});
   for(let i=0;i<lost.length;i+=8)await Promise.all(lost.slice(i,i+8).map(async({id,...d})=>{try{await ZQ.db.doc('questions/'+id).set({...d,cat:/^zq-(duel|auc)/.exec(d.cat)[0]})}catch(e){console.error(e)}}));

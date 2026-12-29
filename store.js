@@ -39,7 +39,11 @@ function docRef(coll,id){
 const db={
   collection(coll){const q={orderBy(){return q},limit(){return q},doc:(id)=>docRef(coll,id||rid()),
     onSnapshot(fn,err){(listeners[coll]||(listeners[coll]=[])).push(fn);if(cache[coll])setTimeout(()=>emit(coll),0);else load(coll).catch(e=>err?err(e):console.error(e));return()=>{listeners[coll]=listeners[coll].filter(f=>f!==fn)}}};return q},
-  doc(path){const [c,id]=path.split('/');return docRef(c,id)}
+  doc(path){const [c,id]=path.split('/');return docRef(c,id)},
+  // wiele wierszy jednym zapytaniem: wchodzą wszystkie albo żaden, a ekran odświeża się raz
+  async many(rows){const {error}=await sb.from('docs').upsert(rows.map(r=>({...r,updated_at:new Date().toISOString()})));if(error)throw error;
+    for(const c of new Set(rows.map(r=>r.coll))){const L=cache[c];if(!L)continue;for(const r of rows)if(r.coll===c){const i=L.findIndex(x=>x.id===r.id),o={id:r.id,data:JSON.parse(JSON.stringify(r.data))};if(i>=0)L[i]=o;else L.push(o)}
+      L.sort((a,b)=>(a.data.createdAt||0)-(b.data.createdAt||0));emit(c)}}
 };
 const assets={
   async upload(blob){const fx=String(blob.name||'').split('.').pop().toLowerCase(),MT={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',flac:'audio/flac',weba:'audio/webm',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm',m4v:'video/mp4'};if(!blob.type&&MT[fx])blob=new Blob([blob],{type:MT[fx]});const t=blob.type||'',ext=/audio/.test(t)?((t.split('/')[1]||'mp3').replace('mpeg','mp3').replace('x-m4a','m4a').replace('mp4','m4a').replace(/[^a-z0-9]/g,'')||'mp3'):/video/.test(t)?((t.split('/')[1]||'mp4').replace('quicktime','mov').replace(/[^a-z0-9]/g,'')||'mp4'):'jpg';const path=rid()+'.'+ext;const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type||'image/jpeg',cacheControl:'31536000'});if(error)throw error;return{id:path,url:imgUrl(path)}}

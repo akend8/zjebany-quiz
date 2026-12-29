@@ -19,7 +19,7 @@
    "text": "Krzywa.\nWłaściciel od 800 lat nic z tym nie robi.",
    "answer": "Krzywa Wieża w Pizie",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000001
   },
@@ -29,7 +29,7 @@
    "text": "Przyszedłem po jedną rzecz.\nWyszedłem po trzech godzinach z szafką, stu świeczkami i rozwodem.",
    "answer": "IKEA",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000002
   },
@@ -39,7 +39,7 @@
    "text": "Drogi nocleg, bez śniadania.\nNie pamiętam, żebym robił rezerwację.",
    "answer": "Izba wytrzeźwień",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000003
   },
@@ -49,7 +49,7 @@
    "text": "Obraz mały, ludzi od cholery.\nA baba nawet się porządnie nie uśmiechnęła.",
    "answer": "Mona Lisa",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000004
   },
@@ -59,7 +59,7 @@
    "text": "Ogród piękny, pogoda idealna.\nWywalili nas za jedno jabłko.",
    "answer": "Raj (Adam i Ewa)",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000005
   },
@@ -69,7 +69,7 @@
    "text": "Kolejka do krzyża dłuższa niż po karpia.\nA piwa na górze nie sprzedają.",
    "answer": "Giewont",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000006
   },
@@ -79,7 +79,7 @@
    "text": "Kajuta ładna, orkiestra grała do samego końca.\nLodu zdecydowanie za dużo.",
    "answer": "Titanic",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000007
   },
@@ -89,7 +89,7 @@
    "text": "Awizo w skrzynce, a ja cały dzień siedziałem w domu.\nNa miejscu kolejka, za to można kupić znicz i książkę o papieżu.",
    "answer": "Poczta",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000008
   },
@@ -99,7 +99,7 @@
    "text": "Pusto, zero atmosfery.\nOstatni goście byli pół wieku temu i zostawili śmieci.",
    "answer": "Księżyc",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000009
   },
@@ -109,7 +109,7 @@
    "text": "O trzeciej w nocy najlepsze miejsce na świecie.\nRano żałowałem każdego kęsa.",
    "answer": "Kebab",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000010
   },
@@ -119,7 +119,7 @@
    "text": "Pani stoi z podniesioną ręką od ponad stu lat.\nNikt jej nie udzielił głosu.",
    "answer": "Statua Wolności",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000011
   },
@@ -129,7 +129,7 @@
    "text": "Miła obsługa, sama zamyka drzwi na noc.\nWymeldowanie dopiero po ośmiu latach.",
    "answer": "Więzienie",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000012
   },
@@ -139,7 +139,7 @@
    "text": "Cała ulica zalana.\nNikt nawet nie zadzwonił po hydraulika.",
    "answer": "Wenecja",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000013
   },
@@ -149,7 +149,7 @@
    "text": "Prosiłem tylko o podcięcie końcówek.\nOd miesiąca chodzę w czapce.",
    "answer": "Fryzjer",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000014
   },
@@ -159,7 +159,7 @@
    "text": "Czterdzieści dni deszczu, zero balkonu.\nŚmierdziało, jakby pod pokładem trzymali zoo.",
    "answer": "Arka Noego",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000015
   },
@@ -169,7 +169,7 @@
    "text": "Woda lodowata, wiatr urywa dupę, ryba w cenie telewizora.\nZa rok jadę znowu.",
    "answer": "Bałtyk",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000016
   },
@@ -179,7 +179,7 @@
    "text": "Pani powiedziała, że brakuje jednego druczku.\nTrzeci raz.",
    "answer": "Urząd",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000017
   },
@@ -189,7 +189,7 @@
    "text": "Dach zdjęty, połowa ścian leży.\nBilety drogie, a remontu nie widać.",
    "answer": "Koloseum",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000018
   },
@@ -199,7 +199,7 @@
    "text": "Gorąco, duszno, wszyscy goli.\nI nikt się nie odzywa.",
    "answer": "Sauna",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000019
   },
@@ -209,7 +209,7 @@
    "text": "Dojazd tylko jednym pociągiem, schody same się ruszają.\nDyrekcja trzyma w piwnicy węża.",
    "answer": "Hogwart",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000020
   },
@@ -219,7 +219,7 @@
    "text": "Szedłem dwie godziny asfaltem, żeby zobaczyć jezioro.\nKonie patrzyły na mnie z politowaniem.",
    "answer": "Morskie Oko",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000021
   },
@@ -229,7 +229,7 @@
    "text": "Zapłaciłem za cały rok, byłem dwa razy.\nEfektów brak.",
    "answer": "Siłownia",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000022
   },
@@ -239,7 +239,7 @@
    "text": "Mnóstwo schodów, zero windy.\nW środku jeden stary dziad w bandażach.",
    "answer": "Piramida w Egipcie",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000023
   },
@@ -249,7 +249,7 @@
    "text": "Kolacja o siedemnastej: dwie kromki i plasterek szynki.\nO szóstej rano budzą, żeby sprawdzić, czy śpię.",
    "answer": "Szpital",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000024
   },
@@ -259,7 +259,7 @@
    "text": "Zapłaciłem 40 złotych za zdjęcie z misiem.\nMiś był facetem i śmierdział fajkami.",
    "answer": "Krupówki w Zakopanem",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000025
   },
@@ -269,7 +269,7 @@
    "text": "Cztery kasy, otwarta jedna.\nPoszedłem po mleko, wróciłem z wiertarką i pontonem.",
    "answer": "Lidl",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000026
   },
@@ -279,7 +279,7 @@
    "text": "Siedziałem nad wodą cały dzień, potwora brak.\nObsługa mówi, że wczoraj był.",
    "answer": "Loch Ness",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000027
   },
@@ -289,7 +289,7 @@
    "text": "Pan cały czas o coś pytał, a ja miałem w buzi jego ręce.\nI jeszcze za to zapłaciłem.",
    "answer": "Dentysta",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000028
   },
@@ -299,7 +299,7 @@
    "text": "Kamienie rozrzucone po polu.\nEkipa budowlana zniknęła kilka tysięcy lat temu.",
    "answer": "Stonehenge",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000029
   },
@@ -309,7 +309,7 @@
    "text": "Obiad dobry, rady gratis, choć nikt nie prosił.\nDowiedziałem się, że źle kroję chleb.",
    "answer": "Teściowa",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000030
   },
@@ -319,7 +319,7 @@
    "text": "Ciasno, ciemno i nie ma papieru.\nPoprzedni gość zostawił pamiątkę.",
    "answer": "Toi toi",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000031
   },
@@ -329,7 +329,7 @@
    "text": "Koperta pięćset złotych, a posadzili mnie z dziećmi.\nWujek znowu zdjął koszulę.",
    "answer": "Wesele",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000032
   },
@@ -339,7 +339,7 @@
    "text": "Kupa żelastwa za miliony.\nI tak nie dokończyli, bo ściany dziurawe.",
    "answer": "Wieża Eiffla",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000033
   },
@@ -349,7 +349,7 @@
    "text": "Miejsce siedzące było, tylko ktoś na nim siedział.\nWidoki piękne, zwłaszcza przez te trzy godziny w szczerym polu.",
    "answer": "Pociąg",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000034
   },
@@ -359,7 +359,7 @@
    "text": "Kanapka w cenie obiadu, kolana mam pod brodą.\nA ludzie klaszczą, jak kierowca wreszcie trafi w ziemię.",
    "answer": "Samolot",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000035
   },
@@ -369,7 +369,7 @@
    "text": "Pierogi jak u babci.\nPani za ladą krzyczy też jak babcia.",
    "answer": "Bar mleczny",
    "note": "",
-   "points": 1,
+   "points": 2,
    "zoom": null,
    "createdAt": 1798036000036
   }
