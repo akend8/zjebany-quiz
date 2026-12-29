@@ -255,7 +255,7 @@ const ALLPLAY=c=>['auc','num','map','vote','bomb','mina','rys','szp','ank','mala
 const revIdOf=q=>q.revClip&&q.revClip.a===q.audioId&&q.revClip.from===(+q.audioStart||0)?q.revClip.id:null;
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
-  if(q){vq={preAI:q.answerImageId||null,preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),revId:revIdOf(q),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,audioAnsStart:+q.audioAnsStart||0,lyr:!!cFlag(catOf(q.cat),'lyrics'),videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
+  if(q){vq={preAI:q.answerImageId||null,preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),revId:revIdOf(q),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,audioAnsStart:+q.audioAnsStart||0,cytEnd:+q.audioCytEnd||0,lyr:!!cFlag(catOf(q.cat),'lyrics'),videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
   const O=q&&optsOf(q);if(O){vq.opts=fam()?O.L.map(clean):O.L;if(S.phase==='answer'){vq.optOk=O.ok;if(q.cat==='zq-prawda')vq.why=q.note||''}}
   if(fam()&&vq)for(const k of ['text','answer','note','hint','why'])if(vq[k])vq[k]=clean(vq[k]);
   if(vq&&tgK(q)==='szp')vq.loc=fam()?clean(q.answer||''):q.answer||'';
@@ -1187,8 +1187,10 @@ let actx=null,tvPhaseKey='',lastTvPh=null;
 function fadeKill(el,rm){const v0=el.volume||1;let k=0;const f=setInterval(()=>{k+=1/35;el.volume=Math.max(0,v0*(1-k*k));if(k>=1){clearInterval(f);el.pause();el.volume=1;if(rm){try{el.removeAttribute('src');el.load()}catch{}el.remove()}}},100)}
 let tailUntil=0;
 function tailMedia(){
+  karStop();
   const v=document.getElementById('avid');if((v&&!v.paused&&!v.muted)||!au.paused)tailUntil=Date.now()+3700;
   if(v&&!v.paused&&!v.muted){v.removeAttribute('id');v.classList.remove('castV');v.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(v);fadeKill(v,true)}
+  else if(v&&v.paused){v.removeAttribute('src');v.load();v.remove()}
   clipOff();if(!au.paused)fadeKill(au,false)
 }
 // Płyta przy pytaniu z muzyką: gramofon z ramieniem (style w ruch.css). W trybie lekkim zostaje prosta płyta.
@@ -1693,7 +1695,7 @@ function lkSync(q){const key=S.phase!=='question'?'':S.lek?.q===q.id?q.id+'|'+S.
   if(!key||S.lek?.all&&S.lek.q===q.id){bq?.classList.remove('lyW');W().forEach(w=>{w.classList.add('on');w.classList.remove('now')});return}
   bq?.classList.add('lyW');W().forEach(w=>w.classList.remove('on','now'));if(key.startsWith('wait|'))return;
   // czas na słowo zależy od długości; po przecinku, kropce i na końcu linijki krótki oddech
-  const L=qLines(q).map(l=>l.split(/\s+/).filter(Boolean)),D=L.flatMap(l=>l.map((w,i)=>240+w.length*38+(/[.!?…]$/.test(w)?450:/[,;:]$/.test(w)?250:0)+(i===l.length-1?350:0)));let i=0;
+  const L=qLines(q).map(l=>l.split(/\s+/).filter(Boolean)),D=lyT(L);let i=0;
   const step=()=>{const w=W();if(i>=w.length){w[i-1]?.classList.remove('now');return}w[i-1]?.classList.remove('now');w[i].classList.add('on','now');lkT=setTimeout(step,D[i]||450);i++};
   const wait=()=>{if(document.querySelector('.tv .trapHold')||document.querySelector('.tv .verdict.trapV'))lkT=setTimeout(wait,400);else step()};
   lkT=setTimeout(wait,300)}
@@ -1782,7 +1784,7 @@ const cytF=L=>{const W=L.map(l=>l.split(/\s+/).map(txtW));for(let f=6;f>2.8;f-=.
 function quoteHTML(q,c){
   const L=qLines(q);
   const len=L.join(' ').length,fs0=len>450&&L.length>3?2.8:len>320?3.2:len>200?3.8:len>110?4.6:6,fs=c.lyrics?fs0:Math.max(fs0,cytF(L));
-  if(c.lyrics)return `<div class="qLead"><span class="kMic">🎤</span>${esc(c.def||'Co to za piosenka?')}</div><div class="quotes" style="--fs:${fs}vh"><blockquote class="lyr">${L.map(l=>l.split(/\s+/).filter(Boolean).map(w=>`<span class="w">${esc(w)}</span>`).join(' ')).join('<br>')}</blockquote></div>`;
+  if(c.lyrics)return `<div class="qLead"><span class="kMic">🎤</span>${esc(c.def||'Co to za piosenka?')}</div><div class="quotes" style="--fs:${fs}vh"><blockquote class="lyr">${L.map(l=>`<div class="lyL">${l.split(/\s+/).filter(Boolean).map(w=>`<span class="w">${esc(w)}</span>`).join(' ')}</div>`).join('')}</blockquote></div>`;
   return `<div class="qLead">${esc(c.def||(c.lyrics?'Co to za piosenka?':'Kto to powiedział?'))}</div><div class="quotes${fs<3?' tight':''}" style="--fs:${fs}vh">${L.map((l,i)=>`<blockquote style="animation-delay:${.3+i*.9}s">${esc(l)}</blockquote>`).join('')}</div>`;
 }
 function tvWheel(){
@@ -2082,6 +2084,7 @@ function tvTick(){
   if(sec!==tvT.last){if(sec<=3&&sec>0)sfx.tick();if(sec===0&&tvT.last>0)sfx.bad();tvT.last=sec}
 }
 setInterval(()=>{if(mode==='tv')tvTick()},150);
+const KAR_W=1500;
 let preV=null;const preImgs=new Map();
 function tvPreImgs(){
   for(const id of V()?.pre||[]){if(preImgs.has(id))continue;const i=new Image();i.decoding='async';i.src=img(id);i.decode?.().catch(()=>{});preImgs.set(id,i)}
@@ -2106,10 +2109,75 @@ function castVid(q){
   const chk=()=>{if(seen||!mine())return;castReport(q,v,'stoi');if(++tries<3){if(v.error||v.readyState<1){v.src=img(q.ansVideoId);v.load();v.addEventListener('loadedmetadata',()=>{if(from)try{v.currentTime=from}catch{}play()},{once:true})}else play();setTimeout(chk,6000)}else v.remove()};
   setTimeout(chk,7000);
 }
+/* Karaoke po odpowiedzi: najpierw leci śpiewany cytat, a jego słowa zapalają się w tempie piosenki, potem wchodzi teledysk.
+   Plik bez obrazu: po cytacie gra dalej sama piosenka. Bez zaznaczonego końca cytatu od razu teledysk (sama piosenka idzie zwykłą drogą). */
+let kar=null;
+const karCyt=q=>!!(q?.lyr&&q.audioId&&q.cytEnd>(+q.audioStart||0)+.4);
+const karOn=q=>!!(q?.lyr&&q.audioId&&(q.ansVideoId||karCyt(q)));
+const lyT=L=>L.flatMap(l=>l.map((w,i)=>240+w.length*38+(/[.!?…]$/.test(w)?450:/[,;:]$/.test(w)?250:0)+(i===l.length-1?350:0)));
+function karStop(){const k=kar;kar=null;if(k){clearInterval(k.iv);clearInterval(k.fd);k.tm.forEach(clearTimeout)}}
+function karAns(q){
+  karStop();const tok=ansTok,cast=!!window.ZQ_CAST,vid=q.ansVideoId,cyt=karCyt(q),A=+q.audioStart||0,E=cyt?+q.cytEnd:0,N=+q.audioAnsStart||E||A;
+  const f=S.fx,baner=fxBootDone&&f&&f.id!==seenFx&&(f.type==='ok'||f.type==='bad'),czekaj=baner?KAR_W+(f.type==='bad'?5700:2900):500;
+  const k=kar={iv:0,fd:0,tm:[]},mine=()=>kar===k&&ansTok===tok&&S?.qId===q.id&&S.phase==='answer',at=(ms,fn)=>k.tm.push(setTimeout(()=>{if(mine())fn()},ms));
+  const now=()=>performance.now(),t0=now(),W=[...document.querySelectorAll('.tv .quotes .lyr .w')],bq=document.querySelector('.tv .quotes .lyr');
+  let v,gotowe=false,stan='czeka',zegar=0,ost=-1,ruch=0,lit=0;
+  if(vid){
+    document.getElementById('avid')?.remove();if(cast)castFree();else au.pause();
+    v=!cast&&preV?.dataset.id===vid?preV:null;preV=null;
+    if(!v){v=document.createElement('video');v.dataset.id=vid;v.preload='auto';v.playsInline=true;v.src=img(vid)}
+    v.id='avid';if(cast)v.className='castV';else v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    v.pause();document.querySelector('.tv').append(v);if(cast)v.addEventListener('error',()=>{if(mine())castReport(q,v,'error')});
+  }else{v=au;v.pause();if(!v.getAttribute('src'))v.src=img(q.audioId)}
+  const skok=(t,fn)=>{let d=false;const g=()=>{if(d||!mine())return;d=true;fn()},s=()=>{if(!mine())return;if(!v.seeking&&Math.abs(v.currentTime-t)<.05)return g();v.addEventListener('seeked',g,{once:true});try{v.currentTime=t}catch{g()}};if(v.readyState>=1)s();else v.addEventListener('loadedmetadata',s,{once:true})};
+  const graj=()=>{v.muted=false;v.volume=1;const p=v.play();if(p&&p.catch)p.catch(e=>{if(mine()){console.error(e);if(cast&&vid)castReport(q,v,'play '+(e?.name||e))}})};
+  const cicho=fn=>{let i=0;clearInterval(k.fd);k.fd=setInterval(()=>{if(!mine())return clearInterval(k.fd);v.volume=Math.max(0,1-(i+=.2));if(i>=1){clearInterval(k.fd);fn()}},45)};
+  skok(cyt?A:N,()=>{gotowe=true});
+  // początek każdego słowa jako część długości cytatu
+  const D=lyT(qLines(q).map(l=>l.split(/\s+/).filter(Boolean))),sum=D.reduce((a,b)=>a+b,0)||1;let s=0;const P=D.map(d=>{const x=s/sum;s+=d;return x});
+  const slowa=n=>{while(lit<n&&lit<W.length){W[lit-1]?.classList.remove('now');W[lit].classList.add('sg','now');lit++}};
+  if(cyt)at(baner?KAR_W+700:0,()=>{bq?.classList.add('lyS');const h=document.querySelector('.tv .qWrap .qLead');if(h)h.innerHTML='<span class="kMic">🎤</span>'+TX('Drzyjcie ryje!','Śpiewamy wszyscy!')});
+  const koniec=()=>{
+    if(cyt){slowa(W.length);at(500,()=>W[W.length-1]?.classList.remove('now'))}
+    if(zegar){stan='koniec';clearInterval(k.iv);return}
+    const dalej=!cyt||Math.abs(v.currentTime-N)<.6;
+    if(vid){stan='film';clearInterval(k.iv);film(dalej)}
+    else{stan='dalej';const g=()=>{const od=v.currentTime;k.iv=setInterval(()=>{if(!mine())return clearInterval(k.iv);if(v.ended||v.currentTime>=od+30){clearInterval(k.iv);cicho(()=>{v.pause();v.volume=1})}},200)};clearInterval(k.iv);if(dalej)g();else cicho(()=>{v.pause();skok(N,()=>{graj();g()})})}
+  };
+  // cytat gaśnie, a na jego miejscu otwiera się teledysk
+  const film=dalej=>{
+    let a=false,b=dalej;const go=()=>{if(a&&b)pokaz()};
+    const w=document.querySelector('.tv .qWrap');w?.classList.add('kGas');at(340,()=>{a=true;go()});
+    if(!dalej)cicho(()=>{v.pause();skok(N,()=>{b=true;go()})});
+  };
+  const pokaz=()=>{
+    const w=document.querySelector('.tv .qWrap');if(!w)return;const an=w.querySelector('.ans'),r0=an?.getBoundingClientRect(),box=document.createElement('div');box.className='qImg ytBox kBox';
+    w.classList.add('kFilm');w.children[1]?.classList.length||!w.children[1]?w.insertBefore(box,w.children[1]||null):w.children[1].replaceWith(box);w.style.gridTemplateRows='';w.style.alignContent='';
+    if(an&&r0){const r1=an.getBoundingClientRect();an.style.animation='none';an.animate([{transform:`translateY(${(r0.top-r1.top).toFixed(1)}px)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.8,.2,1)'})}
+    sfx.whoosh?.();
+    if(!cast){v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000';v.classList.add('fromDisc');box.append(v);graj();return}
+    const iris=document.createElement('div');iris.className='castIris';iris.innerHTML='<i></i>';let c0='';
+    const fit=()=>{const b=box.getBoundingClientRect();if(!b.width)return;const c=[b.left+5,b.top+5,b.width-10,b.height-10].map(Math.round),x=c.join();if(x!==c0){c0=x;const pos=`left:${c[0]}px;top:${c[1]}px;width:${c[2]}px;height:${c[3]}px`;v.style.cssText=pos;iris.style.cssText=pos}};
+    graj();at(750,()=>{fit();document.querySelector('.tv').append(iris);v.classList.add('on');setTimeout(()=>iris.remove(),1100);const z=setInterval(()=>mine()?fit():clearInterval(z),400);const t=v.currentTime;at(5000,()=>castReport(q,v,v.currentTime>t+.5?'ok':'stoi'))});
+  };
+  k.iv=setInterval(()=>{
+    if(!mine())return karStop();const n=now();
+    if(stan==='czeka'){
+      if(n-t0<czekaj||S.pen)return;
+      if(!cyt){if(gotowe)koniec();else if(n-t0>czekaj+15000){karStop();if(cast)castReport(q,v,'stoi')}return}
+      if(gotowe){stan='cytat';ruch=n;ost=v.currentTime;graj()}else if(n-t0>czekaj+6000){stan='cytat';zegar=n;if(cast&&vid)castReport(q,v,'stoi')}
+      return}
+    // gdy dźwięk nie ruszy, słowa i tak zapalą się w tym samym tempie, tylko z zegara
+    if(!zegar){if(Math.abs(v.currentTime-ost)>.01){ost=v.currentTime;ruch=n}else if(n-ruch>(ost<=A+.1?4000:8000)&&!v.ended){v.pause();zegar=n-Math.max(0,ost-A)*1000}}
+    const t=zegar?(n-zegar)/1000:v.currentTime-A,dl=E-A;
+    slowa(P.filter(x=>x*dl<=t+.06).length);
+    if(t>=dl-.03||!zegar&&v.ended)koniec();
+  },60);
+}
 function tvPreload(){
   if(window.ZQ_CAST)return;
   const q=qOf(S?.qId);const id=q?.preAV;
-  if(!id){return}
+  if(!id||S.phase==='answer'&&document.getElementById('avid')?.dataset.id===id){return}
   if(preV&&preV.dataset.id===id)return;
   preV=document.createElement('video');preV.dataset.id=id;preV.preload='auto';preV.playsInline=true;preV.muted=true;
   preV.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .5s';
@@ -2135,7 +2203,7 @@ let aWt=0;
 function ansWarmLater(){clearTimeout(aWt);if(S.phase!=='question')return;const id=S.qId;aWt=setTimeout(()=>{if(S?.qId===id&&S.phase==='question')ansWarm(qOf(id))},1800)}
 // „Cofnij wynik”: wszystko, co odpowiedź zdążyła zaplanować albo pokazać, znika od razu
 let ansTok=0;
-function ansAbort(){ansTok++;fxCancel();clipOff()?.pause();au.pause();const v=document.getElementById('avid');if(v){v.pause();v.remove()}tvScore()}
+function ansAbort(){ansTok++;karStop();fxCancel();clipOff()?.pause();au.pause();const v=document.getElementById('avid');if(v){v.pause();v.remove()}tvScore()}
 // Odpowiedzi A, B, C, D na TV: najpierw podświetla się wybrana, potem dobra na zielono (sama przezroczystość i gotowe warstwy)
 function optHTML(q){const m=Math.max(...q.opts.map(t=>t.length));return `<div class="opts n${q.opts.length}${m>42?' o3':m>26?' o2':m>16?' o1':''}" id="opts">${q.opts.map((t,i)=>`<div class="opt" style="--i:${i}"><b>${'ABCD'[i]}</b><span>${esc(t)}</span></div>`).join('')}</div>`}
 const OPT_T=1500;
@@ -2157,19 +2225,20 @@ function tvAnswer(){
   const slot=$('#ansSlot');if(!slot)return;
   if(S.phase!=='answer'){slot.innerHTML='';slot.dataset.q='';return}
   if(slot.dataset.q===S.qId)return;
-  slot.dataset.q=S.qId;const q=qOf(S.qId),tok=++ansTok,live=()=>ansTok===tok&&S?.qId===q?.id&&S.phase==='answer';clipStop();revStop();lockBox(q);if(q?.opts)optReveal(q,live);
+  slot.dataset.q=S.qId;const q=qOf(S.qId),tok=++ansTok,live=()=>ansTok===tok&&S?.qId===q?.id&&S.phase==='answer';clipStop();revStop();lockBox(q);if(q?.opts)optReveal(q,live);if(karOn(q))karAns(q);
   const fx=S.fx,D=0;slot.dataset.fx=fx?.id||'';
   // pytanie i odpowiedzi zostają, a jedno zdanie wchodzi, gdy zniknie baner
   if(W4()&&$('#whyT')){slot.innerHTML='';const y=$('#whyT');y.classList.remove('on');y.innerHTML=q?.why?`<b>Dlaczego?</b><span style="font-size:${fit4(q.why,118,2,4.6)}vh">${esc(q.why)}</span>`:'';if(q?.why)setTimeout(()=>{if(live())y.classList.add('on')},OPT_T+900);return}
   setTimeout(()=>{if(!live())return;
   lockBox(q);
-  const gc=catOf(q?.cat);const aDel=Math.max(q?.opts?(S.optPick!=null?OPT_T:300)/1000:0,q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0);slot.innerHTML=q?.tri||gc?.szp?'':((gc?.duel||gc?.auc||gc?.vote||gc?.bomb||tgK(q))||q?.answerImageId)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${q?.opts&&q.optOk!=null?'ABCD'[q.optOk]+': ':''}${esc(q?.answer||'Mówi prowadzący')}</div>`;
+  const gc=catOf(q?.cat);const aDel=Math.max(q?.opts?(S.optPick!=null?OPT_T:300)/1000:0,karOn(q)?0:q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0);slot.innerHTML=q?.tri||gc?.szp?'':((gc?.duel||gc?.auc||gc?.vote||gc?.bomb||tgK(q))||q?.answerImageId)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${q?.opts&&q.optOk!=null?'ABCD'[q.optOk]+': ':''}${esc(q?.answer||'Mówi prowadzący')}</div>`;
   {const qt=document.querySelector('.tv .qText'),a=slot.querySelector('.ans'),med=q?.ansVideoId||q?.videoId||q?.preAV||q?.audioVideo||q?.audioId,wait=med?Math.max(aDel,S.last==='bad'?7:5.5):aDel;
    if(qt&&a&&!q?.ytId&&(!med||document.querySelector('.tv .qWrap')?.dataset.lock)&&!qt.classList.contains('emo')&&!gc?.num&&!gc?.draw){a.remove();a.style.animationDelay='0s';setTimeout(()=>{if(live()&&qt.isConnected)qt.replaceWith(a)},wait*1000)}}
   if(gc?.num){const m=String(q?.answer||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/),val=m?parseFloat(m[0].replace(',','.')):null,unit=String(q?.answer||'').replace(/[-\d\s.,]+/,'').trim(),dec=m&&/[.,]/.test(m[0])?m[0].split(/[.,]/)[1].length:0;
     if(val!=null){slot.innerHTML=`<div class="ans numc"><small>Prawidłowa liczba</small><b id="numv">0</b> ${esc(unit)}</div>`;const el=$('#numv'),t0=performance.now(),D=2600;
       const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);if(el){el.textContent=nPL(val*e,dec);if(k<1)requestAnimationFrame(step);else{sfx.ok();confetti(50)}}};requestAnimationFrame(step);sfx.whoosh()}}
-  if(q?.ytId||q?.ansVideoId){
+  if(karOn(q)){}
+  else if(q?.ytId||q?.ansVideoId){
     const disc=q.ansVideoId&&!q.answerImageId?document.querySelector('#qimg.vinyl'):null;
     if(disc&&window.ZQ_CAST){disc.classList.add('spin')}else if(disc){disc.classList.remove('spin');disc.classList.add('warp');sfx.whoosh?.();setTimeout(()=>{if(live())au.pause()},900)}else
     au.pause();
@@ -2217,12 +2286,12 @@ function tvFx(){
   if(tr&&(S.phase!=='question'||S.qId!==tr.dataset.q))trapEnd(tr);
   if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
   if(!f||f.id===seenFx)return;seenFx=f.id;
-  const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(tgK(qOf(S.qId))==='mina'||tgK(qOf(S.qId))==='rys'?4200:isC4(tgK(qOf(S.qId)))?S.tg?.auto?4600:S.tg?.res==='take'?2400:3400:isG5(tgK(qOf(S.qId)))?{malarz:4400,skala:4400,tabu:1600,kolej:5600,globus:4200+(S.tg?.res||[]).length*160,stoper:1500+(S.tg?.res||[]).length*450,pole:S.tg?.res==='boom'?1900:1300,gluchy:0,zkola:2600,czarna:5200,cialo:3600+(S.tg?.res||[]).length*120,dom:4200+(S.tg?.res||[]).length*120,buzia:4200+(S.tg?.res||[]).length*120,podaj:S.optPick!=null?4300:3400}[tgK(qOf(S.qId))]:qOf(S.qId)?.tri?(S.tg?.ok||[]).length>=qOf(S.qId).tri.length?1500:3600:qOf(S.qId)?.answerImageId||qOf(S.qId)?.opts?3600:2800):0;
+  const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'&&karOn(qOf(S.qId))?KAR_W:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(tgK(qOf(S.qId))==='mina'||tgK(qOf(S.qId))==='rys'?4200:isC4(tgK(qOf(S.qId)))?S.tg?.auto?4600:S.tg?.res==='take'?2400:3400:isG5(tgK(qOf(S.qId)))?{malarz:4400,skala:4400,tabu:1600,kolej:5600,globus:4200+(S.tg?.res||[]).length*160,stoper:1500+(S.tg?.res||[]).length*450,pole:S.tg?.res==='boom'?1900:1300,gluchy:0,zkola:2600,czarna:5200,cialo:3600+(S.tg?.res||[]).length*120,dom:4200+(S.tg?.res||[]).length*120,buzia:4200+(S.tg?.res||[]).length*120,podaj:S.optPick!=null?4300:3400}[tgK(qOf(S.qId))]:qOf(S.qId)?.tri?(S.tg?.ok||[]).length>=qOf(S.qId).tri.length?1500:3600:qOf(S.qId)?.answerImageId||qOf(S.qId)?.opts?3600:2800):0;
   crownHold=Date.now()+W+3500;fxHold=W?f.id:null;fxSet(()=>showFx(f),W);
   if(W)fxSet(()=>fxWarm(f),W-900);
 }
 // Baner Dobrze/Źle powstaje niemal niewidoczny chwilę przed wejściem. TV ma go już narysowanego i tylko przesuwa gotowy obrazek.
-const fxLow=()=>{const q=S.phase==='answer'?qOf(S.qId):null;return !!(q&&(q.ansVideoId||q.ytId||q.videoId||(q.audioVideo&&q.audioId)))};
+const fxLow=()=>{const q=S.phase==='answer'?qOf(S.qId):null;return !!(q&&!karOn(q)&&(q.ansVideoId||q.ytId||q.videoId||(q.audioVideo&&q.audioId)))};
 let fxW=null;
 // przy remisie na banerze są wszyscy zwycięzcy
 const fxWho=f=>{const L=[f.p,...(f.also||[])].map(id=>pl(id)?.name).filter(Boolean);return L.length>3?L.slice(0,2).join(', ')+' i '+(L.length-2)+' więcej':L.join(', ').replace(/, ([^,]*)$/,' i $1')};

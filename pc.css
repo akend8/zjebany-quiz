@@ -421,3 +421,9 @@ button.fd{border-radius:6px}button.fd:hover{background:#2a2d36;color:#fff}.fd.o{
 .podH{margin:16px 0 8px;color:#fff;font:800 15px Montserrat}.podG{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .podG button{padding:0 0 6px;border:1px solid var(--b);border-radius:10px;overflow:hidden;background:#1b1d24;color:#fff;font:700 12px/1.2 Montserrat;cursor:pointer}.podG img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:6px}.podG span{display:block;padding:0 6px}.podG .uz{opacity:.4}
 .tvp .p-pod{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:88%}.tvp .p-pod i{display:grid;place-items:center;aspect-ratio:4/3;border-radius:6px;overflow:hidden;border:2px solid #c8902f;background:#22090e;font-style:normal}.tvp .p-pod i.ok{border-color:#35c26a}.tvp .p-pod img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Karaoke: cytat i teledysk na jednej piosence */
+.karF .tl>b{min-width:52px;font-variant-numeric:tabular-nums}.karF .tl>b.no{color:#ffb54a;font-weight:700}
+.karF .tl [data-mark]{min-width:154px;text-align:left}.karF .tl [data-mark] b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:#ffd23f;color:#1b1405;font-size:12px}
+.karF .nud{display:inline-flex;gap:4px}.karF .nud .btn{padding-left:8px;padding-right:8px}.karF .btn:disabled{opacity:.4;cursor:default}
+.karF .karP{margin-top:12px}.karF .sum{margin-top:10px}
