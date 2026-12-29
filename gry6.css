@@ -16,7 +16,7 @@
 @keyframes oNum{0%{opacity:0;transform:scale(1.35)}14%,88%{opacity:1;transform:none}to{opacity:0;transform:scale(.8)}}
 @keyframes oLew{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 .c4 .oP{width:84vh;display:grid;justify-items:center;gap:4vh}
-.c4 .oT{display:grid;justify-items:center;gap:1vh;text-align:center}.c4 .oT b{font-weight:900;font-size:6.6vh;line-height:1.05}
+.c4 .oT{padding-top:1.6vh;display:grid;justify-items:center;gap:1vh;text-align:center}.c4 .oT b{font-weight:900;font-size:6.6vh;line-height:1.05}
 .c4.fin .oA{display:none}
 .c4 .oR{display:none}.c4.fin .oR{display:block;position:relative;width:150vh;height:56vh;flex:none}
 .c4 .oR>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -34,7 +34,7 @@
 .c4 .pA{flex:1;min-height:0;display:flex;align-items:center;gap:4vh}
 .c4 .pG{display:grid;grid-template-columns:repeat(3,35vh);grid-auto-rows:16.6vh;gap:1.8vh}
 .c4 .pT{position:relative;border-radius:1.6vh;display:grid;place-items:center;text-align:center;padding:0 3.4vh 0 6.2vh;background:linear-gradient(180deg,#5a1623,#290a11);box-shadow:inset 0 0 0 .4vh #a8701d;animation:c4Pop .35s calc(.15s + var(--i)*.05s) cubic-bezier(.2,1.2,.4,1) both}
-.c4 .pT>b{font-weight:900;line-height:1.08}
+.c4 .pT>b{font-weight:900;line-height:1.08}.c4 .pT>.dl{width:32vh;margin:2.6vh -1.4vh 0 -4.2vh}
 .c4 .pT>u{position:absolute;left:1.2vh;top:1.2vh;width:5.4vh;height:5.4vh;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-weight:900;font-size:3.4vh;color:#34090f;background:linear-gradient(180deg,#ffe2a0,#c8902f)}
 .c4 .pT::before{content:"";position:absolute;inset:0;border-radius:1.6vh;opacity:0;transition:opacity .25s;z-index:0}
 .c4 .pT>b,.c4 .pT>u{z-index:1}
@@ -56,10 +56,10 @@
 .c4 .pS .aC{gap:.8vh}.c4 .pS .aC .fc{--h:14.6vh;margin-top:.4vh}
 .c4 .pM:empty{display:none}.c4 .pM span{font-size:4.4vh;line-height:1.1;letter-spacing:.6vh}
 /* 3. Głuchy telefon */
-.c4-gluchy{justify-content:center}
+.c4-gluchy{justify-content:center}.c4.c4-gluchy .gW{width:134vh}
 .c4 .yA,.c4 .yB{display:grid;justify-items:center;gap:3vh}.c4 .yA:empty,.c4 .yB:empty{display:none}
 .c4 .yB{gap:4.2vh}
-.c4 .yT{margin-top:2.2vh;display:grid;justify-items:center;gap:.8vh;animation:c4In .45s cubic-bezier(.2,1.2,.4,1) both}.c4 .yT b{font-weight:900;font-size:8.4vh;line-height:1.05}
+.c4 .yT{margin-top:3.2vh;display:grid;justify-items:center;gap:.8vh;animation:c4In .45s cubic-bezier(.2,1.2,.4,1) both}.c4 .yT b{font-weight:900;font-size:8.4vh;line-height:1.05}
 .c4 .yK{display:flex;align-items:center;gap:1.6vh}.c4 .yK u,.c4 .yC>u{text-decoration:none;font-weight:900;font-size:4vh;color:#e9b949}
 .c4 .yK i{width:9vh;height:9vh;border-radius:50%;display:grid;place-items:center;font-size:4.4vh;line-height:1;background:#250910;box-shadow:inset 0 0 0 .4vh #5d3b0d}
 .c4 .yK .now{background:linear-gradient(180deg,#ffe2a0,#c8902f);box-shadow:0 0 0 .5vh #5d3b0d;transform:scale(1.15)}.c4 .yK .was{background:#157a3c;box-shadow:inset 0 0 0 .4vh #35c26a}

@@ -50,6 +50,8 @@ EF.koronaLot=(a,b,face,imie,naKoniec)=>{const v=vh(),c=el('efC','<i>👑</i>'),L
 const pali={},OGN='<span class="efO"><i></i><i></i><i></i></span>';
 EF.ogien=(p,czekaj)=>{if(!czekaj||!(p.id in pali))pali[p.id]=(p.st?.row||0)-(czekaj?1:0)>=3;return EF.seria&&pali[p.id]?OGN:''};
 EF.ogniska=L=>{for(const p of L){const c=document.querySelector(`#tvScore [data-p="${CSS.escape(p.id)}"]`);if(!c)continue;const o=c.querySelector('.efO'),h=EF.ogien(p);c.classList.toggle('efH',!!h);if(h&&!o)c.insertAdjacentHTML('afterbegin',h);else if(!h&&o)o.remove()}};
-EF.wGazie=(p,z)=>{const t=el('ldrMsg');t.textContent=`🔥 ${p.name}: ${p.st.row} z rzędu!`;t.style.left=z.left+z.width/2+'px';t.style.bottom=innerHeight-z.top+innerHeight*.08+'px';document.body.append(t);setTimeout(()=>t.remove(),2800)};
+EF.wGazie=(p,z)=>{const t=el('ldrMsg');t.textContent=`🔥 ${p.name}: ${p.st.row} z rzędu!`;EF.przy(t,z);setTimeout(()=>t.remove(),2800)};
+// napis tuż nad paskiem z punktami, obok buźki (i jej płomienia), żeby nie zasłaniał odpowiedzi
+EF.przy=(t,z)=>{document.body.append(t);const v=innerHeight/100,w=t.offsetWidth,g=document.getElementById('tvScore')?.getBoundingClientRect().top||z.top,P=z.left+9*v+w<innerWidth-2*v;t.style.left=(P?z.left+9*v+w/2:Math.max(2*v+w/2,z.left-1*v-w/2))+'px';t.style.bottom=innerHeight-Math.min(g+.8*v,z.top-.4*v)+'px'};
 EF.stop=()=>{EF.dosc();document.querySelectorAll('.efZ').forEach(e=>e.remove());if(Z)clearTimeout(Z.t);Z=null};
 })();

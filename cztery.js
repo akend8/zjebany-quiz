@@ -5,6 +5,9 @@
 const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const X='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20 80 80M80 20 20 80" stroke="#5a0b14" stroke-width="27" stroke-linecap="round"/><path d="M20 20 80 80M80 20 20 80" stroke="#ff3b47" stroke-width="18" stroke-linecap="round"/><path d="M22 18 40 36M78 18 60 36" stroke="#ff9aa1" stroke-width="5" stroke-linecap="round"/></svg>';
 const fit=(t,max,w)=>Math.min(max,w/(.6*Math.max(4,String(t).length))).toFixed(2)+'vh';
+// imię pod buźką: najdłuższe słowo mieści się w szerokości w (vh), a reszta przechodzi do drugiej linii
+let mC;const sz=t=>{mC=mC||document.createElement('canvas').getContext('2d');mC.font='800 100px Montserrat,sans-serif';return mC.measureText(t).width/100};
+const imF=(n,w,max=2.8)=>Math.max(1.9,Math.min(max,w/Math.max(1,...String(n||'').split(/\s+/).map(sz)))).toFixed(2)+'vh';
 const tog=(x,c,on)=>x&&x.classList.toggle(c,!!on);
 const replay=(x,c)=>{if(!x)return;x.classList.remove(c);void x.offsetWidth;x.classList.add(c)};
 const Q=q=>`<div class="c4Q" style="font-size:${fit(q.text,5.6,132)}">${e(q.text)}</div>`;
@@ -67,5 +70,5 @@ const HH=69,vh=()=>{const p=document.createElement('i');p.style.cssText='positio
 const fitBox=r=>{const b=r.parentNode;if(!b)return;const h=b.clientHeight,d=HH*vh(),k=h/d;if(k>=.995){r.style.height=r.style.width=r.style.transform=r.style.marginLeft='';return}
   const w=b.clientWidth/k;r.style.height=d+'px';r.style.width=w+'px';r.style.marginLeft=(b.clientWidth-w)/2+'px';r.style.transformOrigin='50% 0';r.style.transform=`scale(${k.toFixed(4)})`};
 // Rysuje ekran kategorii w podanym miejscu; ponowne wywołanie z nowym stanem tylko go zmienia
-window.ZQ_C4={PTS,M,kit:{e,fit,tog,replay,Q},show(box,kind,q,t){let r=box.querySelector('.c4');if(!r||r.dataset.q!==q.id){box.innerHTML=`<div class="c4 c4-${kind}" data-q="${e(q.id)}">${M[kind].html(q)}</div>`;r=box.firstElementChild;r.__t=null;fitBox(r);const x=r;new ResizeObserver((_,o)=>x.isConnected?fitBox(x):o.disconnect()).observe(box)}M[kind].sync(r,q,t,r.__t);r.__t=structuredClone(t);return r}};
+window.ZQ_C4={PTS,M,kit:{e,fit,imF,sz,tog,replay,Q},show(box,kind,q,t){let r=box.querySelector('.c4');if(!r||r.dataset.q!==q.id){box.innerHTML=`<div class="c4 c4-${kind}" data-q="${e(q.id)}">${M[kind].html(q)}</div>`;r=box.firstElementChild;r.__t=null;fitBox(r);const x=r;new ResizeObserver((_,o)=>x.isConnected?fitBox(x):o.disconnect()).observe(box)}M[kind].sync(r,q,t,r.__t);r.__t=structuredClone(t);return r}};
 })();

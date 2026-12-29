@@ -17,7 +17,8 @@ window.ZQ_ZKOLA={POLA,NAZ,ABC,SAM,MAXP,baza,uloz,zakryj};
 })();
 (()=>{
 if(!window.ZQ_C4)return;
-const {e,fit,tog,replay,Q}=window.ZQ_C4.kit,{POLA,NAZ,ABC,SAM,MAXP}=window.ZQ_ZKOLA;
+const {e,sz,fit,tog,replay,Q}=window.ZQ_C4.kit,{POLA,NAZ,ABC,SAM,MAXP}=window.ZQ_ZKOLA;
+const podp=t=>{const w=sz(String(t||''))*1.04,f=98/w;return`<div class="c4Q" style="font-size:${Math.min(5.6,f<3.5?Math.min(3.8,2*88/w):f).toFixed(2)}vh${f<3.5?';white-space:normal;text-align:center;max-width:108vh;padding:.8vh 5vh':''}">${e(t)}</div>`};
 const set=(x,h,c)=>{if(!x||x.__h===h)return;x.__h=h;x.innerHTML=h;if(c)replay(x,c)};
 const sklej=s=>e(s).replace(/(^|\s)([a-z0-9−]{1,2})\s/gi,'$1$2\u00a0').replace(/\s(\d+)/g,'\u00a0$1');
 const pkt=n=>`${n} ${n===1?'punkt':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'punkty':'punktów'}`;
@@ -27,7 +28,7 @@ const kolo=()=>{const a=360/POLA.length;return`<svg viewBox="0 0 100 100" aria-h
   return`<path d="M50 50L${pt(49.5,s)}A49.5 49.5 0 0 1 ${pt(49.5,z)}Z" fill="${c}" stroke="#e9b949" stroke-width=".7"/><g transform="rotate(${i*a} 50 50)">${n?`<text x="50" y="18.4" text-anchor="middle" font-size="13" fill="${f===3?'#3a0d17':'#fff3d6'}">+${f}</text>`:`<text transform="translate(50 4.2) rotate(90)" x="0" y="${f==='B'?1.7:2.1}" font-size="${f==='B'?4.8:6}" fill="#fff">${NAZ[f]}</text>`}</g>`}).join('')}</svg>`};
 // t={ph:'turn'|'run'|'let'|'say'|'end',who:{name,face},ang,f,pot,used:[litery],bad:[litery, których nie ma],L:[[0|litera|' ']],k:rozmiar,msg:[tekst,'g'|'z'|''],gain,out:traci kolejkę}
 const zkola={
-  html:q=>`<div class="kzA"><div class="kzW"><div class="kzR"></div><div class="kzS">${kolo()}</div><div class="kzH"><img src="lew.webp" alt=""></div><div class="kzF"></div><div class="kzP"></div></div><div class="kzK"></div></div><div class="kzD">${Q(q)}<div class="kzB"></div><div class="kzL">${ABC.map(c=>`<i data-l="${c}"${SAM.includes(c)?' class="sam"':''}>${c}</i>`).join('')}</div><div class="kzN"><div class="kzC"><small>Pula</small>${Array.from({length:MAXP},(_,i)=>`<u style="--i:${i}"></u>`).join('')}<b></b></div><p></p></div></div>`,
+  html:q=>`<div class="kzA"><div class="kzW"><div class="kzR"></div><div class="kzS">${kolo()}</div><div class="kzH"><img src="lew.webp" alt=""></div><div class="kzF"></div><div class="kzP"></div></div><div class="kzK"></div></div><div class="kzD">${podp(q.text)}<div class="kzB"></div><div class="kzL">${ABC.map(c=>`<i data-l="${c}"${SAM.includes(c)?' class="sam"':''}>${c}</i>`).join('')}</div><div class="kzN"><div class="kzC"><small>Pula</small>${Array.from({length:MAXP},(_,i)=>`<u style="--i:${i}"></u>`).join('')}<b></b></div><p></p></div></div>`,
   sync(r,q,t,o){const S=r.querySelector('.kzS'),run=t.ph==='run',fin=t.ph==='end',B=r.querySelector('.kzB');
     // koło kręci się tylko na żywo; po odświeżeniu TV od razu stoi na swoim miejscu
     if(S.__a!==t.ang){S.style.transition=o&&run?'':'none';S.__a=t.ang;S.style.transform=`rotate(${t.ang||0}deg)`}

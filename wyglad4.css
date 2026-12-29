@@ -11,10 +11,10 @@
 .fonI>b{font:900 6vh/1.05 Montserrat;color:#e9b949}
 .fonI>p{margin:0;font:700 3vh/1.3 Montserrat;color:#ffeccb}
 .fonF{display:grid;grid-template-columns:repeat(var(--k),var(--cw));gap:1.2vh 0;margin-top:1vh}
-.fonF>span{position:relative;display:grid;justify-items:center;gap:.7vh;opacity:.42;transition:opacity .3s}
+.fonF>span{position:relative;display:grid;justify-items:center;align-content:start;gap:.6vh}.fonF .fc{opacity:.42;transition:opacity .3s}
 .fonF .fc{--h:var(--fh)}
-.fonF em{max-width:calc(var(--cw) - .8vh);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 2.3vh/1.2 Montserrat;color:#fff3d6}
-.fonF>span.ok{opacity:1}
+.fonF em{width:var(--cw);text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding-bottom:.2em;margin-bottom:-.2em;font:800 2.8vh/1.08 Montserrat;color:#efe4d0}
+.fonF>span.ok .fc{opacity:1}.fonF>span.ok em{color:#fff}
 .fonF>span.ok .fc{animation:fonP .5s cubic-bezier(.2,1.5,.4,1)}
 .fonF>span.ok .fc::after{content:"✓";position:absolute;right:-.6vh;bottom:-.4vh;width:4vh;height:4vh;border-radius:50%;background:#1f8a4a;box-shadow:0 0 0 .35vh #ffe2a0;color:#fff;font:900 2.7vh/4vh Montserrat;text-align:center}
 @keyframes fonP{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
@@ -57,9 +57,9 @@
 .w4 .tv .score>div b{font:900 3.7vh/1 Montserrat;color:#ffd76a;text-align:left;min-width:0}
 .w4 .tv .score .crw{left:4.3vh;top:-2.5vh;margin-left:-1.7vh}.w4 .tv .score.many .crw{left:3.6vh;top:-2.1vh}
 .w4 .tv .score>div.cur{background:linear-gradient(180deg,#8e1526,#3d0a13);border-color:#ffe2a0;transform:scale(1.06)}
-.w4 .tv .score.many{gap:.9vh}.w4 .tv .score.many>div{padding:.3vh 1.5vh .3vh .7vh;column-gap:.9vh;max-width:28vh}
+.w4 .tv .score.many{gap:.9vh}.w4 .tv .score.many>div{padding:.3vh 1.5vh .3vh .7vh;column-gap:.9vh;max-width:34vh}
 .w4 .tv .score.many>div .av{width:5.6vh;height:5.6vh;font-size:3vh}.w4 .tv .score.many>div .sNm{font-size:2.05vh}.w4 .tv .score.many>div b{font-size:3.2vh}
-.w4 .tv .score.tight{gap:.6vh;padding-left:.6vw;padding-right:.6vw}.w4 .tv .score.tight>div{padding:.3vh 1.1vh .3vh .5vh;column-gap:.7vh;max-width:22vh}.w4 .tv .score.tight>div .av{width:4.8vh;height:4.8vh;font-size:2.6vh}.w4 .tv .score.tight>div .sNm{font-size:1.9vh}.w4 .tv .score.tight>div b{font-size:2.9vh}
+.w4 .tv .score.tight{gap:.6vh;padding-left:.6vw;padding-right:.6vw}.w4 .tv .score.tight>div{padding:.3vh 1.1vh .3vh .5vh;column-gap:.7vh;max-width:28vh}.w4 .tv .score.tight>div .av{width:4.8vh;height:4.8vh;font-size:2.6vh}.w4 .tv .score.tight>div .sNm{font-size:1.9vh}.w4 .tv .score.tight>div b{font-size:2.9vh}
 .w4 .tv .score.r2>div{display:flex;height:4.6vh;gap:.8vh;padding:.2vh 1.2vh .2vh .4vh;max-width:min(32vh,calc((97vw - var(--k)*1vh)/var(--k)))}.w4 .tv .score.r2>div .av{width:3.6vh;height:3.6vh;border-width:.3vh;font-size:2vh}.w4 .tv .score.r2>div .sNm{font-size:2vh;flex:1}.w4 .tv .score.r2>div b{font-size:2.4vh}
 
 /* 4 koło fortuny na całą wysokość, wynik obok */

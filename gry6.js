@@ -1,12 +1,12 @@
 // Trzy gry: stoper, pole minowe, głuchy telefon na rysunki. Dokładają się do ekranów z cztery.js.
 // Tak samo jak tam: ekran wynika tylko ze stanu t, a miny, cel i hasło trafiają na stronę dopiero przy odkryciu.
 (()=>{
-const {e,fit,tog,replay,Q}=window.ZQ_C4.kit;
+const {e,fit,imF,sz,tog,replay,Q}=window.ZQ_C4.kit;
 const set=(x,h,c)=>{if(!x||x.__h===h)return;x.__h=h;x.innerHTML=h;if(c)replay(x,c)};
 const qr=()=>{const c=window.ZQ_C4.qr?.();return c?`<div class="g5q"><div class="qr">${c}</div></div>`:''};
 const odm=(n,a,b,c)=>n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c,pkt=n=>`${n} ${odm(n,'punkt','punkty','punktów')}`,sek=n=>`${n} ${odm(n,'sekunda','sekundy','sekund')}`;
 const dwa=n=>n.toFixed(2).replace('.',',');
-const faces=P=>`<div class="gF" style="--k:${P.length>9?.66:P.length>6?.76:1}">${P.map(p=>`<i data-id="${e(p.id)}">${p.face}<b>${e(p.name)}</b><u>✓</u></i>`).join('')}</div>`;
+const faces=P=>{const k=P.length>9?.66:P.length>6?.76:1;return`<div class="gF" style="--k:${k}">${P.map(p=>`<i data-id="${e(p.id)}">${p.face}<b style="font-size:${imF(p.name,15*k+2.4)}">${e(p.name)}</b><u>✓</u></i>`).join('')}</div>`};
 const mark=(r,S)=>r.querySelectorAll('.gF i').forEach(x=>tog(x,'on',S?.includes(x.dataset.id)));
 // Ile czasu już minęło, żeby po odświeżeniu TV animacja ruszyła od właściwego miejsca
 const since=(r,t0)=>r.style.setProperty('--e',-Math.max(0,(Date.now()-t0)/1000).toFixed(2)+'s');
@@ -32,8 +32,10 @@ const stoper={
 // 2. Pole minowe: t={who:{name,face},open:{nr:'ok'|'bad'},pot,res:'take'|'boom'|'all',map:['ok'|'bad']}; map dopiero na końcu
 const fit2=(n,max,w,k=.86)=>{const s=String(n),one=w/(.69*s.length);if(one>=max*.8)return Math.min(max,one).toFixed(2)+'vh';const L=Math.max(...s.split(/\s+/).map(x=>x.length),Math.ceil(s.length/2)+1);return Math.min(max*k,w/(.69*L)).toFixed(2)+'vh'};
 const BUM='<svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="#ff7a1a" d="M0-48 9-26 30-38 25-15 48-10 28 3 42 24 19 20 14 45 0 27-15 45-18 20-42 25-28 3-48-9-25-15-31-38-9-26Z"/><path fill="#ffd23f" d="M0-28 6-14 19-22 15-8 29-4 16 3 24 15 11 12 7 27 0 16-9 26-11 12-25 14-16 2-29-6-15-9-18-23-6-14Z"/></svg>';
+// bardzo długie słowo (np. nazwisko) dostaje całą szerokość pola, a nie tylko miejsce obok numerka
+const poleF=n=>{const a=fit2(n,5,25),w=Math.max(...String(n).split(/\s+/).map(sz))*1.05,f=Math.min(3.9,31/w,31*1.75/(sz(String(n))*1.05));return f>parseFloat(a)+.3&&parseFloat(a)<3.4?`class="dl" style="font-size:${f.toFixed(2)}vh"`:`style="font-size:${a}"`};
 const pole={
-  html:q=>`${Q(q)}<div class="pA"><div class="pG">${q.tiles.map((n,i)=>`<div class="pT" style="--i:${i}"><u>${i+1}</u><b style="font-size:${fit2(n,5,25)}">${e(n)}</b><div class="pO"></div></div>`).join('')}</div><div class="aS pS"><div class="aC"></div><div class="pP"></div><div class="pM"></div></div></div>`,
+  html:q=>`${Q(q)}<div class="pA"><div class="pG">${q.tiles.map((n,i)=>`<div class="pT" style="--i:${i}"><u>${i+1}</u><b ${poleF(n)}>${e(n)}</b><div class="pO"></div></div>`).join('')}</div><div class="aS pS"><div class="aC"></div><div class="pP"></div><div class="pM"></div></div></div>`,
   sync(r,q,t,o){const fin=!!t.res;
     [...r.querySelectorAll('.pT')].forEach((x,i)=>{const v=t.open[i],l=!v&&fin?t.map[i]:'';tog(x,'ok',v==='ok');tog(x,'bad',v==='bad');tog(x,'lok',l==='ok');tog(x,'lbad',l==='bad');
       set(x.querySelector('.pO'),v==='ok'?'<em>+1</em>':v==='bad'?`${BUM}<i>💣</i>`:l==='bad'?'<i>💣</i>':'')});

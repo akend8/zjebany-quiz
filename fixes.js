@@ -61,7 +61,12 @@ const W=388,H=260,busy=new Set();
 const old=z=>z&&!z.v&&!(z.x===.5&&z.y===.5)&&Math.abs(z.x*W*5-Math.round(z.x*W*5))<.01;
 const size=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok([i.naturalWidth,i.naturalHeight]);i.onerror=no;i.src=src});
 window.ZQfixPoint=(z,iw,ih)=>{const w=Math.min(W,H*iw/ih);return{x:Math.min(1,Math.max(0,(z.x*W-(W-w)/2)/w)),y:z.y,v:2}};
+// V1.199: literówka w odpowiedzi, poprawiamy tylko wtedy, gdy nikt jej jeszcze nie ruszył
+let litD=false;const LIT=[['lh6fbe3c39t0dveu9k32','persolany','personalny']];
+window.ZQfixLit=async list=>{if(litD||!list?.length)return;
+  for(const [id,a,b] of LIT){const q=list.find(x=>x.id===id);if(!q)continue;litD=true;if(!String(q.answer||'').includes(a))continue;const {id:_,...d}=q;try{await ZQ.db.doc('questions/'+id).set({...d,answer:d.answer.replace(a,b)})}catch(e){console.error(e);litD=false}}};
 window.ZQfixZoom=async list=>{
+  window.ZQfixLit(list);
   for(const {id,...d} of list||[]){if(!d.imageId||!old(d.zoom)||busy.has(id))continue;busy.add(id);
     try{const [iw,ih]=await size(ZQ.imgUrl(d.imageId));await ZQ.db.doc('questions/'+id).set({...d,zoom:window.ZQfixPoint(d.zoom,iw,ih)});console.log('Poprawiony punkt zbliżenia:',d.answer||id)}catch(e){console.error(e);busy.delete(id)}}
 };

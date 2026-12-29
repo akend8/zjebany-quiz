@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mocny Wieczór na telefonie</title>
-<link rel="icon" type="image/png" href="icon.png?v=3">
-<link rel="apple-touch-icon" href="icon.png?v=3">
+<link rel="icon" type="image/png" href="ikona-96.png">
+<link rel="apple-touch-icon" href="ikona-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="gry9.css?v=1.198">
-<link rel="stylesheet" href="gry10.css?v=1.198">
+<link rel="stylesheet" href="gry9.css?v=1.199">
+<link rel="stylesheet" href="gry10.css?v=1.199">
 <meta name="theme-color" content="#2a1812">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -44,7 +44,7 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 .numIn{width:100%;box-sizing:border-box;font:800 34px system-ui,sans-serif;text-align:center;padding:16px;border-radius:14px;border:2px solid #e9b949;background:#111317;color:#fff;margin:6px 0 12px}
 .dword{font:900 30px system-ui,sans-serif;text-align:center;color:#fff;background:#e11d2e;border-radius:14px;padding:10px;margin:4px 0 10px}
 #pad{width:100%;aspect-ratio:16/9;background:#fff;border-radius:12px;touch-action:none;display:block}
-.dtools{display:flex;gap:10px;margin-top:10px;align-items:center}.dcol{flex:0 0 40px;width:40px;height:40px;min-height:0;border-radius:50%;border:3px solid #333;padding:0}.dcol.on{border-color:#fff;outline:3px solid #e11d2e}.dclr{margin-left:auto;padding:10px 14px;border-radius:12px;border:0;background:#2a2d33;color:#fff;font-weight:800}
+.dtools{display:flex;gap:clamp(5px,2vw,10px);margin-top:10px;align-items:center}.dcol{flex:0 0 40px;width:40px;height:40px;min-height:0;border-radius:50%;border:3px solid #333;padding:0}.dcol.on{border-color:#fff;outline:3px solid #e11d2e}.dclr{margin-left:auto;min-height:48px;padding:8px clamp(8px,3vw,14px);border-radius:12px;border:0;background:#2a2d33;color:#fff;font-weight:800;font-size:16px;white-space:nowrap;text-align:center}@media(max-width:379px){.dcol{flex-basis:35px;width:35px;height:35px}.dclr{font-size:14px}}.dclr i{font-style:normal}@media(max-width:345px){.dclr i{display:none}}
 /* V1.157 miny, rysunki, telepatia */
 .shotP{display:block;width:min(72vw,300px);aspect-ratio:4/5;object-fit:cover;border-radius:18px;border:4px solid #e9b949;margin:0 auto 14px;background:#111}
 .shotE{display:grid;place-items:center;font-size:90px}
@@ -60,7 +60,7 @@ button.skip{width:100%;text-align:center;background:transparent;border:2px solid
 .spyC .f{font-size:16px}.spyC .f i{font-style:normal;font-size:44px}
 .spyN{background:#1b1c21;border-radius:14px;padding:14px 16px;margin:0 0 14px;text-align:center;font:700 17px/1.4 Montserrat;color:#d4d4d8}.spyN b{color:#fff}.spyN p{margin:6px 0 0;font:900 21px/1.25 Montserrat;color:#ffe2a0}
 .gpW{font:900 40px/1.1 Montserrat;text-align:center;color:#fff;background:#9c1a30;border:3px solid #e9b949;border-radius:20px;padding:46px 12px;margin:0 0 14px;overflow-wrap:anywhere}
-/* V1.198 gdzie to masz: postać na cały ekran, strona się nie przewija */
+/* V1.199 gdzie to masz: postać na cały ekran, strona się nie przewija */
 .ciaE{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:12px;background:radial-gradient(circle at 50% 0,#3a2019,#0f0a08 70%) #0f0a08}
 .ciaE header{flex:none;display:flex;align-items:center;gap:10px}.ciaE header span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 16px Montserrat;color:#d4d4d8}.ciaE header b{color:var(--c)}
 .ciaE header button{flex:none;min-height:44px;padding:0 14px;font-size:15px;border-left:0;border-radius:12px}
@@ -79,23 +79,30 @@ button:disabled{opacity:.4}
 .lew{display:block;width:84px;height:84px;border-radius:50%;margin:0 auto 10px;border:3px solid #e9b949}
 .finA button{display:flex;align-items:center;gap:14px;border-left:0;box-shadow:inset 0 0 0 2px #4a4d57;padding:12px 14px}.finA button b{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e9b949;color:#24140c;font-size:21px}.finA button.on{background:#17402a;box-shadow:inset 0 0 0 3px #7ee29b}.finA span{min-width:0;overflow-wrap:anywhere}
 .stopB{display:block;width:min(78vw,300px);aspect-ratio:1;margin:6px auto 0;padding:0;border-radius:50%;border:10px solid #fff3d6;text-align:center;font:900 64px Montserrat,sans-serif;color:#fff;background:radial-gradient(circle at 40% 30%,#ff5a66,#a30f1f);box-shadow:0 0 0 5px #5a1623;touch-action:manipulation;user-select:none}.stopB:disabled{opacity:1;background:radial-gradient(circle at 40% 30%,#6b3a40,#3a141a)}.stopB:active:not(:disabled){transform:scale(.96)}
+/* V1.199: w trakcie gry nagłówek to jeden wąski rząd, żeby przyciski zmieściły się na małym ekranie */
+.gra{padding:10px 14px 16px}.gra .top{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px}.gra .lew{width:32px;height:32px;margin:0;border-width:2px}.gra h1{margin:0;font-size:18px}.gra .sub:empty{display:none}
+.gra .whoBar{padding:7px 8px 7px 14px;margin-bottom:12px}.gra .whoBar span{min-width:0;font-size:16px;line-height:1.2}.gra .whoBar b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.gra .step{margin-bottom:10px}.gra .q{padding:13px;margin-bottom:14px}
+.gra #glo{width:min(100%,max(190px,100vh - 380px));width:min(100%,max(190px,100svh - 380px))}
+.gra .stopB{width:min(78vw,300px,46vh)}
+.gra #mal,.gra #gIm{width:min(100%,max(230px,(100vh - 347px)*1.43));width:min(100%,max(230px,(100svh - 347px)*1.43));margin:0 auto 10px}
+@media(max-height:620px){.gra .q{font-size:20px;padding:10px;margin-bottom:10px}.gra .step{font-size:19px}.gra .numIn{padding:10px}.gra .dword{font-size:25px;padding:7px}.gra .rysT{font-size:24px;margin-bottom:4px}.gra .send{min-height:52px;padding:12px}}
 label.btn,.step i{background:#9c1a30!important;color:#fff}.q{background:linear-gradient(180deg,#3a141a,#1c0c0e)}
 </style>
 </head>
 <body>
-<img class="lew" src="lew.webp" alt=""><h1>Mocny Wieczór</h1>
+<div class="top"><img class="lew" src="lew.webp" alt=""><h1>Mocny Wieczór</h1></div>
 <p class="sub" id="sub">Głosowanie</p>
 <div id="app"><p class="msg">Łączę z grą…</p></div>
-<script src="config.js?v=1.198"></script>
+<script src="config.js?v=1.199"></script>
 <script src="vendor/supabase.js"></script>
-<script src="geo.js?v=1.198"></script>
-<script src="tel5.js?v=1.198"></script>
-<script src="cialo3d.js?v=1.198"></script>
-<script src="cialo3.js?v=1.198"></script>
-<script src="dom3.js?v=1.198"></script>
-<script src="buzia3.js?v=1.198"></script>
-<script src="pin3d.js?v=1.198"></script>
-<script src="cut.js?v=1.198"></script>
+<script src="geo.js?v=1.199"></script>
+<script src="tel5.js?v=1.199"></script>
+<script src="cialo3d.js?v=1.199"></script>
+<script src="cialo3.js?v=1.199"></script>
+<script src="dom3.js?v=1.199"></script>
+<script src="buzia3.js?v=1.199"></script>
+<script src="pin3d.js?v=1.199"></script>
+<script src="cut.js?v=1.199"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),app=$('#app');
@@ -111,9 +118,11 @@ ch.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){if(S&&pay
 let myShots={},rx={q:null,im:{}},lastBy={},shotImg='',shotBusy=false,rysOn=false,rysEnd=0,rysI=0;try{myShots=JSON.parse(sessionStorage.getItem('zq-shots-'+code)||'{}')}catch{}
 const gotShot=v=>{if(!v?.q||!v.from||!/^data:image\//.test(v.img||''))return;if(rx.q!==v.q)rx={q:v.q,im:{}};rx.im[v.from]=v.img};
 ch.on('broadcast',{event:'shot'},({payload:v})=>gotShot(v));
+// TV mówi, którą wersję gry ma. Gdy ten telefon jest z tyłu, prosi o stan jeszcze raz.
+let dogT=0,dogV=null;const dogTyl=()=>S&&dogV?.g&&(dogV.g===S.g?(dogV.v||0)>(S.v||0):(dogV.gt||0)>(S.gt||0)),dog=n=>{if(dogT||n>4||!dogTyl())return;dogT=setTimeout(()=>{dogT=0;if(dogTyl()){ch.send({type:'broadcast',event:'vhello',payload:{}});dog(n+1)}},(n?1300:450)+Math.random()*600)};ch.on('broadcast',{event:'tvat'},({payload:t})=>{dogV=t;dog(0)});
 ch.on('broadcast',{event:'shotget'},({payload:v})=>{const M=myShots[v?.q];if(M)for(const id of v.ids||[])if(M[id])ch.send({type:'broadcast',event:'shot',payload:{q:v.q,from:id,img:M[id]}})});
 function sendShot(img){if(!S||!me||!img)return;const v={q:S.qId,from:me,img};clearInterval(rysI);rysOn=false;ch.send({type:'broadcast',event:'shot',payload:v});gotShot(v);myShots={[v.q]:{...(myShots[v.q]||{}),[me]:img}};try{sessionStorage.setItem('zq-shots-'+code,JSON.stringify(myShots))}catch{}(lastBy[v.q]||(lastBy[v.q]=[])).push(me);doneFor(kindOf()==='rys'?'Rysunek wysłany ✓':'Mina wysłana ✓')}
-function doneFor(t){navigator.vibrate?.(40);(doneBy[aKey()]||(doneBy[aKey()]={}))[me]=1;flash=t;me=null;shotImg='';draw()}
+function doneFor(t){navigator.vibrate?.(40);ktoPlus(me);ktoW={k:aKey(),t};(doneBy[aKey()]||(doneBy[aKey()]={}))[me]=1;flash=t;me=null;shotImg='';draw()}
 // zdjęcie miny: 480x600, mniejsza jakość, jeśli plik wychodzi za duży
 function shrinkShot(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),W=480,H=600,sw=Math.min(im.width,im.height*.8),sh=sw/.8;c.width=W;c.height=H;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)*.4,sw,sh,0,0,W,H);URL.revokeObjectURL(u);let k=.78,d=c.toDataURL('image/jpeg',k);while(d.length>150000&&k>.35)d=c.toDataURL('image/jpeg',k-=.12);cb(d)};im.onerror=()=>{URL.revokeObjectURL(u);cb('')};im.src=u}
 const catNow=()=>(S?.view?.cats||[]).find(x=>x.id===S?.view?.q?.cat);
@@ -131,9 +140,9 @@ const ink=c=>/^#[0-9a-f]{6}$/i.test(c||'')?'#'+[1,3,5].map(i=>Math.round(parseIn
 const malTurn=()=>S.tg.ord[S.tg.i%S.tg.ord.length];
 const g5Got=v=>{if(v.q==='fin')return finGot(v);const T=S?.tg||{};if(S?.phase!=='question'||v.q!==S.qId)return true;if(v.k==='gin')return!!T.ph||!!T.rd?.[v.from];if(v.k==='gout')return!!T.ph||!T.rd?.[v.from];if(v.k==='stop')return T.ph!=='run'||T.run!==v.r||T.sent?.[v.from]!=null;if(v.k==='gw')return T.ph!=='work'||T.run!==v.r||T.i!==v.i||!!T.sent?.[v.from];if(v.k==='cia'){const p=T.pins?.[v.from];return T.ph!=='work'||T.run!==v.r||!!p&&p.s===v.s&&p.x===v.x&&p.y===v.y}if(v.k==='line')return T.st!=='draw'||T.run!==v.r||T.i!==v.i;if(v.k==='mv')return T.st!=='vote'||T.run!==v.r||T.votes?.[v.from]===v.to;if(v.k==='pos')return T.ph!=='guess'||T.pos?.[v.from]===v.v;const p=T.pins?.[v.from];return!!p&&p.lat===v.lat&&p.lon===v.lon};
 const g5Pend=k=>Object.values(g5Out).filter(o=>o.v.k===k&&o.v.q===S.qId).map(o=>o.v.from);
-function g5Send(k,from,x,t){const v={q:S.qId,r:S.tg?.run,k,from,...x};g5Out[k+from]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v});navigator.vibrate?.(40);flash=t;me=null;app.dataset.k='';draw()}
+function g5Send(k,from,x,t){if(k!=='line'&&k!=='gout')ktoPlus(from);if(t)ktoW={k:aKey(),t};const v={q:S.qId,r:S.tg?.run,k,from,...x};g5Out[k+from]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v});navigator.vibrate?.(40);flash=t;me=null;app.dataset.k='';draw()}
 setInterval(()=>{for(const [k,o] of Object.entries(g5Out)){if(g5Got(o.v))delete g5Out[k];else if(o.n++>7){delete g5Out[k];if(S)draw()}else ch.send({type:'broadcast',event:'g5',payload:o.v})}},2500);
-const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?v=1.198';s.onload=ok;s.onerror=()=>{s.remove();swP=null;no()};document.head.append(s)}));
+const swiat=()=>window.ZQ_SWIAT?Promise.resolve():swP||(swP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='swiat.js?v=1.199';s.onload=ok;s.onerror=()=>{s.remove();swP=null;no()};document.head.append(s)}));
 const hold=(front,back,cls)=>`<button type="button" class="spyC ${cls||''}${spyOn?' on':''}" id="spyC"><span class="f"><i>🤫</i><b>Przytrzymaj palec</b>${front}</span><span class="r">${back}</span></button>`;
 const malCard=(id,q)=>S.tg.spy===id?'🖌️<b>Ty ściemniasz!</b>Nie znasz hasła. Patrz, co rysują inni, i udawaj, że wiesz.':`🖌️<b>${esc(q.loc)}</b>To jest hasło. Jedna osoba go nie zna i będzie udawać.`;
 // gra na P: hasła widzi tylko telefon osoby, która kliknęła „To ja opisuję”
@@ -143,16 +152,27 @@ ch.subscribe(st=>{if(st==='SUBSCRIBED')ch.send({type:'broadcast',event:'vhello',
 let tries=0;const hi=setInterval(()=>{if(S){clearInterval(hi);return}tries++;ch.send({type:'broadcast',event:'vhello',payload:{}});if(tries===4)app.innerHTML='<p class="msg">Łączę z grą…<br><small>Sprawdź, czy telewizor jest włączony i pokazuje grę. Strona sama spróbuje dalej.</small></p>'},2500);
 function shrink(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),W=240,H=300,sw=Math.min(im.width,im.height*.8),sh=sw/.8;c.width=W;c.height=H;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)*.4,sw,sh,0,0,W,H);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.74))};im.onerror=()=>{busy=false;draw()};im.src=u}
 let askedQ=null;
+// Kto gra na tym telefonie: jeśli przy ostatnim pytaniu odpowiadała z niego jedna osoba, telefon nie pyta drugi raz o imię.
+// s = selfie zrobione tym telefonem, ids = kto odpowiadał przy pytaniu q. „To nie ja” zawsze wraca do listy imion.
+let ktoT={g:'',q:'',ids:[],s:[]},ktoNie='',ktoW={k:'',t:''};try{ktoT=JSON.parse(localStorage.getItem('zq-kto-'+code)||'null')||ktoT}catch{}
+const ktoZ=()=>{try{localStorage.setItem('zq-kto-'+code,JSON.stringify(ktoT))}catch{}},ktoG=()=>{if(ktoT.g!==S?.g)ktoT={g:S?.g,q:'',ids:[],s:[]}};
+const ktoPlus=(id,sel)=>{if(!id||!S)return;ktoG();const q=S.phase==='final'?'fin':S.qId;if(!sel&&ktoT.q!==q){ktoT.q=q;ktoT.ids=[]}const L=sel?ktoT.s:ktoT.ids;if(!L.includes(id))L.push(id);ktoZ()};
+const ktoMinus=id=>{ktoG();ktoT.ids=ktoT.ids.filter(x=>x!==id);ktoT.s=ktoT.s.filter(x=>x!==id);ktoZ()};
+const ja=()=>{if(ktoT.g!==S?.g)return'';const L=ktoT.ids.length?ktoT.ids:ktoT.s;return L.length===1&&S.players.some(p=>p.id===L[0])?L[0]:''};
+// gry, w których trzeba dołączyć przed startem: jedno kliknięcie zamiast szukania imienia na liście
+const jaKey=()=>S.g+'|'+(S.phase==='final'?'fin':S.qId),jaHTML=(p,ic)=>`<div class="whoBar" style="--c:${esc(p.color)}"><span>Grasz jako <b>${esc(p.name)}</b></span></div><div class="step">${ic}</div><button class="send" data-gme="${esc(p.id)}" style="margin:6px 0 14px">✓ Gram!</button><button class="skip" id="jaNie">To nie ja</button>`;
+const jaP=(P,L)=>{const id=ktoNie===jaKey()?'':ja();return id&&L.some(p=>p.id===id)?P.find(p=>p.id===id):null};
 // Stoper i głuchy telefon: jeden telefon to jedna osoba przez całą rundę. Imię klika się przed startem, a czas mierzy sam telefon.
 let gId={k:'',id:''},gT={k:'',t:0},gI=0,gPad={k:'',st:null},gBl=null;try{gId=JSON.parse(localStorage.getItem('zq-g6-'+code)||'null')||gId}catch{}
-const gKey=()=>S.g+'|'+(S.phase==='final'?'fin':S.qId),gWho=id=>{gId={k:gKey(),id};if(id){me=id;localStorage.setItem('zq-voter-'+code,id);loadMe()}try{localStorage.setItem('zq-g6-'+code,JSON.stringify(gId))}catch{}},gLeft=()=>Math.ceil((S.view?.q?.len||45)-(Date.now()-gT.t)/1000);
+const gKey=()=>S.g+'|'+(S.phase==='final'?'fin':S.qId),gWho=id=>{gId={k:gKey(),id};if(id){ktoPlus(id);me=id;localStorage.setItem('zq-voter-'+code,id);loadMe()}try{localStorage.setItem('zq-g6-'+code,JSON.stringify(gId))}catch{}},gLeft=()=>Math.ceil((S.view?.q?.len||45)-(Date.now()-gT.t)/1000);
 function gSay(k,x){const id=gId.id,m=me;g5Send(k,id,x,'');flash='';me=m;app.dataset.k='';draw()}
 function gWork(){const T=S.tg;if(!T||T.ph!=='work'||T.sent?.[gId.id]||g5Out['gw'+gId.id]?.v.i===T.i&&g5Out['gw'+gId.id]?.v.r===T.run)return;gSay('gw',T.i%2?{i:T.i,x:($('#gTx')?.value||'').trim()}:{i:T.i,d:window.ZQ_RYS.enc(gPad.st?.L||[])})}
 function g6Draw(P,q,c){
   const T=S.tg||{},sto=!!c.stoper,ic=sto?'⏱️':'📞',id=gId.k===gKey()&&P.some(p=>p.id===gId.id)?gId.id:'',my=P.find(p=>p.id===id),go=(k,h)=>{if(app.dataset.k===k)return false;clearInterval(gI);app.dataset.k=k;$('#sub').textContent='';app.innerHTML=h;return true},no='<button class="skip" id="gNo">To nie ja</button>',bar=my?`<div class="whoBar" style="--c:${esc(my.color)}"><span>Grasz jako <b>${esc(my.name)}</b></span></div>`:'';
   if(T.run&&T.ph!=='show'){const k=T.run+(T.i??'');if(gT.k!==k)gT={k,t:Date.now()-(q.age||0)}}
   if(!sto&&T.ph==='show'||!sto&&T.ph&&(id?!T.ord.includes(id):T.ord.every(p=>T.sent[p])))return go('g6tv'+T.ph,`<p class="msg">${T.ph==='show'?'Patrz na telewizor 📺<br>Zobaczymy, co zostało z haseł.':'Ta runda już trwa.<br>Patrz na telewizor 📺'}</p>`);
-  if(!id){const L=P.filter(p=>T.ph?!T.sent?.[p.id]&&(sto||T.ord.includes(p.id)):!T.rd?.[p.id]);
+  if(!id){const L=P.filter(p=>T.ph?!T.sent?.[p.id]&&(sto||T.ord.includes(p.id)):!T.rd?.[p.id]),J=jaP(P,L);
+    if(J)return go(['g6j',S.qId,T.ph,J.id].join(),jaHTML(J,sto?'⏱️ Stoper':'📞 Głuchy telefon')+(sto?`<div class="qs" style="margin-top:18px">${esc(q.text)}</div>`:''));
     return go(['g6n',S.qId,T.ph,L.map(p=>p.id)].join(),`<div class="step">${ic} Kim jesteś?</div>${sto?`<div class="qs">${esc(q.text)}</div>`:''}${L.length?`<div class="list who">${L.map(p=>`<button data-gme="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div><p class="msg" style="margin-top:16px">${sto?'Każdy klika STOP na swoim telefonie.':'Każdy potrzebuje swojego telefonu.'}</p>`:'<p class="msg">Wszyscy gotowi ✓<br>Patrzcie na telewizor 📺</p>'}`)}
   if(!T.ph&&!T.rd?.[id]&&!g5Out['gin'+id]){const v={q:S.qId,k:'gin',from:id};g5Out['gin'+id]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v})}
   if(!T.ph)return go(['g6r',S.qId,id].join(),`${bar}<div class="step">${ic} Gotowe!</div>${sto?`<div class="q">${esc(q.text)}</div><p class="msg" style="margin:0 0 20px">Gdy zegar ruszy, zobaczysz go tylko przez 3 sekundy. Potem liczysz w głowie i klikasz STOP.</p>`:'<p class="msg" style="margin:0 0 20px">Za chwilę dostaniesz swoje hasło i 45 sekund na rysunek.<br>Rysujesz bez liter i cyfr.</p>'}${no}`);
@@ -182,11 +202,11 @@ function g8Draw(P,q,k3){const D=G8[k3];
   if(cSk!==k3){cSk=k3;D.mam().catch(()=>{})}
   if(T.ph==='pins')return go('g8p',`<p class="msg">Patrz na telewizor 📺<br>${D.p}</p>`);
   if(!T.ph){
-    if(!id){const L=P.filter(p=>!T.rd?.[p.id]);return go(['g8n',S.qId,L.map(p=>p.id)].join(),`<div class="step">${D.i} Kim jesteś?</div>${L.length?who(L):'<p class="msg">Wszyscy gotowi ✓<br>Patrzcie na telewizor 📺</p>'}`)}
+    if(!id){const L=P.filter(p=>!T.rd?.[p.id]),J=jaP(P,L);if(J)return go(['g8j',S.qId,J.id].join(),jaHTML(J,D.i+' '+esc(q.text)));return go(['g8n',S.qId,L.map(p=>p.id)].join(),`<div class="step">${D.i} Kim jesteś?</div>${L.length?who(L):'<p class="msg">Wszyscy gotowi ✓<br>Patrzcie na telewizor 📺</p>'}`)}
     if(!T.rd?.[id]&&!g5Out['gin'+id]){const v={q:S.qId,k:'gin',from:id};g5Out['gin'+id]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v})}
     return go(['g8r',S.qId,id].join(),`<div class="whoBar" style="--c:${esc(my.color)}"><span>Grasz jako <b>${esc(my.name)}</b></span></div><div class="step">${D.i} Gotowe!</div><p class="msg" style="margin:0 0 20px">${D.r}</p><button class="skip" id="gNo">To nie ja</button>`)}
   if(gT.k!==T.run)gT={k:T.run,t:Date.now()-(q.age||0)};
-  if(!id||cDone(id)){const L=P.filter(p=>!cDone(p.id)&&(!id||!T.rd?.[p.id])),ok=id&&cDone(id);
+  if(!id||cDone(id)){const L=P.filter(p=>!cDone(p.id)&&(!id||!T.rd?.[p.id])),ok=id&&cDone(id),J=!id&&jaP(P,L);if(J){gWho(J.id);return draw()}
     return go(['g8w',T.run,id,L.map(p=>p.id)].join(),`${ok?`<div class="step">📍 Pinezka wysłana ✓</div><p class="msg" style="margin:0 0 22px">${L.length?'Nie mów, gdzie jest Twoja!':'Nie mów, gdzie jest Twoja!<br>Wynik pokaże telewizor 📺'}</p>${L.length?'<div class="qs">Ktoś nie ma telefonu? Podaj mu swój i niech kliknie imię:</div>':''}`:`<div class="step">${D.i} Kim jesteś?</div><div class="qs">${esc(q.text)}</div>`}${L.length?who(L):ok?'':'<p class="msg">Wszyscy wysłali ✓<br>Patrzcie na telewizor 📺</p>'}`)}
   const K=['g8k',T.run,id].join();if(app.dataset.k===K&&$('.ciaE'))return;
   const mk=S.qId+id;if(cP.k!==mk)cP={k:mk,pin:null,c:null};else cP.pin=cP.c?.pin||cP.pin;
@@ -206,7 +226,7 @@ function finDraw(P){
     go=(k,h)=>{if(app.dataset.k===k)return false;clearInterval(fI);app.dataset.k=k;$('#sub').textContent='';app.innerHTML=h;return true},
     bar=my?`<div class="whoBar" style="--c:${esc(my.color)}"><span>Grasz jako <b>${esc(my.name)}</b></span>${F.ph==='start'?'':`<b>${pos} z 8</b>`}</div>`:'',msg=(a,b)=>`${bar}<div class="step">${a}</div><p class="msg" style="margin-top:12px">${b}</p>`;
   if(F.ph==='win'||S.phase==='end')return go('finW'+F.win+id,`${bar}<div class="step">👑 ${F.win===id?'Tron jest Twój!':esc(nm(F.win))+' na tronie'}</div><p class="msg">Dzięki za grę!<br>Patrz na telewizor 📺</p>`);
-  if(!id){const L=P.filter(p=>!F.rd?.[p.id]);
+  if(!id){const L=P.filter(p=>!F.rd?.[p.id]),J=jaP(P,L);if(J)return go(['finJ',J.id].join(),jaHTML(J,'👑 Ostatnia runda: '+N[3]));
     return go(['finN',F.ph==='start',L.map(p=>p.id)].join(),`<div class="step">👑 Kim jesteś?</div><div class="qs">Ostatnia runda: ${N[3]}</div>${L.length?`<div class="list who">${L.map(p=>`<button data-gme="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div><p class="msg" style="margin-top:16px">Każdy odpowiada na swoim telefonie.</p>`:'<p class="msg">Wszyscy gotowi ✓<br>Patrzcie na telewizor 📺</p>'}`)}
   if(!F.rd?.[id]&&!g5Out['fgin'+id]&&!g5Out['fgout'+id]){const v={q:'fin',k:'gin',from:id};g5Out['fgin'+id]={v,n:0};ch.send({type:'broadcast',event:'g5',payload:v})}
   const no='<button class="skip" id="gNo" style="margin-top:20px">To nie ja</button>';
@@ -232,16 +252,19 @@ function padInit(){const cv=$('#pad'),x=cv.getContext('2d');x.fillStyle='#fff';x
 let padLocal=false;
 function padFlush(){if(!padBuf||!S)return;if(padLocal){padBuf=padLast?[padLast]:null;return}if(padBuf.length){ch.send({type:'broadcast',event:'draw',payload:{q:S.qId,c:penC,w:6,p:padBuf}})}padBuf=padLast?[padLast]:null}
 setInterval(()=>{if(padBuf&&padBuf.length>1)padFlush()},120);
+// kto może odpowiadać w tym pytaniu i kto już to zrobił
+function ktoL(kind,K,P,q,gv){const act=!!kind,PP=kind==='tele'?P.filter(p=>p.id===S.current||p.id===S.tg.b):kind==='szp'?P.filter(p=>!(S.tg.out||[]).includes(p.id)):kind==='mvo'?P.filter(p=>S.tg.ord.includes(p.id)):kind==='skg'?P.filter(p=>p.id!==S.tg.who):P,done=new Set(act?[...Object.keys((kind==='mvo'?S.tg.votes:kind==='skg'?S.tg.pos:kind==='glo'?S.tg?.pins:kind==='map'?S.pins:kind==='num'?S.guesses:kind==='vote'?S.votes:kind==='tele'?S.tg.words:kind==='szp'?S.tg.seen:gv?S.tg.votes:S.tg?.sent)||{}),...Object.keys(doneBy[K]||{}),...(kind==='szp'?spyIds():kind==='mvo'?g5Pend('mv'):kind==='skg'?g5Pend('pos'):kind==='glo'?g5Pend('geo'):[])]:[]);return[PP,done]}
 function draw(){
   
   const P=S.players||[],q=S.view?.q,c=(S.view?.cats||[]).find(x=>x.id===q?.cat);
+  document.body.classList.toggle('gra',S.phase==='final'||S.phase==='question'&&!!(kindOf()||c&&['draw','gp','malarz','skala','stoper','gluchy','cialo','dom','buzia'].some(k=>c[k])));
   if(!P.length){app.innerHTML='<p class="msg">Gra jeszcze się nie zaczęła.</p>';return}
   if(finNow()){const F=finNow();return['q','show'].includes(F.ph)&&!F.opts?0:finDraw(P)}
   if(S.phase==='question'&&c?.draw){const dr=P.find(p=>p.id===S.current);if(drawQ!==S.qId){drawQ=S.qId;drawing=false}
     $('#sub').textContent='';
     if(!drawing){app.dataset.k='';app.innerHTML=`<div class="step">✏️ Kalambury</div><p class="msg">Rysuje <b>${esc(dr?.name||'?')}</b>.<br>Reszta zgaduje na głos, patrząc na TV.</p><button class="send" id="iDraw">✏️ To ja rysuję${dr?' ('+esc(dr.name)+')':''}</button>`;return}
     if(app.dataset.k==='d'+S.qId&&$('#pad'))return;app.dataset.k='d'+S.qId;
-    app.innerHTML=`<div class="step">Narysuj hasło:</div><div class="dword">${esc(q?.text||'')}</div><canvas id="pad" width="1600" height="900"></canvas><div class="dtools">${['#111111','#e11d2e','#2563eb','#16a34a','#f59e0b'].map(k=>`<button class="dcol${k===penC?' on':''}" data-col="${k}" style="background:${k}"></button>`).join('')}<button class="dclr" id="dClear">🗑️ Wyczyść</button></div><p class="msg" style="font-size:14px;margin-top:6px">Nie pisz liter ani cyfr 😉</p>`;
+    app.innerHTML=`<div class="step">Narysuj hasło:</div><div class="dword">${esc(q?.text||'')}</div><canvas id="pad" width="1600" height="900"></canvas><div class="dtools">${['#111111','#e11d2e','#2563eb','#16a34a','#f59e0b'].map(k=>`<button class="dcol${k===penC?' on':''}" data-col="${k}" style="background:${k}"></button>`).join('')}<button class="dclr" id="dClear"><i>🗑️ </i>Wyczyść</button></div><p class="msg" style="font-size:14px;margin-top:6px">Nie pisz liter ani cyfr 😉</p>`;
     padLocal=false;padInit();return}
   if(S.phase==='question'&&c?.gp&&S.tg?.b){const a=P.find(p=>p.id===S.current),b=P.find(p=>p.id===S.tg.b),T=S.tg,W=String(q?.text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean),w=T.run?W[T.ord?.[0]]||'':'',nk=['gp',S.qId,gpOn,T.run||'',w].join('|');
     if(gpQ!==S.qId){gpQ=S.qId;gpOn=false}
@@ -265,11 +288,11 @@ function draw(){
   const k3=c?.cialo?'cialo':c?.dom?'dom':c?.buzia?'buzia':'';if(S.phase==='question'&&k3)return g8Draw(P,q,k3);
   const kind=kindOf(),gv=galVote(),K=kind&&aKey();
   if(!me&&!kind&&localStorage.getItem('zq-voter-'+code)){me=localStorage.getItem('zq-voter-'+code);loadMe()}
-  if(kind&&askedQ!==K){askedQ=K;me=null;spyOn=spyHeld=false;app.dataset.k='';skV=50;gloSt=null;if((kind==='szp'||kind==='mvo')&&spyIds().length===1)me=spyIds()[0];pin=null;shotImg='';rysOn=false;clearInterval(rysI);if(gv&&lastBy[S.qId]?.length===1)me=lastBy[S.qId][0]}
+  if(kind&&askedQ!==K){askedQ=K;me=null;spyOn=spyHeld=false;app.dataset.k='';skV=50;gloSt=null;if((kind==='szp'||kind==='mvo')&&spyIds().length===1)me=spyIds()[0];pin=null;shotImg='';rysOn=false;clearInterval(rysI);if(gv&&lastBy[S.qId]?.length===1)me=lastBy[S.qId][0];const j=!me&&ja(),[PP,done]=j?ktoL(kind,K,P,q,gv):[];if(j&&PP.some(p=>p.id===j)&&!done.has(j)){me=j;loadMe()}}
   if(!me||!P.some(p=>p.id===me)){
-    const act=!!kind,PP=kind==='tele'?P.filter(p=>p.id===S.current||p.id===S.tg.b):kind==='szp'?P.filter(p=>!(S.tg.out||[]).includes(p.id)):kind==='mvo'?P.filter(p=>S.tg.ord.includes(p.id)):kind==='skg'?P.filter(p=>p.id!==S.tg.who):P,done=new Set(act?[...Object.keys((kind==='mvo'?S.tg.votes:kind==='skg'?S.tg.pos:kind==='glo'?S.tg?.pins:kind==='map'?S.pins:kind==='num'?S.guesses:kind==='vote'?S.votes:kind==='tele'?S.tg.words:kind==='szp'?S.tg.seen:gv?S.tg.votes:S.tg?.sent)||{}),...Object.keys(doneBy[K]||{}),...(kind==='szp'?spyIds():kind==='mvo'?g5Pend('mv'):kind==='skg'?g5Pend('pos'):kind==='glo'?g5Pend('geo'):[])]:[]);
+    const act=!!kind,[PP,done]=ktoL(kind,K,P,q,gv),juz=act&&kind!=='szp'&&ktoW.k===K;
     $('#sub').textContent='';
-    app.innerHTML=`<div class="step">${act?'<i>KROK 1 Z 2</i>':''}👤 Kim jesteś?</div>${act?`<div class="qs">${kind==='mvo'?'Zaraz głosujesz, kto ściemniał':kind==='skg'?esc(q.ends?.join(' ↔ ')):esc(q.text)}</div>`:''}${flash?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&PP.every(p=>done.has(p.id))?`<p class="msg">${kind==='tele'?'Oboje gotowi':'Wszyscy gotowi'} ✓<br>Patrzcie na telewizor 📺</p>`:`<div class="list who">${PP.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div>${kind==='szp'&&spyIds().length?`<p class="msg" style="margin:26px 0 12px">Sprawdzić hasło jeszcze raz?</p><div class="list who">${P.filter(p=>spyIds().includes(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>👁</b>${esc(p.name)}</button>`).join('')}</div>`:''}${act?`<p class="msg" style="margin-top:16px">${kind==='szp'?'Kliknij tylko swoje imię. Hasło każdej osoby widać raz, na jednym telefonie.':kind==='tele'?'Grają tylko te dwie osoby. Nie podglądajcie się!':'Potem podaj telefon następnej osobie, jeśli nie ma swojego.'}</p>`:''}`}`;flash='';return}
+    app.innerHTML=`${juz?`<div class="step">${esc(ktoW.t)}</div>`:`<div class="step">${act?'<i>KROK 1 Z 2</i>':''}👤 Kim jesteś?</div>`}${juz?(PP.every(p=>done.has(p.id))?'':'<div class="qs">Ktoś nie ma telefonu? Podaj mu swój i niech kliknie imię:</div>'):act?`<div class="qs">${kind==='mvo'?'Zaraz głosujesz, kto ściemniał':kind==='skg'?esc(q.ends?.join(' ↔ ')):esc(q.text)}</div>`:''}${flash&&!juz?`<p class="ok" style="margin:0 0 16px">${esc(flash)}</p>`:''}${act&&PP.every(p=>done.has(p.id))?`<p class="msg">${kind==='tele'?'Oboje gotowi':'Wszyscy gotowi'} ✓<br>Patrzcie na telewizor 📺</p>`:`<div class="list who">${PP.filter(p=>!done.has(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>${esc((p.name||'?')[0].toUpperCase())}</b>${esc(p.name)}</button>`).join('')}</div>${kind==='szp'&&spyIds().length?`<p class="msg" style="margin:26px 0 12px">Sprawdzić hasło jeszcze raz?</p><div class="list who">${P.filter(p=>spyIds().includes(p.id)).map(p=>`<button data-me="${esc(p.id)}" style="--c:${esc(p.color)}"><b>👁</b>${esc(p.name)}</button>`).join('')}</div>`:''}${act&&!juz?`<p class="msg" style="margin-top:16px">${kind==='szp'?'Kliknij tylko swoje imię. Hasło każdej osoby widać raz, na jednym telefonie.':kind==='tele'?'Grają tylko te dwie osoby. Nie podglądajcie się!':'Potem podaj telefon następnej osobie, jeśli nie ma swojego.'}</p>`:''}`}`;flash='';return}
   const my=P.find(p=>p.id===me);
   if((!selfDone||busy)&&!kind){
     $('#sub').textContent='Cześć '+my.name+'!';
@@ -280,7 +303,7 @@ function draw(){
       Promise.race([cutFace(f),new Promise(r=>setTimeout(()=>r(null),25000))]).then(u=>u?fin(u):plain(),plain)};
     return}
   $('#sub').textContent=kind?'':'Grasz jako '+my.name;
-  const bar=`<div class="whoBar" style="--c:${esc(my.color)}"><span>Odpowiadasz jako <b>${esc(my.name)}</b></span><button id="chg">To nie ja</button></div>`;
+  const bar=`<div class="whoBar" style="--c:${esc(my.color)}"><span>Grasz jako <b>${esc(my.name)}</b></span><button id="chg">To nie ja</button></div>`;
   const foot=`<p class="me"><a href="#" id="selfAgain">📸 Zmień selfie</a> · <a href="#" id="chg">To nie ja, zmień</a></p>`;
   if(kind==='szp'){
     const T=S.tg,ok=spyIds().includes(me),A=T.st==='play'&&T.ask,nk=['sz',K,me,ok,spyHeld].join('|');
@@ -311,7 +334,7 @@ function draw(){
   }else if(kind==='rys'){
     const nk='ry'+K+me+rysOn;if(app.dataset.k===nk)return;app.dataset.k=nk;
     if(!rysOn){app.innerHTML=`${bar}<div class="step"><i>KROK 2 Z 2</i>🎨 Narysuj</div><div class="q">${esc(q.text)}</div><button class="send" id="rysGo">✏️ Rysuję!</button><p class="msg" style="font-size:15px">Po kliknięciu masz 30 sekund. Potem rysunek wyśle się sam.</p>`;return}
-    app.innerHTML=`<div class="rysT" id="rysT">30</div><div class="q" style="font-size:18px;padding:10px;margin-bottom:10px">${esc(q.text)}</div><canvas id="pad" width="1600" height="900"></canvas><div class="dtools">${['#111111','#e11d2e','#2563eb','#16a34a','#f59e0b'].map(k=>`<button class="dcol${k===penC?' on':''}" data-col="${k}" aria-label="Kolor" style="background:${k}"></button>`).join('')}<button class="dclr" id="dClear">🗑️ Wyczyść</button></div><button class="send" id="rysOk" style="margin-top:14px">✓ Gotowe, wyślij</button>`;
+    app.innerHTML=`<div class="rysT" id="rysT">30</div><div class="q" style="font-size:18px;padding:10px;margin-bottom:10px">${esc(q.text)}</div><canvas id="pad" width="1600" height="900"></canvas><div class="dtools">${['#111111','#e11d2e','#2563eb','#16a34a','#f59e0b'].map(k=>`<button class="dcol${k===penC?' on':''}" data-col="${k}" aria-label="Kolor" style="background:${k}"></button>`).join('')}<button class="dclr" id="dClear"><i>🗑️ </i>Wyczyść</button></div><button class="send" id="rysOk" style="margin-top:14px">✓ Gotowe, wyślij</button>`;
     padLocal=true;padInit();const tick=()=>{const l=Math.max(0,Math.ceil((rysEnd-Date.now())/1000)),t=$('#rysT');if(!t){clearInterval(rysI);return}t.textContent=l+' s';t.classList.toggle('low',l<=5);if(l<=0)padShot()};clearInterval(rysI);rysI=setInterval(tick,250);tick();
   }else if(kind==='tele'){
     const nk='te'+K+me;if(app.dataset.k===nk&&$('.wIn'))return;app.dataset.k=nk;
@@ -344,10 +367,11 @@ document.addEventListener('click',e=>{
   if(b.dataset.fa){fS.i=+b.dataset.fa;document.querySelectorAll('.finA button').forEach(x=>x.classList.toggle('on',x===b));$('#fOk').disabled=false;navigator.vibrate?.(20);return}
   if(b.id==='fOk')return finSend();
   if(b.dataset.gme&&S.phase==='final'){gWho(b.dataset.gme);delete g5Out['fgout'+gId.id];return finSay('gin',gId.id,{})}
-  if(b.id==='gNo'&&S.phase==='final'){const id=gId.id;delete g5Out['fgin'+id];gWho('');return finSay('gout',id,{})}
+  if(b.id==='jaNie'){ktoNie=jaKey();ktoMinus(ja());app.dataset.k='';return draw()}
+  if(b.id==='gNo'&&S.phase==='final'){const id=gId.id;ktoNie=jaKey();ktoMinus(id);delete g5Out['fgin'+id];gWho('');return finSay('gout',id,{})}
   if(b.dataset.gme){gWho(b.dataset.gme);delete g5Out['gout'+gId.id];if(S.tg?.ph)return draw();return gSay('gin',{})}
-  if(b.id==='gNo'){delete g5Out['gin'+gId.id];gSay('gout',{});gWho('');return draw()}
-  if(b.id==='cNo'){gWho('');cP={k:'',pin:null,c:null};return draw()}
+  if(b.id==='gNo'){ktoNie=jaKey();ktoMinus(gId.id);delete g5Out['gin'+gId.id];gSay('gout',{});gWho('');return draw()}
+  if(b.id==='cNo'){ktoNie=jaKey();ktoMinus(gId.id);gWho('');cP={k:'',pin:null,c:null};return draw()}
   if(b.id==='stopB')return gSay('stop',{ms:Date.now()-gT.t});
   if(b.id==='gOk')return gWork();
   if(b.id==='gUn')return gBl?.undo();
@@ -361,13 +385,13 @@ document.addEventListener('click',e=>{
   if(b.dataset.z){gloCtl?.zoom(+b.dataset.z);return}
   if(b.id==='gloOk'&&gloSt?.pin)return g5Send('geo',me,{lat:+gloSt.pin.lat.toFixed(3),lon:+gloSt.pin.lon.toFixed(3)},'Pinezka wysłana ✓');
   if(b.id==='iP'){gpOn=true;navigator.vibrate?.(40);return draw()}
-  if(b.id==='spyOk'&&S){const k=aKey();if(spyM.k!==k)spyM={k,ids:[]};if(!spyM.ids.includes(me))spyM.ids.push(me);try{localStorage.setItem('zq-spy-'+code,JSON.stringify(spyM))}catch{}navigator.vibrate?.(40);spySay();return draw()}
+  if(b.id==='spyOk'&&S){const k=aKey();if(spyM.k!==k)spyM={k,ids:[]};if(!spyM.ids.includes(me))spyM.ids.push(me);ktoPlus(me);try{localStorage.setItem('zq-spy-'+code,JSON.stringify(spyM))}catch{}navigator.vibrate?.(40);spySay();return draw()}
   if(b.id==='spyNx'){me=null;spyHeld=spyOn=false;return draw()}
-  if(b.id==='chg'){e.preventDefault();me=null;shotImg='';rysOn=false;clearInterval(rysI);pin=null;sent={};mine={};selfDone=false;myPic='';localStorage.removeItem('zq-voter-'+code);return draw()}
+  if(b.id==='chg'){e.preventDefault();if(kindOf())ktoMinus(me);me=null;shotImg='';rysOn=false;clearInterval(rysI);pin=null;sent={};mine={};selfDone=false;myPic='';localStorage.removeItem('zq-voter-'+code);return draw()}
   if(b.id==='selfAgain'){e.preventDefault();selfDone=false;return draw()}
   if(b.id==='selfOk'){const my=(S?.players||[]).find(p=>p.id===me);if(my&&myPic)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,img:myPic}})}
-  if(b.id==='skip'||b.id==='selfOk'){if(b.id==='skip'){const my=(S?.players||[]).find(p=>p.id===me);if(my)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,skip:1}})}selfDone=true;localStorage.setItem(SK(),'1');return draw()}
-  if(b.dataset.me){me=b.dataset.me;spyHeld=spyOn=false;localStorage.setItem('zq-voter-'+code,me);loadMe();return draw()}
+  if(b.id==='skip'||b.id==='selfOk'){if(b.id==='skip'){const my=(S?.players||[]).find(p=>p.id===me);if(my)ch.send({type:'broadcast',event:'pic',payload:{name:my.name,skip:1}})}ktoPlus(me,1);selfDone=true;localStorage.setItem(SK(),'1');return draw()}
+  if(b.dataset.me){me=b.dataset.me;spyHeld=spyOn=false;localStorage.setItem('zq-voter-'+code,me);loadMe();if(!kindOf()&&selfDone)ktoPlus(me,1);return draw()}
   if(b.id==='iDraw'){drawing=true;return draw()}
   if(b.dataset.col){penC=b.dataset.col;document.querySelectorAll('.dcol').forEach(x=>x.classList.toggle('on',x===b));return}
   if(b.id==='dClear'&&S){if(!padLocal)ch.send({type:'broadcast',event:'draw',payload:{q:S.qId,clear:1}});const cv=$('#pad'),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);return}
@@ -376,9 +400,9 @@ document.addEventListener('click',e=>{
   if(b.id==='rysOk')return padShot();
   if(b.dataset.gto&&S){ch.send({type:'broadcast',event:'gvote',payload:{q:S.qId,from:me,to:b.dataset.gto}});return doneFor('Głos oddany ✓')}
   if(b.id==='sendW'&&S){const L=[...document.querySelectorAll('.wIn')],w=L.map(x=>x.value.trim()),e=L.find(x=>!x.value.trim());if(e)return e.focus();ch.send({type:'broadcast',event:'words',payload:{q:S.qId,from:me,w}});return doneFor('Słowa wysłane ✓')}
-  if(b.id==='sendNum'&&S){const v=parseFloat(String($('#numIn')?.value||'').replace(/\s/g,'').replace(',','.'));if(!isFinite(v)){$('#numIn').focus();return}ch.send({type:'broadcast',event:'guess',payload:{from:me,v}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Odpowiedź wysłana ✓';me=null;return draw()}
-  if(b.id==='send'&&S&&pin){ch.send({type:'broadcast',event:'pin',payload:{from:me,lat:pin.lat,lon:pin.lon}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Pinezka wysłana ✓';me=null;pin=null;sent={};return draw()}
-  if(b.dataset.to&&S){ch.send({type:'broadcast',event:'vote',payload:{from:me,to:b.dataset.to}});navigator.vibrate?.(40);(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Głos oddany ✓';me=null;mine={};return draw()}
+  if(b.id==='sendNum'&&S){const v=parseFloat(String($('#numIn')?.value||'').replace(/\s/g,'').replace(',','.'));if(!isFinite(v)){$('#numIn').focus();return}ch.send({type:'broadcast',event:'guess',payload:{from:me,v}});navigator.vibrate?.(40);ktoPlus(me);ktoW={k:aKey(),t:'Odpowiedź wysłana ✓'};(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Odpowiedź wysłana ✓';me=null;return draw()}
+  if(b.id==='send'&&S&&pin){ch.send({type:'broadcast',event:'pin',payload:{from:me,lat:pin.lat,lon:pin.lon}});navigator.vibrate?.(40);ktoPlus(me);ktoW={k:aKey(),t:'Pinezka wysłana ✓'};(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Pinezka wysłana ✓';me=null;pin=null;sent={};return draw()}
+  if(b.dataset.to&&S){ch.send({type:'broadcast',event:'vote',payload:{from:me,to:b.dataset.to}});navigator.vibrate?.(40);ktoPlus(me);ktoW={k:aKey(),t:'Głos oddany ✓'};(doneBy[S.qId]||(doneBy[S.qId]={}))[me]=1;flash='Głos oddany ✓';me=null;mine={};return draw()}
 });
 })();
 </script>

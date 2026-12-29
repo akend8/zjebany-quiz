@@ -7,6 +7,7 @@
 .w3 .tv .catScr .board.few{margin-top:3vh!important}
 /* 16 twarze przy wyborze rywala i w licytacji */
 .fRow{display:flex;flex-wrap:wrap;justify-content:center;gap:2.6vh 0;width:calc(var(--k)*var(--cw) + 1vh);max-width:92vw;margin:2vh auto 0}
+.fRow.duzo{gap:1.4vh 0;margin-top:1vh}.fRow.duzo>span{gap:1.1vh}
 .fRow>span{display:grid;justify-items:center;align-content:start;gap:1.6vh;width:var(--cw)}
 .fRow .fc{--h:var(--fh)}
 .fRow b{font:900 3.6vh/1.1 Montserrat;color:#fff3d6;text-align:center}

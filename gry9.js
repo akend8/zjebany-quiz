@@ -2,10 +2,10 @@
 // Ekran wynika tylko ze stanu t. Nazwa miejsca, warstwa i złote miejsce trafiają na stronę dopiero w 'show'.
 (()=>{
 if(!window.ZQ_C4)return;
-const {e,tog,replay}=window.ZQ_C4.kit,D3=window.ZQ_3D,RAD=Math.PI/180,PH=71.8,PW=60; // panel z postacią w vh
+const {e,imF,tog,replay}=window.ZQ_C4.kit,D3=window.ZQ_3D,RAD=Math.PI/180,PH=71.8,PW=60; // panel z postacią w vh
 const set=(x,h,c)=>{if(!x||x.__h===h)return;x.__h=h;x.innerHTML=h;if(c)replay(x,c)};
 const qr=()=>{const c=window.ZQ_C4.qr?.();return c?`<div class="g5q"><div class="qr">${c}</div></div>`:''};
-const faces=P=>`<div class="gF" style="--k:${P.length>9?.66:P.length>6?.76:1}">${P.map(p=>`<i data-id="${e(p.id)}">${p.face}<b>${e(p.name)}</b><u>✓</u></i>`).join('')}</div>`;
+const faces=P=>{const k=P.length>9?.66:P.length>6?.76:1;return`<div class="gF" style="--k:${k}">${P.map(p=>`<i data-id="${e(p.id)}">${p.face}<b style="font-size:${imF(p.name,k<.7?13.7:15.1,2.6)}">${e(p.name)}</b><u>✓</u></i>`).join('')}</div>`};
 const roz=(s,m,w)=>Math.min(m,Math.sqrt(w/String(s).length)).toFixed(2)+'vh';
 // nazwa w jednym wierszu, a bardzo długa w dwóch równych
 const nazwa=s=>{const n=String(s).length,j=Math.min(8,92/(n*.7));return(j>=5?j:Math.min(6.6,184/(n*.72))).toFixed(2)+'vh'};
@@ -36,7 +36,7 @@ function kule(L,kat,d,wsp){const m=G.S.H/PH,g=(d+.4)*m,o=L.map(p=>{const a=(wsp?
 function pinezki(box,t,zyw){const Y=box.querySelector('.hcY');if(!t.P){Y.replaceChildren();G.pin=null;return}const kl=t.P.map(p=>p.id).join()+t.t0;if(G.pin?.kl===kl&&Y.firstChild)return;
   const d=t.P.length>8?5.4:6.6,K=kol(t.P);Y.innerHTML=t.P.map((p,i)=>`<div class="hcN" data-id="${e(p.id)}" style="--d:${d}vh;--c:${e(p.kol||'#ffe2a0')}"><s></s><u></u><b>${t.pl.find(q=>q.id===p.id)?.face||''}</b></div>`).join('');
   G.pin={kl,d,K,t0:zyw?performance.now():-1e9,L:t.P.map((p,i)=>({x:p.x/1e3,y:p.y/1e3,z:p.z/1e3,a:p.a,n:[0,0,1],j:K.indexOf(i),el:Y.children[i]}))};G.pin.b=null}
-function klatka(now){if(!G.box?.isConnected){G.leci=false;return}requestAnimationFrame(klatka);const dt=Math.min(60,now-(G.t||now))/1e3;
+function klatka(now){if(!G.box?.isConnected){G.leci=false;return}requestAnimationFrame(klatka);if(window.ZQ_SYL?.gra){G.t=0;return}const dt=Math.min(60,now-(G.t||now))/1e3;
   // TV nie wyrabia: mniejsza rozdzielczość, w ostateczności co druga klatka
   if(G.ok&&dt>0){G.wolno=lerp(G.wolno,dt>.038?1:0,.05);if(++G.n>50&&G.wolno>.6&&(G.S.skala||1)>.5){G.S.skala=(G.S.skala||1)-.2;G.n=0;G.wolno=0;wymiar()}
     G.zle=lerp(G.zle||0,dt>.13?1:0,.04);if(G.n>40&&G.zle>.85&&!window.ZQ_3DTEST)bezKarty()}
