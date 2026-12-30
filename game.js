@@ -117,7 +117,7 @@ async function start(){
   await ZQ.requireLogin();db=ZQ.db;
   try{const L=JSON.parse(localStorage.getItem('zq-state')||'null');if(L&&L.g)S=L}catch{}
   db.collection('categories').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()})).map(c=>window.ZQfixCat?.(c)||c);draw()},e=>console.error(e));
-  db.collection('questions').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()}));draw();window.ZQfixZoom?.(qs)},e=>console.error(e));window.ZQfix?.();
+  db.collection('questions').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).map(q=>window.ZQfixPod?.(q)||q);draw();window.ZQfixZoom?.(qs)},e=>console.error(e));window.ZQfix?.();
   db.collection('settings').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;penPick=d?.data().pick||null;penPickF=d?.data().pickFam||null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const m=s.docs.find(x=>x.id==='music');bgMus=m?m.data():null;draw();try{send()}catch{}},e=>console.error(e));
   const code=localStorage.getItem('zq-code');if(code)pilJoin(code);
   castInit();
@@ -741,7 +741,7 @@ function podO(q){const L=[0,1,2,3].map(i=>[0,1].map(j=>g5S(q?.items?.[i]?.[j])))
 function g5View(q,k){const A=S.phase==='answer',T=S.tg||{},w=t=>fam()?clean(t):t;
   if(k==='zkola'){const u=zkoU(q);return u?{k:u.k,L:window.ZQ_ZKOLA.zakryj(u.R,T.used||[],A)}:{}}
   if(k==='czarna')return{hints:czaH(q).slice(0,T.h||0).map(w),...(A?{sol:w(g5S(q.answer))}:{})};
-  if(k==='podaj'){const o=podO(q),m=g5S(q.text).match(/^(Podaj mi|Podajcie mi)\s+(.+)$/i);return o?{przed:m?w(m[1]):'',co:w(m?m[2]:g5S(q.text)),op:o.im,...(A?{nz:o.L.map(w),ok:o.ok,note:w(g5S(q.note))}:{})}:{}}
+  if(k==='podaj'){const o=podO(q),m=g5S(q.text).match(/^(Podaj mi|Podajcie mi|Zrób mi|Wymuruj mi|Połącz mi to na|Uszyj mi)\s+(.+)$/i);return o?{przed:m?w(m[1]):'',co:w(m?m[2]:g5S(q.text)),op:o.im,...(A?{nz:o.L.map(w),ok:o.ok,note:w(g5S(q.note))}:{})}:{}}
   // miejsce leci do TV, gdy nikt już nie może ruszyć pinezki: TV wczytuje wtedy obrazki odpowiedzi
   if(isG8(k))return A?{cel:q.cel,nazwa:w(g5S(q.answer)),note:w(g5S(q.note))}:T.ph==='work'?{age:Date.now()-T.t0,len:CIA_S}:T.ph==='pins'?{pre:q.cel}:{};
   if(k==='stoper')return A?{sec:stoSec(q)}:T.ph==='run'?{age:Date.now()-T.t0}:{};

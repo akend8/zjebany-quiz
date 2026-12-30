@@ -72,13 +72,14 @@ const gra=typ=>({
     postac(r,typ,t,!!o);r.querySelectorAll('.hcN').forEach(x=>{const w=fin&&t.R.find(y=>y.id===x.dataset.id);tog(x,'w',w&&w.w);tog(x,'z',w&&!w.w)})}
 });
 // ----- cztery zdjęcia: t={ph:'q'|'show',op:[adres zdjęcia ×4],wy (co wybrał gracz),ok (dobra, dopiero w 'show'),nz:[nazwy, dopiero w 'show'],note} -----
+// podpisany jest tylko dobry i wybrany obrazek: te same rzeczy wracają w innych pytaniach, więc cztery podpisy zdradzałyby następne
 const foto={
   html:()=>`<div class="hdF"><div class="hdT"></div><div class="hdK"></div><div class="hdP"></div></div>`,
   sync(r,q,t,o){const fin=t.ph==='show';tog(r,'fin',fin);tog(r,'zyw',!!o);
-    const co=String(q.co||''),n=co.length,dl=n>16,sl=Math.max(...co.split(/\s+/).map(x=>x.length),1);
+    const co=String(q.co||''),n=co.length,dl=n>16||n>11&&/\s/.test(co),sl=Math.max(...co.split(/\s+/).map(x=>x.length),1);
     set(r.querySelector('.hdT'),`${q.przed?`<span>${e(q.przed)}</span>`:''}<b${dl?' class="dl"':''} style="font-size:${(dl?Math.min(7.4,94/sl,Math.sqrt((fin?1500:2300)/n)):Math.min(11,76/n)).toFixed(2)}vh">${e(co)}</b>`);
     set(r.querySelector('.hdK'),t.op.map((u,i)=>`<div class="hdI" style="--j:${i}"><div><img src="${e(u)}" alt=""><p></p></div><i>${'ABCD'[i]}</i></div>`).join(''));
-    r.querySelectorAll('.hdI').forEach((x,i)=>{tog(x,'ok',fin&&i===t.ok);tog(x,'zle',fin&&i===t.wy&&i!==t.ok);tog(x,'nie',fin&&i!==t.ok);tog(x,'wy',!fin&&i===t.wy);set(x.querySelector('p'),fin?e(t.nz[i]):'')});
+    r.querySelectorAll('.hdI').forEach((x,i)=>{tog(x,'ok',fin&&i===t.ok);tog(x,'zle',fin&&i===t.wy&&i!==t.ok);tog(x,'nie',fin&&i!==t.ok);tog(x,'wy',!fin&&i===t.wy);set(x.querySelector('p'),fin&&(i===t.ok||i===t.wy)?e(t.nz[i]):'')});
     set(r.querySelector('.hdP'),fin?`<p>${e(t.note)}</p>`:'',o&&fin?'in':'')}
 };
 Object.assign(window.ZQ_C4.M,{dom3:gra('dom'),buzia3:gra('buzia'),foto4:foto});

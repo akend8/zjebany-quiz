@@ -78,6 +78,8 @@ const EX={num:'Co do sztuki',map:'Do 10 km od celu',stoper:'Do 0,1 s od celu'};
 window.ZQfixCat=c=>{const k=Object.keys(EX).find(k=>c[k]);if(!c.tele&&!k)return c;
   const f=c.tele?x=>x.replace(/\b(3|trzy) słowa/g,'5 słów'):x=>x.replace(/\s*(Kto najbliżej, bierze punkty\.|Najbliżej = 2 pkt)\s*$/,'\nNajbliżej = 2 pkt · '+EX[k]+' = 3 pkt'),g=x=>typeof x==='string'?f(x):x;
   return{...c,desc:g(c.desc),famDesc:g(c.famDesc),def:g(c.def)}};
+// V1.206: poprawione treści pytań „Podaj mi…” (narzedzia/poprawki.js). Tylko gdy całe pytanie jest jeszcze takie jak w paczce, więc zmian Adriana to nie rusza.
+window.ZQfixPod=q=>{const P=q&&window.ZQ_POPR?.[q.id];if(!P)return q;const j=JSON.stringify,K=Object.keys(P);return K.every(k=>j(q[k])===j(P[k][0]))?{...q,...Object.fromEntries(K.map(k=>[k,P[k][1]]))}:q};
 // V1.203: równe punkty w kategorii (życzenie Adriana). Raz, jednym zapisem razem ze znacznikiem w bazie, żeby późniejsze zmiany z edytora zostały.
 const PTS={wielcyludzie01:[1,2],'zq-stare':[1,2],'zq-gwiazdka':[1,2],'zq-prawda':[1,2],'zq-auc':[2,3]},KEYP='zq-fix-pts-1';let ptsD=false;
 window.ZQfixPts=async list=>{if(ptsD||!list?.length||localStorage.getItem(KEYP))return;ptsD=true;
