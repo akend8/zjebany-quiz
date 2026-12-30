@@ -260,6 +260,7 @@ body[data-mv=side] .side,body[data-mv=center] .center,body[data-mv=right] .right
 /* gotowa paczka z linku */
 .pack{width:min(560px,94vw)}.pkG{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}.pkG img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#fff}
 .pkT{display:grid;gap:8px;margin-bottom:18px}.pkT div{background:#0f1014;border:1px solid var(--b);border-radius:10px;padding:10px 12px;white-space:pre-line;font-weight:600}.pkT b{display:block;color:#3ddc97;margin-top:4px}
+.pkU{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:12px 14px;border:1px solid var(--b);border-radius:12px;background:#0f1014;font-weight:700;cursor:pointer}.pkU input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#e5484d}.pkU small{display:block;margin-top:4px;font-weight:500;opacity:.72;line-height:1.4}
 .pkT.cnt div{display:flex;justify-content:space-between;gap:14px}.pkT.cnt b{margin:0;white-space:nowrap}
 
 /* V1.156 pytania włączane do quizów po jednym */
@@ -388,6 +389,7 @@ button.fd{border-radius:6px}button.fd:hover{background:#2a2d36;color:#fff}.fd.o{
 .nw .right .foot{position:sticky;bottom:-14px;background:#121318;margin:auto -16px -14px;padding:10px 16px;border-top:1px solid var(--b);z-index:5}
 .nwU{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:61;display:flex;align-items:center;gap:14px;padding:9px 10px 9px 18px;border-radius:12px;background:#23252d;border:1px solid #4a4e5a;font-weight:800;box-shadow:0 14px 40px rgba(0,0,0,.6)}.nwU .btn{background:#ffd23f;border-color:#ffd23f;color:#1d1500;font-size:13px;padding:7px 14px}
 .nw .toast{bottom:78px}
+@media(max-width:760px){.nwU{left:12px;right:12px;bottom:84px;transform:none;justify-content:space-between}.nwU .btn{flex:none;white-space:nowrap;min-height:44px}body:has(.nwU) .toast{bottom:154px}}
 /* zakładka „Quizy”: lista z lewej, obok jeden quiz */
 .nwQ{flex:1;display:grid;grid-template-columns:clamp(250px,19vw,320px) clamp(330px,29vw,520px) minmax(0,1fr);min-height:0}
 .nwQ .side{padding:14px 12px;gap:8px}.nwQ .side .addc{margin:0;text-align:center}

@@ -2,7 +2,7 @@
 // Układ na zewnątrz: metry domu, y w górę, front patrzy na +z. Silnik i światło z cialo3d.js.
 (()=>{
 const D3=window.ZQ_3D;if(!D3)return;
-const {MIN,SK}=D3,PLIK='dom/dom.c3?v=1',PRZ=[0,1.4,-.3];
+const {MIN,SK}=D3,PLIK='dom/dom.c3?v=2',PRZ=[0,1.4,-.3];
 const BOK={p:[0,1],t:[0,-1],r:[1,0],l:[-1,0]};
 class Dom extends D3.Scena{
   constructor(cv,o){super(cv,o);this.poch=.4;this.fok=[0,.235,0];this.H=.93;this.poziom=0;this.al={d:1,w:0,s:0,p:1,t:1,r:1,l:1};this.cel=null;this.celA=1;cv.addEventListener('webglcontextrestored',()=>{this.b=null;this.meta&&this.wgraj()})}
@@ -26,7 +26,7 @@ class Dom extends D3.Scena{
     if(C&&this.celA>.01){g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(-2,-4);this.maluj(C,this.celA,true);g.disable(g.POLYGON_OFFSET_FILL)}
     for(const k of K)if(A[k]>.004&&A[k]<.996)this.maluj([this.zakres[k]],A[k]);
     if(C&&moc>.01){g.clear(g.DEPTH_BUFFER_BIT);this.maluj(C,moc,true)}}
-  zlote(n){const T=window.ZQ_DOM_M[n].t,Z=[];for(const k in this.meta.cz)for(const [t,a,i] of this.meta.cz[k])if(T.includes(t)||T.includes(t+'@'+k))Z.push([a,i]);return Z}
+  zlote(n){if(this.zlN===n)return this.zlZ;const T=window.ZQ_DOM_M[n].t,Z=[];for(const k in this.meta.cz)for(const [t,a,i] of this.meta.cz[k])if(T.includes(t)||T.includes(t+'@'+k)){const o=Z[Z.length-1];if(o&&o[0]+o[1]===a)o[1]+=i;else Z.push([a,i])}this.zlN=n;return this.zlZ=Z}
   // piksel -> punkt na tym, co akurat widać (metry domu) i nazwa części; obok domu: najbliższy róg do 40 px
   traf(px,py){this.macierz();const {p,i,n}=this.meta,R=this.R,T=this.T,k=this.h/(this.H/this.zoom),X=(px-this.w/2)/k,Y=(this.h/2-py)/k,S=SK/65535,q=this.xy||(this.xy=new Float32Array(n*3)),A=this.cele(this.poziom);
     for(let a=0;a<n;a++){const x=MIN[0]+p[a*4]*S,y=MIN[1]+p[a*4+1]*S,z=MIN[2]+p[a*4+2]*S;q[a*3]=R[0]*x+R[3]*y+R[6]*z+T[0];q[a*3+1]=R[1]*x+R[4]*y+R[7]*z+T[1];q[a*3+2]=R[2]*x+R[5]*y+R[8]*z+T[2]}

@@ -2,14 +2,17 @@
 // Pinezka = {x,y,z (dom: cm, buzia: mm), a,b (stopnie: skąd patrzył gracz), w (dom: 0 cały, 1 bez dachu, 2 środek)}.
 (()=>{
 const RAD=Math.PI/180,FD=[0,.235,0],FB=[0,.502,.03];
-const DR=['krokiew','jetka','murlata','platew','slup','miecz','wymian','lata','kontrlata'];
+const DR=['krokiew','jetka','murlata','platew','slup','miecz','wymian','lata','kontrlata','kleszcze'];
+// drobne miejsca wymagają dokładniejszej pinezki (dom: cm, buzia: mm)
+const TOL={stopien:5,podstopien:5,oscieze:8,kapinos:6,szpros:10,obrzeze:10,rynhak:10,czyszczak:12,papa:8,chudziak:8,membrana:8,welna:10,szpilka:12,odpow:12,zawor_b:10,pompa_ob:12,tralka:10,dach_went:15,
+ rook:2.5,daith:2.5,conch:2.5,antitragus:2.5,snug:2.5,industrial:3,aegyo:2.5,lipflip:2.5,kacik_z:3,bridge:3,bunny:3,kolumella:3,nostril:3,labret:3,snake:3,brodkowa:3};
 const TYPY={
   dom:{M:()=>window.ZQ_DOM_M,nowa:(cv,o)=>new window.ZQ_DOM.Dom(cv,o),wczesniej:()=>window.ZQ_DOM.wczesniej(),fok:FD,H:(w,h)=>Math.max(.93,.99*h/w),HTV:.92,kat:-25,poch:.4,pmin:-.3,pmax:1.25,promien:.36,zmax:9,zklik:2.6,pion:2.2,bok:.5,gora:[-.02,.62],poziomy:['Cały dom','Bez dachu','Środek'],
-    tol:c=>DR.includes(c)?8:['stopien','podstopien'].includes(c)?5:20,gl:15,tyl:-20,opis:d=>d<100?`${Math.max(5,Math.round(d/5)*5)} cm obok`:`${(d/100).toFixed(1).replace('.',',')} m obok`,
+    tol:c=>TOL[c]||(DR.includes(c)?8:20),gl:15,tyl:-20,opis:d=>d<100?`${Math.max(5,Math.round(d/5)*5)} cm obok`:`${(d/100).toFixed(1).replace('.',',')} m obok`,
     klik:(S,x,y)=>{const q=S.traf(x,y);return q&&q.map(v=>Math.round(v*100))},scena:(S,p)=>S.do3([p.x/100,p.y/100,p.z/100]),pudelko:(S,b)=>[S.do3(b.slice(0,3)),S.do3(b.slice(3))],zakres:[-1200,1500],
     napis:{gdzie:'Obracaj palcem i kliknij miejsce',czekaj:'Stawiam dom…',brak:'Ten telefon nie pokaże domu.',hasla:['Pokażcie to na telefonach!','Kręcisz domem, zdejmujesz dach, klikasz'],start:'Każdy dostanie na telefon ten dom',patrz:['No to patrzymy…','Kto był na budowie, a kto tylko z piwem?']}},
   buzia:{M:()=>window.ZQ_BUZ_M,nowa:(cv,o)=>new window.ZQ_BUZ.Buzia(cv,o),wczesniej:()=>window.ZQ_BUZ.wczesniej(),fok:FB,H:(w,h)=>Math.max(.3,.232*h/w),HTV:.345,kat:20,poch:.03,pmin:-.5,pmax:.6,promien:.09,zmax:7,zklik:2.4,pion:1.15,bok:.12,gora:[.33,.66],hustawka:55,
-    tol:()=>4,gl:8,tyl:-4,opis:d=>`${Math.max(.5,d/10).toFixed(1).replace('.',',')} cm obok`,
+    tol:c=>TOL[c]||4,gl:8,tyl:-4,opis:d=>`${Math.max(.5,d/10).toFixed(1).replace('.',',')} cm obok`,
     klik:(S,x,y)=>{const q=S.klik(x,y);return q&&q.map(v=>Math.round(v*1e3))},scena:(S,p)=>[p.x/1e3,p.y/1e3,p.z/1e3],pudelko:(S,b)=>[b.slice(0,3).map(v=>v/1e3),b.slice(3).map(v=>v/1e3)],zakres:[-400,900],
     napis:{gdzie:'Obracaj palcem i kliknij miejsce',czekaj:'Wczytuję buzię…',brak:'Ten telefon nie pokaże buzi.',hasla:['Pokażcie to na telefonach!','Kręcisz głową, klikasz miejsce i wysyłasz'],start:'Każdy dostanie na telefon tę buzię',patrz:['No to patrzymy…','Kto się maluje, a kto tylko udaje?']}}
 };
