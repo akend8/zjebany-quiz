@@ -36,7 +36,7 @@ function kule(L,kat,d,wsp){const m=G.S.H/PH,g=(d+.4)*m,o=L.map(p=>{const a=(wsp?
 function pinezki(box,t,zyw){const Y=box.querySelector('.hcY');if(!t.P){Y.replaceChildren();G.pin=null;return}const kl=t.P.map(p=>p.id).join()+t.t0;if(G.pin?.kl===kl&&Y.firstChild)return;
   const d=t.P.length>8?5.4:6.6,K=kol(t.P);Y.innerHTML=t.P.map((p,i)=>`<div class="hcN" data-id="${e(p.id)}" style="--d:${d}vh;--c:${e(p.kol||'#ffe2a0')}"><s></s><u></u><b>${t.pl.find(q=>q.id===p.id)?.face||''}</b></div>`).join('');
   G.pin={kl,d,K,t0:zyw?performance.now():-1e9,L:t.P.map((p,i)=>({x:p.x/1e3,y:p.y/1e3,z:p.z/1e3,a:p.a,n:[0,0,1],j:K.indexOf(i),el:Y.children[i]}))};G.pin.b=null}
-function klatka(now){if(!G.box?.isConnected){G.leci=false;return}requestAnimationFrame(klatka);if(window.ZQ_SYL?.gra){G.t=0;return}const dt=Math.min(60,now-(G.t||now))/1e3;
+function klatka(now){if(!G?.box?.isConnected){if(G)G.leci=false;return}requestAnimationFrame(klatka);if(window.ZQ_SYL?.gra){G.t=0;return}const dt=Math.min(60,now-(G.t||now))/1e3;
   // TV nie wyrabia: mniejsza rozdzielczość, w ostateczności co druga klatka
   if(G.ok&&dt>0){G.wolno=lerp(G.wolno,dt>.038?1:0,.05);if(++G.n>50&&G.wolno>.6&&(G.S.skala||1)>.5){G.S.skala=(G.S.skala||1)-.2;G.n=0;G.wolno=0;wymiar()}
     G.zle=lerp(G.zle||0,dt>.13?1:0,.04);if(G.n>40&&G.zle>.85&&!window.ZQ_3DTEST)bezKarty()}

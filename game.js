@@ -1684,10 +1684,15 @@ function tvRender(){
   if(window.ZQ_5&&window.ZQ_W5){const q=ph==='question'||ph==='answer'?qOf(S?.qId):null,c=catOf(q?.cat||S?.catId);window.ZQ_5.ekran({S,c,par:catOf(c?.parent),q,who,fl:(x,k)=>cFlag(x,k),face:faceHTML,esc,lite:gfxOf()==='lite'})}
 }
 const bgA=new Audio();bgA.volume=0;let bgT=null,bgKey='',bgI=0,bgL=[],bgW=null;
-let bgPos=0,npSeen='',npT=null;
+let bgPos=0,npSeen='',npT=null,npQ=false,npW=null;
+// „Teraz gra” nie zasłania napisów: zwęża się do wolnego miejsca, a gdy go nie ma, czeka na ekran, na którym się zmieści
+function npFit(){const np=$('#nowP');if(!np||!npQ&&!np.classList.contains('on'))return;const W=innerWidth,H=innerHeight,x0=W*.016;let m=W*.264;
+  for(const e of document.querySelectorAll('#stage .tag,#stage h1,#stage h2')){const b=e.getBoundingClientRect();if(b.width&&b.top<H*.075&&b.bottom>H*.01&&b.right>x0&&b.left<m)m=b.left}
+  const w=m-x0-W*.008;if(w<W*.13){np.classList.remove('on');npQ=true;clearTimeout(npT);return}
+  np.style.maxWidth=Math.min(w,W*.24)+'px';if(npQ){npQ=false;np.classList.add('on');clearTimeout(npT);npT=setTimeout(()=>np.classList.remove('on'),10000)}}
 bgA.addEventListener('playing',()=>{const k=bgKey+'|'+bgI;if(k===npSeen)return;npSeen=k;const v=V(),np=$('#nowP');if(!np)return;
   const nm=String((v?.bgn||[])[bgI]||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_]+/g,' ').trim();$('#nowPt').textContent=nm||'Muzyka';
-  np.classList.remove('on');void np.offsetWidth;np.classList.add('on');clearTimeout(npT);npT=setTimeout(()=>np.classList.remove('on'),10000)});
+  np.classList.remove('on');void np.offsetWidth;npQ=true;npFit()});
 bgA.addEventListener('timeupdate',()=>{if(!bgA.paused&&bgA.currentTime>0)bgPos=bgA.currentTime});
 window.__bgNext=(d=1)=>{if(bgL.length<2)return;bgPos=0;bgI=(bgI+(d<0?bgL.length-1:1))%bgL.length;const pl=!bgA.paused;bgA.src=img(bgL[bgI]);if(pl)bgA.play().catch(()=>{});tvBg()};
 bgA.addEventListener('ended',()=>{bgPos=0;if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgA.src=img(bgL[bgI]);bgA.play().catch(()=>{});setTimeout(tvBg,0)}});
@@ -1696,7 +1701,7 @@ function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.
   const q=v?.q,qc=q&&catOf(q.cat),loud=!!(q&&(q.audioId||q.videoId||q.preAV||q.ytId||qc?.bomb||qc?.lyrics));
   let on=!!L.length&&!$('#unlock')&&(['intro','wheel','pick','category','desc','final','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
   if(on&&Date.now()<tailUntil){clearTimeout(bgW);bgW=setTimeout(tvBg,tailUntil-Date.now()+50);on=false}
-  if(!on)$('#nowP')?.classList.remove('on');
+  if(!on)$('#nowP')?.classList.remove('on');else if(npQ||$('#nowP')?.classList.contains('on')){clearTimeout(npW);requestAnimationFrame(npFit);npW=setTimeout(npFit,900)}
   const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3)))*(Date.now()<duckUntil?.35:1):0,k=L.join(',');
   if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgPos=0;bgA.loop=L.length===1;bgA.src=img(L[0])}
   else if(k&&bgL[bgI]&&!bgA.src.endsWith(String(bgL[bgI]).split('/').pop()))bgA.src=img(bgL[bgI]);
