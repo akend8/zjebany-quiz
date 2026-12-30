@@ -14,13 +14,16 @@ function scena(c,par,fl){
   for(const k in FL)if(FL[k].some(f=>fl(c,f)))return k;
   return po(c)||'teleturniej';
 }
-let teraz='',nr=0;
+let teraz='',nr=0,zap=0;
+const adr=n=>`sceny/${n}.webp?v=1`;
+// wybrane scenerie pobierają się po cichu na początku, żeby przy opisie kategorii były od ręki
+const zapas=()=>{if(zap)return;zap=1;const L=cfg().sceny;if(Array.isArray(L))setTimeout(()=>L.forEach((n,i)=>setTimeout(()=>{(new Image()).src=adr(n)},i*400)),3000)};
 function tlo(n,pyt){
   const tv=$('.tv');if(!tv)return;let b=tv.querySelector('.w5S');
   if(!b){if(!n)return;tv.insertAdjacentHTML('afterbegin','<div class="w5S"><img alt=""><img alt=""><i></i></div>');b=tv.firstElementChild;teraz=''}
   b.classList.toggle('py',!!pyt);if(n===teraz)return;teraz=n;const my=++nr,I=[...b.querySelectorAll('img')],a=I.find(x=>!x.classList.contains('on'))||I[0],o=I.find(x=>x!==a);
   if(!n){I.forEach(x=>x.classList.remove('on'));tv.classList.remove('w5Sc');return}
-  a.src=`sceny/${n}.webp`;const ok=()=>{if(my!==nr)return;b.append(a,b.querySelector('i'));void a.offsetWidth;a.classList.add('on');tv.classList.add('w5Sc');setTimeout(()=>{if(my===nr)o.classList.remove('on')},720)};
+  b.dataset.n=n;a.src=adr(n);const ok=()=>{if(my!==nr)return;b.append(a,b.querySelector('i'));void a.offsetWidth;a.classList.add('on');tv.classList.add('w5Sc');setTimeout(()=>{if(my===nr)o.classList.remove('on')},720)};
   (a.decode?a.decode():Promise.resolve()).then(ok,ok);
 }
 const znaki=t=>{try{return[...new Intl.Segmenter('pl',{granularity:'grapheme'}).segment(t)].filter(x=>x.segment.trim()).length}catch{return[...t].length}};
@@ -51,6 +54,7 @@ function okul(){
 // po każdym narysowaniu ekranu TV
 function ekran(o){
   const C=cfg(),lite=o.lite,ph=o.S?.phase||'setup',gra=ph==='desc'||ph==='question'||ph==='answer';
+  if(C.sceny&&!lite)zapas();
   const sc=C.sceny&&!lite&&gra?scena(o.c,o.par,o.fl):'';
   // sceny może być listą wybranych scenerii; pozostałe kategorie zostają na zwykłym tle
   tlo(Array.isArray(C.sceny)&&!C.sceny.includes(sc)?'':sc,ph!=='desc');

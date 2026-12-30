@@ -4,6 +4,8 @@
 .tv .w5S img.on{opacity:1}
 .tv .w5S i{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease}
 .tv .w5S.py i{opacity:.5}
+/* tu imiona graczy stoją na samym rysunku, więc tło schodzi niżej */
+.tv .w5S.py[data-n=garderoba] i,.tv .w5S.py[data-n=budowa] i{opacity:.68}
 .tv.w5Sc::before,.tv.w5Sc::after,.tv.w5Sc .stage::after{opacity:0!important}
 .tv.w5Sc .ds h2,.tv.w5Sc .ds p{text-shadow:0 .3vh 1.2vh rgba(0,0,0,.85)}
 /* twarz obok pytania */
