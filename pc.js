@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.209';
+const VER='1.210';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -187,7 +187,7 @@ function draw(){
 }
 /* pytania, których nie pokaże żaden quiz: albo ich kategorii nie ma w żadnym quizie, albo są przypisane do quizu bez tej kategorii */
 const HID='*ukryte',zHas=(z,c)=>!z.cats||z.cats.includes(c.id)||z.cats.includes(c.parent);
-const isHid=q=>{const c=catOf(q.cat);return !WAS.has(q.id)&&(!c||!quizList().some(z=>zHas(z,c)&&inQz(q,z)))};
+const isHid=q=>{const c=catOf(q.cat);return !isFin(c)&&!WAS.has(q.id)&&(!c||!quizList().some(z=>zHas(z,c)&&inQz(q,z)))};
 const hidQs=()=>qs.filter(isHid);
 function drawHid(){const L=hidQs(),Z=liveQz(),G=new Map();for(const q of L){const t=catOf(q.cat)?q.cat:null;if(!G.has(t))G.set(t,[]);G.get(t).push(q)}
   return `<div class="ch"><button type="button" class="btn mOnly" data-mback>‹ Kategorie</button><h1>🙈 Tych pytań nikt nie zobaczy</h1><span class="crumb">${L.length} pyt.</span></div>
@@ -201,8 +201,9 @@ function drawSide(T){
   $('#side').innerHTML=`<div class="lab">Quiz</div><select class="in" id="qzSel" style="margin:0 0 10px"><option value="">📚 Wszystkie pytania</option>${(o=>Z.filter(x=>!x.done).map(o).join('')+(Z.some(x=>x.done)?`<optgroup label="✓ Rozegrane">${Z.filter(x=>x.done).map(o).join('')}</optgroup>`:''))(x=>`<option value="${esc(x.id)}"${x.id===curQz?' selected':''}>${qzIco(x)} ${esc(x.name)}</option>`)}</select>
    ${hidQs().length?`<div class="cat hidC${sel===HID&&!search?' on':''}" data-cat="${HID}"><span class="ic">🙈</span><span class="nm">Nikt nie zobaczy</span><span class="n">${hidQs().length}</span></div>`:''}
    <div class="lab">Kategorie <span class="sum" style="margin-left:auto;letter-spacing:0;text-transform:none">przeciągaj ⋮⋮</span></div>
-   ${T.map(c=>row(c,false)+kids(c.id).map(k=>row(k,true)).join('')).join('')||'<p class="sum" style="padding:8px">Brak kategorii w tym quizie.</p>'}
+   ${noFin(T).map(c=>row(c,false)+kids(c.id).map(k=>row(k,true)).join('')).join('')||'<p class="sum" style="padding:8px">Brak kategorii w tym quizie.</p>'}
    <button type="button" class="addc" id="addCat">+ Nowa kategoria</button>
+   ${T.some(isFin)?`<div class="lab fnL">Na koniec gry</div>${T.filter(isFin).map(c=>row(c,false)).join('')}`:''}
    ${z?.cats?'<p class="sum" style="padding:8px 4px">Widzisz tylko kategorie z tego quizu. Resztę dodasz w zakładce 🎮 Quizy.</p>':''}`;
 }
 // ostatnia runda: gotowe zestawy po 15 pytań, numer zestawu wynika z numeru pytania z paczki
@@ -216,6 +217,20 @@ function drawSets(A){const G=new Map();for(const q of A){const n=setNr(q);if(n)G
       return `<button type="button" data-fset="${n}" class="${all?'on':k?'part':''}${was?' was':''}" style="${qzCol(z)}" aria-pressed="${all}"${finBusy?' disabled':''}><b>Zestaw ${n}</b><small>${finBusy===n?'Zapisuję…':all?'✓ gra':k?`${k} z ${L.length}`:was?'✓ rozegrany':`${L.length} pytań`}</small>${In.length?`<i title="Ten zestaw jest też w: ${esc(In.map(x=>x.name).join(', '))}">też w: ${In.map(qzIco).join(' ')}</i>`:''}</button>`}).join('')}</div></div>`}
 async function finSet(n){const z=finZq(),L=qs.filter(q=>catOf(q.cat)&&setNr(q)===n);if(!L.length||finBusy)return;const ids=L.map(q=>q.id),out=L.every(q=>plays(q,z));finBusy=n;render();
   try{if(out)await setQz(ids,x=>x.filter(i=>i!==z.id));else await qzAdd(ids,z.id);toast(out?`Zestaw ${n} wyjęty z: ${z.name}`:`Zestaw ${n} gra w: ${z.name}`)}catch(e){fail(e)}finally{finBusy=0;render()}}
+/* Ostatnia runda nie jest zwykłą kategorią: nie ma jej w menu na TV i nie liczy się do kategorii ani pytań quizu.
+   W quizie ma swoje pudełko z wyborem zestawu, a w „Pytaniach” stoi osobno na końcu listy. */
+const isFin=c=>!!c&&cF(c,'fin'),noFin=L=>L.filter(c=>!isFin(c)),qNoFin=L=>L.filter(q=>!isFin(catOf(q.cat))),finCat=()=>cats.find(c=>c.fin);
+const finOf=z=>qs.filter(q=>isFin(catOf(q.cat))&&plays(q,z));
+function finTxt(z){const L=finOf(z);if(!L.length)return'';const N=[...new Set(L.map(setNr).filter(Boolean))].sort((a,b)=>a-b),w=L.filter(q=>!setNr(q)).length;
+  return N.length?(N.length>1?'zestawy '+N.slice(0,-1).join(', ')+' i '+N.at(-1):'zestaw '+N[0])+(w?` i ${w} ${nwPl(w,'własne','własne','własnych')}`:''):`${w} ${nwPl(w,'własne pytanie','własne pytania','własnych pytań')}`}
+function finBox(z){const c=finCat(),t=finTxt(z),n=finOf(z).length,G=new Map();if(c)for(const q of qIn(c.id)){const k=setNr(q);if(k)G.set(k,[...(G.get(k)||[]),q])}
+  return `<div class="fnB${t?' on':''}"><div class="fnH"><i>👑</i><div><b>Ostatnia runda</b><small>${t?`${t.startsWith('zestawy')?'Grają':'Gra'} ${t}${/^\d/.test(t)?'':`, ${n} ${nwPl(n,'pytanie','pytania','pytań')}`}`:'Na razie wyłączona'}</small></div>${c?'<button type="button" class="btn sm" data-zfinq>Pytania ›</button>':''}</div>
+  ${G.size?`<div class="sum">Finał o tron na sam koniec gry, poza kategoriami. Wybierz jeden zestaw.</div><div class="fnS">${[...G].sort((a,b)=>a[0]-b[0]).map(([k,L])=>{const x=L.filter(q=>plays(q,z)).length,all=x===L.length,In=quizList().filter(y=>y!==z&&L.some(q=>plays(q,y))),D=In.filter(y=>y.done),A=In.filter(y=>!y.done);
+      return `<button type="button" data-zfin="${esc(z.id)}|${k}" class="${all?'on':x?'part':D.length?'was':''}" aria-pressed="${all}"${finBusy?' disabled':''} title="Zestaw ${k}${In.length?', jest też w: '+esc(In.map(y=>y.name).join(', ')):''}"><b>${k}</b><small>${finBusy===z.id+k?'…':all?'✓ gra':x?`${x} z ${L.length}`:D.length?'był '+D.map(qzIco).join(''):A.length?'też '+A.map(qzIco).join(''):'wolny'}</small></button>`}).join('')}</div>${t?`<button type="button" class="btn sm fnX" data-zfin="${esc(z.id)}|0"${finBusy?' disabled':''}>Wyłącz ostatnią rundę</button>`:''}`
+   :c?'<div class="sum">Finał o tron na sam koniec gry, poza kategoriami. Włącz pytania w „Pytania ›”.</div>':'<div class="sum">Finał o tron na sam koniec gry. Nie masz jeszcze do niego pytań.</div><a class="btn sm" href="?paczka=ostatnia-runda">📦 Dodaj 10 gotowych zestawów</a>'}</div>`}
+// jeden zestaw na quiz: wybór nowego wyjmuje poprzedni, a 0 wyłącza całą ostatnią rundę
+async function finPick(zid,n){const z=quizList().find(x=>x.id===zid),c=finCat();if(!z||!c||finBusy)return;const Q=qIn(c.id),add=n?Q.filter(q=>setNr(q)===n):[],off=n&&add.length&&add.every(q=>plays(q,z)),out=Q.filter(q=>plays(q,z)&&(!n||off&&setNr(q)===n||!off&&setNr(q)&&setNr(q)!==n)).map(q=>q.id);finBusy=zid+n;render();
+  try{if(out.length)await setQz(out,L=>L.filter(x=>x!==zid));if(n&&!off)await qzAdd(add.map(q=>q.id),zid);toast(n&&!off?`Ostatnia runda: zestaw ${n}`:'Ostatnia runda wyłączona')}catch(e){fail(e)}finally{finBusy=0;render()}}
 const visibleQs=()=>nw()?nwList():catQs().filter(q=>!wasOff(q));
 function catQs(){
   if(search){const s=search.toLowerCase();return qs.filter(q=>(q.text||'').toLowerCase().includes(s)||(q.answer||'').toLowerCase().includes(s)||(q.note||'').toLowerCase().includes(s))}
@@ -480,7 +495,7 @@ function nwSide(T){
     return `<div class="cat${sub?' sub':''}${c.id===sel&&!search?' on':''}${z&&!k?' nil':''}" draggable="true" data-cat="${esc(c.id)}" title="${esc(c.name)}">${K.length?`<button type="button" class="fd${open?' o':''}" data-fold="${esc(c.id)}" aria-expanded="${open}" aria-label="Podkategorie">▸</button>`:'<span class="fd"></span>'}<span class="ic">${esc(catIcon(c))}</span><span class="nm">${esc(c.name)}</span><span class="n">${z?`<b>${k}</b> z ${n}`:n}</span></div>${open?K.map(x=>row(x,true)).join(''):''}`};
   const H=z||s?0:hidQs().length;
   $('#nwC').innerHTML=(H?`<div class="cat hidC${sel===HID&&!search?' on':''}" data-cat="${HID}"><span class="fd"></span><span class="ic">🙈</span><span class="nm">Nikt nie zobaczy</span><span class="n">${H}</span></div>`:'')
-    +(T.map(c=>{const K=kids(c.id);if(!s||hit(c))return row(c,false,K);const M=K.filter(hit);return M.length?row(c,false,M):''}).join('')||`<p class="sum" style="padding:8px">${s?'Nie ma takiej kategorii.':'Dodaj pierwszą kategorię plusem.'}</p>`);
+    +((F=>{const lst=L=>L.map(c=>{const K=kids(c.id);if(!s||hit(c))return row(c,false,K);const M=K.filter(hit);return M.length?row(c,false,M):''}).join(''),a=lst(noFin(T)),b=lst(F);return a+(b?`<div class="lab fnL">Na koniec gry</div>${b}`:'')})(T.filter(isFin))||`<p class="sum" style="padding:8px">${s?'Nie ma takiej kategorii.':'Dodaj pierwszą kategorię plusem.'}</p>`);
 }
 
 function nwCenter(){
@@ -515,13 +530,14 @@ const nwMin=L=>{let s=0;for(const q of L){const c=catOf(q.cat);if(cF(c,'fin'))re
 const nwQs=z=>qs.filter(q=>catOf(q.cat)&&nwIn(q,z));
 function nwSum(R){
   const z=curZ();
-  if(!z){const card=x=>{const L=nwQs(x),s=quizSec(L);return `<button type="button" class="nwZc" data-nwz="${esc(x.id)}" style="${qzCol(x)}"><i>${qzIco(x)}</i><span><b>${esc(x.name)}</b><small>${L.length} pyt.${s?' · około '+minTxt(s):''}</small></span><u>Układaj ›</u></button>`};
+  if(!z){const card=x=>{const L=nwQs(x),s=quizSec(L);return `<button type="button" class="nwZc" data-nwz="${esc(x.id)}" style="${qzCol(x)}"><i>${qzIco(x)}</i><span><b>${esc(x.name)}</b><small>${qNoFin(L).length} pyt.${s?' · około '+minTxt(s):''}</small></span><u>Układaj ›</u></button>`};
     R.innerHTML=`<div class="rh"><h2>Który quiz układasz?</h2></div><p class="sum" style="margin:0">Wybierz quiz, a przy każdym pytaniu pojawi się guzik „Dodaj”. Możesz też kliknąć pytanie, żeby je zmienić.</p>${liveQz().map(card).join('')}`;return}
-  const L=nwQs(z),s=quizSec(L),G=new Map();for(const q of L){const c=catOf(q.cat),t=c.parent&&catOf(c.parent)?c.parent:c.id;if(!G.has(t))G.set(t,[]);G.get(t).push(q)}
-  const T=cats.filter(c=>G.has(c.id)),E=z.cats?z.cats.map(catOf).filter(c=>c&&!G.has(c.id)):[];
+  const L0=nwQs(z),s=quizSec(L0),L=qNoFin(L0),G=new Map();for(const q of L){const c=catOf(q.cat),t=c.parent&&catOf(c.parent)?c.parent:c.id;if(!G.has(t))G.set(t,[]);G.get(t).push(q)}
+  const T=cats.filter(c=>G.has(c.id)),E=z.cats?noFin(z.cats.map(catOf).filter(c=>c&&!G.has(c.id))):[],FC=finCat(),FT=FC&&finTxt(z);
   R.innerHTML=`<div class="rh nwSh" style="${qzCol(z)}"><h2>${qzIco(z)} ${esc(z.name)}</h2><button type="button" class="btn sm" data-nwz="" title="Wróć do wszystkich pytań">✕</button></div>
    <div class="nwN" style="${qzCol(z)}"><div><b>${L.length}</b><small>${nwPl(L.length,'pytanie','pytania','pytań')}</small></div><div><b>${T.length}</b><small>${nwPl(T.length,'kategoria','kategorie','kategorii')}</small></div><div><b>${s?minTxt(s):'–'}</b><small>około, bez przerw</small></div></div>
    ${T.length?`<div class="nwG">${T.map(c=>{const Q=G.get(c.id),o=sumO.has(c.id);return `<div class="nwGr"><button type="button" class="fd${o?' o':''}" data-sumo="${esc(c.id)}" aria-expanded="${o}" aria-label="Pokaż pytania">▸</button><button type="button" class="nwGc" data-sumc="${esc(c.id)}" title="Otwórz tę kategorię"><span>${esc(catIcon(c))} ${esc(c.name)}</span><small>${Q.length} pyt. · ${Math.max(1,Math.round(nwMin(Q)/60))} min</small></button></div>${o?`<div class="nwGl">${Q.map(q=>`<div><button type="button" data-sumq="${esc(q.id)}">${esc(qtTxt(q)||q.answer||'(bez tekstu)')}${q.answer&&!(qtTxt(q)||'').includes(q.answer)?` <small>${esc(q.answer)}</small>`:''}</button><button type="button" class="x" data-nwadd="${esc(q.id)}" title="Wyjmij z quizu" aria-label="Wyjmij z quizu">✕</button></div>`).join('')}</div>`:''}`}).join('')}</div>`:'<div class="empty" style="padding:26px 10px"><b>0</b>Ten quiz jest jeszcze pusty. Wybierz kategorię z lewej i klikaj „+ Dodaj” przy pytaniach.</div>'}
+   ${FC?`<button type="button" class="fnR${FT?' on':''}" data-sumc="${esc(FC.id)}" title="Otwórz ostatnią rundę"><i>👑</i><span><b>Ostatnia runda</b><small>${FT||'wyłączona, kliknij, żeby wybrać zestaw'}</small></span></button>`:''}
    ${E.length?`<div class="sum nwE">🙈 Na TV się nie pokażą, bo nie mają włączonych pytań: <b>${E.map(c=>esc(c.name)).join(', ')}</b></div>`:''}`;
 }
 // góra formularza: strzałki i quizy; odświeża się osobno, żeby nie ruszać pól, w których ktoś pisze
@@ -580,11 +596,11 @@ document.addEventListener('keydown',e=>{if(!nw()||tab!=='q'||$('.ov'))return;con
 /* zakładka „Quizy”: lista z lewej, obok wybrany quiz w całości */
 function nwQuiz(){
   const Z=quizList();let i=Z.findIndex(z=>z.id===zSel);if(i<0)i=Math.max(0,Z.findIndex(z=>z.id===curQz),0);if(Z[i].done&&!zSel)i=Math.max(0,Z.findIndex(z=>!z.done));const z=Z[i];zSel=z.id;
-  const dt=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'}),inf=x=>{const L=nwQs(x),s=quizSec(L);return `${L.length} pyt.${s?' · około '+minTxt(s):''}`};
+  const dt=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'}),inf=x=>{const L=nwQs(x),s=quizSec(L);return `${qNoFin(L).length} pyt.${finTxt(x)?' + 👑':''}${s?' · około '+minTxt(s):''}`};
   const card=x=>`<button type="button" class="nwZc${x===z?' on':''}" data-zpick="${esc(x.id)}" style="${qzCol(x)}" aria-pressed="${x===z}"><i>${qzIco(x)}</i><span><b>${esc(x.name)}</b><small>${x.done?'grany '+dt(x.done)+' · ':''}${inf(x)}</small></span></button>`;
   const A=Z.filter(x=>!x.done),D=Z.filter(x=>x.done).sort((a,b)=>b.done-a.done);
   const list=`<div class="lab">Twoje quizy</div>${A.map(card).join('')}<button type="button" class="addc" id="zNew">+ Nowy quiz</button>${D.length?`<div class="lab" style="margin-top:16px">✓ Rozegrane</div>${D.map(card).join('')}`:''}`;
-  const T=cats.filter(c=>!c.parent||!catOf(c.parent)),L=nwQs(z),s=quizSec(L),nI=c=>qIn(c.id).filter(q=>inQz(q,z)).length,In=T.filter(c=>zHas(z,c)),Out=T.filter(c=>!zHas(z,c)),E=In.filter(c=>!nI(c));
+  const T=noFin(cats.filter(c=>!c.parent||!catOf(c.parent))),L0=nwQs(z),s=quizSec(L0),L=qNoFin(L0),nI=c=>qIn(c.id).filter(q=>inQz(q,z)).length,In=T.filter(c=>zHas(z,c)),Out=T.filter(c=>!zHas(z,c)),E=In.filter(c=>!nI(c));
   const head=`<div class="zNm"><button type="button" class="zIc" data-zico="${i}" style="${qzCol(z)}" title="Zmień ikonkę quizu" aria-label="Zmień ikonkę quizu"><i>${qzIco(z)}</i><small>zmień</small></button><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"></div>
     <div class="nwN" style="${qzCol(z)}"><div><b>${L.length}</b><small>${nwPl(L.length,'pytanie','pytania','pytań')}</small></div><div><b>${In.length-E.length}</b><small>${nwPl(In.length-E.length,'kategoria','kategorie','kategorii')}</small></div><div title="Liczone z rodzaju pytań, przy około 6 osobach, razem z zasadami, selfie i podium"><b>${s?minTxt(s):'–'}</b><small>około, bez przerw</small></div></div>
     <button type="button" class="btn red" data-nwz="${esc(z.id)}" style="justify-content:center">✏️ Układaj pytania</button>
@@ -593,6 +609,7 @@ function nwQuiz(){
   const foot=`<div class="sum">📺 Tak będzie na TV, kliknij, żeby powiększyć.</div>${Z.length>1?`<button type="button" class="btn sm danger" data-zdel="${i}">🗑 Usuń quiz</button>`:''}`;
   const kaf=(c,on)=>{const k=nI(c),n=qIn(c.id).length;return `<div class="nwKc${on?k?' on':' on zero':''}"><button type="button" class="nwKn" ${on?`data-nwz="${esc(z.id)}" data-nwzc="${esc(c.id)}" title="Otwórz pytania tej kategorii"`:`data-z2="${esc(c.id)}" title="Dodaj kategorię do quizu"`}><i>${esc(catIcon(c))}</i><span>${esc(c.name)}</span><small>${on?`<b>${k}</b> z ${n}`:n}</small></button><button type="button" class="nwKx" data-z2="${esc(c.id)}" title="${on?'Usuń z quizu':'Dodaj do quizu'}" aria-label="${on?'Usuń z quizu':'Dodaj do quizu'}: ${esc(c.name)}">${on?'✕':'+'}</button></div>`};
   const body=`<h3>W quizie<small>${In.length}</small></h3><div class="sum">Kliknij kategorię, żeby wybrać z niej pytania. Kolejność na TV jest taka jak na liście w „Pytaniach”.</div>${E.length?`<div class="sum nwE">🙈 Na TV się nie pokażą, bo nie mają włączonych pytań: <b>${E.map(c=>esc(c.name)).join(', ')}</b></div>`:''}<div class="nwKg">${In.map(c=>kaf(c,true)).join('')||'<div class="sum">Jeszcze nic. Kliknij kategorię niżej.</div>'}</div>
+    ${finBox(z)}
     ${Out.length?`<h3 style="margin-top:14px">Poza quizem<small>${Out.length}</small></h3><div class="sum">Kliknij, żeby dodać.</div><div class="nwKg">${Out.map(c=>kaf(c,false)).join('')}</div>`:''}
     <label class="sum nwAl"><input type="checkbox" data-zall="${i}"${!z.cats?' checked':''}> Wszystkie kategorie, też te dodane później</label>`;
   let R=$('#app>.nwQ');
@@ -654,18 +671,19 @@ const QSEC={text:60,img:60,abcd:60,zoom:75,faces:75,music:75,rev:80,lyrics:90,vi
 const QSEC_KARY=8,QSEC_START=480,QSEC_FIN=360;
 function quizSec(L){let s=0,fin=false;for(const q of L){const c=catOf(q.cat);if(cF(c,'fin')){fin=true;continue}const t=typeOf(q);s+=(QSEC[t==='duel'&&cF(c,'auc')?'auc':t]||60)+QSEC_KARY}return s||fin?s+QSEC_START+(fin?QSEC_FIN:0):0}
 const minTxt=s=>{const m=s/60,r=m<60?Math.max(5,Math.round(m/5)*5):Math.round(m/10)*10,h=Math.floor(r/60);return [h?h+' h':'',r%60?r%60+' min':''].filter(Boolean).join(' ').replace(/ /g,'\u00a0')};
-function drawQuizzes(){const Z=quizList(),V=[...Z.keys()].filter(i=>!Z[i].done||zOpen.has(Z[i].id)).sort((a,b)=>!!Z[a].done-!!Z[b].done),DN=[...Z.keys()].filter(i=>Z[i].done).sort((a,b)=>Z[b].done-Z[a].done),dt=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'}),T=cats.filter(c=>!c.parent||!catOf(c.parent)),n=id=>qIn(id).length,at=c=>cats.indexOf(catOf(c.parent)||c)*1e4+cats.indexOf(c);
-  const qList=z=>{const S=new Set();for(const c of (z.cats?z.cats.map(catOf).filter(Boolean):T))for(const q of qIn(c.id))if(inQz(q,z))S.add(q);return [...S]},qcount=z=>qList(z).length,qTime=z=>{const s=quizSec(qList(z));return s?'około\u00a0'+minTxt(s):''},nz=(id,z)=>{const a=qIn(id),b=a.filter(q=>inQz(q,z)).length;return b===a.length?b:`${b} z ${a.length}`};
+function drawQuizzes(){const Z=quizList(),V=[...Z.keys()].filter(i=>!Z[i].done||zOpen.has(Z[i].id)).sort((a,b)=>!!Z[a].done-!!Z[b].done),DN=[...Z.keys()].filter(i=>Z[i].done).sort((a,b)=>Z[b].done-Z[a].done),dt=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'}),T0=cats.filter(c=>!c.parent||!catOf(c.parent)),T=noFin(T0),n=id=>qIn(id).length,at=c=>cats.indexOf(catOf(c.parent)||c)*1e4+cats.indexOf(c);
+  const qList=z=>{const S=new Set();for(const c of (z.cats?z.cats.map(catOf).filter(Boolean):T0))for(const q of qIn(c.id))if(inQz(q,z))S.add(q);return [...S]},qcount=z=>qNoFin(qList(z)).length,qTime=z=>{const s=quizSec(qList(z));return s?'około\u00a0'+minTxt(s):''},nz=(id,z)=>{const a=qIn(id),b=a.filter(q=>inQz(q,z)).length;return b===a.length?b:`${b} z ${a.length}`};
   const inTv=(c,z)=>qIn(c.id).some(q=>inQz(q,z));
   const all=`<h3>📚 Wszystkie kategorie<small>${T.length}</small></h3><div class="sum">Przeciągnij kategorię do quizu obok.</div>${T.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n">${n(c.id)}</span></div>`).join('')}`;
   // lista w quizie stoi w tej samej kolejności co kafelki na TV
-  const LZ=Z.map(z=>z.cats?z.cats.map(catOf).filter(Boolean).sort((a,b)=>at(a)-at(b)):null);
-  const head=(z,i)=>`<div class="zNm"><button type="button" class="zIc" data-zico="${i}" style="${qzCol(z)}" title="Zmień ikonkę quizu" aria-label="Zmień ikonkę quizu"><i>${qzIco(z)}</i><small>zmień</small></button><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"></div><div class="sum">${(LZ[i]||T).length} kat. · ${qcount(z)} pyt.</div>${qTime(z)?`<div class="zTm" title="Liczone z rodzaju pytań, przy około 6 osobach, razem z zasadami, selfie i podium">⏱ ${qTime(z)} <small>bez przerw</small></div>`:''}<label class="chk zDn"><input type="checkbox" data-zdone="${i}"${z.done?' checked':''}> <span>✓ Rozegrany <small>${z.done?dt(z.done):'(chowa quiz i jego pytania)'}</small></span></label>`;
+  const LZ=Z.map(z=>z.cats?noFin(z.cats.map(catOf).filter(Boolean)).sort((a,b)=>at(a)-at(b)):null);
+  const head=(z,i)=>`<div class="zNm"><button type="button" class="zIc" data-zico="${i}" style="${qzCol(z)}" title="Zmień ikonkę quizu" aria-label="Zmień ikonkę quizu"><i>${qzIco(z)}</i><small>zmień</small></button><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"></div><div class="sum">${(LZ[i]||T).length} kat. · ${qcount(z)} pyt.${finTxt(z)?' · 👑 '+finTxt(z):''}</div>${qTime(z)?`<div class="zTm" title="Liczone z rodzaju pytań, przy około 6 osobach, razem z zasadami, selfie i podium">⏱ ${qTime(z)} <small>bez przerw</small></div>`:''}<label class="chk zDn"><input type="checkbox" data-zdone="${i}"${z.done?' checked':''}> <span>✓ Rozegrany <small>${z.done?dt(z.done):'(chowa quiz i jego pytania)'}</small></span></label>`;
   const doneC=`<h3>✓ Rozegrane<small>${DN.length}</small></h3><div class="sum">Schowane na listach razem ze swoimi pytaniami. Nic się nie skasowało.</div>${DN.map(i=>{const z=Z[i],o=zOpen.has(z.id);return `<div class="zDc" style="${qzCol(z)}"><i>${qzIco(z)}</i><div><b>${esc(z.name)}</b><small>${dt(z.done)} · ${qcount(z)} pyt.${qTime(z)?' · '+qTime(z):''}</small></div><button type="button" class="btn sm" data-zopen="${esc(z.id)}">${o?'Schowaj':'Pokaż'}</button><button type="button" class="btn sm" data-zback="${i}" title="Odznacz, quiz i jego pytania wrócą na listy">↺ Cofnij</button></div>`}).join('')}`;
   const body=(z,i)=>{const L=LZ[i],off=(L||T).filter(c=>!inTv(c,z));return `${off.length?`<div class="sum pvN">🙈 Na TV się nie pokażą, bo nie mają włączonych pytań: <b>${off.map(c=>esc(c.name)).join(', ')}</b></div>`:''}
     <div class="seg"><button type="button" data-zstyle="${i}:zjeb" class="${z.style!=='family'?'on':''}">🔞 Wulgarny</button><button type="button" data-zstyle="${i}:family" class="${z.style==='family'?'on':''}">👨‍👩‍👧 Rodzinny</button></div>
     <label class="sum" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-zall="${i}"${!L?' checked':''}> Wszystkie kategorie (też te dodane później)</label>
     ${L?L.map(c=>`<div class="card${inTv(c,z)?'':' offTv'}" draggable="true" data-zc="${esc(c.id)}" data-zfrom="${esc(z.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n" title="pytań w tym quizie">${nz(c.id,z)}</span><button type="button" class="x" data-zrm="${i}:${esc(c.id)}" title="Usuń z quizu">✕</button></div>`).join('')+`<div class="zone dOnly">Upuść tutaj, żeby dodać</div><select class="in" data-zadd="${i}"><option value="">+ Dodaj kategorię…</option>${T.filter(c=>!z.cats.includes(c.id)).map(c=>`<option value="${esc(c.id)}">${esc(catIcon(c))} ${esc(c.name)}</option>`).join('')}</select>`:'<div class="sum">Gra ze wszystkich kategorii. Odznacz, żeby wybrać ręcznie.</div>'}
+    ${finBox(z)}
     ${Z.length>1?`<button type="button" class="btn sm danger" data-zdel="${i}" style="margin-top:auto">🗑 Usuń quiz</button>`:''}`};
   // podglądy zostają na miejscu, wymienia się tylko reszta kolumny: ramka z TV nie ładuje się od nowa po każdym kliknięciu
   const key=V.map(i=>Z[i].id).join()+'|'+DN.length,R=$('#app>.qz');
@@ -782,6 +800,8 @@ document.addEventListener('click',async e=>{
   if(b.dataset.mback!==undefined){if(history.state?.zq&&mDepth)history.back();else{mUp();render()}return}
   if(b.dataset.psec){pSec=+b.dataset.psec;$$('.psec button').forEach(x=>x.classList.toggle('on',x===b));$('.pens').dataset.s=pSec;penGrow();scrollTo(0,0);return}
   if(b.id==='mImport'){$('#impIn').click();$('#menu').hidden=true;return}
+  if(b.dataset.zfin){const [z,n]=b.dataset.zfin.split('|');return finPick(z,+n)}
+  if(b.dataset.zfinq!=null){const c=finCat();if(!c)return;if(!nw())curQz='';$('[data-tab=q]').click();requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector(`[data-cat="${CSS.escape(c.id)}"]`)?.click()));return}
   if(b.dataset.tab){flush();ed=null;edC=null;rightMode=null;selQ=null;mCat=false;tab=b.dataset.tab;$('#app').innerHTML='';return render()}
   if(b.id==='moreBtn'){$('#menu').hidden=!$('#menu').hidden;return}
   if(b.id==='mLogout'){await ZQ.sb.auth.signOut();location.reload();return}

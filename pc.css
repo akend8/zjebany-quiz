@@ -454,3 +454,13 @@ button.fd{border-radius:6px}button.fd:hover{background:#2a2d36;color:#fff}.fd.o{
 .tpZ{min-height:46px;font-size:14px}.tpR>.btn{min-height:46px}
 .pvPul.rot .pvT{gap:8px}.pvPul.rot .pvT b{flex:1;min-width:0}.pvPul.rot .pvT .btn{padding:8px 12px}.pvPul.rot .pvT .btn span{display:none}.pvPul.rot .pvT .btn em{display:inline;font-style:normal}
 }
+/* ostatnia runda: osobne pudełko w quizie, poza kategoriami */
+.fnB{margin-top:14px;padding:12px;border-radius:14px;border:1px solid #6b5422;background:linear-gradient(180deg,#2a2113,#1a1712);display:flex;flex-direction:column;gap:9px}.fnB.on{border-color:#e9b949}
+.fnH{display:flex;align-items:center;gap:10px}.fnH i,.fnR i{font-style:normal;font-size:24px;line-height:1}.fnH>div{flex:1;min-width:0}.fnH b{display:block;color:#ffe2a0;font:900 15px/1.2 Montserrat,sans-serif}.fnH small{color:#d9c796;font-size:12px;font-weight:600}.fnH .btn{flex:none}
+.fnS{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fnS button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:4px 2px;border-radius:10px;border:1px solid #4a3f25;background:#221d14;color:#fff}.fnS button:hover{border-color:#e9b949}
+.fnS b{font:900 16px/1.1 Montserrat,sans-serif}.fnS small{font-size:10.5px;font-weight:600;color:#b9ab86;white-space:nowrap;max-width:100%;overflow:hidden}
+.fnS .on{background:#e9b949;border-color:#e9b949;color:#241800}.fnS .on small{color:#4a3500;font-weight:800}.fnS .part{border-color:#e9b949}.fnS .was{opacity:.55}.fnS button:disabled{cursor:default}
+.fnX{align-self:flex-start}
+.fnL{margin-top:14px;color:#e9b949!important}
+.fnR{display:flex;align-items:center;gap:10px;width:100%;margin-top:4px;padding:9px 12px;border-radius:12px;border:1px solid #6b5422;background:#221c12;color:#fff;text-align:left}.fnR.on{border-color:#e9b949}.fnR b{display:block;font:800 14px/1.2 Montserrat,sans-serif;color:#ffe2a0}.fnR small{color:#b9ab86;font-weight:600}
