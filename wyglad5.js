@@ -51,7 +51,9 @@ function okul(){
 // po każdym narysowaniu ekranu TV
 function ekran(o){
   const C=cfg(),lite=o.lite,ph=o.S?.phase||'setup',gra=ph==='desc'||ph==='question'||ph==='answer';
-  tlo(C.sceny&&!lite&&gra?scena(o.c,o.par,o.fl):'',ph!=='desc');
+  const sc=C.sceny&&!lite&&gra?scena(o.c,o.par,o.fl):'';
+  // sceny może być listą wybranych scenerii; pozostałe kategorie zostają na zwykłym tle
+  tlo(Array.isArray(C.sceny)&&!C.sceny.includes(sc)?'':sc,ph!=='desc');
   if(ph==='question'||ph==='answer')twarz(o);
   wystroj(ph);
 }
