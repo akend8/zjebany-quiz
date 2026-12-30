@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.208';
+const VER='1.209';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -10,7 +10,7 @@ function toast(t){$$('.toast').forEach(x=>x.remove());const d=document.createEle
 const fail=e=>{console.error(e);toast('Nie udało się zapisać. Sprawdź internet.')};
 $('#ver').textContent='V'+VER;
 
-let bgm=null,tpSel=null;let db=null,assets=null,cats=[],qs=[],quizzes=null,pens=null,pensFam=null,ready={c:0,q:0};
+let bgm=null,bgW=null,bgD=0,tpSel=null;let db=null,assets=null,cats=[],qs=[],quizzes=null,pens=null,pensFam=null,ready={c:0,q:0};
 let tab='q',curQz=localStorage.getItem('zq-edit-quiz')||'',sel=null,selQ=null,checked=new Set(),search='',rightMode=null,drag=null;
 let ed=null; // edytowane pytanie {id,type,d}
 // Telefon: jeden ekran naraz (kategorie > pytania > formularz), z obsługą przycisku „wstecz”
@@ -160,7 +160,7 @@ const ptsTxt=q=>{const ty=typeOf(q);if(ty==='ank')return'3→1';if(ty==='wiem')r
 /* ---------- start ---------- */
 (async()=>{
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
-  db.collection('settings').onSnapshot(s=>{usageSoon();ready.s=1;const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;penPk=d?.data().pick||null;penPkF=d?.data().pickFam||null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
+  db.collection('settings').onSnapshot(s=>{usageSoon();ready.s=1;const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;penPk=d?.data().pick||null;penPkF=d?.data().pickFam||null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');if(bgD)return;const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
   window.ZQfix?.();
   let subDone=false;const subOnce=()=>{if(subDone||!ready.c||!ready.q)return;subDone=true;window.ZQfixSub?.(qs,cats)};
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()})).map(c=>window.ZQfixCat?.(c)||c).sort(byT);ready.c=1;render();subOnce()},fail);
@@ -712,9 +712,42 @@ function penCol(){const L=penLst(),P=penPck(),n=P.length;
   <div class="penL">${L.map((x,i)=>{const on=P.includes(x);return `<div class="penR${on?' on':''}"><button type="button" class="penC" data-pentog="${i}" aria-pressed="${on}" title="${on?'Jest w kole, kliknij, żeby wyjąć':'Kliknij, żeby wstawić do koła'}">${on?'✓':''}</button><textarea rows="1" data-pened="${i}" aria-label="Zadanie">${esc(x)}</textarea><button type="button" class="penX" data-pendel="${i}" title="Usuń z listy">✕</button></div>`}).join('')}</div>
   <b class="lbl">Dodaj zadania</b><textarea class="in" id="penNew" placeholder="Każde zadanie w nowej linijce, możesz wkleić kilka naraz"></textarea><button type="button" class="btn red" id="penAdd">+ Dodaj do listy</button>`}
 const penGrow=()=>$$('.penL textarea').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});
-function tpQ(id){const z=bgm?.trapPicQ?.[id],L=quizList();if(!z||L.every(q=>z.includes(q.id)))return 'wszystkie';const n=L.filter(q=>z.includes(q.id)).map(q=>q.name||'Quiz');return n.length?n.join(', '):'żaden'}
+/* Zdjęcia do pułapki. bgm.trapPicQ[zdjęcie] = quizy, w których gra. Bez wpisu gra we wszystkich, także w tych, które dopiero powstaną.
+   Tryb zaznaczania (tpM) przypisuje wiele zdjęć naraz. Rozegrane quizy są schowane pod przyciskiem, tak jak na listach pytań. */
+let tpM=false,tpAll=false,tpU=null;const tpC=new Set();
+const tpHas=(id,z)=>{const q=bgm?.trapPicQ?.[id];return !q||q.includes(z.id)},tpZs=()=>tpAll?quizList():liveQz(),tpPl=n=>n+' '+nwPl(n,'zdjęcie','zdjęcia','zdjęć');
+const tpAt=id=>liveQz().filter(z=>tpHas(id,z)),tpNone=id=>!tpAt(id).length;
+function tpQ(id){const L=liveQz(),I=tpAt(id);return !I.length?'⚠ żaden':I.length===L.length&&L.length>1?'wszystkie':I.length===1?qzIco(I[0])+' '+esc(I[0].name||'Quiz'):I.map(qzIco).join(' ')}
+const tpGr=()=>{const P=bgm?.trapPics||[],L=liveQz();return [['all','Wszystkie',P],['each',L.length>1?'W każdym quizie':'W quizie '+(L[0]?.name||''),P.filter(id=>tpAt(id).length===L.length)],['none','Bez quizu',P.filter(tpNone)]].filter(([k,,l])=>k==='all'||l.length&&l.length<P.length)};
+const tpChips=()=>`<b>Zaznacz:</b>${tpGr().map(([k,n,l])=>`<button type="button" class="btn sm${l.length===tpC.size&&l.every(x=>tpC.has(x))?' on':''}" data-tpgr="${k}">${esc(n)} (${l.length})</button>`).join('')}`;
+const tpMore=()=>{const n=quizList().filter(z=>z.done).length;return n&&liveQz().length<quizList().length?`<button type="button" class="btn sm" data-tpall>${tpAll?'Schowaj rozegrane quizy':`Pokaż rozegrane quizy (${n})`}</button>`:''};
+function tpPan(){const n=tpC.size,L=tpZs();
+  return `<div class="tpBh"><b>${n?'Zaznaczone: '+tpPl(n):'Kliknij zdjęcia, które chcesz przypisać'}</b><button type="button" class="btn sm red" data-tpmode="0">Gotowe</button></div>
+  ${n?`<small class="hint">W których quizach mają się pokazywać?</small>${L.map(z=>{const c=[...tpC].filter(id=>tpHas(id,z)).length,st=c===n?'all':c?'some':'none';return `<div class="tpR" style="${qzCol(z)}"><button type="button" class="tpZ ${st}" data-tpz="${esc(z.id)}" aria-pressed="${st==='all'}"><i>${st==='all'?'✓':st==='some'?'–':''}</i><span>${qzIco(z)} ${esc(z.name||'Quiz')}</span><small>${st==='all'?'są tu':st==='some'?`${c} z ${n}`:'nie ma'}</small></button>${quizList().length>1?`<button type="button" class="btn sm" data-tponly="${esc(z.id)}">Tylko tu</button>`:''}</div>`}).join('')}${tpMore()}`:''}
+  ${tpU?`<div class="tpUn"><span>${esc(tpU.t)}</span><button type="button" class="btn sm" id="tpUndo">↺ Cofnij</button></div>`:''}`}
+const tpThumb=(id,i)=>`<div class="tpT${(bgm?.trapAR?.[id]||1.5)<1?' pi':''}${!tpM&&tpSel===id?' sel':''}${tpM&&tpC.has(id)?' on':''}${tpNone(id)?' no':''}" data-tpsel="${esc(id)}" title="${tpM?'Kliknij, żeby zaznaczyć':'Kliknij, żeby ustawić kadr i quizy'}"><img src="${esc(ZQ.imgUrl(id))}" alt="" loading="lazy" decoding="async" style="object-position:${(bgm?.trapFocus?.[id]||[50,35]).join('% ')}%"><i class="ck">✓</i><button type="button" class="btn sm danger" data-tprm="${i}" aria-label="Usuń zdjęcie">✕</button><span class="q">${tpQ(id)}</span></div>`;
+// odświeża same zaznaczenia i napisy, bez rysowania zdjęć od nowa
+function tpPaint(){const G=$('#tpG');if(!G||!tpM||!$('#tpB'))return render();
+  G.querySelectorAll('.tpT').forEach(e=>{const id=e.dataset.tpsel;e.classList.toggle('on',tpC.has(id));e.classList.toggle('no',tpNone(id));e.querySelector('.q').innerHTML=tpQ(id)});
+  $('#tpCh').innerHTML=tpChips();$('#tpB').innerHTML=tpPan()}
+function tpSet(fn,t){const all=quizList().map(z=>z.id),Q={...(bgm?.trapPicQ||{})};tpU={Q:bgm?.trapPicQ||{},t};
+  for(const id of tpC){const cur=new Set(fn(Q[id]?Q[id].filter(x=>all.includes(x)):all)),v=all.filter(x=>cur.has(x));if(v.length===all.length)delete Q[id];else Q[id]=v}
+  return saveBg({trapPicQ:Q},tpPaint)}
+function tpSec(){const P=bgm?.trapPics||[],L=liveQz(),many=quizList().length>1;
+  return `<div class="f tpHd"><b>📸 Zdjęcia z popijaw${P.length?` (${P.length})`:''}</b>${tpM?'':'<p class="hint" style="margin:4px 0">Przy pułapce, po 5 sekundach samego napisu, TV rzuca na ekran 4 losowe zdjęcia przypisane do quizu, w którym gracie. Quiz bez zdjęć ma zwykłą pułapkę, 15 sekund.</p>'}</div>
+  ${tpM?`<div class="tl tpCh" id="tpCh">${tpChips()}</div>`:`<div class="tl"><label class="btn sm">➕ Dodaj zdjęcia<input type="file" id="tpIn" accept="image/*" multiple hidden></label>${many&&P.length?'<button type="button" class="btn sm red" data-tpmode="1">☑️ Przypisz do quizów</button>':''}</div>
+  <div class="tpPv"><b class="lbl">👁 Pokaż pułapkę tak jak na TV</b><div class="tl">${L.map(z=>`<button type="button" class="btn sm" data-tpshow="${esc(z.id)}">▶ ${qzIco(z)} ${esc(z.name||'Quiz')} <small>${tpPl(P.filter(id=>tpHas(id,z)).length)}</small></button>`).join('')}</div></div>
+  ${P.length?'<p class="hint" style="margin:8px 0 0">Kliknij zdjęcie, żeby ustawić jego kadr, obrót i quizy.</p>':''}`}
+  <div class="tpG${tpM?' tpOn':''}" id="tpG">${P.map(tpThumb).join('')}</div>${tpM?`<div class="tpB" id="tpB">${tpPan()}</div>`:''}`}
+// podgląd pułapki: ten sam ekran co na TV, z prawdziwymi zdjęciami i dźwiękiem, na zmyślonym graczu
+function tpShow(id){const z=quizList().find(x=>x.id===id);if(!z)return;const P=(bgm?.trapPics||[]).filter(x=>tpHas(x,z)),u=x=>ZQ.imgUrl(x),M=k=>Object.fromEntries(P.filter(x=>bgm?.[k]?.[x]!=null).map(x=>[u(x),bgm[k][x]]));
+  const o=document.createElement('div');o.className='ov pvBig pvPul';
+  o.innerHTML=`<div class="pvT"><b>${qzIco(z)} ${esc(z.name||'Quiz')}</b><span class="sum">${P.length?`${tpPl(P.length)} w tym quizie, TV losuje 4 naraz.`:'Ten quiz nie ma zdjęć, więc pułapka jest bez nich.'}</span>${P.length>4?'<button type="button" class="btn" data-tpgo="1">🔀 Inne <span>zdjęcia</span></button>':''}<button type="button" class="btn" data-tpgo="">▶ Od <span>początku</span><em>nowa</em></button><button type="button" class="btn red" data-pvx>✕<span> Zamknij</span></button></div><div class="pv"><iframe src="podglad.html?pulapka&v=${VER}" title="Podgląd pułapki na TV" allow="autoplay"></iframe></div>`;
+  document.body.append(o);const f=o.querySelector('iframe');f.onload=()=>{f.contentWindow.__pulSet?.({z:{name:z.name,style:z.style},tpp:P.map(u),tpf:M('trapFocus'),tpfit:M('trapFit'),tpar:M('trapAR'),trs:bgm?.trap?.id?u(bgm.trap.id):null});o.querySelector('.pv').classList.add('ok')};
+  pvFit();if(isM()){o.dataset.h='1';history.pushState({zq:mDepth,pv:1},'')}
+  o.onclick=e=>{const g=e.target.closest('[data-tpgo]');if(g)return f.contentWindow.__pulGo?.(!!g.dataset.tpgo);if(e.target===o||e.target.closest('[data-pvx]'))pvClose()}}
 function drawPens(){
-  const old=[...document.querySelectorAll('.pens .col')].map(c=>c.scrollTop),pn=$('#penNew')?.value,ws=window.scrollY;
+  const old=[...document.querySelectorAll('.pens .col')].map(c=>c.scrollTop),pn=$('#penNew')?.value,ws=window.scrollY,ps=$('.pens')?.scrollTop||0;
   $('#app').innerHTML=`<div class="psec mOnly">${['🎯 Kary','🎶 Muzyka','🎡 Koło','🥃 Pułapka'].map((n,i)=>`<button type="button" data-psec="${i}" class="${i===pSec?'on':''}">${n}</button>`).join('')}</div><div class="pens" data-s="${pSec}"><div class="col">${penCol()}</div>
   <div class="col"><h3>🎶 Muzyka w tle</h3><div class="sum">Leci cicho na TV przez całą grę, utwory po kolei w kółko. Cichnie tylko przy pytaniach z muzyką, filmikiem, karaoke, bombą i przy kołach.</div>
   ${ML().map((t,i,a)=>`<div class="f bgRow" data-bgi="${i}"><div class="tl"><span class="bgH" title="Przeciągnij, żeby zmienić kolejność" style="cursor:grab;padding:0 6px;font-size:1.3em;opacity:.7;user-select:none">⠿</span><b>${i+1}.</b><input data-bgnm="${i}" value="${esc(t.name||'Utwór')}" title="Nazwa widoczna na TV" style="flex:1;min-width:0"><button type="button" class="btn sm" data-bgmv="${i}:-1" ${i?'':'disabled'}>▲</button><button type="button" class="btn sm" data-bgmv="${i}:1" ${i<a.length-1?'':'disabled'}>▼</button><button type="button" class="btn sm danger" data-bgrm="${i}">✕</button></div><audio controls preload="none" src="${esc(ZQ.imgUrl(t.id))}" style="width:100%"></audio></div>`).join('')}
@@ -724,20 +757,18 @@ function drawPens(){
   ${bgm?.wheel?.id?`<div class="f"><b>${esc(bgm.wheel.name||'Dźwięk')}</b><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.wheel.id))}" style="width:100%"></audio></div><div class="tl"><label class="btn sm">🔁 Zmień<input type="file" id="whIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="whDel">✕ Wróć do tykania</button></div>`:`<label class="btn">🎵 Wgraj dźwięk koła<input type="file" id="whIn" accept="audio/*" hidden></label>`}<div class="f" style="margin-top:10px"><b>Gotowe dźwięki koła</b></div>${WHB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.wheel?.id==='sfx/'+f+'.mp3'?' on':''}" data-whb="${f}" data-whn="${esc(n)}">${bgm?.wheel?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}
   </div><div class="col"><h3>🥃 Pułapka</h3><b class="lbl">Dźwięk</b><p class="hint">Gra w kółko, kiedy na TV wyskakuje „PUŁAPKA!”: 15 sekund, a 25 sekund, jeśli quiz ma zdjęcia. Przez ten czas pytanie czeka, a ekipa pije. Bez pliku zostaje zwykły efekt.</p>
   ${bgm?.trap?.id?`<div class="f"><b>${esc(bgm.trap.name||'Dźwięk')}</b><audio controls preload="none" src="${esc(ZQ.imgUrl(bgm.trap.id))}" style="width:100%"></audio></div><div class="tl"><label class="btn sm">🔁 Zmień<input type="file" id="trIn" accept="audio/*" hidden></label><button type="button" class="btn sm danger" id="trDel">✕ Usuń</button></div>`:`<label class="btn">🎵 Wgraj dźwięk pułapki<input type="file" id="trIn" accept="audio/*" hidden></label>`}
-  <div class="f" style="margin-top:14px"><b>📸 Zdjęcia z popijaw</b><p class="hint" style="margin:4px 0">Przy pułapce, po 5 sekundach samego napisu, TV rzuca na ekran 4 losowe zdjęcia przypisane do quizu, w którym gracie (pionowe w pionie). Kliknij zdjęcie, żeby wybrać quizy, obrót i kadr. Quiz bez zdjęć ma zwykłą pułapkę, 15 sekund.</p></div>
-  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${(bgm?.trapPics||[]).map((id,i)=>`<div style="position:relative;width:${(bgm?.trapAR?.[id]||1.5)<1?54:100}px;height:72px;border-radius:8px;overflow:hidden;background:#000;cursor:pointer;outline:${tpSel===id?'3px solid #ff2a3a':'none'}" data-tpsel="${esc(id)}" title="Kliknij, żeby ustawić kadr i quizy"><img src="${esc(ZQ.imgUrl(id))}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:${(bgm?.trapFocus?.[id]||[50,35]).join('% ')}%;pointer-events:none"><button type="button" class="btn sm danger" data-tprm="${i}" style="position:absolute;top:2px;right:2px;padding:0 6px">✕</button><span style="position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);color:#fff;font:700 10px Montserrat,sans-serif;padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none">${tpQ(id)}</span></div>`).join('')}</div>
-  <label class="btn sm">➕ Dodaj zdjęcia<input type="file" id="tpIn" accept="image/*" multiple hidden></label>
-  ${tpSel&&(bgm?.trapPics||[]).includes(tpSel)?(()=>{const fc=bgm?.trapFocus?.[tpSel]||[50,35];return `<div class="f" style="margin-top:10px"><b>Kadr zdjęcia</b><p class="hint" style="margin:4px 0">Kliknij na zdjęciu w miejsce, które ma być na środku (np. twarze). Po prawej widać, jak wyjdzie na TV.</p>
+  ${tpSec()}
+  ${!tpM&&tpSel&&(bgm?.trapPics||[]).includes(tpSel)?(()=>{const fc=bgm?.trapFocus?.[tpSel]||[50,35];return `<div class="f" id="tpOne" style="margin-top:10px"><b>Kadr zdjęcia</b><p class="hint" style="margin:4px 0">Kliknij na zdjęciu w miejsce, które ma być na środku (np. twarze). Po prawej widać, jak wyjdzie na TV.</p>
   <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="position:relative;display:inline-block;cursor:crosshair" id="tpFull"><img src="${esc(ZQ.imgUrl(tpSel))}" alt="" style="display:block;max-width:240px;max-height:220px"><i style="position:absolute;left:${fc[0]}%;top:${fc[1]}%;width:16px;height:16px;margin:-8px;border:3px solid #ff2a3a;border-radius:50%;box-shadow:0 0 0 2px #fff;pointer-events:none"></i></div>
   <div style="width:${(bgm?.trapAR?.[tpSel]||1.5)<1&&bgm?.trapFit?.[tpSel]!=='contain'?'130px;aspect-ratio:.7':'220px;aspect-ratio:1.9'};border:4px solid #fff;border-bottom-width:10px;border-radius:4px;overflow:hidden;background:#000"><img src="${esc(ZQ.imgUrl(tpSel))}" alt="" style="width:100%;height:100%;${bgm?.trapFit?.[tpSel]==='contain'?'object-fit:contain;object-position:50% 50%':`object-fit:cover;object-position:${fc[0]}% ${fc[1]}%`}"></div></div>
   <div class="tl" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-tprot="1">↻ Obróć w prawo</button><button type="button" class="btn sm" data-tprot="3">↺ Obróć w lewo</button>
   <button type="button" class="btn sm${bgm?.trapFit?.[tpSel]==='contain'?'':' on'}" data-tpfit="cover" title="Zdjęcie wypełnia całą ramkę, brzegi mogą się uciąć">⬛ Wypełnij ramkę</button><button type="button" class="btn sm${bgm?.trapFit?.[tpSel]==='contain'?' on':''}" data-tpfit="contain" title="Widać całe zdjęcie, wolne miejsce jest ciemne">🖼️ Całe zdjęcie</button></div>
-  <div class="f" style="margin-top:10px"><b>W których quizach?</b><div class="tl" style="gap:6px;margin-top:6px;flex-wrap:wrap">${quizList().map(z=>{const on=!bgm?.trapPicQ?.[tpSel]||bgm.trapPicQ[tpSel].includes(z.id);return `<button type="button" class="btn sm${on?' on':''}" data-tpq="${esc(z.id)}">${on?'✓ ':''}${esc(z.name||'Quiz')}</button>`}).join('')}</div></div>
+  <div class="f" style="margin-top:10px"><b>W których quizach?</b><div class="tl" style="gap:6px;margin-top:6px;flex-wrap:wrap">${tpZs().map(z=>{const on=tpHas(tpSel,z);return `<button type="button" class="btn sm${on?' on':''}" data-tpq="${esc(z.id)}">${on?'✓ ':''}${qzIco(z)} ${esc(z.name||'Quiz')}</button>`}).join('')}${tpMore()}</div></div>
   <button type="button" class="btn sm" data-tpsel="" style="margin-top:6px">Gotowe</button></div>`})():''}
   <div class="f" style="margin-top:10px"><b>Gotowe dźwięki pułapki</b></div>${TRB.map(([f,n])=>`<div class="tl" style="align-items:center;gap:6px;margin:4px 0"><audio controls preload="none" src="sfx/${f}.mp3" style="height:32px;flex:1;min-width:0"></audio><button type="button" class="btn sm${bgm?.trap?.id==='sfx/'+f+'.mp3'?' on':''}" data-trb="${f}" data-trn="${esc(n)}">${bgm?.trap?.id==='sfx/'+f+'.mp3'?'✓ '+esc(n):'Użyj: '+esc(n)}</button></div>`).join('')}</div></div></div>`
   penGrow();document.querySelectorAll('.pens .col').forEach((c,i)=>{if(old[i])c.scrollTop=old[i]});
   if(pn&&$('#penNew'))$('#penNew').value=pn;
-  window.scrollTo(0,ws);
+  window.scrollTo(0,ws);if(ps)$('.pens').scrollTop=ps;
   const miss=(bgm?.trapPics||[]).filter(id=>!bgm?.trapAR?.[id]);
   if(miss.length&&!arBusy){arBusy=true;Promise.all(miss.map(id=>new Promise(ok=>{const im=new Image();im.onload=()=>ok([id,+(im.naturalWidth/im.naturalHeight).toFixed(3)]);im.onerror=()=>ok(null);im.src=ZQ.imgUrl(id)})))
     .then(r=>{const m=Object.fromEntries(r.filter(Boolean));if(Object.keys(m).length)return saveBg({trapAR:{...(bgm?.trapAR||{}),...m}})}).finally(()=>{arBusy=false})}}
@@ -860,18 +891,32 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.ov')&&ed&&!e.t
 const ML=()=>bgm?.list||(bgm?.id?[{id:bgm.id,name:bgm.name}]:[]);
 const TRB=[['pulapka-dramat','Dramat'],['pulapka-syrena','Syrena']];
 const WHB=[['kolo-teleturniej','Teleturniej'],['werble','Werble'],['ruletka','Ruletka'],['bandyta','Jednoręki bandyta']];
-async function saveBg(o){usageSoon();bgm={...(bgm||{}),list:ML(),vol:bgm?.vol??.3,wheel:bgm?.wheel||null,...o};delete bgm.id;delete bgm.name;try{await db.doc('settings/music').set(bgm);render()}catch(err){console.error(err);toast('Nie udało się zapisać')}}
+// zapisy idą po kolei: kolejne kliknięcie w trakcie zapisu dopisuje się zaraz po nim, więc szybkie klikanie nic nie gubi
+async function saveBg(o,paint){usageSoon();bgm={...(bgm||{}),list:ML(),vol:bgm?.vol??.3,wheel:bgm?.wheel||null,...o};delete bgm.id;delete bgm.name;paint?.();bgD=1;
+  bgW??=(async()=>{try{while(bgD){bgD=0;await db.doc('settings/music').set(bgm)}}finally{bgD=0;bgW=null}})();
+  try{await bgW;(paint||render)()}catch(err){console.error(err);toast('Nie udało się zapisać')}}
 const nm=f=>f.name.replace(/\.[^.]+$/,'');
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='bgIn'&&t.files.length){const fs=[...t.files];t.value='';const add=[];for(const [i,f] of fs.entries()){if(f.size>50e6){toast(f.name+': za duży (max 50 MB)');continue}toast(`Wgrywam ${i+1} z ${fs.length}…`);try{add.push({id:(await assets.upload(f)).id,name:nm(f)})}catch(err){console.error(err);toast('Nie udało się wgrać '+f.name)}}if(add.length){await saveBg({list:[...ML(),...add]});toast('Dodane utwory: '+add.length)}}
   if(t.dataset?.bgnm!=null){const L=ML(),i=+t.dataset.bgnm;if(L[i]){L[i]={...L[i],name:t.value.trim()||L[i].name};await saveBg({list:L});toast('Zapisano nazwę')}return}
-  if(t.id==='tpIn'&&t.files.length){const fs=[...t.files];t.value='';const add=[];for(const [i,f] of fs.entries()){toast(`Wgrywam zdjęcie ${i+1}/${fs.length}…`);try{add.push((await assets.upload(await shrink(f))).id)}catch(err){console.error(err);toast('Nie udało się wgrać '+f.name)}}if(add.length){await saveBg({trapPics:[...(bgm?.trapPics||[]),...add]});toast('Zdjęcia dodane')}return}
+  if(t.id==='tpIn'&&t.files.length){const fs=[...t.files];t.value='';const add=[];for(const [i,f] of fs.entries()){toast(`Wgrywam zdjęcie ${i+1}/${fs.length}…`);try{add.push((await assets.upload(await shrink(f))).id)}catch(err){console.error(err);toast('Nie udało się wgrać '+f.name)}}if(add.length){const o={trapPics:[...(bgm?.trapPics||[]),...add]};
+      // przy kilku quizach nowe zdjęcia czekają bez quizu, od razu zaznaczone, z panelem do wyboru
+      if(quizList().length>1){o.trapPicQ={...(bgm?.trapPicQ||{}),...Object.fromEntries(add.map(id=>[id,[]]))};tpM=true;tpSel=null;tpU=null;tpC.clear();add.forEach(id=>tpC.add(id))}
+      await saveBg(o);toast(tpM?'Dodane: '+tpPl(add.length)+'. Wybierz quizy':'Zdjęcia dodane');if(tpM)requestAnimationFrame(()=>requestAnimationFrame(()=>[...$$('.tpT')].find(e=>e.dataset.tpsel===add[0])?.scrollIntoView({block:'center'})))}return}
   if(t.id==='trIn'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>50e6)return toast('Plik za duży (max 50 MB)');toast('Wgrywam dźwięk…');try{await saveBg({trap:{id:(await assets.upload(f)).id,name:nm(f)}});toast('Dźwięk pułapki gotowy')}catch(err){console.error(err);toast('Nie udało się wgrać')}return}
   if(t.id==='whIn'&&t.files[0]){const f=t.files[0];t.value='';if(f.size>50e6)return toast('Plik za duży (max 50 MB)');toast('Wgrywam dźwięk…');try{await saveBg({wheel:{id:(await assets.upload(f)).id,name:nm(f)}});toast('Dźwięk koła gotowy')}catch(err){console.error(err);toast('Nie udało się wgrać')}}
   if(t.id==='bgVol'&&bgm){await saveBg({vol:+t.value/100});toast('Głośność zapisana')}});
 document.addEventListener('input',e=>{if(e.target.id==='bgVol')$('#bgVolT').textContent=e.target.value+'%'});
 document.addEventListener('click',async e=>{const ff=e.target.closest('#tpFull');if(ff&&tpSel){const R=ff.getBoundingClientRect(),x=Math.round(Math.max(0,Math.min(100,(e.clientX-R.left)/R.width*100))),y=Math.round(Math.max(0,Math.min(100,(e.clientY-R.top)/R.height*100)));return saveBg({trapFocus:{...(bgm?.trapFocus||{}),[tpSel]:[x,y]}})}
-  const b=e.target.closest('[data-bgmv],[data-bgrm],#whDel,[data-whb],#trDel,[data-trb],[data-tprm],[data-tpsel],[data-tpfit],[data-tprot],[data-tpq]');if(!b)return;
+  const b=e.target.closest('[data-bgmv],[data-bgrm],#whDel,[data-whb],#trDel,[data-trb],[data-tprm],[data-tpsel],[data-tpfit],[data-tprot],[data-tpq],[data-tpmode],[data-tpgr],[data-tpz],[data-tponly],[data-tpall],#tpUndo,[data-tpshow]');if(!b)return;
+  if(b.dataset.tpshow)return tpShow(b.dataset.tpshow);
+  if(b.dataset.tpall!=null){tpAll=!tpAll;return tpM?tpPaint():render()}
+  if(b.dataset.tpmode){tpM=b.dataset.tpmode==='1';tpSel=null;tpU=null;tpAll=false;tpC.clear();render();if(tpM)requestAnimationFrame(()=>requestAnimationFrame(()=>$('.tpHd')?.scrollIntoView({block:'start'})));return}
+  if(tpM&&b.dataset.tpsel){const k=b.dataset.tpsel;tpC.has(k)?tpC.delete(k):tpC.add(k);tpU=null;return tpPaint()}
+  if(b.dataset.tpgr){const l=tpGr().find(x=>x[0]===b.dataset.tpgr)?.[2]||[],same=l.length===tpC.size&&l.every(x=>tpC.has(x));tpC.clear();if(!same)l.forEach(x=>tpC.add(x));tpU=null;return tpPaint()}
+  if(b.dataset.tpz&&tpC.size){const k=b.dataset.tpz,z=quizList().find(x=>x.id===k),on=[...tpC].every(id=>tpHas(id,z));return tpSet(L=>on?L.filter(x=>x!==k):[...L,k],`${tpPl(tpC.size)}: ${on?'już nie w':'dodane do'} „${z.name||'Quiz'}”`)}
+  if(b.dataset.tponly&&tpC.size){const k=b.dataset.tponly;return tpSet(()=>[k],`${tpPl(tpC.size)}: tylko w „${quizList().find(x=>x.id===k)?.name||'Quiz'}”`)}
+  if(b.id==='tpUndo'&&tpU){const Q=tpU.Q;tpU=null;return saveBg({trapPicQ:Q},tpPaint)}
   if(b.dataset.tpq&&tpSel){const L=quizList().map(q=>q.id),Q={...(bgm?.trapPicQ||{})};let cur=Q[tpSel]?[...Q[tpSel]]:[...L];const k=b.dataset.tpq;cur=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];if(L.every(x=>cur.includes(x)))delete Q[tpSel];else Q[tpSel]=cur;return saveBg({trapPicQ:Q})}
   if(b.dataset.tpfit&&tpSel){const F={...(bgm?.trapFit||{})};if(b.dataset.tpfit==='contain')F[tpSel]='contain';else delete F[tpSel];return saveBg({trapFit:F})}
   if(b.dataset.tprot&&tpSel){if(b.disabled)return;b.disabled=true;toast('Obracam…');try{const old=tpSel,q=+b.dataset.tprot;
@@ -881,8 +926,8 @@ document.addEventListener('click',async e=>{const ff=e.target.closest('#tpFull')
       const L=[...(bgm?.trapPics||[])],i=L.indexOf(old);if(i<0)return;L[i]=nid;
       const Fo={...(bgm?.trapFocus||{})},Ft={...(bgm?.trapFit||{})};if(Fo[old]){const [fx,fy]=Fo[old];Fo[nid]=q===1?[100-fy,fx]:[fy,100-fx];delete Fo[old]}if(Ft[old]){Ft[nid]=Ft[old];delete Ft[old]}const Qq={...(bgm?.trapPicQ||{})};if(Qq[old]){Qq[nid]=Qq[old];delete Qq[old]}
       tpSel=nid;await saveBg({trapPics:L,trapFocus:Fo,trapFit:Ft,trapPicQ:Qq});toast('Obrócone')}catch(err){console.error(err);toast('Nie udało się obrócić')}finally{b.disabled=false}return}
-  if(b.dataset.tprm!=null){e.stopPropagation()}else if(b.dataset.tpsel!=null){tpSel=b.dataset.tpsel||null;return render()}
-  if(b.dataset.tprm!=null){const L=[...(bgm?.trapPics||[])];L.splice(+b.dataset.tprm,1);return saveBg({trapPics:L})}
+  if(b.dataset.tprm!=null){e.stopPropagation()}else if(b.dataset.tpsel!=null){tpSel=b.dataset.tpsel||null;render();if(tpSel)requestAnimationFrame(()=>requestAnimationFrame(()=>$('#tpOne')?.scrollIntoView({block:'nearest'})));return}
+  if(b.dataset.tprm!=null){const L=[...(bgm?.trapPics||[])],[x]=L.splice(+b.dataset.tprm,1),Q={...(bgm?.trapPicQ||{})};delete Q[x];return saveBg({trapPics:L,trapPicQ:Q})}
   if(b.id==='trDel')return saveBg({trap:null});
   if(b.dataset.trb){toast('Ustawiono dźwięk pułapki');return saveBg({trap:{id:'sfx/'+b.dataset.trb+'.mp3',name:b.dataset.trn}})}
   if(b.dataset.whb){toast('Ustawiono dźwięk koła');return saveBg({wheel:{id:'sfx/'+b.dataset.whb+'.mp3',name:b.dataset.whn}})}

@@ -24,6 +24,18 @@ const S={
  podium(){send({phase:'end'})}};
 const T=[['hiZ','Powitanie 18+'],['hiR','Powitanie rodzinne'],['zasady','Zasady'],['selfie','Selfie'],['gracze','Przedstawienie graczy'],['kolo','Koło'],['gracz','Wybór gracza'],['kategoria','Kategoria'],['dobrze','Dobrze!'],['pudlo','Pudło'],['podium','Podium']];
 const go=k=>{tm.forEach(clearTimeout);tm=[];document.querySelectorAll('.verdict,.pFly,.ptSp,.catFx,.catPick').forEach(e=>e.remove());document.getElementById('annc')?.remove();document.querySelector('.tv #stage')?.classList.remove('trapHold');if(['hiZ','hiR','podium','zasady','selfie','gracze'].includes(k))g++;S[k]()};window.__pgGo=go;
+// Pułapka dla edytora: dostaje zdjęcia jednego quizu i pokazuje po 4, tak żeby po kolei przeszły wszystkie
+if(window.__pul){
+  let D=null,K=[],nr=0,run=0,kto=0;const q0={...Q,id:'pq'};
+  const wez=()=>{const L=D.tpp;if(L.length<=4)return L;if(K.length<4){const R=L.filter(x=>!K.includes(x));for(let i=R.length;i;){const j=Math.floor(Math.random()*i--);[R[i],R[j]]=[R[j],R[i]]}K=[...K,...R]}return K.splice(0,4)};
+  const czeka=u=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src=u;setTimeout(ok,6000)});
+  const stan=(F,fx)=>window.__pg.state({payload:{g:'pul',v:++v,players:P,used:[],phase:'question',qId:'pq',catId:'c',current:'p'+(kto%4+1),picker:'p'+((kto+1)%4+1),quiz:{style:D.z.style,name:D.z.name},...(fx?{fx:{id:'t'+ ++nr,type:'trap',p:'p'+(kto%4+1)}}:{}),view:{...V(q0),tpp:F,tpf:D.tpf,tpfit:D.tpfit,tpar:D.tpar,trs:D.trs}}});
+  // od = od razu zdjęcia, bez pięciu sekund z królem
+  window.__pulGo=async od=>{if(!D)return;const my=++run,F=wez();await Promise.all(F.map(czeka));if(my!==run)return;document.querySelectorAll('.verdict').forEach(e=>e.remove());
+    document.getElementById('unlock')?.click();kto++;stan(F);await new Promise(r=>setTimeout(r,250));if(my!==run)return;stan(F,true);
+    if(od)requestAnimationFrame(()=>document.querySelector('.verdict.pul')?.getAnimations({subtree:true}).forEach(a=>{a.currentTime=(+a.currentTime||0)+4500}))};
+  window.__pulSet=d=>{D=d;K=[];window.__pulGo(false)};
+  N.forEach(n=>window.__pg.pic?.({payload:{name:n[1],img:face(n[3])}}));return}
 // Menu kategorii dla edytora: dostaje prawdziwe kategorie i pytania, a kafelek z podkategoriami da się otworzyć
 if(window.__menu){
   let D=null,sub=null;const show=()=>{const o={phase:'category',catParent:sub,players:P,picker:'p1',current:'p2'},qz={id:D.z.id,name:D.z.name,style:D.z.style,cats:D.z.cats||null},view=window.ZQ_PV(D.cats,D.qs,qz,o);
