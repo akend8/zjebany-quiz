@@ -9,21 +9,21 @@
 <link rel="apple-touch-icon" href="ikona-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=1.206">
-<link rel="stylesheet" href="theme.css?v=1.206">
-<link rel="stylesheet" href="royal.css?v=1.206">
-<link rel="stylesheet" href="nowe.css?v=1.206">
-<link rel="stylesheet" href="ruch.css?v=1.206">
-<link rel="stylesheet" href="zapowiedz.css?v=1.206">
-<link rel="stylesheet" href="pulapka.css?v=1.206">
-<link rel="stylesheet" href="wyglad3.css?v=1.206">
+<link rel="stylesheet" href="game.css?v=1.207">
+<link rel="stylesheet" href="theme.css?v=1.207">
+<link rel="stylesheet" href="royal.css?v=1.207">
+<link rel="stylesheet" href="nowe.css?v=1.207">
+<link rel="stylesheet" href="ruch.css?v=1.207">
+<link rel="stylesheet" href="zapowiedz.css?v=1.207">
+<link rel="stylesheet" href="pulapka.css?v=1.207">
+<link rel="stylesheet" href="wyglad3.css?v=1.207">
 <link rel="stylesheet" href="cztery.css?v=3">
 <link rel="stylesheet" href="gry4.css?v=2">
 <link rel="stylesheet" href="gry6.css?v=2">
 <link rel="stylesheet" href="gry7.css?v=2">
 <link rel="stylesheet" href="gry9.css?v=5"><link rel="stylesheet" href="gry10.css?v=2">
 <link rel="stylesheet" href="final.css?v=4"><link rel="stylesheet" href="tron.css?v=2">
-<link rel="stylesheet" href="wyglad4.css?v=1.206">
+<link rel="stylesheet" href="wyglad4.css?v=1.207">
 <meta name="theme-color" content="#0d2b30">
 <style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#0d2b30;color:#f4fbfa;font-family:Nunito,sans-serif}button{font:inherit;border:0;cursor:pointer}</style>
 </head>
@@ -46,6 +46,10 @@ addEventListener('DOMContentLoaded',()=>document.body.insertAdjacentHTML('before
 if(new URLSearchParams(location.search).has('wyglad2')){window.__wy2=1;document.title='Przykłady: siedem poprawek wyglądu';
 document.head.insertAdjacentHTML('beforeend','<style>.pgB{display:none!important}#wyM{position:fixed;inset:0;z-index:1500;overflow:auto;background:#12090a url(tlo.jpg) center/cover fixed;display:grid;align-content:safe center;gap:12px;padding:16px max(16px,6vw);font-family:Montserrat,sans-serif}#wyM[hidden]{display:none!important}#wyM h1{margin:0;font-size:clamp(17px,4vh,44px);color:#ffe2a0}#wyM div{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(170px,21%),1fr));gap:10px}#wyM button,.wyC button{font:800 clamp(14px,2.9vh,32px)/1.2 Montserrat,sans-serif;color:#fff3d6;background:linear-gradient(180deg,#6d1424,#2a0c10);border:2px solid #c8902f;border-radius:14px;padding:14px 12px;cursor:pointer}#wyM .g button{color:#241800;background:linear-gradient(180deg,#ffe2a0,#d18b12)}#wyM small{display:block;font-weight:600;font-size:.78em;opacity:.85;margin-top:3px}.wyC{position:fixed;left:10px;top:10px;z-index:1400;display:grid;gap:6px;justify-items:start}.wyC[hidden]{display:none!important}.wyC button{padding:8px 14px;font-size:clamp(11px,1.8vh,17px);opacity:.9}.obr{display:none;position:fixed;inset:0;z-index:2000;background:#12090a;color:#ffe2a0;font:800 22px/1.4 Montserrat,sans-serif;text-align:center;place-items:center;padding:10vw}@media(orientation:portrait){.obr{display:grid}}#wyM h1{font-size:clamp(15px,3.1vh,34px)}#wyM{gap:8px}#wyM button{padding:9px 12px}.pil8{position:fixed;inset:0;z-index:1300;background:#12090a url(tlo.jpg) center/cover;display:grid;place-items:center}.pil8[hidden]{display:none!important}.pil8{padding-left:max(140px,8vw)}.pil8 img{height:92vh;max-width:96%;object-fit:contain}</style>');
 addEventListener('DOMContentLoaded',()=>document.body.insertAdjacentHTML('beforeend','<div class="obr"><div>🔄<br>Obróć telefon bokiem</div></div>'))}
+// ?wyglad3: sceneria do kategorii, twarz obok pytania, chwila napięcia, wystrój na sylwestra (podglad14.js)
+if(new URLSearchParams(location.search).has('wyglad3')){window.__wy3=1;window.ZQ_W4=true;window.ZQ_EF={przejscie:'losowo',monety:1,korona:1,seria:1};document.documentElement.classList.add('w4');document.title='Przykłady: nowy wygląd';
+document.head.insertAdjacentHTML('beforeend','<style>.pgB{display:none!important}#wyM{position:fixed;inset:0;z-index:1500;overflow:auto;background:#12090a url(tlo.jpg) center/cover fixed;display:grid;align-content:safe center;gap:12px;padding:16px max(16px,6vw);font-family:Montserrat,sans-serif}#wyM[hidden]{display:none!important}#wyM h1{margin:0;font-size:clamp(17px,4vh,44px);color:#ffe2a0}#wyM div{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(170px,21%),1fr));gap:10px}#wyM button,.wyC button{font:800 clamp(14px,2.9vh,32px)/1.2 Montserrat,sans-serif;color:#fff3d6;background:linear-gradient(180deg,#6d1424,#2a0c10);border:2px solid #c8902f;border-radius:14px;padding:14px 12px;cursor:pointer}#wyM .g button{color:#241800;background:linear-gradient(180deg,#ffe2a0,#d18b12)}#wyM small{display:block;font-weight:600;font-size:.78em;opacity:.85;margin-top:3px}.wyC{position:fixed;left:10px;top:10px;z-index:1400;display:grid;gap:6px;justify-items:start}.wyC[hidden]{display:none!important}.wyC button{padding:8px 14px;font-size:clamp(11px,1.8vh,17px);opacity:.9}.obr{display:none;position:fixed;inset:0;z-index:2000;background:#12090a;color:#ffe2a0;font:800 22px/1.4 Montserrat,sans-serif;text-align:center;place-items:center;padding:10vw}@media(orientation:portrait){.obr{display:grid}}#wyM h1{font-size:clamp(15px,3.1vh,34px)}#wyM{gap:8px}#wyM button{padding:9px 12px}.pil8{position:fixed;inset:0;z-index:1300;background:#12090a url(tlo.jpg) center/cover;display:grid;place-items:center}.pil8[hidden]{display:none!important}.pil8{padding-left:max(140px,8vw)}.pil8 img{height:92vh;max-width:96%;object-fit:contain}</style>');
+addEventListener('DOMContentLoaded',()=>document.body.insertAdjacentHTML('beforeend','<div class="obr"><div>🔄<br>Obróć telefon bokiem</div></div>'))}
 // ?efekty: nowe przejścia, monety, korona, seria i sylwester, z przełącznikiem „jak było” / „nowe” (podglad12.js)
 if(new URLSearchParams(location.search).has('efekty')){window.__efe=1;window.ZQ_EF={};document.title='Przykłady: nowe przejścia i efekty';
 document.head.insertAdjacentHTML('beforeend','<style>.pgB{display:none!important}#wyM{position:fixed;inset:0;z-index:1500;overflow:auto;background:#12090a url(tlo.jpg) center/cover fixed;display:grid;align-content:safe center;gap:12px;padding:16px max(16px,6vw);font-family:Montserrat,sans-serif}#wyM[hidden]{display:none!important}#wyM h1{margin:0;font-size:clamp(17px,4vh,44px);color:#ffe2a0}#wyM div{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(170px,21%),1fr));gap:10px}#wyM button,.wyC button{font:800 clamp(14px,2.9vh,32px)/1.2 Montserrat,sans-serif;color:#fff3d6;background:linear-gradient(180deg,#6d1424,#2a0c10);border:2px solid #c8902f;border-radius:14px;padding:14px 12px;cursor:pointer}#wyM .g button{color:#241800;background:linear-gradient(180deg,#ffe2a0,#d18b12)}#wyM small{display:block;font-weight:600;font-size:.78em;opacity:.85;margin-top:3px}.wyC{position:fixed;left:10px;top:10px;z-index:1400;display:grid;gap:6px;justify-items:start}.wyC[hidden]{display:none!important}.wyC button{padding:8px 14px;font-size:clamp(11px,1.8vh,17px);opacity:.9}.obr{display:none;position:fixed;inset:0;z-index:2000;background:#12090a;color:#ffe2a0;font:800 22px/1.4 Montserrat,sans-serif;text-align:center;place-items:center;padding:10vw}@media(orientation:portrait){.obr{display:grid}}#wyM h1{font-size:clamp(15px,3.1vh,34px)}#wyM{gap:8px}#wyM button{padding:9px 12px}.pil8{position:fixed;inset:0;z-index:1300;background:#12090a url(tlo.jpg) center/cover;display:grid;place-items:center}.pil8[hidden]{display:none!important}.pil8{padding-left:max(140px,8vw)}.pil8 img{height:92vh;max-width:96%;object-fit:contain}</style>');
@@ -65,24 +69,25 @@ from(){const q={select:()=>q,eq:()=>q,order:()=>q,then:r=>Promise.resolve({data:
 storage:{from:()=>({getPublicUrl:id=>({data:{publicUrl:id}})})},
 channel(){const m={state:'joined',on(t,{event},f){window.__pg[event]=f;return m},subscribe(cb){setTimeout(()=>cb('SUBSCRIBED'),5);return m},send:()=>Promise.resolve('ok')};return m},removeChannel(){}})};
 </script>
-<script src="store.js?v=1.206"></script>
+<script src="store.js?v=1.207"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="geo.js?v=1.206"></script>
-<script src="dudes.js?v=1.206"></script>
-<script src="wejscia.js?v=1.206"></script>
-<script src="lew.js?v=1.206"></script>
-<script src="game.js?v=1.206"></script>
-<script src="zapowiedz.js?v=1.206"></script>
-<script src="pulapka.js?v=1.206"></script>
+<script src="geo.js?v=1.207"></script>
+<script src="dudes.js?v=1.207"></script>
+<script src="wejscia.js?v=1.207"></script>
+<script src="lew.js?v=1.207"></script>
+<script src="game.js?v=1.207"></script>
+<script src="zapowiedz.js?v=1.207"></script>
+<script src="pulapka.js?v=1.207"></script>
 <div class="pgB" id="pgB"></div>
 <script src="cztery.js?v=4"></script>
 <script src="gry4.js?v=3"></script>
 <script src="gry6.js?v=2"></script>
 <script src="tron.js?v=3"></script><script src="final.js?v=4"></script>
-<script src="podglad.js?v=1.206b"></script>
+<script src="podglad.js?v=1.207b"></script>
 <script src="podglad4.js?v=1"></script>
 <script>if(window.__gry)document.write(window.__fach?['cialo3d.js?v=4','dom/miejsca.js?v=3','dom3.js?v=2','buzia/miejsca.js?v=2','buzia3.js?v=2','pin3d.js?v=3','gry10.js?v=2','przyklady13.js?v=1','podglad13.js?v=1'].map(f=>`<script src="${f}"><\/script>`).join(''):window.__cialo?'<script src="cialo/miejsca3d.js?v=4"><\/script><script src="cialo/przyklady3d.js?v=4"><\/script><script src="cialo3d.js?v=4"><\/script><script src="cialo3.js?v=4"><\/script><script src="gry9.js?v=5"><\/script><script src="podglad11.js?v=4"><\/script>':window.__dwie?'<script src="gry7.js?v=2"><\/script><script src="podglad9.js?v=1"><\/script>':window.__final?'<script src="podglad7.js?v=2"><\/script>':window.__trzy?'<script src="podglad6.js?v=2"><\/script>':'<script src="swiat.js?v=2"><\/script><script src="podglad5.js?v=1"><\/script>')</script>
 <script>if(window.__efe)document.write('<link rel="stylesheet" href="efekty.css?v=2"><script src="efekty.js?v=2"><\/script><script src="sylwester.js?v=2"><\/script><script src="podglad12.js?v=1"><\/script>')</script>
-<script>if(window.__wy2)document.write('<script src="podglad8.js?v=1.206"><\/script>')</script>
+<script>if(window.__wy3)document.write('<link rel="stylesheet" href="efekty.css?v=2"><link rel="stylesheet" href="wyglad5.css?v=1"><script src="efekty.js?v=2"><\/script><script src="pin3d.js?v=3"><\/script><script src="gry10.js?v=2"><\/script><script src="wyglad5.js?v=1"><\/script><script src="podglad14.js?v=1"><\/script>')</script>
+<script>if(window.__wy2)document.write('<script src="podglad8.js?v=1.207"><\/script>')</script>
 </body>
 </html>

@@ -124,6 +124,8 @@ async function start(){
   draw();
 }
 // gt = kiedy gra powstała. Starsza gra z zapomnianej karty nie może nadpisać nowszej.
+// dane dla chwili napięcia (wyglad5.js): czyja twarz i czy to pytanie dla jednej osoby
+const napi=n=>{const q=qOf(S?.qId),c=catOf(q?.cat);return{p:(n.players||[]).find(x=>x.id===n.fx?.p),lite:gfxOf()==='lite',wszyscy:!c||!!tgK(q)||['all','duel','auc','vote','num','map','bomb','draw','trzy','faces','fin'].some(k=>cFlag(c,k)),face:faceHTML,txt:TX('No i','I jest'),sfx}};
 function take(d){
   if(S&&d.g!==S.g&&(d.gt||0)<(S.gt||0))return;
   if(S&&d.g===S.g&&(d.v||0)<=(S.v||0))return;
@@ -142,7 +144,7 @@ let tvQ=false,tvMa={g:null,v:0},ackT=0,ackN=0,ackV=0,ackMs=300;
 const ackCzas=()=>Math.min(2500,Math.max(800,ackMs*2+350))*(1+ackN*.3),ackJest=()=>tvMa.g===S?.g&&tvMa.v>=(S?.v||0);
 function ackGo(){clearTimeout(ackT);if(mode!=='pilot'||!tvQ||!tvOnline||!S?.g||ackJest())return;if(ackV!==S.v){ackV=S.v;ackN=0}if(ackN>6)return;ackT=setTimeout(()=>{if(ackJest()||!tvOnline||!S?.g)return;if(ackV===S.v)ackN++;send()},ackCzas())}
 let tvOk=0;
-function tvPotw(){clearTimeout(tvOk);tvOk=setTimeout(()=>chan?.send({type:'broadcast',event:'tvat',payload:{g:S?.g||null,v:S?.v||0,gt:S?.gt||0,q:1}}),60)}
+function tvPotw(m){clearTimeout(tvOk);tvOk=setTimeout(()=>{const x=m||S;chan?.send({type:'broadcast',event:'tvat',payload:{g:x?.g||null,v:x?.v||0,gt:x?.gt||0,q:1}})},60)}
 function tvAt(t){
   if(!t)return;tvSeen=Date.now();if(t.q){tvQ=true;if(t.g===S?.g&&t.v===S?.v&&!ackJest()&&!ackN)ackMs+=(Math.min(3000,Date.now()-lastSend)-ackMs)*.3}tvMa={g:t.g,v:t.v||0};if(ackJest())clearTimeout(ackT);const a=tvOnline,b=staleG;tvOnline=true;staleG=false;
   if(S?.g){if(t.g!==S.g&&(t.gt||0)>(S.gt||0))staleG=true;else if(t.g===S.g&&(t.v||0)>(S.v||0)){if(adopt())softDraw()}else if((t.g!==S.g||(t.v||0)<(S.v||0))&&Date.now()-lastSend>1500)send()}
@@ -294,7 +296,9 @@ function tvConnect(forced){
   chanCode=code;tvRender();setTimeout(qrSVG,1500);
   if(!ZQ.sb){return}
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
-  chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;const was=S;sylAt(payload.now);take(payload);if(S!==was)stAt=Date.now();tvPotw();sylTv();for(const k in g5Buf)if(g5Got(g5Buf[k].v))delete g5Buf[k]}});
+  chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;sylAt(payload.now);
+    const go=()=>{const was=S;take(payload);if(S!==was)stAt=Date.now();tvPotw();sylTv();for(const k in g5Buf)if(g5Got(g5Buf[k].v))delete g5Buf[k]};
+    if(window.ZQ_W5?.napiecie&&window.ZQ_5?.trzymaj(S,payload,go,napi(payload)))return tvPotw(payload);go()}});
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(v?.skip&&pkey(v.name)){SKIP[pkey(v.name)]=1;try{localStorage.setItem('zq-skip',JSON.stringify(SKIP))}catch{}picArrived();return}if(savePic(v?.name,v?.img)){delete SKIP[pkey(v.name)];picArrived()}});
   chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.pin[v.from]=v});
   chan.on('broadcast',{event:'draw'},({payload:v})=>{if(!v||!S||v.q!==S.qId)return;if(drawS.q!==S.qId)drawS={q:S.qId,st:[]};if(v.clear){drawS.st=[];drawAll();return}const p=v.p||[];if(!p.length)return;const s={c:v.c,w:v.w,p};drawS.st.push(s);const cv=$('#dcv');if(cv){cv.dataset.d=1;drawSeg(cv,s,0)}});
@@ -1677,6 +1681,7 @@ function tvRender(){
   tvFinal();
   tvPen();
   tvFx();
+  if(window.ZQ_5&&window.ZQ_W5){const q=ph==='question'||ph==='answer'?qOf(S?.qId):null,c=catOf(q?.cat||S?.catId);window.ZQ_5.ekran({S,c,par:catOf(c?.parent),q,who,fl:(x,k)=>cFlag(x,k),face:faceHTML,esc,lite:gfxOf()==='lite'})}
 }
 const bgA=new Audio();bgA.volume=0;let bgT=null,bgKey='',bgI=0,bgL=[],bgW=null;
 let bgPos=0,npSeen='',npT=null;
