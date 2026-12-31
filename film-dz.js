@@ -3,7 +3,7 @@
 // MU: w = ile ms trwa wstęp, t = uderzenie w ms, b = ile uderzeń trwa ujęcie z 1, 2, 3 albo 4 osobami
 window.ZQ_DZ=(()=>{let C=null,G=[];const B={};
 const R={}; // pobrane pliki, jeszcze nierozpakowane
-const ctx=()=>C||(C=new (window.AudioContext||window.webkitAudioContext)());
+const ctx=()=>C||(C=new (window.AudioContext||window.webkitAudioContext)()); // w grze film dostaje dźwięk gry (uzyj): dwa naraz to za dużo dla przystawki TV
 const pobierz=n=>R[n]||(R[n]=fetch(`film/${n}.mp3?v=3`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).catch(()=>{delete R[n]}));
 const wczytaj=L=>Promise.all(L.map(n=>B[n]||(B[n]=pobierz(n).then(a=>{delete R[n];return ctx().decodeAudioData(a)}).then(b=>B[n].b=b).catch(()=>{delete B[n]}))));
 // graj(nazwa,{gl głośność, od sekundy pliku, za ile sekund}); brak pliku = cisza, film leci dalej
@@ -25,4 +25,6 @@ const skrot=(m,za=0)=>{const od=(m.id==='moja'?m.od:m.w/1000)-za;return graj(m.i
 // kilka sekund na próbę
 let pr=null;const proba=m=>{cisza(pr,.1);pr=skrot(m);const h=pr;if(h)setTimeout(()=>cisza(h,1.5),1e4);return h};
 const wlasna=a=>{delete B.moja;const o=B.moja={};return ctx().decodeAudioData(a).then(b=>{o.b=b;return b.duration}).catch(()=>{delete B.moja;return 0})};
-return{MU,mu,film,skrot,proba,wlasna,maMoja:()=>!!B.moja?.b,potrzebne:m=>[m.p].filter(Boolean),pobierz,zwolnij(n){delete B[n]},wczytaj,graj,glos,cisza,wznow:()=>ctx().resume?.(),stop(d=.15){G.forEach(h=>cisza(h,d));G=[]},ile:()=>G.length}})();
+// obrazy filmów: pobrane czekają spakowane, rozpakowuje się tylko najbliższe ujęcie, a po filmie wszystko znika z pamięci (mało pamięci w przystawce TV)
+const O=new Map(),obr={pob:L=>L.forEach(u=>{if(!u||O.has(u))return;const i=new Image;i.src=u;O.set(u,i)}),rozp:h=>{const L=[...h.matchAll(/ src="([^"]+)"/g)].map(m=>m[1]).filter(u=>/\.webp|^https?:/.test(u));obr.pob(L);L.forEach(u=>O.get(u).decode?.().catch(()=>{}))},czysc:()=>O.clear()};
+return{MU,mu,obr,uzyj(c){if(!C)C=c},film,skrot,proba,wlasna,maMoja:()=>!!B.moja?.b,potrzebne:m=>[m.p].filter(Boolean),pobierz,zwolnij(n){delete B[n]},wczytaj,graj,glos,cisza,wznow:()=>ctx().resume?.(),stop(d=.15){G.forEach(h=>cisza(h,d));G=[]},ile:()=>G.length}})();

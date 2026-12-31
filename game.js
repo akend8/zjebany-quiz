@@ -1257,11 +1257,11 @@ function setNamesShow(n,hi){
 function tvInit(){
   root.innerHTML=`<div class="tv"><img class="krolP" id="krolP" src="krol.webp" alt=""><div class="stage" id="stage"></div><div class="score" id="tvScore"></div><div class="nowP" id="nowP"><i class="vinyl"></i><span><small class="npL">Teraz gra</small><b id="nowPt"></b></span></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
   const ub=$('#unBtn');ub.focus();
-  const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};window.ZQ_DZ?.wznow();$('#unlock').remove();removeEventListener('keydown',unlock,true);try{tvBg()}catch{}};
+  const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)();window.ZQ_DZ?.uzyj(actx)}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};window.ZQ_DZ?.wznow();$('#unlock').remove();removeEventListener('keydown',unlock,true);try{tvBg()}catch{}};
   $('#unlock').onclick=unlock;addEventListener('keydown',unlock,true);
   tvPhaseKey='';tvRender();if(!window.__menu){window.ZQ_LEW?.start();['fx/gramofon.webp','fx/ramie.svg'].forEach(s=>{(new Image()).src=s})}
   if(window.ZQ_CAST&&window.cast?.framework){
-    $('#unlock')?.remove();try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{}
+    $('#unlock')?.remove();try{actx=new (window.AudioContext||window.webkitAudioContext)();window.ZQ_DZ?.uzyj(actx)}catch{}
     const ctx=cast.framework.CastReceiverContext.getInstance();
     ctx.addCustomMessageListener('urn:x-cast:zq',e=>{const c=String(e.data?.code||'').replace(/\D/g,'').slice(0,4);if(c.length===4&&c!==chanCode)tvConnect(c)});
     ctx.start({disableIdleTimeout:true,skipPlayersLoad:true});
@@ -1592,7 +1592,7 @@ function tvRender(){
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
   if(S?.sk)tvSkr();else if(ph!=='intro')anStop();else if(S.introSelfie)filmWarm('akcja');
-  if(ph==='answer')rysZap();if(ph==='category'&&S.np>1)window.ZQ_DZ?.pobierz('mu-rock');
+  if(ph==='answer')rysZap();if(ph==='category'&&S.np>1)window.ZQ_DZ?.pobierz('mu-rock');if(ph==='final')window.ZQ_SKR?.grzej?.();
   const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:'',S?.re||''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
@@ -1777,7 +1777,7 @@ const zwiT=n=>{const na=n>18?4:n>12?3:n>7?2:1,nq=n>16?3:n>8?2:1;return 39800+Mat
 // muzyka filmu pobiera się wcześniej, żeby weszła równo z obrazem; po filmie zwalnia pamięć
 const filmMu={};
 function filmWarm(id){const d=window.ZQ_DZ;if(!d||filmMu[id])return filmMu[id];const r=V()?.rez;if(r&&id==='akcja')(new Image()).src=img(r);return filmMu[id]=d.wczytaj(d.potrzebne(d.mu(id)))}
-function filmStop(el){const id=el.dataset.film;filmUntil=Date.now()+(id==='akcja'?700:0);const d=window.ZQ_DZ;d?.stop(.9);setTimeout(()=>{if(document.getElementById('annc')?.dataset.film===id)return;d?.zwolnij(d.mu(id).p);filmMu[id]=null},1500);tvBg()}
+function filmStop(el){const id=el.dataset.film;filmUntil=Date.now()+(id==='akcja'?700:0);const d=window.ZQ_DZ;d?.stop(.9);setTimeout(()=>{if(document.getElementById('annc')?.dataset.film===id)return;d?.zwolnij(d.mu(id).p);d?.obr.czysc();filmMu[id]=null},1500);tvBg()}
 // wspólna oprawa zwiastuna i skrótu: własna warstwa nad ekranem, scena pod spodem schowana, gra tylko muzyka filmu
 function tvFilm(id,klasa,rob){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');ZQ_DZ.stop();
   const el=document.createElement('div');el.id='annc';el.dataset.film=id;el.className=klasa;document.body.append(el);filmUntil=Date.now()+15e4;tvBg();

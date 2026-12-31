@@ -5,7 +5,8 @@
 const go=(e,k,o)=>e?.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.3,1)',...o});
 let cx=null;const szer=t=>{cx=cx||document.createElement('canvas').getContext('2d');cx.font='900 100px Montserrat';return Math.max(.6,cx.measureText(t).width/100)};
 const odm=(n,a,b,c)=>n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
-const L0=['sceny/kino.webp','sceny/scena.webp','sceny/noc.webp','sceny/stadion.webp','sceny/budowa.webp','film/korona-hd.webp','fx/ef-plomien.webp'];L0.forEach(u=>{const i=new Image;i.src=u;i.decode?.().catch(()=>{})});
+const L0=['sceny/kino.webp','sceny/scena.webp','sceny/noc.webp','sceny/stadion.webp','sceny/budowa.webp','film/korona-hd.webp','fx/ef-plomien.webp'];// pobierają się dopiero przed filmem (grzej), nie przy starcie TV
+const grzej=()=>window.ZQ_DZ?.obr.pob(L0);
 window.ZQ_SKR=({el,P,fam,esc,face,at,dz,lekki,D,mu})=>{
   const W=innerWidth/innerHeight*100,G=id=>P.find(p=>p.id===id);
   // kto wyszedł w trakcie gry, tego scena wypada
@@ -13,10 +14,10 @@ window.ZQ_SKR=({el,P,fam,esc,face,at,dz,lekki,D,mu})=>{
   const kon=D.fin?'A TERAZ PODIUM!':'KTO ZAKŁADA KORONĘ?';
   const fs=(t,max,w)=>Math.min(max,w/szer(t)).toFixed(2);
   const imie=(p,max=9,w=W*.3)=>`<b class="skrI" style="font-size:${fs(p.name,max,w)}vh">${esc(p.name)}</b>`;
-  el.classList.add('skr');if(lekki)el.classList.add('lek');
+  grzej();el.classList.add('skr');if(lekki)el.classList.add('lek');
   el.innerHTML='<div class="skrK"></div>'+(lekki?'':'<i class="skrZ"></i>');const K=el.firstChild;let t=0,nr=0,mz=null; // mz: muzyka; poza nią film nie ma żadnych dźwięków
   // klatka taśmy wjeżdża od dołu i wypycha poprzednią; w ekranie są najwyżej dwie
-  const kl=(ms,tlo,html,f)=>{const s=t,k=++nr;at(s,()=>{const d=document.createElement('div');d.className='skrF';d.innerHTML=`<i class="skrP"></i><i class="skrP r"></i><div class="skrO">${tlo?`<img class="skrT" src="sceny/${tlo}.webp" alt=""><i class="skrC"></i>`:''}<div class="skrW">${html}</div></div><small class="skrN">MOCNY ${String(k).padStart(2,'0')} ▸</small>`;
+  const kl=(ms,tlo,html,f)=>{const s=t,k=++nr,obrz=(tlo?` src="sceny/${tlo}.webp"`:'')+html;at(Math.max(0,s-1700),()=>dz?.obr.rozp(obrz));at(s,()=>{const d=document.createElement('div');d.className='skrF';d.innerHTML=`<i class="skrP"></i><i class="skrP r"></i><div class="skrO">${tlo?`<img class="skrT" src="sceny/${tlo}.webp" alt=""><i class="skrC"></i>`:''}<div class="skrW">${html}</div></div><small class="skrN">MOCNY ${String(k).padStart(2,'0')} ▸</small>`;
     const o=K.lastElementChild;K.append(d);if(o){go(d,[{transform:'translateY(104%)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.6,0,.2,1)'});go(o,[{transform:'none'},{transform:'translateY(-104%)'}],{duration:620,easing:'cubic-bezier(.6,0,.2,1)'}).finished.then(()=>o.remove()).catch(()=>{})}
     f?.(d,ms)});t+=ms};
   const wejdz=(x,d,k)=>go(x,k||[{opacity:0,transform:'translateY(4vh)'},{opacity:1,transform:'none'}],{duration:480,delay:d});
@@ -54,4 +55,5 @@ window.ZQ_SKR=({el,P,fam,esc,face,at,dz,lekki,D,mu})=>{
   kl(3600,'kino',`<div class="skrE"><img src="film/korona-hd.webp" alt=""><h1 style="font-size:${fs(kon,13,W*.76)}vh">${kon}</h1></div>`,d=>{go(d.querySelector('.skrE img'),[{opacity:0,transform:'translateY(-60vh)'},{opacity:1,transform:'none'}],{duration:1000,delay:450});bum(d.querySelector('h1'),1450)});
   at(t-1300,()=>dz?.cisza(mz,1.9));
   return t};
+window.ZQ_SKR.grzej=grzej;
 })();

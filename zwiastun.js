@@ -9,8 +9,6 @@ const R=[
 const PLIK='labor szpital droga salon krzyzowka sypialnia'.split(' '),LUSTRO='biblioteka mikrofon wyscigi sad tarcza kuchnia noc'.split(' ');
 let cx=null;const szer=t=>{cx=cx||document.createElement('canvas').getContext('2d');cx.font='900 100px Montserrat';return Math.max(.6,cx.measureText(t).width/100)};
 const go=(e,k,o)=>e?.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.3,1)',...o});
-const wczytaj=L=>{const m=wczytaj.m=wczytaj.m||{};L.forEach(u=>{if(!m[u]){const i=new Image;i.src=u;i.decode?.().catch(()=>{});m[u]=i}})};
-wczytaj(['fx/lew-tlo.webp','film/korona-hd.webp']);
 window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:16e3,t:3200,b:[1,1.25,1.5,1.75]},rez=''})=>{
   const n=P.length,S=[...R[fam?1:0]].sort(()=>Math.random()-.5),W=innerWidth/innerHeight*100,rola=i=>S[i%S.length];
   // rozmiar imienia w vh: tak duże, jak się da, ale mieści się w swojej części ekranu
@@ -20,11 +18,11 @@ window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:16e3,t:3200,b:[1,1.2
   // muzyka: mu.w ms cichego wstępu, potem wejście i cięcia równo z bębnem co mu.t ms
   let t=0,mz=null;at(0,()=>{mz=dz?.film(mu)});
   // jedno ujęcie: twarde cięcie, poprzednie znika dopiero, gdy nowe już stoi; 'wol' = nowe samo się rozjaśnia nad poprzednim
-  const kadr=(ms,html,f,k='')=>{const s=t;at(s,()=>{const d=document.createElement('div');d.className='zwiS '+k;d.innerHTML=html;K.append(d);const st=()=>{while(K.firstChild&&K.firstChild!==d&&d.isConnected)K.firstChild.remove()};k==='wol'?setTimeout(st,1250):st();f?.(d,ms)});t+=ms};
+  const kadr=(ms,html,f,k='')=>{const s=t;at(Math.max(0,s-1700),()=>dz?.obr.rozp(html));at(s,()=>{const d=document.createElement('div');d.className='zwiS '+k;d.innerHTML=html;K.append(d);const st=()=>{while(K.firstChild&&K.firstChild!==d&&d.isConnected)K.firstChild.remove()};k==='wol'?setTimeout(st,1250):st();f?.(d,ms)});t+=ms};
   const jazda=(d,ms,a=1.04,b=1.13)=>{if(!lekki)d.querySelectorAll('.zwiT').forEach(x=>{const m=x.dataset.m?-1:1;go(x,[{transform:`scale(${a*m},${a})`},{transform:`scale(${b*m},${b})`}],{duration:ms+200,easing:'linear'})})};
   // odb: tło ma mieć najważniejszą rzecz po lewej
   const img=(s,odb)=>`<img class="zwiT" src="sceny/${s}${odb&&PLIK.includes(s)?'-l':''}.webp" alt=""${odb&&LUSTRO.includes(s)?' data-m="1" style="transform:scaleX(-1)"':''}>`,tlo=(s,odb)=>img(s,odb)+'<i class="zwiC"></i>';
-  wczytaj([...new Set(P.flatMap((_,i)=>{const s=rola(i)[1];return PLIK.includes(s)?[s,s+'-l']:[s]}).concat('kino','tron',...(fam?['karty','teleturniej','stadion']:['wzory','impreza','scena'])))].map(x=>`sceny/${x}.webp`).concat(rez||[]));
+  dz?.obr.pob([...new Set(P.flatMap((_,i)=>{const s=rola(i)[1];return PLIK.includes(s)?[s,s+'-l']:[s]}).concat('kino','tron',...(fam?['karty','teleturniej','stadion']:['wzory','impreza','scena'])))].map(x=>`sceny/${x}.webp`).concat('film/korona-hd.webp','fx/lew-tlo.webp',rez||[]));
   const napis=(d,ms,cz=0)=>{jazda(d,ms);d.querySelectorAll('.zwiN').forEach((x,i)=>go(x,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none',offset:.22},{opacity:1,offset:.86},{opacity:0,transform:'scale(1.03)'}],{duration:ms-60-cz,delay:cz+i*180,easing:'ease-out'}))};
   // 1. plansza przed zwiastunem
   const I=[.24,.25,.265,.245].map(x=>x*mu.w),jasno=(d,ms=1000)=>go(d,[{opacity:0},{opacity:1}],{duration:ms,easing:'ease-in-out'}); // plansze przenikają się powoli, bez twardych cięć
