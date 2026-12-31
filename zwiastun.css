@@ -10,8 +10,8 @@
 .zwiC{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(5,3,4,.24),rgba(5,3,4,.78) 92%)}
 .zwiS.cm .zwiC{background:radial-gradient(circle at 50% 50%,#4a0f1a,#0b0506 70%)}
 .zwiN{position:relative;white-space:nowrap;font-weight:900;letter-spacing:.06em;line-height:1.1;color:#ffe9b8;text-shadow:0 .4vh 0 #3a1c04,0 0 3vh #000}
-.zwiQ+.zwiN{margin-top:34vh}
-.zwiQ{position:relative;height:36vh;margin-bottom:20vh}
+.zwiQ+.zwiN{margin-top:42vh}
+.zwiQ{position:relative;height:45vh;margin-bottom:21vh}
 .zwiO{width:min(128vh,90vw);box-sizing:border-box;padding:5vh 4vh;border:.5vh solid #fff6e0;display:grid;gap:2.2vh;text-align:center;justify-items:center}
 .zwiO small{font-size:4.4vh;font-weight:700}
 .zwiO b{font-size:min(12vh,8.8vw);font-weight:900;line-height:1;letter-spacing:.02em;white-space:nowrap}

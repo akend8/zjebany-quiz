@@ -1,0 +1,9 @@
+Skąd jest muzyka i korona w zwiastunie i skrócie wieczoru
+
+zw-muzyka.mp3  Fragment utworu „Siege of Laurelmor”, Doug Kaufman (C) 2009, z gry The Battle for Wesnoth (www.wesnoth.org).
+               Licencja: GNU GPL w wersji 2 lub nowszej, https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+               Zmiany: wycięte 41 sekund od 1:19, ciszej na początku, wyciszenie na końcu. Oryginał: data/core/music/siege_of_laurelmor.ogg
+               w źródłach gry, https://github.com/wesnoth/wesnoth
+sk-pianino.mp3 „Maple Leaf Rag”, Scott Joplin, 1899 (utwór w domenie publicznej), nuty z biblioteki music21, zagrane od nowa.
+Pozostałe dźwięki i korona-hd.webp zrobione od zera do tego quizu.
+Instrumenty: MuseScore_General (licencja MIT), https://musescore.org

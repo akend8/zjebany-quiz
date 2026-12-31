@@ -14,18 +14,21 @@ window.ZQ_W4=true;document.documentElement.classList.add('w4');
 let v=1,g=0,tm=[],P=[],el=null,last=null;const at=(ms,f)=>tm.push(setTimeout(f,ms));
 const send=(o,fam)=>window.__pg.state({payload:{g:'k'+g,v:++v,players:P.map(p=>({...p,st:{...p.st}})),used:[],current:'p1',picker:'p2',traps:[],quiz:{style:fam?'family':'zjeb',name:'Mocny Wieczór'},...o,view:{cats:C,avail:C.map((c,i)=>({id:c.id,n:6+i})),q:null,pre:[],quiz:{name:'Mocny Wieczór'}}}});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const stop=()=>{tm.forEach(clearTimeout);tm=[];el?.remove();el=null};
+const stop=()=>{ZQ_DZ.stop();tm.forEach(clearTimeout);tm=[];el?.remove();el=null};
 // co: z = zwiastun, s = skrót; n = ilu graczy; fam = quiz rodzinny; lekki = tryb lekki
 const graj=({co,n=6,fam=false,lekki=false})=>{stop();g++;P=I.slice(0,n).map(([id,name,color,,score],i)=>({id,name,color,score,st:{ok:5+i%3,bad:3,self:i%2,row:0,best:i===3?5:2,brow:0,trap:i===5?3:1}}));
   send({phase:'ready'},fam);const o=el=document.createElement('div');document.body.append(o);
-  const T=(co==='z'?window.ZQ_ZWI:window.ZQ_SKR)({el:o,P,fam,esc,face:window.__pg.kit.face,sfx:window.__pg.kit.sfx,at,lekki,D:co==='s'?D(n):null});
+  const T=(co==='z'?window.ZQ_ZWI:window.ZQ_SKR)({el:o,P,fam,esc,face:window.__pg.kit.face,sfx:window.__pg.kit.sfx,at,dz:ZQ_DZ,lekki,D:co==='s'?D(n):null});
   // pod spodem czeka już to, co byłoby dalej w grze: po skrócie podium, po zwiastunie ekran startowy
   at(T-500,()=>{if(co==='s')send({phase:'end'},fam)});at(T,()=>o.classList.add('out'));at(T+650,()=>{o.remove();if(el===o)el=null});return T};
 const M=[['🎬 Zwiastun filmowy (na początku gry)',[['z',{co:'z'},'Zjebany'],['zf',{co:'z',fam:true},'Rodzinny'],['z12',{co:'z',n:12},'12 osób']]],['📽️ Skrót wieczoru (tuż przed podium)',[['s',{co:'s'},'Zjebany'],['sf',{co:'s',fam:true},'Rodzinny'],['s12',{co:'s',n:12},'12 osób']]]],K0={};M.forEach(([,B])=>B.forEach(([k,o])=>K0[k]=o));
 document.body.insertAdjacentHTML('beforeend',`<div id="wyM">${M.map(([t,B])=>`<h1>${t}</h1><div class="g">${B.map(([k,,x])=>`<button type="button" data-k="${k}">${x}</button>`).join('')}</div>`).join('')}</div><div class="wyC" hidden><button type="button" data-m>☰ Menu</button><button type="button" data-p>↻ Jeszcze raz</button></div>`);
 const E=document.getElementById('wyM'),K=document.querySelector('.wyC');
+// film rusza, gdy muzyka jest już pobrana, a najpóźniej po 6 sekundach
+let nrR=0;const rusz=()=>{stop();const k=++nrR,o=K0[last];Promise.race([ZQ_DZ.wczytaj(o.co==='z'?ZQ_DZ.ZW:ZQ_DZ.SK),new Promise(r=>setTimeout(r,6000))]).then(()=>{if(k===nrR&&!K.hidden)graj(o)})};
 window.__w15={graj,stop,schowaj(){E.hidden=true;K.hidden=true}};
-E.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;document.getElementById('unBtn')?.click();last=b.dataset.k;E.hidden=true;K.hidden=false;graj(K0[last]);if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})});
-K.addEventListener('click',e=>{if(e.target.closest('[data-m]')){stop();E.hidden=false;K.hidden=true}else if(e.target.closest('[data-p]'))graj(K0[last])});
+E.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;document.getElementById('unBtn')?.click();last=b.dataset.k;E.hidden=true;K.hidden=false;ZQ_DZ.wznow();rusz();if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})});
+K.addEventListener('click',e=>{if(e.target.closest('[data-m]')){stop();E.hidden=false;K.hidden=true}else if(e.target.closest('[data-p]'))rusz()});
+ZQ_DZ.wczytaj([...ZQ_DZ.ZW,...ZQ_DZ.SK]);
 setTimeout(()=>{I.forEach(x=>window.__pg.pic?.({payload:{name:x[1],img:buzia(x[3])}}));P=I.slice(0,6).map(([id,name,color,,score])=>({id,name,color,score,st:{}}));send({phase:'ready'})},300);
 })();
