@@ -59,8 +59,11 @@
 .zwiP.gr .zwiD{width:100%;box-sizing:border-box;padding:0 2vh;justify-items:center;text-align:center}
 .zwiP.gr .zwiD em{font-size:4.2vh;min-height:2.32em}
 .zwiP.gr .zwiD small{font-size:3.2vh;margin:0}
-.zwi .zwiX .fc{--h:58vh;display:block}
+.zwi .zwiX .fc{--h:56vh;display:block}
+.zwi .zwiX[style*="2"] .fc{--h:46vh}
+.zwi .zwiX[style*="3"] .fc{--h:34vh}
 .zwiX,.zwiE{position:relative}
+.zwiX{display:flex;gap:7vh;align-items:center}
 .zwiE{display:grid;justify-items:center;gap:3vh;text-align:center}
 .zwiE>b{font-weight:900;line-height:1;letter-spacing:.05em;white-space:nowrap;color:#ffdf94;text-shadow:0 .7vh 0 #5a3206,0 1.2vh 0 #1c0d03}
 .zwiW{display:flex;justify-content:center;gap:1.6vh;margin-top:2vh}

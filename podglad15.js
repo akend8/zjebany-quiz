@@ -26,7 +26,7 @@ const graj=({co,n=6,fam=false,lekki=false})=>{stop();g++;P=I.slice(0,n).map(([id
   at(T-750,()=>glosno(true));at(T-700,()=>send(co==='s'?{phase:'end'}:{phase:'wheel',wheel:null},fam));if(co==='z')at(T+1600,()=>send({phase:'wheel',wheel:{target:P[n>3?3:1].id,spin:g}},fam));at(T,()=>o.classList.add('out'));at(T+650,()=>{o.remove();if(el===o)el=null});return T};
 // wybrana muzyka i zdjęcie reżysera zostają w tej przeglądarce, nigdzie się nie wysyłają
 const LS=(k,v)=>{try{return v===undefined?localStorage.getItem('zq-film-'+k):v===null?localStorage.removeItem('zq-film-'+k):localStorage.setItem('zq-film-'+k,v)}catch{return null}};
-const wyb={z:LS('z')||'akcja',s:LS('s')||'lunapark'};let mojaOd=0;for(const k in wyb)if(wyb[k]==='moja'||!ZQ_DZ.MU.some(m=>m.id===wyb[k]))wyb[k]=k==='z'?'akcja':'lunapark';const rez=()=>LS('rez')||'';
+const wyb={z:LS('z2')||'akcja',s:LS('s2')||'rock'};let mojaOd=0;for(const k in wyb)if(wyb[k]==='moja'||!ZQ_DZ.MU.some(m=>m.id===wyb[k]))wyb[k]=k==='z'?'akcja':'rock';const rez=()=>LS('rez')||'';
 const lista=()=>ZQ_DZ.MU;
 const M=[['z','🎬 Zwiastun filmowy (na początku gry)',[['z',{co:'z'},'▶ Zjebany'],['zf',{co:'z',fam:true},'▶ Rodzinny'],['z12',{co:'z',n:12},'▶ 12 osób']]],['s','📽️ Skrót wieczoru (tuż przed podium)',[['s',{co:'s'},'▶ Zjebany'],['sf',{co:'s',fam:true},'▶ Rodzinny'],['s12',{co:'s',n:12},'▶ 12 osób']]]],K0={};M.forEach(([,,B])=>B.forEach(([k,o])=>K0[k]=o));
 document.head.insertAdjacentHTML('beforeend','<style>#wyM .mu{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:10px}#wyM .mu>b{color:#ffe2a0;font-size:clamp(13px,2.5vh,26px)}#wyM .mu button{font-size:clamp(13px,2.4vh,26px);padding:8px 12px;min-height:40px}#wyM .mu button.on{background:#ffe2a0;color:#241800;border-color:#fff}#wyM .mu input{width:4.5em;min-height:38px;font:700 clamp(14px,2.4vh,24px) Montserrat,sans-serif;text-align:center;border-radius:10px;border:2px solid #c8902f;background:#fff6e0;color:#241800}#wyM p{margin:0;color:#ffe9c8;font-weight:600;font-size:clamp(13px,2.2vh,24px)}#wyM .rz img{height:44px;width:44px;object-fit:cover;object-position:50% 20%;border-radius:50%;border:2px solid #e9b949}</style>');
@@ -36,7 +36,7 @@ const rys=()=>{E.innerHTML=`<p>${info||'Kliknij muzykę, żeby posłuchać 10 se
 rys();
 // film rusza, gdy muzyka jest już pobrana, a najpóźniej po 8 sekundach
 let nrR=0;const rusz=()=>{stop();const k=++nrR,o=K0[last],m=ZQ_DZ.mu(wyb[o.co]);Promise.race([ZQ_DZ.wczytaj(ZQ_DZ.potrzebne(m)),new Promise(r=>setTimeout(r,8000))]).then(()=>{if(k===nrR&&!K.hidden)graj(o)})};
-const wybierz=(co,id)=>{wyb[co]=id;if(id!=='moja')LS(co,id)};
+const wybierz=(co,id)=>{wyb[co]=id;if(id!=='moja')LS(co+'2',id)};
 window.__w15={graj,stop,schowaj(){E.hidden=true;K.hidden=true}};
 E.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;document.getElementById('unBtn')?.click();ZQ_DZ.wznow();
   if(b.dataset.mu){const co=b.dataset.co,id=b.dataset.mu;ZQ_DZ.stop();if(id==='moja'&&(!ZQ_DZ.maMoja()||wyb[co]==='moja')){dlaCo=co;return plM.click()}wybierz(co,id);info='';rys();const m={...ZQ_DZ.mu(id),...(id==='moja'?{od:mojaOd}:{})},k=++nrR;if(m.p)await ZQ_DZ.wczytaj([m.p]);if(k===nrR&&!E.hidden)ZQ_DZ.proba(m);return}

@@ -1,6 +1,6 @@
 Skąd jest muzyka i korona w zwiastunie i skrócie wieczoru
 
-Pięć utworów do wyboru. mu-NAZWA.mp3 to fragment (około 73 sekundy).
+Pięć utworów do wyboru. mu-NAZWA.mp3 to fragment (około 76 sekund).
 Zmiany w każdym: wycięty fragment, przytłumiony i cichszy początek, wyrównana głośność, wyciszenie na końcu; mu-akcja i mu-lunapark mają jedno powtórzenie.
 mu-akcja       „Hitman”, Kevin MacLeod (incompetech.com), wersja z gry Hedgewars (przeróbka: sheepluva).
                Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
