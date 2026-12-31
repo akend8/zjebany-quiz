@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.212';
+const VER='1.213';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -160,6 +160,7 @@ const ptsTxt=q=>{const ty=typeOf(q);if(ty==='ank')return'3→1';if(ty==='wiem')r
 /* ---------- start ---------- */
 (async()=>{
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
+  setTimeout(()=>window.ZQlimit?.start(),1500);
   db.collection('settings').onSnapshot(s=>{usageSoon();ready.s=1;const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;penPk=d?.data().pick||null;penPkF=d?.data().pickFam||null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');if(bgD)return;const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
   window.ZQfix?.();
   let subDone=false;const subOnce=()=>{if(subDone||!ready.c||!ready.q)return;subDone=true;window.ZQfixSub?.(qs,cats)};
@@ -1073,7 +1074,7 @@ function askPts(){askPtsOn=false;history.replaceState(history.state,'',location.
     const J=ch().flatMap(r=>r.L.map(q=>[q.id,r.set]));o.querySelectorAll('button').forEach(x=>x.disabled=true);let k=0;
     try{for(let i=0;i<J.length;i+=6){b.textContent=`Zapisuję ${Math.min(i+6,J.length)} z ${J.length}…`;await Promise.all(J.slice(i,i+6).map(async([id,p])=>{const q=qs.find(x=>x.id===id);if(!q)return;const {id:_,...d}=q;d.points=p;await db.doc('questions/'+id).set(d);k++}))}toast('Punkty zmienione: '+k)}catch(err){console.error(err);toast(`Zapisało się ${k} z ${J.length}. Spróbuj jeszcze raz`)}
     o.remove();render()}}
-if(isM())$('#menu').prepend($('#usage'));
+if(isM())$('#menu').prepend($('#limit'),$('#usage'));
 if(isM())$('.top>.btn.red').removeAttribute('target');
 // V1.094 licznik miejsca na pliki
 const LIMIT_MB=1000;let usageT=null;

@@ -464,3 +464,16 @@ button.fd{border-radius:6px}button.fd:hover{background:#2a2d36;color:#fff}.fd.o{
 .fnX{align-self:flex-start}
 .fnL{margin-top:14px;color:#e9b949!important}
 .fnR{display:flex;align-items:center;gap:10px;width:100%;margin-top:4px;padding:9px 12px;border-radius:12px;border:1px solid #6b5422;background:#221c12;color:#fff;text-align:left}.fnR.on{border-color:#e9b949}.fnR b{display:block;font:800 14px/1.2 Montserrat,sans-serif;color:#ffe2a0}.fnR small{color:#b9ab86;font-weight:600}
+
+/* V1.213 licznik pobierania */
+.limit{cursor:pointer}.limit:hover,.limit:focus-visible{background:rgba(255,255,255,.1)}.limit.puste .ubar{display:none}
+@media (min-width:1101px) and (max-width:1500px){.nw #limit{display:flex;min-width:118px}}
+.menu .limit.puste{padding:12px 10px}
+.pk.lim{width:min(620px,94vw)}.lim h2{line-height:1.2}
+.lim .limC{color:#ffd23f;font-weight:800;margin:0 0 10px}
+.limK{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}.limK li{display:flex;gap:12px;align-items:flex-start;color:#e5e7eb;font-weight:600;line-height:1.5}
+.limK i{flex:none;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
+.limK li>div{flex:1;min-width:0;padding-top:2px}.limK b{color:#fff}.limK .btn{margin:-4px 0 0 4px;vertical-align:middle}.limK input{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:11px 12px;border-radius:10px;border:1px solid var(--b);background:#0d0e12;color:#fff;font-weight:600}.limK input:focus{outline:2px solid #ffd23f;outline-offset:1px}
+.limP{margin:0 0 14px;color:#e5e7eb}.limP>div:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:700}.limP .ubar{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin:7px 0 5px}.limP .ubar i{display:block;height:100%;border-radius:6px}.limP small{color:var(--m);font-size:13px}
+.limI{margin:0 0 12px;padding:0 0 0 18px;color:#d1d5db;font-weight:600;display:grid;gap:5px}.limI b{color:#fff}
+.lim p.limS{font-size:13px;margin:0 0 12px}.lim .foot .btn{flex:1 1 auto;white-space:nowrap}.limE{color:#ff8fa3;font-weight:700;margin:0 0 10px}

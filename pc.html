@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="ikona-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="pc.css?v=1.212">
+<link rel="stylesheet" href="pc.css?v=1.213">
 </head>
 <body>
 <div class="top">
@@ -20,9 +20,11 @@
   </nav>
   <input id="search" type="search" placeholder="🔍 Szukaj pytania lub odpowiedzi…" autocomplete="off">
   <div class="usage" id="usage" title="Darmowy limit Supabase: 1000 MB na wszystkie zdjęcia, piosenki i filmiki"><div class="ut">💾 <span id="usageTxt">liczę…</span></div><div class="ubar"><i id="usageBar"></i></div></div>
+  <div class="usage limit" id="limit" role="button" tabindex="0"><div class="ut">🌐 <span id="limitTxt">…</span></div><div class="ubar"><i id="limitBar"></i></div></div>
   <div class="more"><button type="button" id="moreBtn" class="btn">⋯ Więcej</button>
     <div class="menu" id="menu" hidden>
       <button type="button" id="mBackup">💾 Pobierz kopię zapasową</button>
+      <button type="button" id="mLimit" class="dOnly">🌐 Ile pobierania zostało</button>
       <button type="button" id="mImport">📥 Import z pliku</button>
       <a href="tv.html" target="_blank" class="mOnly">📺 Ekran TV</a>
       <a href="index.html#stary" class="mOnly">🕰️ Stary edytor</a>
@@ -35,14 +37,15 @@
 <input type="file" id="impIn" accept=".json,application/json" hidden>
 <input type="file" id="bulkIn" accept="image/*" multiple hidden>
 <span class="ver" id="ver"></span>
-<script src="config.js?v=1.212"></script>
+<script src="config.js?v=1.213"></script>
 <script src="vendor/supabase.js"></script>
-<script src="store.js?v=1.212"></script>
-<script src="geo.js?v=1.212"></script>
-<script src="narzedzia/poprawki.js?v=1.212"></script>
-<script src="fixes.js?v=1.212"></script>
-<script src="gry7.js?v=1.212"></script>
-<script src="mini.js?v=1.212"></script>
-<script src="pc.js?v=1.212"></script>
+<script src="store.js?v=1.213"></script>
+<script src="geo.js?v=1.213"></script>
+<script src="narzedzia/poprawki.js?v=1.213"></script>
+<script src="fixes.js?v=1.213"></script>
+<script src="gry7.js?v=1.213"></script>
+<script src="mini.js?v=1.213"></script>
+<script src="limit.js?v=1.213"></script>
+<script src="pc.js?v=1.213"></script>
 </body>
 </html>
