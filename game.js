@@ -214,6 +214,7 @@ function pilJoin(code){
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(savePic(v?.name,v?.img))draw()});
   chan.on('broadcast',{event:'vhello'},()=>send());
   chan.on('broadcast',{event:'tvat'},({payload:t})=>tvAt(t));
+  chan.on('broadcast',{event:'sk'},({payload:v})=>{if(S?.sk&&v?.run===S.sk.run&&!S.sk.T&&v.T>0)act(n=>{n.sk.T=+v.T;n.sk.t1=Date.now()})});
   chan.on('broadcast',{event:'tvrep'},({payload:r})=>{tvRep=r&&r.why!=='ok'?r:null;draw()});
   chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!(isFinite(v.lat)&&isFinite(v.lon))||!cFlag(catOf(qOf(S.qId)?.cat),'map'))return;act(n=>{n.pins={...(n.pins||{}),[v.from]:{lat:+v.lat,lon:+v.lon}}})});
   chan.on('broadcast',{event:'guess'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!isFinite(v.v)||!cFlag(catOf(qOf(S.qId)?.cat),'num'))return;if(S.guesses?.[v.from]===v.v)return;act(n=>{n.guesses={...(n.guesses||{}),[v.from]:+v.v}})});
@@ -324,8 +325,27 @@ function act(fn){
   const was=S,n=JSON.parse(JSON.stringify(S||{}));fn(n);n.v=(S?.v||0)+1;
   if(was?.phase==='question'&&n.phase==='answer'){UNDO={g:n.g,q:n.qId,s:was,after:Object.fromEntries(n.players.map(p=>[p.id,p.score]))};try{localStorage.setItem('zq-undo',JSON.stringify(UNDO))}catch{}}
   if(was?.phase==='question'&&n.phase==='answer'&&was.tg?.b&&PAIRK.includes(tgK(qOf(was.qId))))n.lastPair=pairKey(was.current,was.tg.b);
+  skrLog(was,n);
   S=n;stayOn();pilRender();send();
 }
+/* ---------------- skrót wieczoru (skrot.js) ---------------- */
+// Przez całą grę pilot notuje: ile było pytań, największą pomyłkę w liczbach i kto kiedy prowadził. „Cofnij wynik” cofa też te notatki
+function skrLog(was,n){
+  if(!n.players)return;
+  if(was?.phase==='question'&&n.phase==='answer'){n.np=(n.np||0)+1;
+    const r=n.numRes?.at(-1),v=r?numVal(qOf(n.qId)?.answer):null;
+    if(v!=null&&Math.abs(r.g)<1e9){const k=Math.abs(Math.log10((Math.abs(r.g)+1)/(Math.abs(v)+1)));if(k>.2&&k>(n.wt?.k||0))n.wt={p:r.p,q:n.qId,dal:r.g,ma:v,k:+k.toFixed(3)}}}
+  const [a,b]=[...n.players].sort((x,y)=>y.score-x.score),l=a&&a.score>0&&a.score>(b?.score??-1e9)?a.id:null;
+  if(l&&l!==n.lid?.at(-1))n.lid=[...(n.lid||[]),l].slice(-40)}
+let skrF=true,skT=0;try{skrF=localStorage.getItem('zq-skr')!=='0'}catch{}
+// Skrót leci raz: drugi raz dopiero, gdy od poprzedniego było nowe pytanie. TV odsyła, ile film potrwa; gdy milczy, gra idzie dalej sama
+function skrGo(dal){
+  if(!skrF||!S.np||S.sk||S.skNp===S.np)return false;
+  const P=S.players,st=p=>p.st||{},naj=k=>{const p=P.reduce((a,p)=>(st(p)[k]||0)>(st(a)[k]||0)?p:a,P[0]);return{p:p.id,ile:st(p)[k]||0}},w=S.wt&&qOf(S.wt.q);
+  const D={pytan:S.np,pudel:P.reduce((a,p)=>a+(st(p).bad||0),0),pulapek:(S.trapDone||[]).length,minut:Math.round((Date.now()-(S.t0||S.gt||Date.now()))/6e4),seria:naj('best'),magnes:naj('trap'),korona:S.lid||[],wtopa:w?{p:S.wt.p,pyt:fam()?clean(w.text):w.text,dal:S.wt.dal,ma:S.wt.ma}:null};
+  act(n=>{n.menu=false;n.sk={run:uid(),t0:Date.now(),dal,D}});return true}
+function skrTim(){clearTimeout(skT);const k=S?.sk;if(k)skT=setTimeout(skrKoniec,Math.max(0,(k.T?k.t1+k.T-600:k.t0+7000)-Date.now()))}
+function skrKoniec(){clearTimeout(skT);if(!S?.sk)return;act(n=>{const d=n.sk.dal;n.sk=null;n.skNp=n.np;penAdd(n);n.pen=null;n.penDue=null;if(d==='final')finNew(n);else n.phase='end'})}
 // „Cofnij wynik”: stan sprzed kliknięcia Dobrze/Źle
 let UNDO=null;try{UNDO=JSON.parse(localStorage.getItem('zq-undo')||'null')}catch{}
 const canUndo=()=>S?.phase==='answer'&&!!UNDO&&UNDO.g===S.g&&UNDO.q===S.qId;
@@ -603,18 +623,21 @@ function pilRender(){
     h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.${lew?' Na sam koniec lew może oddać tron osobie, która wygrała.':''}</p>${lew?`<div class="mini">${B('newgame','Nowa gra','alt',' data-sure="1"')}</div>`:''}`;
     bar=lew?B('finPlain',`👑 Lew oddaje tron ▶<small>${esc(a.name)}</small>`):B('newgame','Nowa gra','',' data-sure="1"');
   }
+  skrTim();
+  if(S?.sk){const f=S.sk.dal==='final';bk=null;h=`<h2>🎞️ Skrót wieczoru</h2><p class="lead">Na TV leci krótki film z tego wieczoru. Po nim ${f?'ostatnia runda włączy się sama':'podium włączy się samo'}.</p>`;bar=B('skSkip',"⏭ Pomiń skrót",'alt')}
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
   if(menu){bk=['menu','Wróć do gry'];bar='';
     h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div></div>`:''}
     <div class="box"><div class="lab">Wygląd TV</div><div class="row2">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>B('gfx_'+k,l,gfxOf()===k?'ok':'alt')).join('')}</div></div>${codeBox()}
     ${['final','end','ready','intro'].includes(ph)?'':finQs().length?`<div class="box"><div class="lab">Koniec wieczoru</div><div class="act">${B('finNew',`👑 Ostatnia runda<small>pytań: ${finQs().length}</small>`,'',' data-sure="1"')}</div><div class="note">Punkty z gry dają przewagę na start, a wygrać może każdy.</div></div>`:`<div class="box"><div class="lab">Koniec wieczoru</div><div class="note">👑 Ostatnia runda nie ma jeszcze pytań w tym quizie. Zaznacz je w edytorze w kategorii „Ostatnia runda”.</div></div>`}
     <div class="box"><div class="lab">Gra</div><div class="act">${ph==='intro'||ph==='ready'?'':B('toWheel','Skocz do koła fortuny','alt')}<a class="btnA" href="pc.html">✏️ Edytor pytań</a>${B('end','Zakończ grę i pokaż podium','alt',' data-sure="1"')}${B('newgame','Nowa gra (kasuje wyniki)','bad',' data-sure="1"')}</div></div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`}
+  if(menu&&!['final','end','ready','intro'].includes(ph))h=h.replace('<div class="box"><div class="lab">Gra</div>',m=>`<div class="box"><div class="lab">🎞️ Skrót wieczoru przed końcem gry</div><div class="row2">${[['skr1','Leci'],['skr0','Bez skrótu']].map(([k,l])=>B(k,l,skrF===(k==='skr1')?'ok':'alt')).join('')}</div></div>`+m);
   const rep=tvRep?`<div class="box"><div class="lab">⚠️ TV: teledysk nie ruszył</div><div class="note">${esc(tvRep.q)}<br>${esc([tvRep.why,'t='+tvRep.t,'r'+tvRep.ready,'n'+tvRep.net,tvRep.w+'x'+tvRep.h,tvRep.err].filter(Boolean).join(' · '))}</div></div>`:'';
   const old=staleG&&ph!=='setup'?`<div class="box penBox"><div class="lab">Na TV leci nowsza gra</div><div class="note">Ktoś odpalił ją w innym oknie albo na innym telefonie. Ta gra jest starsza, więc TV jej nie słucha.</div><div class="mini">${B('takeTv','Pokaż tę grę na TV','alt',' data-sure="1"')}</div></div>`:'';
   const tv=tvLabel();
   const top=`<div class="bar">${bk?`<button type="button" class="bk" data-a="${bk[0]}">‹ ${esc(bk[1])}</button>`:ph==='setup'?'<a class="bk" href="pc.html">‹ Edytor</a>':'<span></span>'}<span class="barR">${tv}${ph!=='setup'&&!menu?'<button type="button" data-a="menu">☰ Menu</button>':''}</span></div>`;
   // nowe przyciski na dole przez chwilę nie reagują, żeby podwójne kliknięcie nie przeskoczyło ekranu
-  const scr=[ph,ph==='final'?S.fin.ph+(S.fin.run||''):'',S?.qId,S?.pen?.id,menu,S?.introHi,S?.introSelfie,S?.catParent].join(),sig=(bar.match(/data-(a|drawwin)="[^"]*"/g)||[]).join();
+  const scr=[ph,S?.sk?.run,ph==='final'?S.fin.ph+(S.fin.run||''):'',S?.qId,S?.pen?.id,menu,S?.introHi,S?.introSelfie,S?.catParent].join(),sig=(bar.match(/data-(a|drawwin)="[^"]*"/g)||[]).join();
   if(sig!==barSig){barSig=sig;barLock=Date.now()+450;clearTimeout(barT);barT=setTimeout(()=>root?.querySelector('.pBar')?.classList.remove('lock'),450)}
   root.innerHTML=`<div class="pil">${top}<div class="pBody">${old}${rep}${h}${ph!=='setup'&&!menu?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja i poprawki</summary>${scoreHTML()}</details>`:''}</div>${bar?`<div class="pBar${Date.now()<barLock?' lock':''}">${bar}</div>`:''}</div>`;
   if(scr!==pilScr){pilScr=scr;scrollTo(0,0)}
@@ -824,7 +847,7 @@ function finPil(B){
   return{bk:F.prev?['finBack','Cofnij']:null,h:`<h2>${w?`👑 ${esc(w.name)} wygrywa!`:F.duel?'Dogrywka!':'Kto idzie dalej'}</h2><p class="lead">${e?`Pytania się skończyły, więc wygrywa ta osoba, która zaszła najdalej.`:w?'Kliknij niżej, a lew odda tron.':F.duel?`${esc(finNm(P))} walczą o tron. Wygrywa ta osoba, która jako jedyna odpowie dobrze.`:`${lead.length>1?(lead.length>3?`Łeb w łeb, na czele ${lead.length===4?'są 4 osoby':'jest '+lead.length+' osób'}`:'Łeb w łeb: '+esc(finNm(lead))):'Prowadzi '+esc(lead[0].name)}. Kto traci 2 lub więcej, za dobrą odpowiedź idzie podwójnie.`}</p><div class="box"><div class="lab">${FIN_N[F.look][0]}</div>${tab()}</div>`,
     bar:w?B('finCrown',`👑 Na tron ▶<small>${esc(w.name)}</small>`):B('finAsk',F.duel?'Pytanie dogrywki ▶':'Następne pytanie ▶')}}
 function finClick(a,b){const F=S.fin;
-  if(a==='finNew')return act(n=>{penAdd(n);n.pen=null;n.penDue=null;finNew(n)});
+  if(a==='finNew')return skrGo('final')||act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.sk=null;finNew(n)});
   if(a==='finPlain'){const [x,y]=finTop();if(!x||y&&y.score===x.score)return;return act(n=>{n.fin={look:'schody',ph:'win',plain:1,win:x.id,nx:x.id,w0:Date.now(),run:uid(),rd:{},pos:{},d:{},used:[],pick:{}};n.phase='final'})}
   if(!F?.ph)return;
   if(a==='finBack')return act(finBack);
@@ -1110,7 +1133,7 @@ function pilClick(e){
     if(dupName(names)){dupCheck();return toast('Dwa takie same imiona: '+dupName(names))}
     PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}chan?.send({type:'broadcast',event:'picsClear',payload:{}});
     const QZ=dQz();
-    S={g:uid(),v:0,gt:Date.now(),syl:S?.syl};UNDO=null;
+    S={g:uid(),v:0,gt:Date.now(),t0:Date.now(),syl:S?.syl};UNDO=null;
     return act(n=>{n.quiz={id:QZ.id,name:QZ.name||'Quiz',style:QZ.style||'zjeb',cats:QZ.cats||null};n.mode=draftMode;const bd=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);n.players=names.map((name,i)=>({id:uid(),name,score:0,color:PCOL[i%PCOL.length],body:bd[i%bd.length]}));n.phase='ready';n.used=[];n.picker=null;n.current=null;n.wheel=null;n.pen=null;n.penDue=null;n.trapDone=[];const by={};for(const q of qs)if(inQuiz(catOf(q.cat),n.quiz)&&qOK(q,n.quiz))(by[q.cat]=by[q.cat]||[]).push(q.id);for(const k of Object.keys(by)){const par=catOf(k)?.parent;if(par&&by[k].length<5){(by[par]=by[par]||[]).push(...by[k]);delete by[k]}}n.traps=Object.values(by).map(rnd)})
   }
   if(a==='startShow'){anUntil=0;return act(n=>{n.phase='intro';n.introHi=true;n.introSelfie=false})}
@@ -1122,7 +1145,7 @@ function pilClick(e){
   if(/^gfx_/.test(a)){const k=a.slice(4);return act(n=>{n.gfx=k;n.lite=k==='lite'})}
   if(a==='takeTv'){staleG=false;return act(n=>{n.gt=Date.now()})}
   if(a==='undoA')return canUndo()?undoRes():undefined;
-  if(a==='toWheel'){anUntil=0;clearTimeout(window.__anW);return act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})}
+  if(a==='toWheel'){anUntil=0;clearTimeout(window.__anW);return act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.menu=false;n.sk=null;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})}
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
   if(a==='wheelGo')return act(n=>{n.lastSelf=null;n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
   if(a==='backCat')return act(n=>{n.phase='category'});
@@ -1182,7 +1205,7 @@ function pilClick(e){
   if(a==='next'){
     // „Bez kary, dalej” kasuje karę na dobre i liczenie pudeł zaczyna się od nowa
     const pen0=n=>{penAdd(n);n.pen=null;const p=n.penDue&&n.players.find(x=>x.id===n.penDue);if(p?.st)p.st.brow=0;n.penDue=null};
-    if(!playable().length)return act(n=>{pen0(n);if(finQs().length)finNew(n);else n.phase='end'});
+    if(!playable().length)return skrGo(finQs().length?'final':'end')||act(n=>{pen0(n);if(finQs().length)finNew(n);else n.phase='end'});
     return act(n=>{pen0(n);
       if(n.last==='ok'){n.picker=n.tg?.top||n.current;n.phase='pick'}
       else if(n.picker){n.phase='pick'}
@@ -1191,8 +1214,10 @@ function pilClick(e){
     });
   }
   if(a?.startsWith('fin'))return finClick(a,b);
-  if(a==='end')return act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.menu=false;n.phase='end'});
-  if(a==='newgame'){draftPlayers=S?.players?.map(p=>p.name)||null;draftMode=S?.mode||'solo';S={g:uid(),v:0,gt:Date.now(),syl:S?.syl};UNDO=null;return act(n=>{n.phase='setup'})}
+  if(a==='skSkip')return skrKoniec();
+  if(a==='skr1'||a==='skr0'){skrF=a==='skr1';try{localStorage.setItem('zq-skr',skrF?'1':'0')}catch{}return pilRender()}
+  if(a==='end')return S.phase!=='final'&&skrGo('end')||act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.menu=false;n.sk=null;n.phase='end'});
+  if(a==='newgame'){draftPlayers=S?.players?.map(p=>p.name)||null;draftMode=S?.mode||'solo';S={g:uid(),v:0,gt:Date.now(),t0:Date.now(),syl:S?.syl};UNDO=null;return act(n=>{n.phase='setup'})}
 }
 document.addEventListener('click',pilClick);
 document.addEventListener('change',e=>{const id=e.target?.dataset?.selfie;if(mode!=='pilot'||!id||!e.target.files?.[0])return;const p=pl(id);shrinkPic(e.target.files[0],img=>{if(p&&savePic(p.name,img)){chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img}});toast('Selfie '+p.name+' zapisane');draw()}})});
@@ -1565,7 +1590,8 @@ function tvRender(){
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
-  if(ph!=='intro')anStop();else if(S.introSelfie)filmWarm('akcja');
+  if(S?.sk)tvSkr();else if(ph!=='intro')anStop();else if(S.introSelfie)filmWarm('akcja');
+  if(ph==='answer')rysZap();if(ph==='category'&&S.np>1)window.ZQ_DZ?.pobierz('mu-rock');
   const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:'',S?.re||''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
@@ -1730,7 +1756,7 @@ function lkSync(q){const key=S.phase!=='question'?'':S.lek?.q===q.id?q.id+'|'+S.
   lkT=setTimeout(wait,300)}
 const AND=4.8,ANT0=1,anTotal=n=>(ANT0+n*AND)*1000+2900; // ANT0: ekran najpierw spokojnie się pojawia, potem rusza kamera
 // Pominięcie z pilota: zapowiedź zasłania ekran, aż koło będzie gotowe pod spodem, i dopiero gaśnie
-function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);if(el.dataset.film)filmStop();document.querySelector('.tv')?.classList.remove('zapOn');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},750)}
+function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);if(el.dataset.film)filmStop(el);document.querySelector('.tv')?.classList.remove('zapOn');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},750)}
 function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');
   const TG=fam()?['Mistrz kanapy','Król pilota','Ekspert od pierogów','Zawsze ma rację','Spec od krzyżówek','Gwiazda wieczoru','Niepokonany w chińczyka','Pogromca sałatek','Legenda rodzinnych zdjęć','Mistrz drzemki']
     :['Mistrz wymówek','Pije za trzech','Zna odpowiedź, ale nie powie','Król pudła','Legenda osiedla','Ekspert od wszystkiego','Waga ciężka, mózg lekki','Niepokonany w kłótniach','Zawsze ostatni do baru','Postrach Wikipedii','Mózg jak sito, wątroba jak stal','Specjalista od zgadywania'];
@@ -1747,18 +1773,35 @@ function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players
   window.__anT=setTimeout(()=>{tv.classList.remove('zapOn');el.classList.add('out');setTimeout(()=>el.remove(),600)},end+9000)}
 // Zwiastun filmowy (zwiastun.js) zamiast galerii. Pilot nie ma tego pliku, więc długość dla muzyki „Akcja” liczy tym samym wzorem
 const zwiT=n=>{const na=n>18?4:n>12?3:n>7?2:1,nq=n>16?3:n>8?2:1;return 39800+Math.ceil(n/na)*400*[8,10,12,14][na-1]+Math.ceil(n/nq)*800};
-// muzyka filmu pobiera się wcześniej, żeby weszła równo z obrazem
-function filmWarm(id){const d=window.ZQ_DZ;if(!d||filmWarm[id])return filmWarm[id];const r=V()?.rez;if(r&&id==='akcja')(new Image()).src=img(r);return filmWarm[id]=d.wczytaj(d.potrzebne(d.mu(id)))}
-function filmStop(){filmUntil=Date.now()+700;window.ZQ_DZ?.stop(.9);tvBg()}
-function tvZwi(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');ZQ_DZ.stop();
-  const el=document.createElement('div');el.id='annc';el.dataset.film='1';el.className='zwi';document.body.append(el);filmUntil=Date.now()+15e4;tvBg();
+// muzyka filmu pobiera się wcześniej, żeby weszła równo z obrazem; po filmie zwalnia pamięć
+const filmMu={};
+function filmWarm(id){const d=window.ZQ_DZ;if(!d||filmMu[id])return filmMu[id];const r=V()?.rez;if(r&&id==='akcja')(new Image()).src=img(r);return filmMu[id]=d.wczytaj(d.potrzebne(d.mu(id)))}
+function filmStop(el){const id=el.dataset.film;filmUntil=Date.now()+(id==='akcja'?700:0);const d=window.ZQ_DZ;d?.stop(.9);setTimeout(()=>{if(document.getElementById('annc')?.dataset.film===id)return;d?.zwolnij(d.mu(id).p);filmMu[id]=null},1500);tvBg()}
+// wspólna oprawa zwiastuna i skrótu: własna warstwa nad ekranem, scena pod spodem schowana, gra tylko muzyka filmu
+function tvFilm(id,klasa,rob){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');ZQ_DZ.stop();
+  const el=document.createElement('div');el.id='annc';el.dataset.film=id;el.className=klasa;document.body.append(el);filmUntil=Date.now()+15e4;tvBg();
   const live=f=>()=>{if(el.isConnected&&!el.dataset.stop)f()},at=(ms,f)=>setTimeout(live(f),ms);
   at(900,()=>tv.classList.add('zapOn'));
-  Promise.race([filmWarm('akcja'),new Promise(r=>setTimeout(r,2500))]).then(live(()=>{
-    const T=ZQ_ZWI({el,P:[...S.players].sort(()=>Math.random()-.5),fam:fam(),esc,face:faceHTML,at,dz:ZQ_DZ,mu:ZQ_DZ.mu('akcja'),lekki:gfxOf()==='lite',rez:V()?.rez?img(V().rez):''});
-    filmUntil=Date.now()+T+800;
-    // zostaje na ekranie, aż pod spodem stanie koło (anStop); samo znika tylko, gdy pilot zamilknie
-    window.__anT=setTimeout(()=>{tv.classList.remove('zapOn');filmStop();el.classList.add('out');setTimeout(()=>el.remove(),650)},T+9000)}))}
+  Promise.race([filmWarm(id),new Promise(r=>setTimeout(r,3000))]).then(live(()=>{
+    const T=rob({el,esc,face:faceHTML,fam:fam(),at,dz:ZQ_DZ,mu:ZQ_DZ.mu(id),lekki:gfxOf()==='lite'});filmUntil=Date.now()+T+800;
+    // zostaje na ekranie, aż pod spodem stanie następny ekran (anStop); samo znika tylko, gdy pilot zamilknie
+    window.__anT=setTimeout(()=>{tv.classList.remove('zapOn');filmStop(el);el.classList.add('out');setTimeout(()=>el.remove(),650)},T+9000)}))}
+const tvZwi=()=>tvFilm('akcja','zwi',o=>ZQ_ZWI({...o,P:[...S.players].sort(()=>Math.random()-.5),rez:V()?.rez?img(V().rez):''}));
+let skRun=null;
+function tvSkr(){const k=S.sk;if(k.run===skRun)return;skRun=k.run;if(!window.ZQ_SKR||(S.now||0)-k.t0>5000)return;
+  ansAbort();// napisy „3 z rzędu”, piosenka i film z odpowiedzi nie wchodzą na skrót
+  tvFilm('rock','skr',o=>{const T=ZQ_SKR({...o,P:S.players,D:{...k.D,rysunki:rysWyb()}});[0,900,2200].forEach(ms=>setTimeout(()=>chan?.send({type:'broadcast',event:'sk',payload:{run:k.run,T:T-ms}}),ms));return T})}
+// rysunki gości do skrótu: małe kopie zostają na TV, też po odświeżeniu
+let rysL={g:null,L:[]};try{rysL=JSON.parse(localStorage.getItem('zq-rys')||'null')||rysL}catch{}
+let rysK='';
+function rysZap(){const q=qOf(S.qId),k=tgK(q),kal=cFlag(catOf(q?.cat),'draw'),key=[S.g,S.qId,S.tg?.win].join();if(!q||rysK===key||k!=='rys'&&!kal)return;rysK=key;
+  if(rysL.g!==S.g)rysL={g:S.g,L:[]};const qid=S.qId,co=String(q.text||q.answer||'').slice(0,40),c=()=>{const x=document.createElement('canvas');x.width=480;x.height=270;const y=x.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,480,270);return x},
+    add=(p,x)=>{rysL.L=[...rysL.L.filter(r=>r.q!==qid||r.p!==p),{q:qid,p,co,img:x.toDataURL('image/jpeg',.8)}].slice(-12);try{localStorage.setItem('zq-rys',JSON.stringify(rysL))}catch{}};
+  if(kal){if(drawS.q!==qid||!drawS.st.length)return;const x=c();drawS.st.forEach(s=>drawSeg(x,s,0));return add(S.drawBy||S.current,x)}
+  if(shots.q!==qid)return;const I=Object.keys(shots.im),w=(S.tg?.win||[]).filter(i=>shots.im[i])[0],r=rnd(I.filter(i=>i!==w));
+  for(const p of [w,r])if(p){const i=new Image;i.onload=()=>{const x=c();x.getContext('2d').drawImage(i,0,0,480,270);add(p,x)};i.src=shots.im[p]}}
+// najwyżej trzy: najpierw z różnych pytań
+function rysWyb(){if(rysL.g!==S?.g)return[];const A=[...rysL.L].sort(()=>Math.random()-.5),o=[];for(const r of A)if(!o.some(x=>x.q===r.q))o.push(r);for(const r of A)if(!o.includes(r))o.push(r);return o.slice(0,3)}
 function trapLayout(A){const R=innerWidth/innerHeight||16/9,W=100*R,H=92,g=-1,n=A.length,I=[...A.keys()];
   if(n===4&&A.filter(a=>a<1).length===1){const p=A.findIndex(a=>a<1),L=I.filter(i=>i!==p),o=[];o[p]=[-33,0,33,90];o[L[0]]=[17,-22,56,44];o[L[1]]=[1,22,32,42];o[L[2]]=[34,22,32,42];return o}
   const parts=[];(function go(rest,acc){if(!rest.length){parts.push(acc);return}const [f,...o]=rest;go(o,[...acc,[f]]);o.forEach((x,k)=>go(o.filter((_,j)=>j!==k),[...acc,[f,x]]))})(I,[]);
