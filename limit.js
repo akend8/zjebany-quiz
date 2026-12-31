@@ -4,7 +4,7 @@ const LIM=5,DZIEN=15,KEY='zq-limit',CO=30*6e4,ORG='https://supabase.com/dashboar
 const PROJ='https://supabase.com/dashboard/project/'+(String(window.ZQ_CONFIG?.url||'').match(/\/\/([a-z0-9]+)\./)?.[1]||'_')+'/sql/new';
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{return{}}},wr=o=>{S=o;try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
-let S=rd(),box=null,busy=null,sql='';
+let S=rd();if(S.blad==='http'&&/not available yet/i.test(S.opis||''))S.blad='niema';let box=null,busy=null,sql='';
 const wez=async()=>{if(!sql){const t=await (await fetch('limit.sql?v='+Date.now())).text();if(/zq_limit/.test(t))sql=t}return sql};
 const $=s=>document.querySelector(s),MC=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
 const okres=(t=new Date())=>{const y=t.getUTCFullYear(),m=t.getUTCMonth()-(t.getUTCDate()<DZIEN?1:0);return[new Date(Date.UTC(y,m,DZIEN)),new Date(Date.UTC(y,m+1,DZIEN))]};
@@ -18,17 +18,17 @@ async function katalog(){if(S.kat&&Date.now()-S.kat.t<30*864e5)return S.kat;cons
   if(!L.length)return{L:[{id:'egress'}],r};return{t:Date.now(),L:L.slice(0,4).map(x=>({id:x.id,div:x.attributes?.display_divisor||0}))}}
 const naGB=(n,div)=>div?n/div:n>1e5?n/1e9:n;
 async function licz(){const [od,do_]=okres(),K=await katalog();if(K.r?.blad&&K.r.blad!=='siec')return K.r;
-  const R=await Promise.all(K.L.map(m=>rpc('zq_limit',{p_miernik:m.id,p_od:od.toISOString()})));const zle=R.find(r=>r?.blad||r?.status!==200);if(zle)return zle.blad?zle:{blad:'http',status:zle.status,opis:zle.opis};
+  const R=await Promise.all(K.L.map(m=>rpc('zq_limit',{p_miernik:m.id,p_od:od.toISOString()})));const zle=R.find(r=>r?.blad||r?.status!==200);if(zle)return zle.blad?zle:{blad:/not available yet/i.test(zle.opis||'')?'niema':'http',status:zle.status,opis:zle.opis};
   let a=0,b=0,roz=false;const D={};
   R.forEach((r,i)=>{const m=K.L[i],A=r.dane?.data?.attributes||{},doda=(o,fn)=>{const V=o?.variants||[];if(pam(m.id)){roz=true;fn(o?.quantity||0,1)}else if(V.length)for(const v of V){const c=pam(v.variant);if(c)roz=true;fn(v.quantity||0,c)}else fn(o?.quantity||0,0)};
     doda(A.summary,(n,c)=>{c?a+=naGB(n,m.div):b+=naGB(n,m.div)});
     for(const x of A.buckets||[])doda(x,n=>{const k=String(x.start_at).slice(0,10);D[k]=(D[k]||0)+naGB(n,m.div)})});
   return{ok:1,t:Date.now(),od:+od,do:+do_,a,b,roz,dni:Object.entries(D).sort((x,y)=>x[0]<y[0]?-1:1),kat:K.t?K:null}}
 function odswiez(){return busy||(busy=(async()=>{try{const r=await licz();if(r?.ok)wr(r);else if(r?.blad==='siec'&&S.ok)S.nie=r.opis||'brak sieci';else wr({blad:r?.blad||'siec',status:r?.status,opis:r?.opis,t:Date.now()})}finally{busy=null;chip();if(box)rys()}})())}
-const stare=()=>!S.t||Date.now()-S.t>(S.ok?CO:36e5)||(S.ok&&Date.now()>=S.do);
+const stare=()=>!S.t||Date.now()-S.t>(S.ok?CO:S.blad==='niema'?864e5:36e5)||(S.ok&&Date.now()>=S.do);
 const zost=()=>Math.max(0,LIM-Math.max(S.a,S.b));
 function chip(){const e=$('#limit');if(!e)return;const B=$('#limitBar'),T=$('#limitTxt');e.classList.toggle('puste',!S.ok);
-  if(!S.ok){T.textContent=/^brak/.test(S.blad||'brak')?'ile zostało? Połącz':'licznik: sprawdź';B.style.width='0';e.title='Ile pobierania zostało w darmowym limicie Supabase';return}
+  if(!S.ok){T.textContent=S.blad==='niema'?'zużycie ↗':/^brak/.test(S.blad||'brak')?'ile zostało? Połącz':'licznik: sprawdź';B.style.width='0';e.title=S.blad==='niema'?'Otwiera stronę zużycia w Supabase':'Ile pobierania zostało w darmowym limicie Supabase';return}
   const u=Math.max(S.a,S.b),p=Math.min(100,u/LIM*100);T.textContent=u>=LIM?'limit wykorzystany':`zostało ${gb(zost())} z ${LIM} GB`;B.style.width=Math.max(p,1)+'%';B.style.background=p>90?'#ff4d6d':p>70?'#ffd23f':'#3ddc97';e.title=`Pobieranie z Supabase. Zeruje się ${dt(new Date(S.do))}. Kliknij, żeby zobaczyć więcej`}
 const pas=(n,x,op)=>{const p=Math.min(100,x/LIM*100);return`<div class="limP"><div><b>${n}</b><span>${ile(x)} z ${LIM} GB</span></div><div class="ubar"><i style="width:${Math.max(p,1)}%;background:${p>90?'#ff4d6d':p>70?'#ffd23f':'#3ddc97'}"></i></div><small>${op}</small></div>`};
 function wynik(){const u=Math.max(S.a,S.b),dni=Math.max(1,(S.t-S.od)/864e5),tempo=u/dni,na=tempo>0?(LIM-u)/tempo:1e9,kon=new Date(S.t+na*864e5),D=S.dni||[],dz=new Date().toISOString().slice(0,10),dzis=D.find(x=>x[0]===dz)?.[1],mx=D.reduce((m,x)=>x[1]>(m?.[1]??-1)?x:m,null),mxt=mx&&mx[1]>0?`${ile(mx[1])} (${dt(new Date(mx[0]+'T00:00Z'))})`:'';
@@ -48,7 +48,8 @@ function cz2(){return`<h2>🌐 Ile pobierania zostało</h2><p>Teraz klucz, któr
   <div class="limE" hidden></div><div class="foot"><button type="button" class="btn" data-lim="x">Nie teraz</button><button type="button" class="btn red" data-lim="polacz">Połącz</button></div>`}
 const opisB=()=>S.blad==='http'?({401:'Supabase nie przyjął klucza. Mógł wygasnąć albo skopiował się niecały. Zrób nowy.',403:'Klucz nie ma zgody na czytanie zużycia. Zrób nowy i ustaw Read przy Organization settings i przy Usage analytics.',404:'Supabase nie zna tej organizacji. Sprawdź wklejony adres strony zużycia.',429:'Za dużo zapytań naraz. Spróbuj za kilka minut.'}[S.status]||`Supabase odpowiedział błędem ${S.status}.`):'Nie udało się połączyć z Supabase. Sprawdź internet i spróbuj jeszcze raz.';
 function zly(){return`<h2>🌐 Licznik nie działa</h2><p>${E(opisB())}</p>${S.opis?`<p class="limS">Szczegóły: ${E(S.opis)}</p>`:''}<div class="foot"><button type="button" class="btn" data-lim="x">Zamknij</button><button type="button" class="btn" data-lim="nowy">Nowy klucz</button><button type="button" class="btn red" data-lim="odsw">↻ Jeszcze raz</button></div>`}
-function rys(w){const p=box.firstElementChild;p.innerHTML=w==='nowy'?cz2():S.ok?wynik():S.blad==='brak_klucza'?cz2():!S.blad||S.blad==='brak_funkcji'?cz1():zly();p.scrollTop=0;if(p.querySelector('[data-lim=kop]'))wez().catch(()=>{})}
+function niema(){return`<h2>🌐 Supabase jeszcze tego nie podaje</h2><p>Klucz jest dobry i zostaje zapisany. Supabase nie włączył jeszcze podawania zużycia. Licznik sprawdza to raz dziennie, gdy otwierasz edytor, i ruszy sam, jak to włączą.</p><p>Do tego czasu przycisk na górze edytora otwiera stronę zużycia. Patrz tam na „Cached Egress”.</p><div class="foot"><button type="button" class="btn" data-lim="x">Zamknij</button><a class="btn red" href="${ORG}" target="_blank" rel="noopener">Zobacz zużycie ↗</a></div>`}
+function rys(w){const p=box.firstElementChild;p.innerHTML=w==='nowy'?cz2():S.ok?wynik():S.blad==='brak_klucza'?cz2():!S.blad||S.blad==='brak_funkcji'?cz1():S.blad==='niema'?niema():zly();p.scrollTop=0;if(p.querySelector('[data-lim=kop]'))wez().catch(()=>{})}
 const err=t=>{const e=box?.querySelector('.limE');if(e){e.textContent=t;e.hidden=!t;if(t)e.scrollIntoView({block:'nearest'})}};
 function okno(){if(box)return;box=document.createElement('div');box.className='ov';box.innerHTML='<div class="pk pack lim" role="dialog" aria-label="Ile pobierania zostało"></div>';const menu=$('#menu');if(menu)menu.hidden=true;document.body.append(box);rys();if(stare()||!S.ok)odswiezCicho();
   box.onclick=async e=>{if(e.target===box&&!box.querySelector('input'))return zam();const b=e.target.closest('[data-lim]');if(!b)return;const a=b.dataset.lim;
@@ -66,8 +67,9 @@ function okno(){if(box)return;box=document.createElement('div');box.className='o
 const odswiezCicho=async()=>{const b=box;const bylo=S.blad;const r=await licz();if(box!==b||!b||b.querySelector('input'))return;if(r?.ok)wr(r);else if(!(r?.blad==='siec'&&S.ok))wr({blad:r?.blad||'siec',status:r?.status,opis:r?.opis,t:Date.now()});chip();if(S.ok||S.blad!==bylo&&(bylo||S.blad!=='brak_funkcji'))rys()};
 function zam(){box?.remove();box=null}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&box&&!box.querySelector('input'))zam()});
-document.addEventListener('click',e=>{if(e.target.closest('#limit,#mLimit'))okno()});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='limit'){e.preventDefault();okno()}});
+const klik=()=>{if(S.blad==='niema'){const m=$('#menu');if(m)m.hidden=true;open(ORG,'_blank','noopener')}else okno()};
+document.addEventListener('click',e=>{if(e.target.closest('#limit,#mLimit'))klik()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='limit'){e.preventDefault();klik()}});
 const start=()=>{chip();if(stare())odswiez()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.ok&&stare())odswiez()});
 window.ZQlimit={start,okno,licz};
