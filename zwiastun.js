@@ -61,15 +61,16 @@ window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:16e3,t:3200,b:[1,1.2
     kadr(q,`<i class="zwiC"></i><span class="zwiX" style="--n:${g.length}">${g.map(p=>face(p)).join('')}</span>`,d=>go(d.querySelector('.zwiX'),[{transform:`scale(${z})`},{transform:`scale(${z+.07})`}],{duration:q,easing:'linear'}),'cm')}
   // 7. tytuł
   const w=Math.min(17,W*.92/n-1.6);
-  kadr(5200,`${tlo('kino')}<div class="zwiE"><b style="font-size:${fs('MOCNY WIECZÓR',19,W*.84/1.1)}vh">MOCNY WIECZÓR</b><span class="zwiW" style="--w:${w.toFixed(1)}vh">${P.map(p=>`<span>${face(p)}</span>`).join('')}</span><strong>DZIŚ W TYM SALONIE</strong><small>${fam?'Podczas zdjęć nie ucierpiał żaden sernik.':'Podczas zdjęć nie ucierpiało żadne zwierzę. Wątroby owszem.'}</small></div>`,(d,ms)=>{jazda(d,ms);
-    go(d.querySelector('.zwiE>b'),[{opacity:0,transform:'scale(1.5)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.5,0,.8,.6)'});
-    d.querySelectorAll('.zwiW>span').forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(9vh)'},{opacity:1,transform:'none'}],{duration:420,delay:520+i*70}));
-    d.querySelectorAll('strong,small').forEach((x,i)=>go(x,[{opacity:0},{opacity:1}],{duration:500,delay:1350+i*550}))});
+  kadr(6200,`${tlo('kino')}<div class="zwiE"><b style="font-size:${fs('MOCNY WIECZÓR',19,W*.84/1.1)}vh">MOCNY WIECZÓR</b><span class="zwiW" style="--w:${w.toFixed(1)}vh">${P.map(p=>`<span>${face(p)}</span>`).join('')}</span><strong>DZIŚ W TYM SALONIE</strong><small>${fam?'Podczas zdjęć nie ucierpiał żaden sernik.':'Podczas zdjęć nie ucierpiało żadne zwierzę. Wątroby owszem.'}</small></div>`,(d,ms)=>{jasno(d,700);jazda(d,ms);
+    go(d.querySelector('.zwiE>b'),[{opacity:0,transform:'scale(1.16)'},{opacity:1,transform:'none'}],{duration:900,delay:250});
+    d.querySelectorAll('.zwiW>span').forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(9vh)'},{opacity:1,transform:'none'}],{duration:600,delay:1000+i*90}));
+    d.querySelectorAll('strong,small').forEach((x,i)=>go(x,[{opacity:0},{opacity:1}],{duration:700,delay:2100+i*700}))});
   // 8. reżyseria: prowadzący zaprasza do zabawy
   const kto=fam?'ADRIAN':'MOCNY';
-  kadr(5000,`<div class="zwiV"><span class="zwiVf"><img src="${esc(rez||'fx/lew-tlo.webp')}" alt=""></span><i></i></div><div class="zwiVt"><small>REŻYSERIA</small><b style="font-size:${fs(kto,24,W*.42)}vh">${kto}</b><em>Zapraszam do zabawy!</em></div>`,(d,ms)=>{
-    if(!lekki)go(d.querySelector('.zwiVf img'),[{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:ms,easing:'linear'});go(d.querySelector('.zwiV'),[{opacity:0},{opacity:1}],{duration:380});
-    d.querySelectorAll('.zwiVt>*').forEach((x,i)=>go(x,[{opacity:0,transform:i===1?'scale(1.25)':'translateY(3vh)'},{opacity:1,transform:'none'}],{duration:420,delay:[350,750,1500][i]}))});
-  at(t-1600,()=>dz?.cisza(mz,2.2));
+  kadr(8000,`<div class="zwiV"><span class="zwiVf"><img src="${esc(rez||'fx/lew-tlo.webp')}" alt=""></span><i></i></div><div class="zwiVt"><small>REŻYSERIA</small><b style="font-size:${fs(kto,24,W*.42)}vh">${kto}</b><em>Zapraszam do zabawy!</em></div>`,(d,ms)=>{
+    // powoli: tytuł gaśnie, wyłania się zdjęcie, potem napisy jeden po drugim
+    jasno(d,1200);if(!lekki)go(d.querySelector('.zwiVf img'),[{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:ms,easing:'linear'});go(d.querySelector('.zwiV'),[{opacity:0},{opacity:1}],{duration:1600,delay:700,easing:'ease-in-out'});
+    d.querySelectorAll('.zwiVt>*').forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(2.5vh)'},{opacity:1,transform:'none'}],{duration:1000,delay:[2000,2700,3900][i]}))},'wol');
+  at(t-2400,()=>dz?.cisza(mz,3));
   return t};
 })();
