@@ -277,7 +277,7 @@ function viewFor(){
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
   // opis kategorii: TV dostaje samo adres dźwięku następnej piosenki od tyłu, żeby odwrócić ją przed pytaniem
   const nq=S?.phase==='desc'&&qOf(S.nq),nx=nq?.audioId&&(nq.audioRev||cFlag(catOf(nq.cat),'rev'))?{audioId:nq.audioId,revId:revIdOf(nq),audioStart:+nq.audioStart||0}:null;
-  return{nx,fin:finView(),cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),...Object.fromEntries(TGK.filter(k=>cFlag(c,k)).map(k=>[k,true])),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,trzy:!!cFlag(c,'trzy'),zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,tpp:(bgMus?.trapPics||[]).filter(id=>{const z=bgMus?.trapPicQ?.[id];return !z||z.includes(S?.quiz?.id)}),tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},tpar:bgMus?.trapAR||{},wh:bgMus?.wheel?.id||null};
+  return{nx,fin:finView(),cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),...Object.fromEntries(TGK.filter(k=>cFlag(c,k)).map(k=>[k,true])),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,trzy:!!cFlag(c,'trzy'),zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,rez:bgMus?.rez?.id||null,tpp:(bgMus?.trapPics||[]).filter(id=>{const z=bgMus?.trapPicQ?.[id];return !z||z.includes(S?.quiz?.id)}),tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},tpar:bgMus?.trapAR||{},wh:bgMus?.wheel?.id||null};
 }
 // Podgląd menu kategorii w edytorze liczy się tym samym kodem co w prawdziwej grze
 window.ZQ_PV=(C,Q,quiz,o)=>{const k=[cats,qs,S,mode];cats=C;qs=Q;S={...o,quiz,used:[]};mode='pilot';try{return{...viewFor(),pre:[],bg:[],bgn:[]}}finally{[cats,qs,S,mode]=k}};
@@ -309,7 +309,7 @@ function tvConnect(forced){
   chan.on('broadcast',{event:'g5'},({payload:v})=>{if(v?.from&&v.k&&(v.q==='fin'||v.q===S?.qId)&&!g5Got(v))g5Buf[v.k+v.from]={v,n:0}});
   chan.on('broadcast',{event:'bgNext'},({payload})=>window.__bgNext?.(payload?.d||1));
   chan.on('broadcast',{event:'slide'},({payload})=>{if(S?.phase==='intro')window.__slGo?.(payload?.d||1)});
-  chan.on('broadcast',{event:'announce'},()=>{if(mode==='tv')tvAnnounce()});
+  chan.on('broadcast',{event:'announce'},({payload:v})=>{if(mode==='tv')v?.z==='film'&&window.ZQ_ZWI?tvZwi():tvAnnounce()});
   chan.on('broadcast',{event:'names'},({payload:v})=>{if(mode==='tv'&&Array.isArray(v?.n)&&(S?.phase||'setup')==='setup'){if(!tvOnline){tvOnline=true;tvRender()}setNamesShow(v.n.slice(0,20).map(x=>String(x||'').trim().slice(0,40)),true)}});
   chan.on('broadcast',{event:'picsClear'},()=>{PICS={};SKIP={};try{localStorage.removeItem('zq-pics');localStorage.removeItem('zq-skip')}catch{}tvPhaseKey='';tvRender()});
   chan.on('broadcast',{event:'vhello'},()=>{if(S&&S.g)setTimeout(()=>{const old=x=>x?.age!=null?{...x,age:x.age+Date.now()-stAt}:x,w=S.view;chan?.send({type:'broadcast',event:'state',payload:w?{...S,view:{...w,q:old(w.q),fin:old(w.fin)}}:S})},300)});
@@ -425,6 +425,7 @@ function scoreHTML(){
 }
 function codeBox(){return `${castReady?'<div class="box castBox"><div class="lab">Przesyłanie na TV (to samo Wi-Fi)</div><button type="button" data-a="castGo" style="width:100%">📺 Połącz z TV</button><div class="note">'+esc(castMsg||castInfo())+'</div></div>':''}<div class="box"><div class="lab">Kod z telewizora</div><div class="two"><input type="text" inputmode="numeric" maxlength="4" id="tvCode" value="${esc(chanCode||'')}" placeholder="np. 4821" style="font-size:22px;text-align:center"><button type="button" data-a="join">Połącz</button></div><div class="note">${chan?(tvOnline?'✓ Telewizor połączony':'Czekam na telewizor z kodem '+esc(chanCode)+'…'):'Nie połączono'}</div></div>`}
 let anUntil=0; // do kiedy na TV trwa przedstawienie graczy
+let zapF=true;try{zapF=localStorage.getItem('zq-zap')!=='gal'}catch{} // po selfie: zwiastun filmowy albo galeria
 function pilRender(){
   if(mode!=='pilot'||!root)return;
   const ph=S?.phase||'setup';
@@ -450,8 +451,8 @@ function pilRender(){
       h=`<h2>Zasady na TV</h2><p class="lead">Lecą same, karta po karcie. Na końcu wszystkie zostają na ekranie i czekają na Ciebie.</p><div class="box"><div class="lab">Przewijanie kart</div><div class="row2">${B('slPrev','◀ Poprzednia','alt')}${B('slNext','Następna ▶','alt')}</div></div>`;
       bar=B('toSelfie','📸 Zróbmy selfie');
     }else{const hv=S.players.filter(p=>picOf(p)).length,on=Date.now()<anUntil;
-      h=`<h2>📸 Selfie</h2><p class="lead">${on?'Na TV leci przedstawienie graczy. Po nim koło fortuny włączy się samo.':'Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie. Potem przedstaw graczy, a koło fortuny włączy się samo.'}</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick c2">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓':'⏳'}</small></button>`).join('')}</div></div>`;
-      if(on)bar=B('toWheel','⏭ Pomiń, od razu koło','alt');else{bk=['toRules','Zasady'];bar=B('announce','🎤 Przedstaw graczy')}}
+      h=`<h2>📸 Selfie</h2><p class="lead">${on?`Na TV leci ${zapF?'zwiastun':'przedstawienie graczy'}. Po nim koło fortuny włączy się samo.`:`Na TV jest kod. Każdy skanuje go telefonem, klika swoje imię i robi selfie. Potem ${zapF?'puść zwiastun':'przedstaw graczy'}, a koło fortuny włączy się samo.`}</p><div class="box"><div class="lab">Selfie: ${hv} z ${S.players.length}</div><div class="pick c2">${S.players.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small>${picOf(p)?'✓':'⏳'}</small></button>`).join('')}</div></div>`;
+      if(on)bar=B('toWheel','⏭ Pomiń, od razu koło','alt');else{bk=['toRules','Zasady'];h+=`<div class="box"><div class="lab">Co leci po selfie</div><div class="row2">${[['film','🎬 Zwiastun'],['gal','🖼️ Galeria']].map(([k,l])=>B('zap_'+k,l,zapF===(k==='film')?'ok':'alt')).join('')}</div></div>`;bar=B('announce',zapF?'🎬 Puść zwiastun':'🎤 Przedstaw graczy')}}
   }else if(ph==='wheel'){
     const t=S.wheel?.target&&pl(S.wheel.target);
     h=`<h2>${TX('Koło fortuny zjebów','Koło fortuny')}</h2>${t?`<div class="whoP" style="--c:${esc(t.color)}"><small>Wylosowane</small><b>${esc(t.name)}</b><small>Wybiera kategorię i odpowiada.</small></div><div class="mini">${B('spin','🎡 Kręć jeszcze raz','alt')}</div>`:'<p class="lead">Losujemy, kto zaczyna.</p>'}`;
@@ -1116,7 +1117,8 @@ function pilClick(e){
   if(a==='toCards'){chan?.send({type:'broadcast',event:'slide',payload:{d:'go'}});return act(n=>{n.introHi=false})}
   if(a==='toSelfie'){chan?.send({type:'broadcast',event:'slide',payload:{d:'selfie'}});return act(n=>{n.introSelfie=true})}
   if(a==='toRules'){chan?.send({type:'broadcast',event:'slide',payload:{d:-1}});return act(n=>{n.introSelfie=false})}
-  if(a==='announce'){if(Date.now()<anUntil)return;anUntil=Date.now()+anTotal(S.players.length);chan?.send({type:'broadcast',event:'announce',payload:{}});toast('Zapowiedź leci na TV, potem koło fortuny');clearTimeout(window.__anW);pilRender();window.__anW=setTimeout(()=>{anUntil=0;if(S.phase==='intro')act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})},anTotal(S.players.length));return}
+  if(a==='zap_film'||a==='zap_gal'){zapF=a==='zap_film';try{localStorage.setItem('zq-zap',zapF?'film':'gal')}catch{}return pilRender()}
+  if(a==='announce'){if(Date.now()<anUntil)return;const T=zapF?zwiT(S.players.length)-600:anTotal(S.players.length);anUntil=Date.now()+T;chan?.send({type:'broadcast',event:'announce',payload:zapF?{z:'film'}:{}});toast(zapF?'Zwiastun leci na TV, potem koło fortuny':'Zapowiedź leci na TV, potem koło fortuny');clearTimeout(window.__anW);pilRender();window.__anW=setTimeout(()=>{anUntil=0;if(S.phase==='intro')act(n=>{n.menu=false;n.phase='wheel';n.wheel=null;n.picker=null;n.current=null;n.selfPick=false})},T);return}
   if(/^gfx_/.test(a)){const k=a.slice(4);return act(n=>{n.gfx=k;n.lite=k==='lite'})}
   if(a==='takeTv'){staleG=false;return act(n=>{n.gt=Date.now()})}
   if(a==='undoA')return canUndo()?undoRes():undefined;
@@ -1204,7 +1206,7 @@ document.addEventListener('focusout',e=>{if(e.target.matches?.('.plist input'))s
 let actx=null,tvPhaseKey='',lastTvPh=null;
 // po wyjściu z odpowiedzi muzyka/teledysk gra jeszcze chwilę w tle i powoli cichnie
 function fadeKill(el,rm){const v0=el.volume||1;let k=0;const f=setInterval(()=>{k+=1/35;el.volume=Math.max(0,v0*(1-k*k));if(k>=1){clearInterval(f);el.pause();el.volume=1;if(rm){try{el.removeAttribute('src');el.load()}catch{}el.remove()}}},100)}
-let tailUntil=0;
+let tailUntil=0,filmUntil=0; // filmUntil: do kiedy leci zwiastun albo skrót; wtedy gra tylko muzyka filmu
 function tailMedia(){
   karStop();
   const v=document.getElementById('avid');if((v&&!v.paused&&!v.muted)||!au.paused)tailUntil=Date.now()+3700;
@@ -1229,7 +1231,7 @@ function setNamesShow(n,hi){
 function tvInit(){
   root.innerHTML=`<div class="tv"><img class="krolP" id="krolP" src="krol.webp" alt=""><div class="stage" id="stage"></div><div class="score" id="tvScore"></div><div class="nowP" id="nowP"><i class="vinyl"></i><span><small class="npL">Teraz gra</small><b id="nowPt"></b></span></div></div><div class="unlock" id="unlock"><button type="button" id="unBtn">Start ekranu (dźwięk + pełny ekran)</button></div>`;
   const ub=$('#unBtn');ub.focus();
-  const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};$('#unlock').remove();removeEventListener('keydown',unlock,true);try{tvBg()}catch{}};
+  const unlock=()=>{if(!$('#unlock'))return;try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch{};try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{};window.ZQ_DZ?.wznow();$('#unlock').remove();removeEventListener('keydown',unlock,true);try{tvBg()}catch{}};
   $('#unlock').onclick=unlock;addEventListener('keydown',unlock,true);
   tvPhaseKey='';tvRender();if(!window.__menu){window.ZQ_LEW?.start();['fx/gramofon.webp','fx/ramie.svg'].forEach(s=>{(new Image()).src=s})}
   if(window.ZQ_CAST&&window.cast?.framework){
@@ -1267,6 +1269,8 @@ const sfx={
   clink(){const t=T0()+.8;if(!mix())return;[2093,3136,4699].forEach((f,i)=>osc(f,t,1.1-i*.25,{vol:.08-i*.02}))},
   whoosh(){const t=T0();if(!mix())return;noise(t,.45,{vol:.18,bp:300,q:.8,to:3500})},
 };
+// podczas filmu milczą dźwięki ekranu, który czeka pod spodem; odliczanie do północy słychać zawsze
+for(const k in sfx){const f=sfx[k];sfx[k]=(...a)=>{if(Date.now()<filmUntil&&!document.querySelector('.syO'))return;return f.apply(sfx,a)}}
 if(window.ZQ_EF)window.ZQ_EF.sfx=sfx;
 if(window.__pg)window.__pg.kit={sfx,face:p=>faceHTML(p)}; // tylko strona z przykładami
 function confetti(n=36){if(mode==='tv')return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fr=document.createDocumentFragment(),all=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');fr.append(b);all.push(b)}document.body.append(fr);setTimeout(()=>all.forEach(b=>b.remove()),1700)}
@@ -1561,7 +1565,7 @@ function tvRender(){
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
-  if(ph!=='intro')anStop();
+  if(ph!=='intro')anStop();else if(S.introSelfie)filmWarm('akcja');
   const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:'',S?.re||''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
@@ -1700,7 +1704,7 @@ let duckUntil=0;
 function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.phase||'setup';
   const q=v?.q,qc=q&&catOf(q.cat),loud=!!(q&&(q.audioId||q.videoId||q.preAV||q.ytId||qc?.bomb||qc?.lyrics));
   let on=!!L.length&&!$('#unlock')&&(['intro','wheel','pick','category','desc','final','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
-  if(on&&Date.now()<tailUntil){clearTimeout(bgW);bgW=setTimeout(tvBg,tailUntil-Date.now()+50);on=false}
+  {const w=Math.max(tailUntil,filmUntil);if(on&&Date.now()<w){clearTimeout(bgW);bgW=setTimeout(tvBg,w-Date.now()+50);on=false}}
   if(!on)$('#nowP')?.classList.remove('on');else if(npQ||$('#nowP')?.classList.contains('on')){clearTimeout(npW);requestAnimationFrame(npFit);npW=setTimeout(npFit,900)}
   const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3)))*(Date.now()<duckUntil?.35:1):0,k=L.join(',');
   if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgPos=0;bgA.loop=L.length===1;bgA.src=img(L[0])}
@@ -1726,7 +1730,7 @@ function lkSync(q){const key=S.phase!=='question'?'':S.lek?.q===q.id?q.id+'|'+S.
   lkT=setTimeout(wait,300)}
 const AND=4.8,ANT0=1,anTotal=n=>(ANT0+n*AND)*1000+2900; // ANT0: ekran najpierw spokojnie się pojawia, potem rusza kamera
 // Pominięcie z pilota: zapowiedź zasłania ekran, aż koło będzie gotowe pod spodem, i dopiero gaśnie
-function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);document.querySelector('.tv')?.classList.remove('zapOn');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},750)}
+function anStop(){const el=document.getElementById('annc');if(!el||el.dataset.stop||el.classList.contains('out'))return;el.dataset.stop='1';clearTimeout(window.__anT);if(el.dataset.film)filmStop();document.querySelector('.tv')?.classList.remove('zapOn');setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},750)}
 function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');
   const TG=fam()?['Mistrz kanapy','Król pilota','Ekspert od pierogów','Zawsze ma rację','Spec od krzyżówek','Gwiazda wieczoru','Niepokonany w chińczyka','Pogromca sałatek','Legenda rodzinnych zdjęć','Mistrz drzemki']
     :['Mistrz wymówek','Pije za trzech','Zna odpowiedź, ale nie powie','Król pudła','Legenda osiedla','Ekspert od wszystkiego','Waga ciężka, mózg lekki','Niepokonany w kłótniach','Zawsze ostatni do baru','Postrach Wikipedii','Mózg jak sito, wątroba jak stal','Specjalista od zgadywania'];
@@ -1741,6 +1745,20 @@ function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players
   const end=((Z?ANT0:.4)+P.length*D)*1000;setTimeout(live(()=>{sfx.win();confetti(120)}),end+200);
   // zostaje na ekranie, aż pod spodem stanie koło (anStop); samo znika tylko, gdy pilot zamilknie
   window.__anT=setTimeout(()=>{tv.classList.remove('zapOn');el.classList.add('out');setTimeout(()=>el.remove(),600)},end+9000)}
+// Zwiastun filmowy (zwiastun.js) zamiast galerii. Pilot nie ma tego pliku, więc długość dla muzyki „Akcja” liczy tym samym wzorem
+const zwiT=n=>{const na=n>18?4:n>12?3:n>7?2:1,nq=n>16?3:n>8?2:1;return 39800+Math.ceil(n/na)*400*[8,10,12,14][na-1]+Math.ceil(n/nq)*800};
+// muzyka filmu pobiera się wcześniej, żeby weszła równo z obrazem
+function filmWarm(id){const d=window.ZQ_DZ;if(!d||filmWarm[id])return filmWarm[id];const r=V()?.rez;if(r&&id==='akcja')(new Image()).src=img(r);return filmWarm[id]=d.wczytaj(d.potrzebne(d.mu(id)))}
+function filmStop(){filmUntil=Date.now()+700;window.ZQ_DZ?.stop(.9);tvBg()}
+function tvZwi(){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');ZQ_DZ.stop();
+  const el=document.createElement('div');el.id='annc';el.dataset.film='1';el.className='zwi';document.body.append(el);filmUntil=Date.now()+15e4;tvBg();
+  const live=f=>()=>{if(el.isConnected&&!el.dataset.stop)f()},at=(ms,f)=>setTimeout(live(f),ms);
+  at(900,()=>tv.classList.add('zapOn'));
+  Promise.race([filmWarm('akcja'),new Promise(r=>setTimeout(r,2500))]).then(live(()=>{
+    const T=ZQ_ZWI({el,P:[...S.players].sort(()=>Math.random()-.5),fam:fam(),esc,face:faceHTML,at,dz:ZQ_DZ,mu:ZQ_DZ.mu('akcja'),lekki:gfxOf()==='lite',rez:V()?.rez?img(V().rez):''});
+    filmUntil=Date.now()+T+800;
+    // zostaje na ekranie, aż pod spodem stanie koło (anStop); samo znika tylko, gdy pilot zamilknie
+    window.__anT=setTimeout(()=>{tv.classList.remove('zapOn');filmStop();el.classList.add('out');setTimeout(()=>el.remove(),650)},T+9000)}))}
 function trapLayout(A){const R=innerWidth/innerHeight||16/9,W=100*R,H=92,g=-1,n=A.length,I=[...A.keys()];
   if(n===4&&A.filter(a=>a<1).length===1){const p=A.findIndex(a=>a<1),L=I.filter(i=>i!==p),o=[];o[p]=[-33,0,33,90];o[L[0]]=[17,-22,56,44];o[L[1]]=[1,22,32,42];o[L[2]]=[34,22,32,42];return o}
   const parts=[];(function go(rest,acc){if(!rest.length){parts.push(acc);return}const [f,...o]=rest;go(o,[...acc,[f]]);o.forEach((x,k)=>go(o.filter((_,j)=>j!==k),[...acc,[f,x]]))})(I,[]);

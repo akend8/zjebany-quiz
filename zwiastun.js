@@ -1,4 +1,4 @@
-// Zwiastun filmowy: około 40 sekund jak w kinie, z twarzami i imionami graczy. Na razie tylko na stronie z przykładami (podglad.html?film)
+// Zwiastun filmowy: około 40 sekund jak w kinie, z twarzami i imionami graczy. W grze leci po selfie (tvZwi w game.js), do obejrzenia też na podglad.html?film
 // ZQ_ZWI({el,P,fam,quiz,esc,face,at,dz,lekki,mu,rez}): mu to wybrana muzyka z ZQ_DZ.MU, rez to zdjęcie reżysera. Funkcja buduje ujęcia w el i zwraca czas całości w ms
 (()=>{
 // role po „w roli”, bez rodzaju męskiego i żeńskiego; obok tło, które do nich pasuje

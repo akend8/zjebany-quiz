@@ -23,4 +23,4 @@ const skrot=(m,za=0)=>{const od=(m.id==='moja'?m.od:m.w/1000)-za;return graj(m.i
 // kilka sekund na próbę
 let pr=null;const proba=m=>{cisza(pr,.1);pr=skrot(m);const h=pr;if(h)setTimeout(()=>cisza(h,1.5),1e4);return h};
 const wlasna=a=>{delete B.moja;const o=B.moja={};return ctx().decodeAudioData(a).then(b=>{o.b=b;return b.duration}).catch(()=>{delete B.moja;return 0})};
-return{MU,mu,film,skrot,proba,wlasna,maMoja:()=>!!B.moja?.b,potrzebne:m=>[m.p].filter(Boolean),wczytaj,graj,glos,cisza,wznow:()=>ctx().resume?.(),stop(){G.forEach(h=>cisza(h,.15));G=[]},ile:()=>G.length}})();
+return{MU,mu,film,skrot,proba,wlasna,maMoja:()=>!!B.moja?.b,potrzebne:m=>[m.p].filter(Boolean),wczytaj,graj,glos,cisza,wznow:()=>ctx().resume?.(),stop(d=.15){G.forEach(h=>cisza(h,d));G=[]},ile:()=>G.length}})();
