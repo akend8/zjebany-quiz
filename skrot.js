@@ -1,6 +1,6 @@
-// Skrót wieczoru: krótki film na taśmie, tuż przed podium. W grze leci przed ostatnią rundą albo przed podium (tvSkr w game.js), do obejrzenia też na podglad.html?film
+// Skrót wieczoru: krótki film na taśmie, tuż przed podium. W grze leci po ostatniej rundzie, a bez niej od razu przed podium (tvSkr w game.js), do obejrzenia też na podglad.html?film
 // ZQ_SKR({el,P,fam,esc,face,at,dz,lekki,D,mu}) gdzie D to dane z wieczoru; scena bez danych po prostu wypada. Zwraca czas całości w ms.
-// D={pytan,dobrych,pudel,pulapek,minut, seria:{p,ile}, wtopa:{p,pyt,dal,ma}, korona:[p,…], rysunki:[{p,co,img}], magnes:{p,ile}}
+// D={pytan,dobrych,pudel,pulapek,minut, seria:{p,ile}, wtopa:{p,pyt,dal,ma}, korona:[p,…], rysunki:[{p,co,img}], magnes:{p,ile}, fin: ostatnia runda już była, więc zwycięzca jest znany}
 (()=>{
 const go=(e,k,o)=>e?.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.3,1)',...o});
 let cx=null;const szer=t=>{cx=cx||document.createElement('canvas').getContext('2d');cx.font='900 100px Montserrat';return Math.max(.6,cx.measureText(t).width/100)};
@@ -10,6 +10,7 @@ window.ZQ_SKR=({el,P,fam,esc,face,at,dz,lekki,D,mu})=>{
   const W=innerWidth/innerHeight*100,G=id=>P.find(p=>p.id===id);
   // kto wyszedł w trakcie gry, tego scena wypada
   D={...D};for(const k of ['seria','wtopa','magnes'])if(!G(D[k]?.p))D[k]=null;D.korona=(D.korona||[]).filter(G).filter((x,i,a)=>x!==a[i-1]);D.rysunki=(D.rysunki||[]).filter(r=>G(r.p));
+  const kon=D.fin?'A TERAZ PODIUM!':'KTO ZAKŁADA KORONĘ?';
   const fs=(t,max,w)=>Math.min(max,w/szer(t)).toFixed(2);
   const imie=(p,max=9,w=W*.3)=>`<b class="skrI" style="font-size:${fs(p.name,max,w)}vh">${esc(p.name)}</b>`;
   el.classList.add('skr');if(lekki)el.classList.add('lek');
@@ -37,7 +38,7 @@ window.ZQ_SKR=({el,P,fam,esc,face,at,dz,lekki,D,mu})=>{
     kl(5600,'wzory',`${tyt('WTOPA WIECZORU')}<div class="skrQ">${esc(w.pyt)}</div><div class="skrR"><span class="skrA">${face(p)}</span><div class="skrD">${imie(p,8,W*.36)}<span class="skrV zl"><small>odpowiedź</small><b style="font-size:${fs(f(w.dal),11,W*.25)}vh">${esc(f(w.dal))}</b></span></div><div class="skrD dr"><span class="skrV"><small>prawda</small><b style="font-size:${fs(f(w.ma),11,W*.25)}vh">${esc(f(w.ma))}</b></span></div></div><em>${B||(fam?'Liczy się odwaga':'Google płacze')}</em>`,d=>{wejdz(d.querySelector('h2'),350);wejdz(d.querySelector('.skrQ'),650);wejdz(d.querySelector('.skrA'),1300);wejdz(d.querySelector('.skrI'),1450);bum(d.querySelector('.zl'),2050);bum(d.querySelector('.dr .skrV'),3050);wejdz(d.querySelector('.skrW>em'),3750)})}
   // korona: przelatuje po głowach, a na końcu ucieka w górę, żeby nie zdradzić wyniku
   if(D.korona.length>2){const ids=[...new Set(D.korona)].slice(0,6),H=D.korona.filter(x=>ids.includes(x)).filter((x,i,a)=>x!==a[i-1]).slice(-7),il=D.korona.length-1,kr=Math.min(24,W*.8/ids.length-3),k0=Math.min(560,3000/H.length);
-    kl(1500+H.length*k0+1700,'tron',`${tyt('KORONA ZMIENIAŁA GŁOWĘ ',`${il} ${il===1?'RAZ':'RAZY'}`)}<div class="skrB" style="--h:${kr.toFixed(1)}vh">${ids.map(i=>`<span>${face(G(i))}<b style="font-size:${fs(G(i).name,4.6,kr+3)}vh">${esc(G(i).name)}</b></span>`).join('')}<img class="skrX" src="film/korona-hd.webp" alt=""></div><em>${fam?'A gdzie wyląduje na koniec?':'A na czyim łbie wyląduje na koniec?'}</em>`,d=>{
+    kl(1500+H.length*k0+1700,'tron',`${tyt('KORONA ZMIENIAŁA GŁOWĘ ',`${il} ${il===1?'RAZ':'RAZY'}`)}<div class="skrB" style="--h:${kr.toFixed(1)}vh">${ids.map(i=>`<span>${face(G(i))}<b style="font-size:${fs(G(i).name,4.6,kr+3)}vh">${esc(G(i).name)}</b></span>`).join('')}<img class="skrX" src="film/korona-hd.webp" alt=""></div><em>${D.fin?(fam?'A potem przyszła ostatnia runda':'A ostatnia runda i tak miała to w dupie'):fam?'A gdzie wyląduje na koniec?':'A na czyim łbie wyląduje na koniec?'}</em>`,d=>{
       wejdz(d.querySelector('h2'),350);const S=[...d.querySelectorAll('.skrB>span')],x=d.querySelector('.skrX'),st=kr+4;S.forEach((s,i)=>wejdz(s,500+i*80));
       const X=i=>((ids.indexOf(H[i])-(ids.length-1)/2)*st).toFixed(1),s0=1200,kl_=[{transform:`translate(${X(0)}vh,-70vh)`,easing:'cubic-bezier(.4,0,1,1)'}],sum=(H.length+1)*k0;let c=k0;
       H.forEach((_,i)=>{kl_.push({transform:`translate(${X(i)}vh,0)`,offset:c/sum,easing:'cubic-bezier(.3,0,.6,1)'});at(s0+c,()=>{S[ids.indexOf(H[i])]?.animate([{transform:'none'},{transform:'translateY(1.6vh)'},{transform:'none'}],{duration:220})});
@@ -50,7 +51,7 @@ window.ZQ_SKR=({el,P,fam,esc,face,at,dz,lekki,D,mu})=>{
   if(D.magnes?.ile>1){const p=G(D.magnes.p),k=Math.min(6,D.magnes.ile);
     kl(4200,'bar',`${tyt('MAGNES NA PUŁAPKI')}<div class="skrR"><span class="skrA">${face(p)}</span><div class="skrD">${imie(p,11,W*.4)}<div class="skrM kuf">${'<i>🍺</i>'.repeat(k)}</div><strong>${D.magnes.ile} ${odm(D.magnes.ile,'pułapka','pułapki','pułapek')}</strong><em>${fam?'Tyle szczęścia naraz':'Wątroba prosi o urlop'}</em></div></div>`,d=>{wejdz(d.querySelector('h2'),350);wejdz(d.querySelector('.skrA'),550,[{opacity:0,transform:'translateX(-14vh)'},{opacity:1,transform:'none'}]);wejdz(d.querySelector('.skrI'),700);d.querySelectorAll('.skrM i').forEach((x,i)=>{bum(x,1100+i*300)});const e=1100+k*300+200;bum(d.querySelector('strong'),e);wejdz(d.querySelector('em'),e+450)})}
   // koniec: korona wisi, światło gaśnie, pod spodem czeka podium
-  kl(3600,'kino',`<div class="skrE"><img src="film/korona-hd.webp" alt=""><h1 style="font-size:${fs('KTO ZAKŁADA KORONĘ?',13,W*.76)}vh">KTO ZAKŁADA KORONĘ?</h1></div>`,d=>{go(d.querySelector('.skrE img'),[{opacity:0,transform:'translateY(-60vh)'},{opacity:1,transform:'none'}],{duration:1000,delay:450});bum(d.querySelector('h1'),1450)});
+  kl(3600,'kino',`<div class="skrE"><img src="film/korona-hd.webp" alt=""><h1 style="font-size:${fs(kon,13,W*.76)}vh">${kon}</h1></div>`,d=>{go(d.querySelector('.skrE img'),[{opacity:0,transform:'translateY(-60vh)'},{opacity:1,transform:'none'}],{duration:1000,delay:450});bum(d.querySelector('h1'),1450)});
   at(t-1300,()=>dz?.cisza(mz,1.9));
   return t};
 })();

@@ -339,13 +339,14 @@ function skrLog(was,n){
   if(l&&l!==n.lid?.at(-1))n.lid=[...(n.lid||[]),l].slice(-40)}
 let skrF=true,skT=0;try{skrF=localStorage.getItem('zq-skr')!=='0'}catch{}
 // Skrót leci raz: drugi raz dopiero, gdy od poprzedniego było nowe pytanie. TV odsyła, ile film potrwa; gdy milczy, gra idzie dalej sama
-function skrGo(dal){
-  if(!skrF||!S.np||S.sk||S.skNp===S.np)return false;
+function skrGo(){
+  if(S.sk||!skrBedzie())return false;
   const P=S.players,st=p=>p.st||{},naj=k=>{const p=P.reduce((a,p)=>(st(p)[k]||0)>(st(a)[k]||0)?p:a,P[0]);return{p:p.id,ile:st(p)[k]||0}},w=S.wt&&qOf(S.wt.q);
-  const D={pytan:S.np,pudel:P.reduce((a,p)=>a+(st(p).bad||0),0),pulapek:(S.trapDone||[]).length,minut:Math.round((Date.now()-(S.t0||S.gt||Date.now()))/6e4),seria:naj('best'),magnes:naj('trap'),korona:S.lid||[],wtopa:w?{p:S.wt.p,pyt:fam()?clean(w.text):w.text,dal:S.wt.dal,ma:S.wt.ma}:null};
-  act(n=>{n.menu=false;n.sk={run:uid(),t0:Date.now(),dal,D}});return true}
+  const D={pytan:S.np+(S.fin?.used?.length||0),pudel:P.reduce((a,p)=>a+(st(p).bad||0),0),pulapek:(S.trapDone||[]).length,minut:Math.round((Date.now()-(S.t0||S.gt||Date.now()))/6e4),seria:naj('best'),magnes:naj('trap'),korona:S.lid||[],fin:!!S.fin?.win,wtopa:w?{p:S.wt.p,pyt:fam()?clean(w.text):w.text,dal:S.wt.dal,ma:S.wt.ma}:null};
+  act(n=>{n.menu=false;n.sk={run:uid(),t0:Date.now(),D}});return true}
 function skrTim(){clearTimeout(skT);const k=S?.sk;if(k)skT=setTimeout(skrKoniec,Math.max(0,(k.T?k.t1+k.T-600:k.t0+7000)-Date.now()))}
-function skrKoniec(){clearTimeout(skT);if(!S?.sk)return;act(n=>{const d=n.sk.dal;n.sk=null;n.skNp=n.np;penAdd(n);n.pen=null;n.penDue=null;if(d==='final')finNew(n);else n.phase='end'})}
+function skrKoniec(){clearTimeout(skT);if(!S?.sk)return;act(n=>{n.sk=null;n.skNp=n.np;penAdd(n);n.pen=null;n.penDue=null;n.phase='end'})}
+const skrBedzie=()=>skrF&&!!S.np&&S.skNp!==S.np;
 // „Cofnij wynik”: stan sprzed kliknięcia Dobrze/Źle
 let UNDO=null;try{UNDO=JSON.parse(localStorage.getItem('zq-undo')||'null')}catch{}
 const canUndo=()=>S?.phase==='answer'&&!!UNDO&&UNDO.g===S.g&&UNDO.q===S.qId;
@@ -624,14 +625,14 @@ function pilRender(){
     bar=lew?B('finPlain',`👑 Lew oddaje tron ▶<small>${esc(a.name)}</small>`):B('newgame','Nowa gra','',' data-sure="1"');
   }
   skrTim();
-  if(S?.sk){const f=S.sk.dal==='final';bk=null;h=`<h2>🎞️ Skrót wieczoru</h2><p class="lead">Na TV leci krótki film z tego wieczoru. Po nim ${f?'ostatnia runda włączy się sama':'podium włączy się samo'}.</p>`;bar=B('skSkip',"⏭ Pomiń skrót",'alt')}
+  if(S?.sk){bk=null;h=`<h2>🎞️ Skrót wieczoru</h2><p class="lead">Na TV leci krótki film z tego wieczoru. Po nim podium włączy się samo.</p>`;bar=B('skSkip',"⏭ Pomiń skrót",'alt')}
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
   if(menu){bk=['menu','Wróć do gry'];bar='';
     h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div></div>`:''}
     <div class="box"><div class="lab">Wygląd TV</div><div class="row2">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>B('gfx_'+k,l,gfxOf()===k?'ok':'alt')).join('')}</div></div>${codeBox()}
     ${['final','end','ready','intro'].includes(ph)?'':finQs().length?`<div class="box"><div class="lab">Koniec wieczoru</div><div class="act">${B('finNew',`👑 Ostatnia runda<small>pytań: ${finQs().length}</small>`,'',' data-sure="1"')}</div><div class="note">Punkty z gry dają przewagę na start, a wygrać może każdy.</div></div>`:`<div class="box"><div class="lab">Koniec wieczoru</div><div class="note">👑 Ostatnia runda nie ma jeszcze pytań w tym quizie. Zaznacz je w edytorze w kategorii „Ostatnia runda”.</div></div>`}
     <div class="box"><div class="lab">Gra</div><div class="act">${ph==='intro'||ph==='ready'?'':B('toWheel','Skocz do koła fortuny','alt')}<a class="btnA" href="pc.html">✏️ Edytor pytań</a>${B('end','Zakończ grę i pokaż podium','alt',' data-sure="1"')}${B('newgame','Nowa gra (kasuje wyniki)','bad',' data-sure="1"')}</div></div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`}
-  if(menu&&!['final','end','ready','intro'].includes(ph))h=h.replace('<div class="box"><div class="lab">Gra</div>',m=>`<div class="box"><div class="lab">🎞️ Skrót wieczoru przed końcem gry</div><div class="row2">${[['skr1','Leci'],['skr0','Bez skrótu']].map(([k,l])=>B(k,l,skrF===(k==='skr1')?'ok':'alt')).join('')}</div></div>`+m);
+  if(menu&&!['end','ready','intro'].includes(ph))h=h.replace('<div class="box"><div class="lab">Gra</div>',m=>`<div class="box"><div class="lab">🎞️ Skrót wieczoru przed podium</div><div class="row2">${[['skr1','Leci'],['skr0','Bez skrótu']].map(([k,l])=>B(k,l,skrF===(k==='skr1')?'ok':'alt')).join('')}</div></div>`+m);
   const rep=tvRep?`<div class="box"><div class="lab">⚠️ TV: teledysk nie ruszył</div><div class="note">${esc(tvRep.q)}<br>${esc([tvRep.why,'t='+tvRep.t,'r'+tvRep.ready,'n'+tvRep.net,tvRep.w+'x'+tvRep.h,tvRep.err].filter(Boolean).join(' · '))}</div></div>`:'';
   const old=staleG&&ph!=='setup'?`<div class="box penBox"><div class="lab">Na TV leci nowsza gra</div><div class="note">Ktoś odpalił ją w innym oknie albo na innym telefonie. Ta gra jest starsza, więc TV jej nie słucha.</div><div class="mini">${B('takeTv','Pokaż tę grę na TV','alt',' data-sure="1"')}</div></div>`:'';
   const tv=tvLabel();
@@ -829,7 +830,7 @@ function finIn(v){if(finGot(v)||!S.players.some(p=>p.id===v.from))return;
 function finPil(B){
   const F=S.fin,ph=F.ph,P=finWho(F),chips=(L,f)=>`<div class="pick c2">${L.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small style="white-space:nowrap">${f(p)}</small></button>`).join('')}</div>`,
     tab=()=>chips([...S.players].sort((a,b)=>(F.pos[b.id]||0)-(F.pos[a.id]||0)||b.score-a.score),p=>`${F.pos[p.id]||0} z ${FIN_TOP}`);
-  if(ph==='win')return{bk:['finBack',F.plain?'Podium':'Cofnij'],h:`<h2>👑 ${esc(pl(F.win)?.name)} na tronie</h2><p class="lead">Na TV lew oddaje tron i dziękuje za grę. ${F.plain?'':'Możesz na tym skończyć albo pokazać jeszcze podium z nagrodami.'}</p>`,bar:F.plain?B('newgame','Nowa gra','',' data-sure="1"'):B('end','🏆 Podium i nagrody ▶')};
+  if(ph==='win')return{bk:['finBack',F.plain?'Podium':'Cofnij'],h:`<h2>👑 ${esc(pl(F.win)?.name)} na tronie</h2><p class="lead">Na TV lew oddaje tron i dziękuje za grę. ${F.plain?'':skrBedzie()?'Dalej poleci skrót wieczoru, a po nim podium z nagrodami.':'Możesz na tym skończyć albo pokazać jeszcze podium z nagrodami.'}</p>`,bar:F.plain?B('newgame','Nowa gra','',' data-sure="1"'):B('end',skrBedzie()?'🎞️ Skrót wieczoru i podium ▶':'🏆 Podium i nagrody ▶')};
   if(ph==='start'){const n=S.players.filter(p=>F.rd[p.id]).length,q=finLeft(F).length;
     return{bk:['finBack','Wróć do gry'],h:`<h2>Ostatnia runda</h2><p class="lead"><b>${FIN_N[F.look][0]}.</b> Punkty z gry dają tylko przewagę na start, wygrać może każdy.</p><div class="box"><div class="lab">📱 Telefony gotowe: ${n} z ${S.players.length}</div><div class="note">Każdy skanuje kod z TV i klika swoje imię. Kto nie ma telefonu, powie odpowiedź Tobie.</div>${chips(S.players,p=>F.rd[p.id]?'✓':'⏳')}</div>${q<10?`<div class="box penBox"><div class="lab">Mało pytań: ${q}</div><div class="note">Najlepiej mieć zaznaczone 12 lub więcej. Jak się skończą, wygra ta osoba, która zaszła najdalej.</div></div>`:''}`,bar:B('finAdv',`▶ Rozdaj przewagę<small>telefony: ${n} z ${S.players.length}</small>`)}}
   if(ph==='adv')return{bk:['finBack','Telefony'],h:`<h2>${FIN_N[F.look][0]}</h2><p class="lead">Przewaga za punkty z gry: 1. miejsce ${finKr(F,3)}, 2. miejsce 2, 3. miejsce 1. Wygrywa ta osoba, która pierwsza ma ${FIN_TOP}.</p><div class="box"><div class="lab">Start</div>${tab()}</div>`,bar:B('finAsk','Pierwsze pytanie ▶')};
@@ -847,7 +848,7 @@ function finPil(B){
   return{bk:F.prev?['finBack','Cofnij']:null,h:`<h2>${w?`👑 ${esc(w.name)} wygrywa!`:F.duel?'Dogrywka!':'Kto idzie dalej'}</h2><p class="lead">${e?`Pytania się skończyły, więc wygrywa ta osoba, która zaszła najdalej.`:w?'Kliknij niżej, a lew odda tron.':F.duel?`${esc(finNm(P))} walczą o tron. Wygrywa ta osoba, która jako jedyna odpowie dobrze.`:`${lead.length>1?(lead.length>3?`Łeb w łeb, na czele ${lead.length===4?'są 4 osoby':'jest '+lead.length+' osób'}`:'Łeb w łeb: '+esc(finNm(lead))):'Prowadzi '+esc(lead[0].name)}. Kto traci 2 lub więcej, za dobrą odpowiedź idzie podwójnie.`}</p><div class="box"><div class="lab">${FIN_N[F.look][0]}</div>${tab()}</div>`,
     bar:w?B('finCrown',`👑 Na tron ▶<small>${esc(w.name)}</small>`):B('finAsk',F.duel?'Pytanie dogrywki ▶':'Następne pytanie ▶')}}
 function finClick(a,b){const F=S.fin;
-  if(a==='finNew')return skrGo('final')||act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.sk=null;finNew(n)});
+  if(a==='finNew')return act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.sk=null;finNew(n)});
   if(a==='finPlain'){const [x,y]=finTop();if(!x||y&&y.score===x.score)return;return act(n=>{n.fin={look:'schody',ph:'win',plain:1,win:x.id,nx:x.id,w0:Date.now(),run:uid(),rd:{},pos:{},d:{},used:[],pick:{}};n.phase='final'})}
   if(!F?.ph)return;
   if(a==='finBack')return act(finBack);
@@ -1205,7 +1206,7 @@ function pilClick(e){
   if(a==='next'){
     // „Bez kary, dalej” kasuje karę na dobre i liczenie pudeł zaczyna się od nowa
     const pen0=n=>{penAdd(n);n.pen=null;const p=n.penDue&&n.players.find(x=>x.id===n.penDue);if(p?.st)p.st.brow=0;n.penDue=null};
-    if(!playable().length)return skrGo(finQs().length?'final':'end')||act(n=>{pen0(n);if(finQs().length)finNew(n);else n.phase='end'});
+    if(!playable().length)return !finQs().length&&skrGo()||act(n=>{pen0(n);if(finQs().length)finNew(n);else n.phase='end'});
     return act(n=>{pen0(n);
       if(n.last==='ok'){n.picker=n.tg?.top||n.current;n.phase='pick'}
       else if(n.picker){n.phase='pick'}
@@ -1216,7 +1217,7 @@ function pilClick(e){
   if(a?.startsWith('fin'))return finClick(a,b);
   if(a==='skSkip')return skrKoniec();
   if(a==='skr1'||a==='skr0'){skrF=a==='skr1';try{localStorage.setItem('zq-skr',skrF?'1':'0')}catch{}return pilRender()}
-  if(a==='end')return S.phase!=='final'&&skrGo('end')||act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.menu=false;n.sk=null;n.phase='end'});
+  if(a==='end')return skrGo()||act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.menu=false;n.sk=null;n.phase='end'});
   if(a==='newgame'){draftPlayers=S?.players?.map(p=>p.name)||null;draftMode=S?.mode||'solo';S={g:uid(),v:0,gt:Date.now(),t0:Date.now(),syl:S?.syl};UNDO=null;return act(n=>{n.phase='setup'})}
 }
 document.addEventListener('click',pilClick);
