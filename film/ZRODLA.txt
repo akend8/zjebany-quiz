@@ -16,6 +16,5 @@ mu-lunapark    „The Great Fair”, Chris Leutwyler i Max Freeman, z gry SuperT
 mu-klub        „Sky Vibe - High Frequency”, Speedsound (przeróbka: Constantin Pelikan), z gry SuperTuxKart. Licencja: CC BY-SA 3.0.
 Przycięte wersje mają te same licencje co oryginały.
 
-sk-pianino.mp3 „Maple Leaf Rag”, Scott Joplin, 1899 (utwór w domenie publicznej), nuty z biblioteki music21, zagrane od nowa.
 Pozostałe dźwięki i korona-hd.webp zrobione od zera do tego quizu.
 Instrumenty: MuseScore_General (licencja MIT), https://musescore.org

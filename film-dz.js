@@ -14,7 +14,6 @@ const MU=[
  {id:'lunapark',n:'Lunapark',p:'mu-lunapark',k:'mu-lunapark-k',w:13242,t:827.6,b:[4,5,6,7]},
  {id:'klub',n:'Klub',p:'mu-klub',k:'mu-klub-k',w:13152,t:411,b:[8,10,12,14]},
  {id:'orkiestra',n:'Orkiestra',p:'zw-muzyka',k:'zw-koniec',w:13000,t:776,b:[4,5,6,7],za:4.12,od:8.88},
- {id:'pianino',n:'Stare pianino',p:'sk-pianino',skr:1},
  {id:'moja',n:'Moja piosenka',w:13000,t:3200,b:[1,1.25,1.5,1.75],od:0}],
  WSP=['zw-bum','sk-traba','sk-badum','sk-korona','sk-werble'],mu=id=>MU.find(m=>m.id===id)||MU[0];
 // muzyka od pierwszej planszy; własna piosenka gra najpierw stłumiona i otwiera się, gdy wchodzą gracze
@@ -23,7 +22,7 @@ const film=m=>{if(m.id!=='moja')return graj(m.p,{gl:.95,za:m.za||0});const b=B.m
 const finisz=(m,at,T,mz)=>{at(T,()=>cisza(mz(),.18));if(m.id==='orkiestra'){at(T,()=>graj('zw-koniec'));at(T+11e3,()=>graj('zw-bum',{gl:.7}));return}
  at(T+500,()=>graj('zw-bum'));at(T+2500,()=>graj('zw-bum',{gl:.8}));at(T+4e3,()=>graj('sk-werble',{od:1,gl:.9}));at(T+5800,()=>{graj('zw-bum',{gl:.8});const h=m.k?graj(m.k,{gl:.95}):graj('moja',{gl:.9,od:m.od});if(!m.k&&h)at(7e3,()=>cisza(h,3))})};
 // skrót: od razu mocna część
-const skrot=m=>m.id==='moja'?graj('moja',{gl:.75,od:m.od}):graj(m.p,{gl:m.skr?.8:.7,od:m.skr?0:m.od||m.w/1000});
+const skrot=m=>m.id==='moja'?graj('moja',{gl:.75,od:m.od}):graj(m.p,{gl:.7,od:m.od||m.w/1000});
 // kilka sekund na próbę
 let pr=null;const proba=m=>{cisza(pr,.1);pr=skrot(m);const h=pr;if(h)setTimeout(()=>cisza(h,1.5),1e4);return h};
 const wlasna=a=>{delete B.moja;const o=B.moja={};return ctx().decodeAudioData(a).then(b=>{o.b=b;return b.duration}).catch(()=>{delete B.moja;return 0})};

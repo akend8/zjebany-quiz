@@ -13,7 +13,7 @@ window.ZQ_SKR=({el,P,fam,esc,face,sfx,at,dz,lekki,D,mu})=>{
   const fs=(t,max,w)=>Math.min(max,w/szer(t)).toFixed(2);
   const imie=(p,max=9,w=W*.3)=>`<b class="skrI" style="font-size:${fs(p.name,max,w)}vh">${esc(p.name)}</b>`;
   el.classList.add('skr');if(lekki)el.classList.add('lek');
-  el.innerHTML='<div class="skrK"></div>'+(lekki?'':'<i class="skrZ"></i>');const K=el.firstChild;let t=0,nr=0,mz=null; // mz: pianino jak w niemym kinie, ścisza się pod trąbkę
+  el.innerHTML='<div class="skrK"></div>'+(lekki?'':'<i class="skrZ"></i>');const K=el.firstChild;let t=0,nr=0,mz=null; // mz: muzyka, ścisza się pod trąbkę
   const cich=(ms,v=.28)=>{dz?.glos(mz,v,.12);at(ms,()=>dz?.glos(mz,.8,.5))};
   // klatka taśmy wjeżdża od dołu i wypycha poprzednią; w ekranie są najwyżej dwie
   const kl=(ms,tlo,html,f)=>{const s=t,k=++nr;at(s,()=>{const d=document.createElement('div');d.className='skrF';d.innerHTML=`<i class="skrP"></i><i class="skrP r"></i><div class="skrO">${tlo?`<img class="skrT" src="sceny/${tlo}.webp" alt=""><i class="skrC"></i>`:''}<div class="skrW">${html}</div></div><small class="skrN">MOCNY ${String(k).padStart(2,'0')} ▸</small>`;
