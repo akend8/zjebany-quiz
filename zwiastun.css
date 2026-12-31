@@ -28,6 +28,11 @@
 .zwiS.cm .zwiC{background:radial-gradient(circle at 50% 50%,#4a0f1a,#0b0506 70%)}
 .zwiN{position:relative;white-space:nowrap;font-weight:900;letter-spacing:.06em;line-height:1.1;color:#ffe9b8;text-shadow:0 .4vh 0 #3a1c04,0 0 3vh #000}
 .zwiQ+.zwiN{margin-top:42vh}
+.zwiA{position:absolute;inset:0;display:grid;place-items:center}
+.zwiA>*{grid-area:1/1}
+.zwiNo{position:absolute;inset:0;background:#050304}
+.zwiSw{position:absolute;left:50%;top:0;width:84vh;height:100%;margin-left:-42vh;background:linear-gradient(180deg,rgba(255,226,150,.62),rgba(255,214,120,.2) 62%,rgba(255,214,120,0) 88%);clip-path:polygon(36% 0,64% 0,100% 100%,0 100%)}
+.zwiBl{position:absolute;left:50%;top:50%;width:92vh;height:92vh;margin:-57vh 0 0 -46vh;background:radial-gradient(closest-side,rgba(255,232,170,.75),rgba(255,200,90,.28) 45%,rgba(255,190,80,0))}
 .zwiQ{position:relative;height:45vh;margin-bottom:21vh}
 .zwiO{width:min(128vh,90vw);box-sizing:border-box;padding:5vh 4vh;border:.5vh solid #fff6e0;display:grid;gap:2.2vh;text-align:center;justify-items:center}
 .zwiO small{font-size:4.4vh;font-weight:700}

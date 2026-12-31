@@ -1,11 +1,7 @@
 Skąd jest muzyka i korona w zwiastunie i skrócie wieczoru
 
-zw-muzyka.mp3  Fragment utworu „Siege of Laurelmor”, Doug Kaufman (C) 2009, z gry The Battle for Wesnoth (www.wesnoth.org).
-               Licencja: GNU GPL w wersji 2 lub nowszej, https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
-               Zmiany: wycięte 41 sekund od 1:19, ciszej na początku, wyciszenie na końcu. Oryginał: data/core/music/siege_of_laurelmor.ogg
-               w źródłach gry, https://github.com/wesnoth/wesnoth
-Pięć utworów do wyboru. mu-NAZWA.mp3 to fragment (około 49 sekund), mu-NAZWA-k.mp3 to jego zakończenie.
-Zmiany w każdym: wycięty fragment, przytłumiony i cichszy początek, wyrównana głośność, wyciszenie na końcu.
+Pięć utworów do wyboru. mu-NAZWA.mp3 to fragment (około 73 sekundy).
+Zmiany w każdym: wycięty fragment, przytłumiony i cichszy początek, wyrównana głośność, wyciszenie na końcu; mu-akcja i mu-lunapark mają jedno powtórzenie.
 mu-akcja       „Hitman”, Kevin MacLeod (incompetech.com), wersja z gry Hedgewars (przeróbka: sheepluva).
                Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
 mu-rock        „Rock”, HSR (elhombresinremedio.com), z gry Hedgewars (www.hedgewars.org). Licencja: GNU GPL w wersji 2.
@@ -16,5 +12,4 @@ mu-lunapark    „The Great Fair”, Chris Leutwyler i Max Freeman, z gry SuperT
 mu-klub        „Sky Vibe - High Frequency”, Speedsound (przeróbka: Constantin Pelikan), z gry SuperTuxKart. Licencja: CC BY-SA 3.0.
 Przycięte wersje mają te same licencje co oryginały.
 
-Pozostałe dźwięki i korona-hd.webp zrobione od zera do tego quizu.
-Instrumenty: MuseScore_General (licencja MIT), https://musescore.org
+korona-hd.webp zrobiona od zera do tego quizu.

@@ -19,8 +19,8 @@ window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:13e3,t:3200,b:[1,1.2
   go(el.querySelector('.zwiB.a'),[{transform:'translateY(-100%)'},{transform:'none'}],{duration:700});go(el.querySelector('.zwiB.b'),[{transform:'translateY(100%)'},{transform:'none'}],{duration:700});
   // muzyka: mu.w ms cichego wstępu, potem wejście i cięcia równo z bębnem co mu.t ms
   let t=0,mz=null;at(0,()=>{mz=dz?.film(mu)});
-  // jedno ujęcie: twarde cięcie, poprzednie znika dopiero, gdy nowe już stoi
-  const kadr=(ms,html,f,k='')=>{const s=t;at(s,()=>{const d=document.createElement('div');d.className='zwiS '+k;d.innerHTML=html;K.append(d);while(K.children.length>1)K.firstChild.remove();f?.(d,ms)});t+=ms};
+  // jedno ujęcie: twarde cięcie, poprzednie znika dopiero, gdy nowe już stoi; 'wol' = nowe samo się rozjaśnia nad poprzednim
+  const kadr=(ms,html,f,k='')=>{const s=t;at(s,()=>{const d=document.createElement('div');d.className='zwiS '+k;d.innerHTML=html;K.append(d);const st=()=>{while(K.firstChild&&K.firstChild!==d&&d.isConnected)K.firstChild.remove()};k==='wol'?setTimeout(st,850):st();f?.(d,ms)});t+=ms};
   const jazda=(d,ms,a=1.04,b=1.13)=>{if(!lekki)d.querySelectorAll('.zwiT').forEach(x=>{const m=x.dataset.m?-1:1;go(x,[{transform:`scale(${a*m},${a})`},{transform:`scale(${b*m},${b})`}],{duration:ms+200,easing:'linear'})})};
   // odb: tło ma mieć najważniejszą rzecz po lewej
   const img=(s,odb)=>`<img class="zwiT" src="sceny/${s}${odb&&PLIK.includes(s)?'-l':''}.webp" alt=""${odb&&LUSTRO.includes(s)?' data-m="1" style="transform:scaleX(-1)"':''}>`,tlo=(s,odb)=>img(s,odb)+'<i class="zwiC"></i>';
@@ -41,15 +41,23 @@ window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:13e3,t:3200,b:[1,1.2
   const D=mu.t*mu.b[na-1]; // cięcie zawsze równo z bębnem
   G.forEach((g,i)=>{const kl=na>1?'gr':['l','r'][i%2],w=na>1?W*.86/g.length-6:W*.4;
     kadr(D,(na>1?`<div class="zwiG">${g.map(([,k],j)=>{const l=j<g.length/2;return`<span><span class="${rola(k)[1]==='sklep'?'c':l?'':'r'}">${img(rola(k)[1],l)}</span></span>`}).join('')}</div><i class="zwiC gr"></i>`:tlo(rola(g[0][1])[1],i%2))+`<div class="zwiP ${kl}">${g.map(([p,k])=>`<div class="zwiF" style="--c:${esc(p.color)}"><span class="zwiH">${face(p)}</span><span class="zwiD"><b style="font-size:${fs(p.name.toUpperCase(),na>1?9:17,w/1.05)}vh">${esc(p.name.toUpperCase())}</b><small>w roli</small><em>${rola(k)[0]}</em></span></div>`).join('')}</div>`,(d,ms)=>{
-      dz?.graj('zw-bum',{gl:i?.4:.75});jazda(d,ms,i%2?1.1:1.01,i%2?1.01:1.1);const x=na>1?0:i%2?1:-1;
+      jazda(d,ms,i%2?1.1:1.01,i%2?1.01:1.1);const x=na>1?0:i%2?1:-1;
       d.querySelectorAll('.zwiH').forEach((h,j)=>go(h,[{opacity:0,transform:`translateX(${x*9}vh) scale(1.12)`},{opacity:1,transform:'none'}],{duration:900,delay:j*110}));
       d.querySelectorAll('.zwiD').forEach((h,j)=>go(h,[{opacity:0,transform:`translateX(${-x*8}vh)`},{opacity:1,transform:'none'}],{duration:420,delay:140+j*110}))})});
-  // 5. korona spada
-  dz?.finisz(mu,at,t,()=>mz);
-  kadr(2500,`${tlo('tron')}<img class="zwiQ" src="film/korona-hd.webp" alt="">${linia('JEDNA KORONA',12)}`,(d,ms)=>{napis(d,ms);go(d.querySelector('.zwiQ'),[{transform:'translateY(-70vh) rotate(-16deg)',easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'none',offset:.2},{transform:'translateY(-2.4vh)',offset:.27},{transform:'none',offset:.34},{transform:'none'}],{duration:ms})});
-  kadr(1500,tlo(fam?'stadion':'scena')+linia(fam?'ZERO TAKTYKI':'ZERO WSTYDU',14),napis);
-  // 6. szybkie twarze, coraz bliżej (bez błysków: zmienia się tylko twarz na ciemnym tle)
-  const Q0=[...P].sort(()=>Math.random()-.5),Q=[0,1,2,3,4].map(i=>Q0[i%n]),q=360;
+  // 5. korona: ostatnie ujęcie gaśnie, sala powoli się rozjaśnia, korona zjeżdża w smudze światła, a napis czeka, aż stanie
+  // cięcia dalej równo z muzyką, która tu tylko przycicha
+  const r=(ms,k=1)=>Math.max(1,Math.round(ms/mu.t/k))*mu.t*k,wl=mu.t>2e3,KO=wl?4300:r(4200),E=wl?[7000,2600,700]:[r(7000,2),r(2600,2),r(700,mu.t>600?1:2)];
+  at(t,()=>dz?.glos(mz,.5,1.3));at(t+E[0]-200,()=>dz?.glos(mz,.95,.8)); // KO: kiedy korona staje; E: ile trwa korona, hasło i jedna twarz
+  kadr(E[0],`<div class="zwiA">${tlo('tron')}<i class="zwiSw"></i><i class="zwiBl"></i><img class="zwiQ" src="film/korona-hd.webp" alt="">${linia('JEDNA KORONA',12)}<i class="zwiNo"></i></div>`,(d,ms)=>{
+    go(d,[{opacity:0},{opacity:1}],{duration:800,easing:'linear'});jazda(d,ms,1.01,1.08);
+    go(d.querySelector('.zwiNo'),[{opacity:1},{opacity:0}],{duration:1500,delay:800,easing:'ease-in-out'});
+    go(d.querySelector('.zwiSw'),[{opacity:0},{opacity:1}],{duration:1300,delay:1500,easing:'ease-in-out'});
+    go(d.querySelector('.zwiQ'),[{transform:'translateY(-78vh) rotate(-7deg)'},{transform:'translateY(-22vh) rotate(3deg)',offset:.62},{transform:'none'}],{duration:KO-1700,delay:1700,easing:'cubic-bezier(.3,.2,.4,1)'});
+    go(d.querySelector('.zwiBl'),[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1)',offset:.3},{opacity:.45,transform:'scale(1.06)'}],{duration:1500,delay:KO-60});
+    go(d.querySelector('.zwiN'),[{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'none'}],{duration:800,delay:KO+100})},'wol');
+  kadr(E[1],tlo(fam?'stadion':'scena')+linia(fam?'ZERO TAKTYKI':'ZERO WSTYDU',14),(d,ms)=>{go(d,[{opacity:0},{opacity:1}],{duration:450,easing:'linear'});napis(d,ms)},'wol');
+  // 6. cztery twarze, coraz bliżej (bez błysków: zmienia się tylko twarz na ciemnym tle)
+  const Q0=[...P].sort(()=>Math.random()-.5),Q=[0,1,2,3].map(i=>Q0[i%n]),q=E[2];
   Q.forEach((p,i)=>kadr(q,`<i class="zwiC"></i><span class="zwiX">${face(p)}</span>`,d=>go(d.querySelector('.zwiX'),[{transform:`scale(${1+i*.05})`},{transform:`scale(${1.08+i*.05})`}],{duration:q,easing:'linear'}),'cm'));
   // 7. tytuł
   const w=Math.min(17,W*.92/n-1.6);
@@ -62,5 +70,6 @@ window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:13e3,t:3200,b:[1,1.2
   kadr(5000,`<div class="zwiV"><span class="zwiVf"><img src="${esc(rez||'fx/lew-tlo.webp')}" alt=""></span><i></i></div><div class="zwiVt"><small>REŻYSERIA</small><b style="font-size:${fs(kto,24,W*.42)}vh">${kto}</b><em>Zapraszam do zabawy!</em></div>`,(d,ms)=>{
     if(!lekki)go(d.querySelector('.zwiVf img'),[{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:ms,easing:'linear'});go(d.querySelector('.zwiV'),[{opacity:0},{opacity:1}],{duration:380});
     d.querySelectorAll('.zwiVt>*').forEach((x,i)=>go(x,[{opacity:0,transform:i===1?'scale(1.25)':'translateY(3vh)'},{opacity:1,transform:'none'}],{duration:420,delay:[350,750,1500][i]}))});
+  at(t-1600,()=>dz?.cisza(mz,2.2));
   return t};
 })();

@@ -15,12 +15,15 @@ let v=1,g=0,tm=[],P=[],el=null,last=null;const at=(ms,f)=>tm.push(setTimeout(f,m
 const send=(o,fam)=>window.__pg.state({payload:{g:'k'+g,v:++v,players:P.map(p=>({...p,st:{...p.st}})),used:[],current:'p1',picker:'p2',traps:[],quiz:{style:fam?'family':'zjeb',name:'Mocny Wieczór'},...o,view:{cats:C,avail:C.map((c,i)=>({id:c.id,n:6+i})),q:null,pre:[],quiz:{name:'Mocny Wieczór'}}}});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const stop=()=>{ZQ_DZ.stop();tm.forEach(clearTimeout);tm=[];el?.remove();el=null};
+// podczas filmu milczą dźwięki ekranu, który czeka pod spodem (kufel lwa, karty z zasadami); wracają przy kole fortuny i podium
+let S0=null;const glosno=t=>{const f=window.__pg.kit.sfx;S0=S0||{...f};for(const k in S0)f[k]=t?S0[k]:()=>{}};
 // co: z = zwiastun, s = skrót; n = ilu graczy; fam = quiz rodzinny; lekki = tryb lekki
 const graj=({co,n=6,fam=false,lekki=false})=>{stop();g++;P=I.slice(0,n).map(([id,name,color,,score],i)=>({id,name,color,score,st:{ok:5+i%3,bad:3,self:i%2,row:0,best:i===3?5:2,brow:0,trap:i===5?3:1}}));
+  glosno(false);
   send({phase:'ready'},fam);const o=el=document.createElement('div');document.body.append(o);
-  const T=(co==='z'?window.ZQ_ZWI:window.ZQ_SKR)({el:o,P,fam,esc,face:window.__pg.kit.face,sfx:window.__pg.kit.sfx,at,dz:ZQ_DZ,mu:{...ZQ_DZ.mu(wyb[co]),od:wyb[co]==='moja'?mojaOd:ZQ_DZ.mu(wyb[co]).od},rez:rez(),lekki,D:co==='s'?D(n):null});
+  const T=(co==='z'?window.ZQ_ZWI:window.ZQ_SKR)({el:o,P,fam,esc,face:window.__pg.kit.face,at,dz:ZQ_DZ,mu:{...ZQ_DZ.mu(wyb[co]),od:mojaOd},rez:rez(),lekki,D:co==='s'?D(n):null});
   // pod spodem czeka już to, co byłoby dalej w grze: po skrócie podium, po zwiastunie koło fortuny, które samo się kręci
-  at(T-700,()=>send(co==='s'?{phase:'end'}:{phase:'wheel',wheel:null},fam));if(co==='z')at(T+1600,()=>send({phase:'wheel',wheel:{target:P[n>3?3:1].id,spin:g}},fam));at(T,()=>o.classList.add('out'));at(T+650,()=>{o.remove();if(el===o)el=null});return T};
+  at(T-750,()=>glosno(true));at(T-700,()=>send(co==='s'?{phase:'end'}:{phase:'wheel',wheel:null},fam));if(co==='z')at(T+1600,()=>send({phase:'wheel',wheel:{target:P[n>3?3:1].id,spin:g}},fam));at(T,()=>o.classList.add('out'));at(T+650,()=>{o.remove();if(el===o)el=null});return T};
 // wybrana muzyka i zdjęcie reżysera zostają w tej przeglądarce, nigdzie się nie wysyłają
 const LS=(k,v)=>{try{return v===undefined?localStorage.getItem('zq-film-'+k):v===null?localStorage.removeItem('zq-film-'+k):localStorage.setItem('zq-film-'+k,v)}catch{return null}};
 const wyb={z:LS('z')||'akcja',s:LS('s')||'lunapark'};let mojaOd=0;for(const k in wyb)if(wyb[k]==='moja'||!ZQ_DZ.MU.some(m=>m.id===wyb[k]))wyb[k]=k==='z'?'akcja':'lunapark';const rez=()=>LS('rez')||'';
