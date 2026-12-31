@@ -4,6 +4,18 @@ zw-muzyka.mp3  Fragment utworu „Siege of Laurelmor”, Doug Kaufman (C) 2009, 
                Licencja: GNU GPL w wersji 2 lub nowszej, https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
                Zmiany: wycięte 41 sekund od 1:19, ciszej na początku, wyciszenie na końcu. Oryginał: data/core/music/siege_of_laurelmor.ogg
                w źródłach gry, https://github.com/wesnoth/wesnoth
+Pięć utworów do wyboru. mu-NAZWA.mp3 to fragment (około 49 sekund), mu-NAZWA-k.mp3 to jego zakończenie.
+Zmiany w każdym: wycięty fragment, przytłumiony i cichszy początek, wyrównana głośność, wyciszenie na końcu.
+mu-akcja       „Hitman”, Kevin MacLeod (incompetech.com), wersja z gry Hedgewars (przeróbka: sheepluva).
+               Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+mu-rock        „Rock”, HSR (elhombresinremedio.com), z gry Hedgewars (www.hedgewars.org). Licencja: GNU GPL w wersji 2.
+mu-latino      „Hacienda”, Claude Werner (bollen), z gry SuperTuxKart (supertuxkart.net).
+               Licencja: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+mu-lunapark    „The Great Fair”, Chris Leutwyler i Max Freeman, z gry SuperTuxKart. Licencja: GNU GPL w wersji 3 lub nowszej,
+               https://www.gnu.org/licenses/gpl-3.0.html
+mu-klub        „Sky Vibe - High Frequency”, Speedsound (przeróbka: Constantin Pelikan), z gry SuperTuxKart. Licencja: CC BY-SA 3.0.
+Przycięte wersje mają te same licencje co oryginały.
+
 sk-pianino.mp3 „Maple Leaf Rag”, Scott Joplin, 1899 (utwór w domenie publicznej), nuty z biblioteki music21, zagrane od nowa.
 Pozostałe dźwięki i korona-hd.webp zrobione od zera do tego quizu.
 Instrumenty: MuseScore_General (licencja MIT), https://musescore.org
