@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.220';
+const VER='1.221';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -1099,5 +1099,5 @@ async function usageCalc(){const el=document.getElementById('usageTxt');if(!el)r
   const b=document.getElementById('usageBar');b.style.width=Math.max(pct,1)+'%';b.style.background=pct>90?'#ff4d6d':pct>70?'#ffd23f':'#3ddc97'}
 // dla osobnych okien edytora (piosenki.js): te same dane i funkcje, których używa edytor
 const audK=async()=>{revCtx=revCtx||new (window.AudioContext||window.webkitAudioContext)();await revCtx.resume();return revCtx};
-window.ZQpc={get cats(){return cats},get qs(){return qs},get db(){return db},get assets(){return assets},get sel(){return sel},ready,$,esc,toast,mm1,kids,catOf,cF,typeOf,plays,isM,quizList,liveQz,curZ,multiQ,zHas,qzAdd,qzIco,qzCol,pvClip,pvStop,revCut,QDEF,audK,odTylu(b,n){pvStop();const s=revCtx.createBufferSource();s.buffer=b;s.connect(revCtx.destination);revNode=s;s.start(0,Math.max(0,b.duration-n),n)}};
+window.ZQpc={get cats(){return cats},get qs(){return qs},get db(){return db},get assets(){return assets},get sel(){return sel},ready,$,esc,toast,mm1,kids,catOf,cF,typeOf,plays,isM,quizList,pokaz(id){const q=qs.find(x=>x.id===id);if(!q)return false;flush();if(curZ()&&!plays(q,curZ())&&!nw()){curQz='';localStorage.setItem('zq-edit-quiz','')}search='';$('#search').value='';nwTop();checked.clear();if(tab!=='q'){tab='q';$('#app').innerHTML=''}edC=null;sel=q.cat;mCat=true;openQ(id);requestAnimationFrame(()=>requestAnimationFrame(()=>$('.tbl .tr.on')?.scrollIntoView({block:'center'})));return true},liveQz,curZ,multiQ,zHas,qzAdd,qzIco,qzCol,pvClip,pvStop,revCut,QDEF,audK,odTylu(b,n){pvStop();const s=revCtx.createBufferSource();s.buffer=b;s.connect(revCtx.destination);revNode=s;s.start(0,Math.max(0,b.duration-n),n)}};
 }
