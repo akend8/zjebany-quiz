@@ -1,0 +1,19 @@
+/* Przygotowanie piosenek przed wgraniem (piosenki.js) */
+#pio{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
+.pioH{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--b);background:var(--p)}.pioH h2{flex:1;margin:0;font:900 18px Montserrat}
+.pioB{display:none}
+.pioC{flex:1;display:grid;grid-template-columns:minmax(240px,320px) 1fr;min-height:0}
+.pioL{border-right:1px solid var(--b);padding:14px;overflow:auto}.pioL .drop b{color:#fff;font-size:15px}
+#pioR{display:grid;gap:8px;margin-top:12px}.pioP{margin:6px 0 0;padding-left:22px;color:var(--m);display:grid;gap:10px;line-height:1.45}.pioP li::marker{color:var(--r);font-weight:800}
+.pioW{text-align:left;display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--p2);border:1px solid var(--b)}.pioW.on{border-color:var(--r)}.pioW b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pioW small{color:var(--m)}.pioW.ok small{color:#3ddc97}
+.pioD{overflow:auto;padding:14px 18px 0;display:flex;flex-direction:column}.pioD>*{width:100%;max-width:760px;margin-inline:auto;flex:none}
+#pioV{height:clamp(150px,34vh,330px);background:#000;border-radius:12px;position:sticky;top:0;z-index:2}.pioD{padding-top:0!important}#pioV.au{height:54px;background:var(--bg)}
+#pioM{margin-top:12px;display:flex;flex-direction:column;flex:1 0 auto}#pioM fieldset{border:0;padding:0;margin:0;display:grid;gap:14px}#pioM fieldset:disabled{opacity:.5}
+#pioM .tl{margin-bottom:8px}#pioM .tl .no{color:#ffb84d}#pioM .tl>.btn[data-pioz]{min-width:190px;justify-content:flex-start}#pioM .tl .kol{color:var(--m)}#pioM .nud{display:inline-flex;gap:4px}
+#pioM .seg button{flex:0 1 auto;padding:8px 14px}#pioM .qzs{display:flex;flex-wrap:wrap;gap:6px}#pioM textarea{min-height:88px}
+.pioF{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;background:var(--bg);border-top:1px solid var(--b);padding:12px 0;margin-top:14px}.pioF .sum{flex:1;font-size:13px}
+@media(max-width:759px){
+.pioH{padding:8px 12px;gap:8px}.pioH h2{font-size:16px}.pioC{grid-template-columns:1fr}.pioL{border:0}.pioD{display:none;padding:0 12px}
+#pio.det .pioL{display:none}#pio.det .pioD{display:flex}#pio.det .pioB{display:inline-flex}#pio.det .pioH h2{display:none}#pio.det .pioH{justify-content:space-between}
+#pioV{height:clamp(130px,22vh,200px)}#pioM .tl>.btn[data-pioz]{min-width:172px}#pioM .nud{width:100%}#pioM .nud .btn{flex:1;justify-content:center}#pioM .pioT .btn{flex:0 0 auto}
+.pioW{min-height:56px}.pioF{flex-wrap:wrap}.pioF .sum{flex:1 0 100%}.pioF .btn.red{flex:1;justify-content:center}}

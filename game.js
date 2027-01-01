@@ -1240,6 +1240,9 @@ function tailMedia(){
   else if(v&&v.paused){v.removeAttribute('src');v.load();v.remove()}
   clipOff();if(!au.paused)fadeKill(au,false)
 }
+// teledysk dobiega końca pliku (kawałek z okna „Przygotuj piosenki” ma 45 s): dźwięk cichnie przez ostatnie 2 sekundy, zamiast się urwać
+document.addEventListener('timeupdate',e=>{const v=e.target;if(v.id!=='avid'||v.muted||v.paused||v.dataset.gas||!(v.duration>20)||v.duration-v.currentTime>2.4)return;v.dataset.gas=1;
+  const f=setInterval(()=>{if(v.id!=='avid'||!v.isConnected||v.paused)return clearInterval(f);const k=Math.min(1,(v.duration-v.currentTime-.15)/2);v.volume=k>0?Math.max(.01,k*k):.01},50)},true);
 // Płyta przy pytaniu z muzyką: gramofon z ramieniem (style w ruch.css). W trybie lekkim zostaje prosta płyta.
 function discHTML(){
   if(gfxOf()==='lite')return '<div id="qimg" class="vinyl"><i></i></div>';

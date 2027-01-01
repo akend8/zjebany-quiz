@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.216';
+const VER='1.220';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -985,7 +985,7 @@ const isRev=q=>!!(q&&q.audioId&&(q.audioRev||cF(catOf(q.cat),'rev'))),revOK=q=>q
 function wavOf(b){const n=b.length,v=new DataView(new ArrayBuffer(44+n*2)),x=b.getChannelData(0),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([v.buffer],{type:'audio/wav'})}
-async function revCut(id,from){const f=await fetch(ZQ.imgUrl(id));if(!f.ok)throw new Error('plik '+f.status);const R=32000,b=await new OfflineAudioContext(1,1,R).decodeAudioData(await f.arrayBuffer());
+async function revCut(id,from){const f=id instanceof Blob?id:await fetch(ZQ.imgUrl(id));if(f.ok===false)throw new Error('plik '+f.status);const R=32000,b=await new OfflineAudioContext(1,1,R).decodeAudioData(await f.arrayBuffer());
   const n=Math.min(b.length,10*b.sampleRate),a=Math.min(Math.round(from*b.sampleRate),b.length-n),o=new OfflineAudioContext(1,Math.max(1,Math.round(n/b.sampleRate*R)),R),t=o.createBuffer(b.numberOfChannels,n,b.sampleRate);
   for(let c=0;c<b.numberOfChannels;c++)t.copyToChannel(b.getChannelData(c).slice(a,a+n).reverse(),c);const s=o.createBufferSource();s.buffer=t;s.connect(o.destination);s.start();return wavOf(await o.startRendering())}
 const revBad=new Map();let revBusy=false,revT=null;
@@ -1097,5 +1097,7 @@ async function usageCalc(){const el=document.getElementById('usageTxt');if(!el)r
   const mb=total/1048576,pct=Math.min(100,mb/LIMIT_MB*100);
   el.textContent=`${mb<10?mb.toFixed(1):Math.round(mb)} z ${LIMIT_MB} MB`;document.getElementById('usage').title=`Zajęte ${Math.round(pct)}% darmowego limitu (1000 MB na wszystkie zdjęcia, piosenki i filmiki)${miss?'. '+miss+' plików nie udało się sprawdzić':''}`;
   const b=document.getElementById('usageBar');b.style.width=Math.max(pct,1)+'%';b.style.background=pct>90?'#ff4d6d':pct>70?'#ffd23f':'#3ddc97'}
+// dla osobnych okien edytora (piosenki.js): te same dane i funkcje, których używa edytor
+const audK=async()=>{revCtx=revCtx||new (window.AudioContext||window.webkitAudioContext)();await revCtx.resume();return revCtx};
+window.ZQpc={get cats(){return cats},get qs(){return qs},get db(){return db},get assets(){return assets},get sel(){return sel},ready,$,esc,toast,mm1,kids,catOf,cF,typeOf,plays,isM,quizList,liveQz,curZ,multiQ,zHas,qzAdd,qzIco,qzCol,pvClip,pvStop,revCut,QDEF,audK,odTylu(b,n){pvStop();const s=revCtx.createBufferSource();s.buffer=b;s.connect(revCtx.destination);revNode=s;s.start(0,Math.max(0,b.duration-n),n)}};
 }
-
