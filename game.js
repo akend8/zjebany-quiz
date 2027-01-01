@@ -2216,8 +2216,9 @@ function castVid(q){
   setTimeout(chk,7000);
 }
 /* Karaoke po odpowiedzi: najpierw leci śpiewany cytat, a jego słowa zapalają się w tempie piosenki, potem wchodzi teledysk.
+   Tytuł pokazuje się dopiero parę sekund po wejściu teledysku, żeby w trakcie śpiewania nikt go nie widział.
    Plik bez obrazu: po cytacie gra dalej sama piosenka. Bez zaznaczonego końca cytatu od razu teledysk (sama piosenka idzie zwykłą drogą). */
-let kar=null;
+let kar=null;const KAR_TYT=4000;
 const karCyt=q=>!!(q?.lyr&&q.audioId&&q.cytEnd>(+q.audioStart||0)+.4);
 const karOn=q=>!!(q?.lyr&&q.audioId&&(q.ansVideoId||karCyt(q)));
 const lyT=L=>L.flatMap(l=>l.map((w,i)=>240+w.length*38+(/[.!?…]$/.test(w)?450:/[,;:]$/.test(w)?250:0)+(i===l.length-1?350:0)));
@@ -2238,6 +2239,8 @@ function karAns(q){
   const skok=(t,fn)=>{let d=false;const g=()=>{if(d||!mine())return;d=true;fn()},s=()=>{if(!mine())return;if(!v.seeking&&Math.abs(v.currentTime-t)<.05)return g();v.addEventListener('seeked',g,{once:true});try{v.currentTime=t}catch{g()}};if(v.readyState>=1)s();else v.addEventListener('loadedmetadata',s,{once:true})};
   const graj=()=>{v.muted=false;v.volume=1;const p=v.play();if(p&&p.catch)p.catch(e=>{if(mine()){console.error(e);if(cast&&vid)castReport(q,v,'play '+(e?.name||e))}})};
   const cicho=fn=>{let i=0;clearInterval(k.fd);k.fd=setInterval(()=>{if(!mine())return clearInterval(k.fd);v.volume=Math.max(0,1-(i+=.2));if(i>=1){clearInterval(k.fd);fn()}},45)};
+  // tytuł czeka schowany, a pokaże się nawet wtedy, gdy film albo dźwięk nie ruszy
+  let tyt=false;const tytul=()=>{if(tyt||!mine())return;tyt=true;const e=document.querySelector('.tv #ansSlot .ans');if(e){e.classList.remove('kCz','kCo');sfx.whoosh?.()}};
   skok(cyt?A:N,()=>{gotowe=true});
   // początek każdego słowa jako część długości cytatu
   const D=lyT(qLines(q).map(l=>l.split(/\s+/).filter(Boolean))),sum=D.reduce((a,b)=>a+b,0)||1;let s=0;const P=D.map(d=>{const x=s/sum;s+=d;return x});
@@ -2245,22 +2248,21 @@ function karAns(q){
   if(cyt)at(baner?KAR_W+700:0,()=>{bq?.classList.add('lyS');const h=document.querySelector('.tv .qWrap .qLead');if(h)h.innerHTML='<span class="kMic">🎤</span>'+TX('Drzyjcie ryje!','Śpiewamy wszyscy!')});
   const koniec=()=>{
     if(cyt){slowa(W.length);at(500,()=>W[W.length-1]?.classList.remove('now'))}
-    if(zegar){stan='koniec';clearInterval(k.iv);return}
+    if(zegar){stan='koniec';clearInterval(k.iv);at(900,tytul);return}
     const dalej=!cyt||Math.abs(v.currentTime-N)<.6;
     if(vid){stan='film';clearInterval(k.iv);film(dalej)}
-    else{stan='dalej';const g=()=>{const od=v.currentTime;k.iv=setInterval(()=>{if(!mine())return clearInterval(k.iv);if(v.ended||v.currentTime>=od+30){clearInterval(k.iv);cicho(()=>{v.pause();v.volume=1})}},200)};clearInterval(k.iv);if(dalej)g();else cicho(()=>{v.pause();skok(N,()=>{graj();g()})})}
+    else{stan='dalej';at(KAR_TYT-1500,tytul);const g=()=>{const od=v.currentTime;k.iv=setInterval(()=>{if(!mine())return clearInterval(k.iv);if(v.ended||v.currentTime>=od+30){clearInterval(k.iv);cicho(()=>{v.pause();v.volume=1})}},200)};clearInterval(k.iv);if(dalej)g();else cicho(()=>{v.pause();skok(N,()=>{graj();g()})})}
   };
   // cytat gaśnie, a na jego miejscu otwiera się teledysk
   const film=dalej=>{
-    let a=false,b=dalej;const go=()=>{if(a&&b)pokaz()};
+    let a=false,b=dalej;const go=()=>{if(a&&b)pokaz()};at(KAR_TYT+4000,tytul);
     const w=document.querySelector('.tv .qWrap');w?.classList.add('kGas');at(340,()=>{a=true;go()});
     if(!dalej)cicho(()=>{v.pause();skok(N,()=>{b=true;go()})});
   };
   const pokaz=()=>{
-    const w=document.querySelector('.tv .qWrap');if(!w)return;const an=w.querySelector('.ans'),r0=an?.getBoundingClientRect(),box=document.createElement('div');box.className='qImg ytBox kBox';
+    const w=document.querySelector('.tv .qWrap');if(!w)return;const box=document.createElement('div');box.className='qImg ytBox kBox';
     w.classList.add('kFilm');w.children[1]?.classList.length||!w.children[1]?w.insertBefore(box,w.children[1]||null):w.children[1].replaceWith(box);w.style.gridTemplateRows='';w.style.alignContent='';
-    if(an&&r0){const r1=an.getBoundingClientRect();an.style.animation='none';an.animate([{transform:`translateY(${(r0.top-r1.top).toFixed(1)}px)`},{transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.8,.2,1)'})}
-    sfx.whoosh?.();
+    sfx.whoosh?.();at(KAR_TYT,tytul);
     if(!cast){v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000';v.classList.add('fromDisc');box.append(v);graj();return}
     const iris=document.createElement('div');iris.className='castIris';iris.innerHTML='<i></i>';let c0='';
     const fit=()=>{const b=box.getBoundingClientRect();if(!b.width)return;const c=[b.left+5,b.top+5,b.width-10,b.height-10].map(Math.round),x=c.join();if(x!==c0){c0=x;const pos=`left:${c[0]}px;top:${c[1]}px;width:${c[2]}px;height:${c[3]}px`;v.style.cssText=pos;iris.style.cssText=pos}};
@@ -2270,7 +2272,7 @@ function karAns(q){
     if(!mine())return karStop();const n=now();
     if(stan==='czeka'){
       if(n-t0<czekaj||S.pen)return;
-      if(!cyt){if(gotowe)koniec();else if(n-t0>czekaj+15000){karStop();if(cast)castReport(q,v,'stoi')}return}
+      if(!cyt){if(gotowe)koniec();else if(n-t0>czekaj+15000){tytul();karStop();if(cast)castReport(q,v,'stoi')}return}
       if(gotowe){stan='cytat';ruch=n;ost=v.currentTime;graj()}else if(n-t0>czekaj+6000){stan='cytat';zegar=n;if(cast&&vid)castReport(q,v,'stoi')}
       return}
     // gdy dźwięk nie ruszy, słowa i tak zapalą się w tym samym tempie, tylko z zegara
@@ -2337,7 +2339,7 @@ function tvAnswer(){
   if(W4()&&$('#whyT')){slot.innerHTML='';const y=$('#whyT');y.classList.remove('on');y.innerHTML=q?.why?`<b>Dlaczego?</b><span style="font-size:${fit4(q.why,118,2,4.6)}vh">${esc(q.why)}</span>`:'';if(q?.why)setTimeout(()=>{if(live())y.classList.add('on')},OPT_T+900);return}
   setTimeout(()=>{if(!live())return;
   lockBox(q);
-  const gc=catOf(q?.cat);const aDel=Math.max(q?.opts?(S.optPick!=null?OPT_T:300)/1000:0,karOn(q)?0:q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0);slot.innerHTML=q?.tri||gc?.szp?'':((gc?.duel||gc?.auc||gc?.vote||gc?.bomb||tgK(q))||q?.answerImageId)&&!q?.answer?'':`<div class="ans${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${q?.opts&&q.optOk!=null?'ABCD'[q.optOk]+': ':''}${esc(q?.answer||'Mówi prowadzący')}</div>`;
+  const gc=catOf(q?.cat);const aDel=Math.max(q?.opts?(S.optPick!=null?OPT_T:300)/1000:0,karOn(q)?0:q?.preAV?5:q?.answerImageId?(gc?.faces||q.zoom?2.3:1.9):0);slot.innerHTML=q?.tri||gc?.szp?'':((gc?.duel||gc?.auc||gc?.vote||gc?.bomb||tgK(q))||q?.answerImageId)&&!q?.answer?'':`<div class="ans${karOn(q)?q.ansVideoId?' kCz kCo':' kCz':''}${(L=>L>85?' a3':L>55?' a2':L>32?' a1':'')((q?.answer||'').length)}" style="animation-delay:${aDel}s"><small>Poprawna odpowiedź</small>${q?.opts&&q.optOk!=null?'ABCD'[q.optOk]+': ':''}${esc(q?.answer||'Mówi prowadzący')}</div>`;
   {const qt=document.querySelector('.tv .qText'),a=slot.querySelector('.ans'),med=q?.ansVideoId||q?.videoId||q?.preAV||q?.audioVideo||q?.audioId,wait=med?Math.max(aDel,S.last==='bad'?7:5.5):aDel;
    if(qt&&a&&!q?.ytId&&(!med||document.querySelector('.tv .qWrap')?.dataset.lock)&&!qt.classList.contains('emo')&&!gc?.num&&!gc?.draw){a.remove();a.style.animationDelay='0s';setTimeout(()=>{if(live()&&qt.isConnected)qt.replaceWith(a)},wait*1000)}}
   if(gc?.num){const m=String(q?.answer||'').replace(/\s/g,'').match(/-?\d+(?:[.,]\d+)?/),val=m?parseFloat(m[0].replace(',','.')):null,unit=String(q?.answer||'').replace(/[-\d\s.,]+/,'').trim(),dec=m&&/[.,]/.test(m[0])?m[0].split(/[.,]/)[1].length:0;
