@@ -2,7 +2,7 @@
    Gdy przeglądarka na to nie pozwala albo brakuje miejsca, muzyka gra tak jak dawniej, prosto z adresu. */
 window.ZQ_PAM=(()=>{
 const NAZWA='zq-muzyka',MAX=400e6,ZAPAS=150e6;
-let skl=null,lista=[],naStart=null,wyl=false;const mam=new Map(),trwa=new Map(),url=new Map();
+let pob=0,skl=null,lista=[],naStart=null,wyl=false;const mam=new Map(),trwa=new Map(),url=new Map();
 const klucz=id=>location.origin+'/__muzyka/'+encodeURIComponent(id),idZ=r=>decodeURIComponent(new URL(r.url).pathname.split('/').pop());
 const otw=()=>skl||(skl=(async()=>{try{if(!window.caches)return null;const c=await caches.open(NAZWA);for(const k of await c.keys()){const r=await c.match(k);mam.set(idZ(k),+r?.headers.get('x-b')||0)}naStart=[...mam.keys()];navigator.storage?.persist?.().catch(()=>{});return c}catch(e){console.warn('pamięć muzyki',e?.name);return null}})());
 const suma=()=>[...mam.values()].reduce((a,b)=>a+b,0);
@@ -14,7 +14,7 @@ const gotowy=id=>url.get(id)||'';
 function wez(id,adres){if(url.has(id))return Promise.resolve(url.get(id));if(trwa.has(id))return trwa.get(id);
   const p=(async()=>{const c=await otw();let b=null;
     try{const r=c&&await c.match(klucz(id));if(r)b=await r.blob();if(b&&!b.size)b=null}catch{}
-    if(!b){const f=await fetch(adres);if(!f.ok)throw new Error('muzyka '+f.status);b=await f.blob();
+    if(!b){const f=await fetch(adres);if(!f.ok)throw new Error('muzyka '+f.status);b=await f.blob();pob+=b.size;
       if(c&&await miejsce(b.size))try{await c.put(klucz(id),new Response(b,{headers:{'content-type':b.type||'audio/mpeg','x-b':String(b.size)}}));mam.set(id,b.size);const r=await c.match(klucz(id));if(r)b=await r.blob()}catch(e){console.warn('pamięć muzyki',e?.name)}}
     const a=URL.createObjectURL(b);url.set(id,a);for(const [k,v] of url){if(url.size<=3)break;if(k!==id&&k!==gra){url.delete(k);URL.revokeObjectURL(v)}}
     return a})().finally(()=>trwa.delete(id));
@@ -22,4 +22,4 @@ function wez(id,adres){if(url.has(id))return Promise.resolve(url.get(id));if(trw
 let gra='';
 // plik z pamięci nie chce grać: wyrzucam go i do końca wieczoru gram prosto z adresu
 async function zly(id){wyl=true;mam.delete(id);const c=await otw();try{await c?.delete(klucz(id))}catch{}}
-return{ustaw,gotowy,wez,zly,gram:id=>{gra=id},get wyl(){return wyl},info:()=>naStart&&lista.length?[lista.filter(id=>mam.has(id)).length,lista.length,naStart.filter(id=>lista.includes(id)).length,Math.round(suma()/1e6)]:null}})();
+return{ustaw,gotowy,wez,zly,gram:id=>{gra=id},get wyl(){return wyl},get pob(){return pob},info:()=>naStart&&lista.length?[lista.filter(id=>mam.has(id)).length,lista.length,naStart.filter(id=>lista.includes(id)).length,Math.round(suma()/1e6)]:null}})();

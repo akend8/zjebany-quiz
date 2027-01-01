@@ -165,7 +165,7 @@ const tvLabel=()=>chan&&tvOnline?'<span class="tvS on">● TV</span>':`<span cla
 /* --- telefon prowadzącego nie gaśnie w trakcie gry --- */
 let wkL=null,wkB=false;
 async function stayOn(){
-  const on=mode==='pilot'&&!document.hidden&&!!S&&!idleG();
+  const on=mode==='pilot'&&!document.hidden&&!!S&&(!idleG()||!!S.test);
   if(!on){if(wkL&&!document.hidden){wkL.release().catch(()=>{});wkL=null}return}
   if(wkL||wkB||!navigator.wakeLock)return;wkB=true;
   try{const w=wkL=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{if(wkL===w)wkL=null})}catch{}finally{wkB=false}
@@ -224,6 +224,7 @@ function pilJoin(code){
   chan.on('broadcast',{event:'vhello'},()=>send());
   chan.on('broadcast',{event:'tvat'},({payload:t})=>tvAt(t));
   chan.on('broadcast',{event:'sk'},({payload:v})=>{if(S?.sk&&v?.run===S.sk.run&&!S.sk.T&&v.T>0)act(n=>{n.sk.T=+v.T;n.sk.t1=Date.now()})});
+  chan.on('broadcast',{event:'tstrep'},({payload:v})=>window.ZQ_TEST?.odbierz(v));
   chan.on('broadcast',{event:'tvrep'},({payload:r})=>{tvRep=r&&r.why!=='ok'?r:null;draw()});
   chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!(isFinite(v.lat)&&isFinite(v.lon))||!cFlag(catOf(qOf(S.qId)?.cat),'map'))return;act(n=>{n.pins={...(n.pins||{}),[v.from]:{lat:+v.lat,lon:+v.lon}}})});
   chan.on('broadcast',{event:'guess'},({payload:v})=>{if(!S||S.phase!=='question'||!v?.from||!S.players?.some(p=>p.id===v.from)||!isFinite(v.v)||!cFlag(catOf(qOf(S.qId)?.cat),'num'))return;if(S.guesses?.[v.from]===v.v)return;act(n=>{n.guesses={...(n.guesses||{}),[v.from]:+v.v}})});
@@ -277,7 +278,8 @@ function catIcon(c){if(!c)return'';if(c.icon)return c.icon;const p=catOf(c.paren
 const ALLPLAY=c=>['auc','num','map','vote','bomb','mina','rys','szp','ank','malarz','skala','globus','stoper','gluchy','zkola','czarna','cialo','dom','buzia'].some(k=>cFlag(c,k));
 const revIdOf=q=>q.revClip&&q.revClip.a===q.audioId&&q.revClip.from===(+q.audioStart||0)?q.revClip.id:null;
 // zdjęcia do pułapki wybrane dla tego quizu
-const viewTpp=()=>(bgMus?.trapPics||[]).filter(id=>{const z=bgMus?.trapPicQ?.[id];return !z||z.includes(S?.quiz?.id)});
+// (quiz testowy bierze tylko 6, żeby nie zużywać limitu)
+const viewTpp=()=>S?.test?(bgMus?.trapPics||[]).slice(0,6):(bgMus?.trapPics||[]).filter(id=>{const z=bgMus?.trapPicQ?.[id];return !z||z.includes(S?.quiz?.id)});
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
   if(q){vq={preAI:q.answerImageId||null,preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),revId:revIdOf(q),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,audioAnsStart:+q.audioAnsStart||0,cytEnd:+q.audioCytEnd||0,lyr:!!cFlag(catOf(q.cat),'lyrics'),videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
@@ -289,7 +291,7 @@ function viewFor(){
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
   // opis kategorii: TV dostaje samo adres dźwięku następnej piosenki od tyłu, żeby odwrócić ją przed pytaniem
   const nq=S?.phase==='desc'&&qOf(S.nq),nx=nq?.audioId&&(nq.audioRev||cFlag(catOf(nq.cat),'rev'))?{audioId:nq.audioId,revId:revIdOf(nq),audioStart:+nq.audioStart||0}:null;
-  return{nx,fin:finView(),cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),...Object.fromEntries(TGK.filter(k=>cFlag(c,k)).map(k=>[k,true])),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,trzy:!!cFlag(c,'trzy'),zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,rez:bgMus?.rez?.id||null,tpp:viewTpp(),tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},tpar:bgMus?.trapAR||{},wh:bgMus?.wheel?.id||null};
+  return{nx,fin:finView(),cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),...Object.fromEntries(TGK.filter(k=>cFlag(c,k)).map(k=>[k,true])),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,trzy:!!cFlag(c,'trzy'),zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:S?.test?[]:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,rez:bgMus?.rez?.id||null,tpp:viewTpp(),tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},tpar:bgMus?.trapAR||{},wh:bgMus?.wheel?.id||null};
 }
 // Podgląd menu kategorii w edytorze liczy się tym samym kodem co w prawdziwej grze
 window.ZQ_PV=(C,Q,quiz,o)=>{const k=[cats,qs,S,mode];cats=C;qs=Q;S={...o,quiz,used:[]};mode='pilot';try{return{...viewFor(),pre:[],bg:[],bgn:[]}}finally{[cats,qs,S,mode]=k}};
@@ -309,7 +311,7 @@ function tvConnect(forced){
   if(!ZQ.sb){return}
   chan=ZQ.sb.channel('zq-'+code,{config:{broadcast:{self:false}}});
   chan.on('broadcast',{event:'state'},({payload})=>{if(payload&&payload.g){tvOnline=true;sylAt(payload.now);
-    const go=()=>{const was=S;take(payload);if(S!==was)stAt=Date.now();tvPotw();sylTv();for(const k in g5Buf)if(g5Got(g5Buf[k].v))delete g5Buf[k]};
+    const go=()=>{const was=S;take(payload);window.ZQ_TEST?.stan(S);if(S!==was)stAt=Date.now();tvPotw();sylTv();for(const k in g5Buf)if(g5Got(g5Buf[k].v))delete g5Buf[k]};
     if(window.ZQ_W5?.napiecie&&window.ZQ_5?.trzymaj(S,payload,go,napi(payload)))return tvPotw(payload);go()}});
   chan.on('broadcast',{event:'pic'},({payload:v})=>{if(v?.skip&&pkey(v.name)){SKIP[pkey(v.name)]=1;try{localStorage.setItem('zq-skip',JSON.stringify(SKIP))}catch{}picArrived();return}if(savePic(v?.name,v?.img)){delete SKIP[pkey(v.name)];picArrived()}});
   chan.on('broadcast',{event:'pin'},({payload:v})=>{if(!v?.from||S?.phase!=='question')return;if(tvBuf.q!==S.qId)tvBuf={q:S.qId,pin:{},vote:{},guess:{}};tvBuf.pin[v.from]=v});
@@ -482,7 +484,7 @@ function pilRender(){
     ${quizList().length>1?qzWyb():''}${qzPusty(dQz())?'<p class="hint" style="color:#ffb347;font-weight:800">⚠️ W tym quizie nie ma jeszcze żadnego pytania. Wybierz inny albo włącz pytania w edytorze.</p>':''}<div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
     <label>${draftMode==='team'?'Drużyny':'Gracze'}</label>
     <div class="plist">${draftPlayers.map((n,i)=>`<div><input type="text" data-i="${i}" value="${esc(n)}" placeholder="${draftMode==='team'?'Nazwa drużyny':'Imię'} ${i+1}"><button type="button" data-rm="${i}">Usuń</button></div>`).join('')}</div><p class="hint dupM" id="dupM" hidden></p>
-    <div class="act">${B('addp','+ Dodaj '+(draftMode==='team'?'drużynę':'gracza'),'alt')}</div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`;
+    <div class="act">${B('addp','+ Dodaj '+(draftMode==='team'?'drużynę':'gracza'),'alt')}</div>${window.ZQ_TEST?`<div class="act" style="margin-top:26px">${B('tstGo','🧪 Quiz testowy<small>sprawdza płynność na TV, sam leci około 6 minut</small>','alt')}</div>`:''}<p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`;
     bar=B('go','Start gry!');setTimeout(namesSend,300);
   }else if(ph==='ready'){
     h=`<h2>Gotowi?</h2><p class="lead">Na TV wisi ekran ${esc(APP)}. Jak wszyscy siedzą, odpal show: ruszy powitanie i muzyka.</p>`;
@@ -650,7 +652,8 @@ function pilRender(){
     bar=B('trapGo','▶ Koniec pułapki, gramy')}
   skrTim();
   if(S?.sk){bk=null;h=`<h2>🎞️ Podsumowanie wieczoru</h2><p class="lead">Na TV leci film z tego wieczoru${S.sk.T?`, razem około ${Math.round(S.sk.T/1e4)*10} s`:''}. Po nim podium włączy się samo.</p>`;bar=B('skSkip','⏭ Pomiń podsumowanie','alt')}
-  const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
+  const tst=!!(S?.test&&window.ZQ_TEST);if(tst){bk=null;({h,bar}=ZQ_TEST.ekran(S,B))}
+  const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup'&&!tst;
   if(menu){bk=['menu','Wróć do gry'];bar='';
     h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div>${tvMz?`<div class="note">💾 TV pamięta ${tvMz[0]} z ${tvMz[1]} utworów i nie pobiera ich drugi raz. Z poprzednich gier: ${tvMz[2]}.</div>`:''}${tvKw?`<div class="note">🎬 ${tvKw[0]?'Z piosenek i teledysków TV pobiera tylko potrzebny kawałek'+(tvKw[3]?`, od startu razem ${tvKw[3]} MB`:tvKw[2]?', a dzisiejsze miał już w pamięci':'')+'.':'Ten TV pobiera piosenki i teledyski w całości.'}</div>`:''}</div>`:''}
     <div class="box"><div class="lab">Wygląd TV</div><div class="row2">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>B('gfx_'+k,l,gfxOf()===k?'ok':'alt')).join('')}</div></div>${codeBox()}
@@ -660,11 +663,11 @@ function pilRender(){
   const rep=tvRep?`<div class="box"><div class="lab">⚠️ TV: teledysk nie ruszył</div><div class="note">${esc(tvRep.q)}<br>${esc([tvRep.why,'t='+tvRep.t,'r'+tvRep.ready,'n'+tvRep.net,tvRep.w+'x'+tvRep.h,tvRep.err].filter(Boolean).join(' · '))}</div></div>`:'';
   const old=staleG&&ph!=='setup'?`<div class="box penBox"><div class="lab">Na TV leci nowsza gra</div><div class="note">Ktoś odpalił ją w innym oknie albo na innym telefonie. Ta gra jest starsza, więc TV jej nie słucha.</div><div class="mini">${B('takeTv','Pokaż tę grę na TV','alt',' data-sure="1"')}</div></div>`:'';
   const tv=tvLabel();
-  const top=`<div class="bar">${bk?`<button type="button" class="bk" data-a="${bk[0]}">‹ ${esc(bk[1])}</button>`:ph==='setup'?'<a class="bk" href="pc.html">‹ Edytor</a>':'<span></span>'}<span class="barR">${tv}${ph!=='setup'&&!menu?'<button type="button" data-a="menu">☰ Menu</button>':''}</span></div>`;
+  const top=`<div class="bar">${bk?`<button type="button" class="bk" data-a="${bk[0]}">‹ ${esc(bk[1])}</button>`:ph==='setup'?'<a class="bk" href="pc.html">‹ Edytor</a>':'<span></span>'}<span class="barR">${tv}${ph!=='setup'&&!menu&&!tst?'<button type="button" data-a="menu">☰ Menu</button>':''}</span></div>`;
   // nowe przyciski na dole przez chwilę nie reagują, żeby podwójne kliknięcie nie przeskoczyło ekranu
   const scr=[ph,S?.sk?.run,ph==='final'?S.fin.ph+(S.fin.run||''):'',S?.qId,trapLive(),S?.pen?.id,menu,S?.introHi,S?.introSelfie,S?.catParent].join(),sig=(bar.match(/data-(a|drawwin)="[^"]*"/g)||[]).join();
   if(sig!==barSig){const ms=/trapGo/.test(sig)?1500:450;barSig=sig;barLock=Date.now()+ms;clearTimeout(barT);barT=setTimeout(()=>root?.querySelector('.pBar')?.classList.remove('lock'),ms)}
-  root.innerHTML=`<div class="pil">${top}<div class="pBody">${old}${rep}${h}${ph!=='setup'&&!menu?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja i poprawki</summary>${scoreHTML()}</details>`:''}</div>${bar?`<div class="pBar${Date.now()<barLock?' lock':''}">${bar}</div>`:''}</div>`;
+  root.innerHTML=`<div class="pil">${top}<div class="pBody">${old}${rep}${h}${ph!=='setup'&&!menu&&!tst?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja i poprawki</summary>${scoreHTML()}</details>`:''}</div>${bar?`<div class="pBar${Date.now()<barLock?' lock':''}">${bar}</div>`:''}</div>`;
   if(scr!==pilScr){pilScr=scr;scrollTo(0,0)}
   if(ph==='setup')dupCheck();
   root.querySelector('details.scd')?.addEventListener('toggle',e=>{scoreOpen=e.target.open});
@@ -1147,6 +1150,7 @@ function pilClick(e){
     if(par&&(par.duel||par.auc)&&!c.desc){const used=new Set(S.used||[]),q=pickQ(qs.filter(x=>x.cat===id&&!used.has(x.id)&&qOK(x)),id);
       if(q)return act(n=>{n.catId=id;n.catParent=null;n.qId=q.id;n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.tg=null;n.zoomStep=0;n.optPick=null;n.hints=null;n.votes=null;n.vtip=null;n.pins=null;n.mapRes=null;n.guesses=null;n.numRes=null;n.play=null;n.vplay=null;n.phase='question';n.used=[...(n.used||[]),q.id];trapCheck(n,q.id)})}
     return act(n=>{n.catId=id;n.catParent=null;n.phase='desc';const u=new Set(n.used||[]);n.nq=pickQ(qs.filter(x=>x.cat===id&&!u.has(x.id)&&qOK(x)),id)?.id||null})}
+  if(/^tst/.test(a||''))return window.ZQ_TEST?.klik(a);
   if(a==='castGo')return castGo();
   if(a==='join'){pilJoin(root.querySelector('#tvCode').value);return pilRender()}
   if(a==='menu'){S.menu=!S.menu;return pilRender()}
@@ -1250,6 +1254,9 @@ function pilClick(e){
   if(a==='newgame'){draftPlayers=S?.players?.map(p=>p.name)||null;draftMode=S?.mode||'solo';S={g:uid(),v:0,gt:Date.now(),t0:Date.now(),syl:S?.syl};UNDO=null;return act(n=>{n.phase='setup'})}
 }
 document.addEventListener('click',pilClick);
+// dla quizu testowego (testq.js): stan gry i te same przyciski, które klika prowadzący
+window.ZQ_GRA={get S(){return S},set S(x){S=x;UNDO=null},get pilot(){return mode==='pilot'},get tv(){return!!chan&&tvOnline},get qs(){return qs},get quiz(){return dQz()},get gracze(){return draftPlayers||[]},get gfx(){return gfxOf()},get wer(){return document.querySelector('script[src*="game.js"]')?.src.split('v=')[1]||''},
+  act,toast,qOf,catOf,cFlag,tgK,optsOf,numVal,PCOL,sendPics,finAsk,skrGo,zwiT:n=>zwiT(n),model:q=>G8M[tgK(q)]?.mam().catch(()=>{}),send:(event,payload)=>chan?.send({type:'broadcast',event,payload}),klik(d){const b=document.createElement('button');Object.assign(b.dataset,d);return pilClick({target:b})}};
 document.addEventListener('change',e=>{const id=e.target?.dataset?.selfie;if(mode!=='pilot'||!id||!e.target.files?.[0])return;const p=pl(id);shrinkPic(e.target.files[0],img=>{if(p&&savePic(p.name,img)){chan?.send({type:'broadcast',event:'pic',payload:{name:p.name,img}});toast('Selfie '+p.name+' zapisane');draw()}})});
 document.addEventListener('input',e=>{if(mode==='pilot'&&e.target.matches('.plist input')){draftPlayers[+e.target.dataset.i]=e.target.value;saveDraft();dupCheck();clearTimeout(nmT);nmT=setTimeout(namesSend,1500)}});
 // Wpisane imię leci na TV po wyjściu z pola, dodaniu gracza albo chwili przerwy w pisaniu

@@ -25,10 +25,10 @@ function kule(L,kat,d,wsp){const H=G.S.H,F=G.T.fok,m=H/PH,s0=H/1.92,g=(d+.4)*m,o
 function pinezki(box,t,zyw){const Y=box.querySelector('.hcY');if(!t.P){Y.replaceChildren();G.pin=null;return}const kl=t.P.map(p=>p.id).join()+t.t0;if(G.pin?.kl===kl&&Y.firstChild)return;
   const d=t.P.length>8?5.4:6.6,K=kol(t.P);Y.innerHTML=t.P.map(p=>`<div class="hcN" data-id="${e(p.id)}" style="--d:${d}vh;--c:${e(p.kol||'#ffe2a0')}"><s></s><u></u><b>${t.pl.find(q=>q.id===p.id)?.face||''}</b></div>`).join('');
   G.pin={kl,d,K,t0:zyw?performance.now():-1e9,L:t.P.map((p,i)=>({q:p,a:p.a,n:[Math.sin(p.a*RAD)*Math.cos(p.b*RAD),Math.sin(p.b*RAD),Math.cos(p.a*RAD)*Math.cos(p.b*RAD)],j:K.indexOf(i),el:Y.children[i]}))};G.pin.b=null}
-function klatka(now){const g=G;if(!g?.box?.isConnected){if(g)g.leci=false;return}requestAnimationFrame(klatka);if(window.ZQ_SYL?.gra){g.t=0;return}const dt=Math.min(60,now-(g.t||now))/1e3;
+function klatka(now){const g=G;if(!g?.box?.isConnected){if(g)g.leci=false;return}requestAnimationFrame(klatka);if(window.ZQ_SYL?.gra||g.dr>3&&document.querySelector('#penOv,#annc,.pul:not(.puOut)')){g.t=0;return}const dt=Math.min(60,now-(g.t||now))/1e3;
   // TV nie wyrabia: mniejsza rozdzielczość
   if(g.ok&&dt>0){g.wolno=lerp(g.wolno,dt>.038?1:0,.05);if(++g.n>50&&g.wolno>.6&&(g.S.skala||1)>.5){g.S.skala=(g.S.skala||1)-.2;g.n=0;g.wolno=0;wymiar()}}
-  g.t=now;const S=g.S,t=g.st,T=g.T;if(!S||!S.w||!g.ok)return;const P=g.pin,s=(now-g.f0)/1e3,F=T.fok;let cel=null,po=T.poch,zo=1,fo=F,poz=0;
+  g.t=now;const S=g.S,t=g.st,T=g.T;if(!S||!S.w||!g.ok)return;g.dr++;const P=g.pin,s=(now-g.f0)/1e3,F=T.fok;let cel=null,po=T.poch,zo=1,fo=F,poz=0;
   if(P&&P.L[0]&&P.L[0].x===undefined)P.L.forEach(p=>{[p.x,p.y,p.z]=T.scena(S,p.q)});
   if(t.ph==='pins'&&P?.L.length){const q=(now-P.t0)/1e3,st=krok(P.L.length),i=Math.max(0,Math.floor((q-.1)/st));if(q<P.L.length*st+1.4){const x=t.P[P.K[Math.min(i,P.L.length-1)]];cel=x.a;po=Math.max(T.pmin,Math.min(1,x.b*RAD));poz=x.w||0}else poz=Math.max(0,...t.P.map(x=>x.w||0))}
   if(t.ph==='show'){const M=T.M()[t.cel],m=Z.srodek(T,S,t.cel);cel=M.k+(s>1.4?Math.sin((s-1.4)*.7)*(g.typ==='dom'?16:20)*gl((s-1.4)/2):0);po=M.p;poz=M.pz||0;
@@ -48,7 +48,7 @@ function klatka(now){const g=G;if(!g?.box?.isConnected){if(g)g.leci=false;return
       E[2].style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(.6+.4*h).toFixed(3)})`;E[2].style.opacity=Math.max(.35,w)})}}
 const wymiar=()=>{const b=G?.box;if(!b||!G.S)return;G.h=b.clientHeight;G.S.rozmiar(b.clientWidth,b.clientHeight)};
 function postac(r,typ,t,zyw){const box=r.querySelector('.hcP');if(!box)return;const g=scena(typ);
-  if(g.box!==box){g.box=box;box.prepend(g.cv);g.pin=null;g.cel=null;if(g.S){g.S.cel=null;g.S.zmaz?.()}g.kat=zyw?(typ==='dom'?-70:-30):0;g.v=0;requestAnimationFrame(wymiar);wymiar()}
+  if(g.box!==box){g.box=box;g.dr=0;box.prepend(g.cv);g.pin=null;g.cel=null;if(g.S){g.S.cel=null;g.S.zmaz?.()}g.kat=zyw?(typ==='dom'?-70:-30):0;g.v=0;requestAnimationFrame(wymiar);wymiar()}
   if(g.brak){const w=t.ph==='show'?t.cel:'_'+(typ==='dom'&&t.ph==='pins'?Math.max(0,...(t.P||[]).map(x=>x.w||0)):0);let i=box.querySelector('.hdN');if(!i){i=document.createElement('img');i.className='hdN';i.alt='';box.append(i)}const u=`${typ}/min/${w}.webp`;if(i.dataset.u!==u){i.dataset.u=u;i.src=u}return}
   const f=t.ph+(t.t0||'');if(g.fk!==f){g.fk=f;g.f0=performance.now()-(zyw?0:2600)}g.st=t;
   if(t.ph==='show'&&g.cel!==t.cel){g.cel=t.cel;if(typ==='dom'){g.S.cel=t.cel;g.S.celA=1}else g.S.maska(t.cel)}

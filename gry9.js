@@ -36,11 +36,12 @@ function kule(L,kat,d,wsp){const m=G.S.H/PH,g=(d+.4)*m,o=L.map(p=>{const a=(wsp?
 function pinezki(box,t,zyw){const Y=box.querySelector('.hcY');if(!t.P){Y.replaceChildren();G.pin=null;return}const kl=t.P.map(p=>p.id).join()+t.t0;if(G.pin?.kl===kl&&Y.firstChild)return;
   const d=t.P.length>8?5.4:6.6,K=kol(t.P);Y.innerHTML=t.P.map((p,i)=>`<div class="hcN" data-id="${e(p.id)}" style="--d:${d}vh;--c:${e(p.kol||'#ffe2a0')}"><s></s><u></u><b>${t.pl.find(q=>q.id===p.id)?.face||''}</b></div>`).join('');
   G.pin={kl,d,K,t0:zyw?performance.now():-1e9,L:t.P.map((p,i)=>({x:p.x/1e3,y:p.y/1e3,z:p.z/1e3,a:p.a,n:[0,0,1],j:K.indexOf(i),el:Y.children[i]}))};G.pin.b=null}
-function klatka(now){if(!G?.box?.isConnected){if(G)G.leci=false;return}requestAnimationFrame(klatka);if(window.ZQ_SYL?.gra){G.t=0;return}const dt=Math.min(60,now-(G.t||now))/1e3;
+// Pod kołem kar, zwiastunem i zdjęciami pułapki modelu nie widać, więc po kilku pierwszych klatkach stoi i nie obciąża TV
+function klatka(now){if(!G?.box?.isConnected){if(G)G.leci=false;return}requestAnimationFrame(klatka);if(window.ZQ_SYL?.gra||G.dr>3&&document.querySelector('#penOv,#annc,.pul:not(.puOut)')){G.t=0;return}const dt=Math.min(60,now-(G.t||now))/1e3;
   // TV nie wyrabia: mniejsza rozdzielczość, w ostateczności co druga klatka
   if(G.ok&&dt>0){G.wolno=lerp(G.wolno,dt>.038?1:0,.05);if(++G.n>50&&G.wolno>.6&&(G.S.skala||1)>.5){G.S.skala=(G.S.skala||1)-.2;G.n=0;G.wolno=0;wymiar()}
     G.zle=lerp(G.zle||0,dt>.13?1:0,.04);if(G.n>40&&G.zle>.85&&!window.ZQ_3DTEST)bezKarty()}
-  G.t=now;const S=G.S,t=G.st;if(!S||!S.w||!(G.ok||G.brak))return;if(G.ks===undefined)G.ks=now;const P=G.pin,s=(now-G.f0)/1e3;let cel=null,al=1,zo=1,fo=[0,.865,0];
+  G.t=now;const S=G.S,t=G.st;if(!S||!S.w||!(G.ok||G.brak))return;G.dr++;if(G.ks===undefined)G.ks=now;const P=G.pin,s=(now-G.f0)/1e3;let cel=null,al=1,zo=1,fo=[0,.865,0];
   if(t.ph==='pins'&&P?.L.length){const q=(now-P.t0)/1e3,st=krok(P.L.length),i=Math.floor((q-.1)/st);if(i<P.L.length)cel=t.P[P.K[Math.max(0,i)]].a;else if(q<P.L.length*st+1)cel=t.P[P.K[P.L.length-1]].a}
   if(t.ph==='show'){const M=window.ZQ_M3[t.cel];cel=M.k+(s>1?Math.sin((s-1)*.75)*24*gl((s-1)/2):0);al=lerp(1,G.war==='miesnie'?.12:.34,gl((s-.5)/.9));
     // na zmianę: cała postać i zbliżenie na miejsce
@@ -59,7 +60,7 @@ function klatka(now){if(!G?.box?.isConnected){if(G)G.leci=false;return}requestAn
       E[2].style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(.6+.4*h).toFixed(3)})`;E[2].style.opacity=Math.max(.35,w)})}}
 const wymiar=()=>{const b=G.box;if(!b||!G.S)return;G.h=b.clientHeight;G.S.rozmiar(b.clientWidth,b.clientHeight)};
 function postac(r,t,zyw){const box=r.querySelector('.hcP');if(!box)return;scena();
-  if(G.box!==box){G.box=box;if(G.brak)zdjecia();else box.prepend(G.cv);G.pin=null;G.S.usun('cel');G.cel=null;G.kat=zyw?-70:0;G.v=0;requestAnimationFrame(wymiar);wymiar()}
+  if(G.box!==box){G.box=box;G.dr=0;if(G.brak)zdjecia();else box.prepend(G.cv);G.pin=null;G.S.usun('cel');G.cel=null;G.kat=zyw?-70:0;G.v=0;requestAnimationFrame(wymiar);wymiar()}
   const f=t.ph+(t.t0||'');if(G.fk!==f){G.fk=f;G.f0=performance.now()-(zyw?0:2600)}G.st=t;
   if(t.ph==='show'&&G.cel!==t.cel){const M=window.ZQ_M3[t.cel],c=G.cel=t.cel;G.ob=obw(c);G.S.usun('cel');if(G.war&&G.war!==M.w)G.S.usun(G.war);G.war=M.w;if(G.brak){const D=G.box.querySelector('.hcD');D.src=`cialo/3d/min/${c}.webp`;D.style.opacity=1}else Promise.all([G.S.obj[M.w]?0:D3.warstwa(G.S,M.w),D3.cel(G.S,c)]).then(()=>{if(G.cel!==c)G.S.usun('cel')}).catch(()=>{})}
   if(t.ph!=='show'&&G.cel){G.S.usun('cel');G.cel=null;const D=box.querySelector('.hcD');if(D)D.style.opacity=0}
