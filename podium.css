@@ -1,0 +1,46 @@
+/* Podium w sali tronowej (podSala w game.js): ta sama sala i te same litery co w skrócie wieczoru. Ruszają się tylko transform i opacity */
+.endScr.sala{position:fixed;inset:0;overflow:hidden;background:#1c0b08;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8vh;padding:2vh 3vw 2.4vh;box-sizing:border-box;font-family:Montserrat,sans-serif;color:#fff6e0;text-align:center}
+.pdT,.pdC{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pdC{background:radial-gradient(ellipse at 50% 42%,rgba(20,9,4,.05),rgba(14,6,3,.72))}
+.pdH{position:relative;display:grid;margin:0;width:100%;height:11vh;place-items:center}
+.pdH span{grid-area:1/1;font-weight:900;line-height:1.05;letter-spacing:.03em;white-space:nowrap;color:#ffdf94;text-shadow:0 .6vh 0 #4a2606}
+.pdH u{text-decoration:none;color:#fff6e0}
+.pdP{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:1.6vh;height:55vh;overflow:hidden;padding:0 4vh;border-bottom:1vh solid #d9a33a;border-radius:.4vh}
+.sala.pusto .pdP{height:68vh}
+.pdK{position:relative;width:46vh;display:grid;justify-items:center;--m1:#ffe9b8;--m2:#d9a33a;--m3:#8a5a12}
+.pdK.k2{--m1:#ffffff;--m2:#c3cad5;--m3:#717a88}
+.pdK.k3{--m1:#ffd2a8;--m2:#c87a42;--m3:#6f3a16}
+.pdK.k1{width:52vh}
+.nowe .tv .sala .pdK .fc{--h:17vh;display:block;margin:0 0 -4.4vh;z-index:2}
+.nowe .tv .sala .pdK.k1 .fc{--h:22vh}
+.pdB{position:relative;width:100%;height:var(--w);box-sizing:border-box;padding:5vh 1vh 0;background:linear-gradient(180deg,#8d1c2f,#4a0c18);border-top:2vh solid var(--m2);border-radius:.8vh .8vh 0 0;display:grid;align-content:start;justify-items:center;gap:.4vh;overflow:hidden}
+.pdB::before{content:"";position:absolute;left:0;right:0;top:0;height:.7vh;background:var(--m3)}
+.pdB b{position:relative;font-weight:900;line-height:1.1;white-space:nowrap;color:#fff6e0}
+.pdB strong{position:relative;font-size:6vh;font-weight:900;line-height:1;color:var(--m1)}
+.pdB strong small{font-size:.5em}
+.pdB i{position:absolute;right:1.6vh;bottom:-1.4vh;font:900 20vh/1 Montserrat;color:var(--m2);opacity:.2}
+.pdG{position:absolute;left:50%;top:50%;width:150vh;height:150vh;margin:-84vh 0 0 -75vh;background:radial-gradient(circle,rgba(255,214,120,.42),rgba(255,214,120,0) 62%)}
+.w3 .tv .sala .rest.r3{position:relative;margin:0 auto!important}
+.w3 .tv .sala .awards.a3{position:relative;margin:0!important;width:100%;box-sizing:border-box}
+.pdZ{position:absolute;top:0;bottom:0;width:50.6%;z-index:8;background:repeating-linear-gradient(90deg,#3a0711 0,#8d1c2f 5.1vh,#b3283d 7.8vh,#6b1220 11.6vh,#3a0711 15vh);border-bottom:2.4vh solid #d9a33a;box-sizing:border-box}
+.pdZ.l{left:0;border-right:1.1vh solid #d9a33a}
+.pdZ.r{right:0;border-left:1.1vh solid #d9a33a}
+.pdN{position:absolute;left:0;right:0;top:0;height:13vh;z-index:9;background:repeating-linear-gradient(90deg,#2d050d 0,#7a1626 9vh,#9c2136 14vh,#5b0d1a 20vh,#2d050d 26vh);border-bottom:1.6vh solid #d9a33a;box-sizing:border-box}
+.pdX{position:absolute;inset:0;z-index:10;display:grid;place-items:center;font-weight:900;letter-spacing:.04em;white-space:nowrap;color:#ffdf94;text-shadow:0 .6vh 0 #2d050d}
+/* wejścia: opóźnienie --d może być ujemne, więc po odświeżeniu TV wszystko stoi już na miejscu */
+.sala [data-w]{animation:fadeUp .7s var(--d,0s) ease-out both}
+.sala .pdK{animation:pdUp 1.15s var(--d,0s) cubic-bezier(.2,.9,.3,1) both}
+.sala .pdG{animation:pdIn 1.4s var(--d,0s) ease-out both}
+.sala .pdH .a{animation:pdIn .6s var(--d,0s) ease both,pdOut .5s var(--d2,0s) ease forwards}
+.endScr .pdZ.l{animation:pdL 1.9s var(--d,0s) cubic-bezier(.55,0,.25,1) both}
+.endScr .pdZ.r{animation:pdR 1.9s var(--d,0s) cubic-bezier(.55,0,.25,1) both}
+.endScr .pdN{animation:pdV 1.3s var(--d,0s) cubic-bezier(.55,0,.35,1) both}
+.endScr .pdX{animation:pdOut .6s var(--d,0s) ease both}
+.w3 .tv .sala .awards.a3>div{animation-name:fadeUp;animation-duration:.7s;animation-timing-function:ease-out}
+@keyframes pdUp{0%{transform:translateY(105%)}100%{transform:none}}
+@keyframes pdIn{0%{opacity:0}100%{opacity:1}}
+@keyframes pdOut{0%{opacity:1}100%{opacity:0}}
+@keyframes pdL{0%{transform:none}100%{transform:translateX(-101%)}}
+@keyframes pdR{0%{transform:none}100%{transform:translateX(101%)}}
+@keyframes pdV{0%{transform:none}100%{transform:translateY(-101%)}}
+.skrKu{position:absolute;inset:0;z-index:5;overflow:hidden;font-family:Montserrat,sans-serif}

@@ -31,7 +31,7 @@ function karta(el,{P,fam,esc,face,win}){const W=innerWidth/innerHeight*100,p=P.f
   if(p)go(q('.skrA'),[{opacity:0,transform:'translateY(5vh)'},{opacity:1,transform:'none'}],{duration:700,delay:450});
   go(q('.skrKo'),[{opacity:0,transform:'translateY(-30vh)'},{opacity:1,transform:'none'}],{duration:1100,delay:900,easing:'cubic-bezier(.3,0,.3,1)'});if(p)setTimeout(()=>q('.skrKo')?.animate([{transform:'none'},{transform:'translateY(-1.6vh)'}],{duration:1300,iterations:Infinity,direction:'alternate',easing:'ease-in-out'}),2050);
   go(q('h1'),[{opacity:0,transform:'translateY(4vh)'},{opacity:1,transform:'none'}],{duration:700,delay:750});go(q('p'),[{opacity:0,transform:'translateY(4vh)'},{opacity:1,transform:'none'}],{duration:700,delay:1700});return d}
-window.ZQ_SKR=({el,P,fam,esc,face,at,dz,lekki,D,mu})=>{
+window.ZQ_SKR=({el,P,fam,esc,face,at,dz,lekki,D,mu,kurtyna})=>{
   const W=innerWidth/innerHeight*100,G=id=>P.find(p=>p.id===id);
   // kto wyszedł w trakcie gry, tego scena wypada
   D={...D};for(const k of ['seria','wtopa','magnes','kary','mysl'])if(!G(D[k]?.p))D[k]=null;D.korona=(D.korona||[]).filter(G).filter((x,i,a)=>x!==a[i-1]);D.rysunki=(D.rysunki||[]).filter(r=>G(r.p));
@@ -87,6 +87,10 @@ window.ZQ_SKR=({el,P,fam,esc,face,at,dz,lekki,D,mu})=>{
       H.forEach((_,i)=>{kl_.push({transform:`translate(${X(i)}vh,0)`,offset:c/sum,easing:'cubic-bezier(.3,0,.6,1)'});at(s0+c,()=>{S[ids.indexOf(H[i])]?.animate([{transform:'none'},{transform:'translateY(1.6vh)'},{transform:'none'}],{duration:220})});
         if(i<H.length-1){const a=+X(i),b=+X(i+1);kl_.push({transform:`translate(${((a+b)/2).toFixed(1)}vh,-9vh)`,offset:(c+k0*.5)/sum,easing:'cubic-bezier(.4,0,.7,1)'})}c+=k0});
       kl_.push({transform:`translate(${X(H.length-1)}vh,-90vh)`});go(x,kl_,{duration:sum,delay:s0,easing:'linear'});wejdz(d.querySelector('em'),s0+sum)})}
+  if(kurtyna){// koniec: kurtyna zamyka się na ostatniej klatce. Identyczna wisi już na podium (podSala w game.js), więc tam tylko się rozsuwa
+    at(t,()=>{el.insertAdjacentHTML('beforeend',`<div class="sala skrKu"><i class="pdZ l"></i><i class="pdZ r"></i><i class="pdN"></i><b class="pdX" style="font-size:${fs(kon,13,W*.8)}vh">${kon}</b></div>`);const d=el.lastElementChild,q=x=>d.querySelector(x),e={duration:1500,easing:'cubic-bezier(.45,0,.25,1)'};
+      go(q('.l'),[{transform:'translateX(-101%)'},{transform:'none'}],e);go(q('.r'),[{transform:'translateX(101%)'},{transform:'none'}],e);go(q('.pdN'),[{transform:'translateY(-101%)'},{transform:'none'}],{duration:900});go(q('.pdX'),[{opacity:0,transform:'translateY(5vh)'},{opacity:1,transform:'none'}],{duration:700,delay:1500})});
+    t+=4300;return t}
   // koniec: korona wisi, pod spodem czeka podium
   kl(4600,'kino',`<div class="skrE"><img src="film/korona-hd.webp" alt=""><h1 style="font-size:${fs(kon,13,W*.76)}vh">${kon}</h1></div>`,d=>{go(d.querySelector('.skrE img'),[{opacity:0,transform:'translateY(-60vh)'},{opacity:1,transform:'none'}],{duration:1200,delay:500});bum(d.querySelector('h1'),1700)});
   at(t-1300,()=>dz?.cisza(mz,1.9));

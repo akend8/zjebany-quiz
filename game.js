@@ -1317,10 +1317,13 @@ const sfx={
   clink(){const t=T0()+.8;if(!mix())return;[2093,3136,4699].forEach((f,i)=>osc(f,t,1.1-i*.25,{vol:.08-i*.02}))},
   whoosh(){const t=T0();if(!mix())return;noise(t,.45,{vol:.18,bp:300,q:.8,to:3500})},
 };
+// ryk lwa (film/ryk-*.mp3): ZQ_RYK={ok:'g1',pod:'g2'} mówi, gdzie ryczy; gdy plik się nie pobrał, gra stary dźwięk
+const RYK={},rykWez=n=>RYK[n]||(RYK[n]=actx?fetch(`film/ryk-${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(a=>actx.decodeAudioData(a)).then(b=>RYK[n]={b}).catch(()=>{delete RYK[n]}):null);
+sfx.ryk=(n,zam,gl=.8)=>{const b=n&&RYK[n]?.b;if(!b){if(n)rykWez(n);return zam?.()}if(!mix())return;const s=actx.createBufferSource(),g=actx.createGain();s.buffer=b;g.gain.value=gl;s.connect(g).connect(mix());s.start(T0())};
 // podczas filmu milczą dźwięki ekranu, który czeka pod spodem; odliczanie do północy słychać zawsze
 for(const k in sfx){const f=sfx[k];sfx[k]=(...a)=>{if(Date.now()<filmUntil&&!document.querySelector('.syO'))return;return f.apply(sfx,a)}}
 if(window.ZQ_EF)window.ZQ_EF.sfx=sfx;
-if(window.__pg)window.__pg.kit={sfx,face:p=>faceHTML(p)}; // tylko strona z przykładami
+if(window.__pg)window.__pg.kit={sfx,ryk:rykWez,face:p=>faceHTML(p)}; // tylko strona z przykładami
 function confetti(n=36){if(mode==='tv')return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const fr=document.createDocumentFragment(),all=[];for(let i=0;i<n;i++){const b=document.createElement('i');b.className='boom';b.style.left=innerWidth/2+'px';b.style.top=innerHeight*.45+'px';b.style.background=PCOL[i%PCOL.length];const a=Math.random()*Math.PI*2,r=innerHeight*(.25+Math.random()*.6);b.style.setProperty('--x',Math.cos(a)*r*1.4+'px');b.style.setProperty('--y',Math.sin(a)*r+'px');fr.append(b);all.push(b)}document.body.append(fr);setTimeout(()=>all.forEach(b=>b.remove()),1700)}
 function bgDots(){return `<div class="bg">${Array.from({length:8},(_,i)=>`<i style="width:${10+i*4}vh;height:${10+i*4}vh;left:${(i*23)%95}%;top:${(i*41)%85}%;background:${PCOL[i]};animation-delay:${-i*1.1}s"></i>`).join('')}</div>`}
 function ledRing(){let h='';for(let i=0;i<32;i++){const t=i/32*Math.PI*2;h+=`<circle cx="${(50+47*Math.cos(t)).toFixed(2)}" cy="${(50+47*Math.sin(t)).toFixed(2)}" r="1.15" class="${i%2?'la':'lb'}"/>`}const on=k=>`<svg class="leds ledOn ${k}" viewBox="0 0 100 100">${h}</svg>`;return `<svg class="leds" viewBox="0 0 100 100">${h}</svg>${on('onA')}${on('onB')}`}
@@ -1423,6 +1426,19 @@ function tvPen(){
 }
 // miejsca od 4 w dół: gdy nie mieszczą się w jednym rzędzie, idą mniejszą czcionką, żeby nagrody nie wyszły poza ekran
 const restMany=L=>L.reduce((s,p)=>s+26.6+3*txtW(p.name),0)>166;
+// Podium w sali tronowej: odsłania je kurtyna, którą kończy się skrót wieczoru, a miejsca wjeżdżają po kolei. el = ile sekund temu się zaczęło, więc odświeżenie TV niczego nie powtarza
+const POD={kurt:1.3,t3:3.1,t2:4.9,t1:7.2,rest:8.8,nag:10};let podT=[];
+function podSala(st,{R,rk,pk,top,endT,fw}){
+  const fresh=window.__endG!==S.g;if(fresh){window.__endG=S.g;window.__endT0=Date.now()}const el=(Date.now()-(window.__endT0||0))/1000,d=x=>(x-el).toFixed(2)+'s',W=innerWidth/innerHeight*100;
+  const fs=(t,max,w)=>Math.min(max,w/txtW(t)).toFixed(2),T={0:POD.t1,1:POD.t2,2:POD.t3},H={0:32,1:25.5,2:20},dl=R.length>3,nag=awardsHTML(POD.nag-3-el),pusto=!dl&&!nag;
+  const pre=fw?'Podium wieczoru':TX('A zjebem wieczoru… znaczy mistrzem zostaje…','A zwycięzcą zostaje…'),kon=fw?'A TERAZ PODIUM!':'KTO ZAKŁADA KORONĘ?',i=endT.indexOf(': ');
+  st.innerHTML=`<div class="endScr sala${pusto?' pusto':''}"><img class="pdT" src="sceny/tron.webp" alt=""><i class="pdC"></i>
+  <h1 class="pdH"><span class="a" style="--d:${d(POD.kurt+.9)};--d2:${d(POD.t1-.1)};font-size:${fs(pre,7,W*.86)}vh">${pre}</span><span data-w style="--d:${d(POD.t1+.5)};font-size:${fs(endT,9,W*.86)}vh">${esc(endT.slice(0,i+2))}<u>${esc(endT.slice(i+2))}</u></span></h1>
+  <div class="pdP"><i class="pdG" style="--d:${d(POD.t1+.6)}"></i>${top.map(p=>{const r=R.indexOf(p),k=rk(p);return`<div class="pdK k${k+1}" style="--d:${d(T[r])};--w:${H[r]+(pusto?8:0)}vh">${faceHTML(p)}<div class="pdB"><i>${k+1}</i><b style="font-size:${fs(p.name,5,r?42:48)}vh">${esc(p.name)}</b><strong>${pk(p,1)}</strong></div></div>`}).join('')}</div>
+  ${dl?`<div class="rest r3${restMany(R.slice(3))?' many':''}" data-w style="--d:${d(POD.rest)}">${R.slice(3).map(p=>`<span style="--c:${esc(p.color)}"><i>${rk(p)+1}</i>${faceHTML(p)}<b>${esc(p.name)}</b><em>${pk(p)}</em></span>`).join('')}</div>`:''}${nag}
+  <i class="pdZ l" style="--d:${d(POD.kurt)}"></i><i class="pdZ r" style="--d:${d(POD.kurt)}"></i><i class="pdN" style="--d:${d(POD.kurt+.5)}"></i><b class="pdX" style="--d:${d(POD.kurt-.5)};font-size:${fs(kon,13,W*.8)}vh">${kon}</b></div>`;
+  if(!fresh)return;podT.forEach(clearTimeout);const at=(t,f)=>setTimeout(()=>{if(S?.phase==='end')f()},t*1000);
+  podT=[at(POD.t3,()=>sfx.whoosh()),at(POD.t2,()=>sfx.whoosh()),at(POD.t1,()=>sfx.whoosh()),at(POD.t1+.6,()=>sfx.ryk(window.ZQ_RYK?.pod,()=>sfx.win()))]}
 function awardsHTML(off=0){
   const P=S.players||[],st=p=>p.st||{},best=(k,min=1)=>{let m=null;for(const p of P)if((st(p)[k]||0)>=min&&(!m||(st(p)[k]||0)>(st(m)[k]||0)))m=p;return m};
   const A=[[TX('💩','😅'),TX('Największy Zjeb wieczoru','Pechowiec wieczoru'),best('bad'),p=>st(p).bad+' '+odm(st(p).bad,'zła odpowiedź','złe odpowiedzi','złych odpowiedzi')],['🧠','Geniusz',best('best',2),p=>'seria '+st(p).best+' z rzędu'],['🎲','Hazardzista',best('self'),p=>st(p).self+'× wybrał siebie'],['🥃','Król kielonków',best('trap'),p=>st(p).trap+' '+odm(st(p).trap,'pułapka','pułapki','pułapek')]].filter(x=>x[2]);
@@ -1720,11 +1736,12 @@ function tvRender(){
     else if(ph==='final')st.innerHTML='';
     else if(ph==='end'){
       const FW=S.view?.fin,fw=FW?.win&&!FW.plain?FW:null,fq=p=>p.id===fw.win?99:fw.pos[p.id]||0,pk=(p,s='')=>fw?`${fw.pos[p.id]||0} ${s?'<small>z 8</small>':'z 8'}`:`${p.score} ${s?'<small>pkt</small>':'pkt'}`,R=[...S.players].sort((a,b)=>fw?fq(b)-fq(a)||b.score-a.score:b.score-a.score),rk=p=>fw?R.indexOf(p):R.filter(x=>x.score>p.score).length,W1=R.filter(p=>rk(p)===0),endT=W1.length>1?'Remis: '+W1.map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' i $1'):TX('Mistrz zjebów','Mistrz quizu')+': '+(R[0]?.name||''),top=[R[1],R[0],R[2]].filter(Boolean),H={0:'48vh',1:'36vh',2:'26vh'};
+      if(window.ZQ_POD)podSala(st,{R,rk,pk,top,endT,fw});else{
       const fresh=window.__endG!==S.g;if(fresh){window.__endG=S.g;window.__endT0=Date.now()-(fw?9500:0)}const el=(Date.now()-(window.__endT0||0))/1000,rv=el<9,DL={2:1-el,1:2.8-el,0:6.2-el},WIN=6.2-el;
       st.innerHTML=`<div class="endScr${rv?' reveal':''}" style="text-align:center;width:100%;--win:${WIN.toFixed(2)}s;--el:${(-el).toFixed(2)}s;--t1o:${(5.9-el).toFixed(2)}s"><h1 class="endT"><span class="t1">${TX('A zjebem wieczoru… znaczy mistrzem zostaje…','A zwycięzcą zostaje…')}</span><span class="t2" style="font-size:${Math.min(9,240/Math.max(1,endT.length)).toFixed(1)}vh">${esc(endT)}</span></h1>
       ${rv?'<i class="spot"></i>':''}<div class="podium">${top.map(p=>{const r=R.indexOf(p),k=rk(p);return `<div class="${k===0?'first':k===2?'th':'sd'}${p.name.length>10?' ln':''}" data-r="${k+1}" style="--c:${esc(p.color)};height:${H[r]};animation-delay:${rv?DL[r].toFixed(2):(2-r)*.5}s">${window.DUDE?DU(p,k===0?'win':'',k===0?'<i class="crown">👑</i><i class="troph">🏆</i>':''):AV(p,'pod')}${esc(p.name)}<b>${pk(p,1)}</b></div>`}).join('')}</div>
       ${R.length>3&&W3()?`<div class="rest r3${restMany(R.slice(3))?' many':''}">${R.slice(3).map(p=>`<span style="--c:${esc(p.color)}"><i>${rk(p)+1}</i>${faceHTML(p)}<b>${esc(p.name)}</b><em>${pk(p)}</em></span>`).join('')}</div>`:R.length>3?`<p class="rest">${R.slice(3).map((p,i)=>`${rk(p)+1}. ${esc(p.name)} (${pk(p)})`).join(' · ')}</p>`:''}${awardsHTML(rv?5-el:0)}</div>`;
-      if(fresh&&rv){sfx.drum(6);[1,2.8].forEach(x=>setTimeout(()=>sfx.whoosh(),x*1000));setTimeout(()=>{confetti(180);sfx.win()},6300);setTimeout(()=>confetti(120),7600)}else setTimeout(()=>{confetti(140);sfx.win()},1200);
+      if(fresh&&rv){sfx.drum(6);[1,2.8].forEach(x=>setTimeout(()=>sfx.whoosh(),x*1000));setTimeout(()=>{confetti(180);sfx.win()},6300);setTimeout(()=>confetti(120),7600)}else setTimeout(()=>{confetti(140);sfx.win()},1200);}
     }
   }
   if(ph==='wheel')tvWheel();
@@ -2463,7 +2480,7 @@ function showFx(f){
   else tvScore();
   const cq=S.phase==='answer'?qOf(S.qId):null,low=fxLow(),pre=fxW?.id===f.id?fxW:null;
   const v=NOWE&&(f.type==='ok'||f.type==='bad')||f.type==='vote'?pre?.v||fxBanner(f,low):Object.assign(document.createElement('div'),{className:'verdict'});
-  if(f.type==='ok'){fxSet(()=>confetti(),220);sfx.ok()}
+  if(f.type==='ok'){fxSet(()=>confetti(),220);sfx.ryk(window.ZQ_RYK?.ok,()=>sfx.ok(),.6)}
   else if(f.type==='bad'){sfx.bad();if(!low&&p)fxSet(()=>sfx.stamp(),650);fxSet(()=>sfx.mock(),700)}
   else if(f.type==='vote'){sfx.ok();fxSet(()=>sfx.mock(),600)}
   else if(f.type==='trap'){const TP=V()?.tpp||[],pk=trapPick(TP,4),ph=pk.length?1:0,dur=trapDur();
