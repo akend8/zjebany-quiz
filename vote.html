@@ -126,7 +126,9 @@ function doneFor(t){navigator.vibrate?.(40);ktoPlus(me);ktoW={k:aKey(),t};(doneB
 // zdjęcie miny: 480x600, mniejsza jakość, jeśli plik wychodzi za duży
 function shrinkShot(file,cb){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas'),W=480,H=600,sw=Math.min(im.width,im.height*.8),sh=sw/.8;c.width=W;c.height=H;c.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)*.4,sw,sh,0,0,W,H);URL.revokeObjectURL(u);let k=.78,d=c.toDataURL('image/jpeg',k);while(d.length>150000&&k>.35)d=c.toDataURL('image/jpeg',k-=.12);cb(d)};im.onerror=()=>{URL.revokeObjectURL(u);cb('')};im.src=u}
 const catNow=()=>(S?.view?.cats||[]).find(x=>x.id===S?.view?.q?.cat);
-const kindOf=()=>{const c=catNow();return S?.phase!=='question'||!c?'':c.szp?S.tg?.st?'szp':'':c.malarz?S.tg?.st==='deal'?'szp':S.tg?.st==='vote'?'mvo':'':c.skala?S.tg?.ph==='guess'?'skg':'':c.globus?'glo':c.map?'map':c.vote?'vote':c.num?'num':c.mina?'mina':c.rys?'rys':c.tele&&S.tg?.b?'tele':''};
+// pułapka trwa na TV: gra na telefonie rusza dopiero, gdy prowadzący ją skończy
+const pulapka=()=>S?.phase==='question'&&!!S.trapOn&&S.trapOn===S.qId;
+const kindOf=()=>{const c=catNow();return S?.phase!=='question'||!c||pulapka()?'':c.szp?S.tg?.st?'szp':'':c.malarz?S.tg?.st==='deal'?'szp':S.tg?.st==='vote'?'mvo':'':c.skala?S.tg?.ph==='guess'?'skg':'':c.globus?'glo':c.map?'map':c.vote?'vote':c.num?'num':c.mina?'mina':c.rys?'rys':c.tele&&S.tg?.b?'tele':''};
 const galVote=()=>['mina','rys'].includes(kindOf())&&S.tg?.st==='vote';
 const spyKey=()=>S.qId+(S.tg?.run||''),aKey=()=>kindOf()==='szp'?spyKey():S.qId+(galVote()?'v':'')+(kindOf()==='mvo'?'v'+S.tg.run+S.tg.i:'');
 // szpieg: kto sprawdził hasło na tym telefonie. Telefon powtarza to pilotowi, aż pilot potwierdzi.
@@ -257,9 +259,10 @@ function ktoL(kind,K,P,q,gv){const act=!!kind,PP=kind==='tele'?P.filter(p=>p.id=
 function draw(){
   
   const P=S.players||[],q=S.view?.q,c=(S.view?.cats||[]).find(x=>x.id===q?.cat);
-  document.body.classList.toggle('gra',S.phase==='final'||S.phase==='question'&&!!(kindOf()||c&&['draw','gp','malarz','skala','stoper','gluchy','cialo','dom','buzia'].some(k=>c[k])));
+  document.body.classList.toggle('gra',S.phase==='final'||S.phase==='question'&&!pulapka()&&!!(kindOf()||c&&['draw','gp','malarz','skala','stoper','gluchy','cialo','dom','buzia'].some(k=>c[k])));
   if(!P.length){app.innerHTML='<p class="msg">Gra jeszcze się nie zaczęła.</p>';return}
   if(finNow()){const F=finNow();return['q','show'].includes(F.ph)&&!F.opts?0:finDraw(P)}
+  if(pulapka()){app.dataset.k='';$('#sub').textContent='';app.innerHTML=`<div class="step" style="font-size:30px;margin-top:34px">🥃 PUŁAPKA!</div><p class="msg" style="margin-top:0"><b>${esc(P.find(p=>p.id===S.current)?.name||'')}</b> pije.<br>Patrz na telewizor 📺</p><p class="msg" style="font-size:16px">Telefon ruszy zaraz po pułapce.<br>Ten ekran sam się zmieni.</p>`;return}
   if(S.phase==='question'&&c?.draw){const dr=P.find(p=>p.id===S.current);if(drawQ!==S.qId){drawQ=S.qId;drawing=false}
     $('#sub').textContent='';
     if(!drawing){app.dataset.k='';app.innerHTML=`<div class="step">✏️ Kalambury</div><p class="msg">Rysuje <b>${esc(dr?.name||'?')}</b>.<br>Reszta zgaduje na głos, patrząc na TV.</p><button class="send" id="iDraw">✏️ To ja rysuję${dr?' ('+esc(dr.name)+')':''}</button>`;return}

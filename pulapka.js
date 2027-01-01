@@ -1,5 +1,5 @@
 // Pułapka. W grze działa Rozkaz króla (ZQ_PULV w tv.html), list i piwo są tylko na stronie z przykładami. Pusto = stary baner.
-// Rusza się tylko położenie, rozmiar i przezroczystość gotowych warstw. Czas całości i chwila wejścia zdjęć są takie jak dotąd, bo gra do nich dźwięk.
+// Rusza się tylko położenie, rozmiar i przezroczystość gotowych warstw. Chwila wejścia pierwszych zdjęć jest taka jak dotąd. W grze (c.zyje) trwa bez końca, zdejmuje ją trapEnd w game.js.
 (()=>{
 const OUT='cubic-bezier(.3,.7,.2,1)',POP='cubic-bezier(.2,1.35,.4,1)',IO='cubic-bezier(.45,0,.2,1)';
 const go=(e,k,o)=>e&&e.animate(k,{fill:'both',easing:'linear',...o});
@@ -11,6 +11,18 @@ const showPlate=(c,d)=>go(c.v.querySelector('.puB'),[{opacity:0,transform:'trans
 // zdjęcia są rozpakowane i narysowane prawie niewidocznie (opacity .004), zanim wejdą, żeby wejście nie przycinało
 const Z=.004;
 const each=(c,f)=>c.v.querySelectorAll('.puF').forEach((e,i)=>{const d=T0+i*GAP;e.firstChild.decode?.().catch(()=>{});f(e,i,d);c.at(d+250,()=>c.sfx.whoosh?.())});
+
+// Pułapka trwa, aż prowadzący kliknie na pilocie. Gdy zdjęć jest więcej niż 4, co chwilę wchodzi następny zestaw: ładuje się, gdy stary jeszcze wisi
+const WISI=9000;
+function dalsze(c,cls,wejdz){if(!c.next)return;const v=c.v;let stare=[...v.querySelectorAll('.puF')];
+  const runda=()=>{const t=document.createElement('template');t.innerHTML=foto({...c,ph:c.next()},cls);const nowe=[...t.content.children];v.querySelector('.puB').before(...nowe);
+    const gotowe=Promise.all(nowe.map(e=>e.firstChild.decode().catch(()=>{}).then(()=>{e.style.opacity=Z})));
+    c.at(WISI,()=>Promise.race([gotowe,new Promise(r=>setTimeout(r,5000))]).then(()=>c.at(0,()=>{
+      const S=stare;stare=nowe;S.forEach((e,i)=>go(e,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-9vh)'}],{delay:i*110,duration:420,easing:'ease-in',fill:'forwards'}));
+      c.at(900,()=>S.forEach(e=>e.remove()));
+      nowe.forEach((e,i)=>{const d=420+i*GAP;wejdz(e,i,d);c.at(d+250,()=>c.sfx.whoosh?.())});
+      c.at(420+nowe.length*GAP,runda)})))};
+  c.at(T0+c.ph.length*GAP,runda)}
 
 // 1. Rozkaz króla: król zsuwa okulary i podnosi kufel, rozwija się pergamin z wyrokiem, potem zdjęcia wieszają się na ścianie w złotych ramach
 const LW=[['lew-okulary',37.556,31,24.556,7.778],['lew-kufel',25,65.111,41.778,32.778]];
@@ -26,11 +38,12 @@ function krol(c){const {v,p,esc,at,sfx,ph}=c;v.classList.add('puK');
   at(350,()=>sfx.whoosh?.());at(1200,()=>sfx.stamp?.());at(3300,()=>sfx.stamp?.());
   const dn='translate(1.5%,63%) rotate(1.6deg)',up='translateY(-4%) rotate(-10deg)';
   const zdrowie=d=>{go(oku,[{transform:'none'},{transform:dn,offset:.2},{transform:dn,offset:.75},{transform:'none'}],{delay:d,duration:2600,easing:IO,fill:'none'});go(kuf,[{transform:'none'},{transform:up,offset:.3},{transform:'translateY(-3.4%) rotate(-7.5deg)',offset:.45},{transform:up,offset:.7},{transform:'none'}],{delay:d+200,duration:2500,easing:IO,fill:'none'})};
-  if(!ph.length){for(let d=1700;d<c.dur-3500;d+=3900)zdrowie(d);return}
+  if(!ph.length){if(c.zyje){const w=()=>{zdrowie(0);at(3900,w)};at(1700,w)}else for(let d=1700;d<c.dur-3500;d+=3900)zdrowie(d);return}
   zdrowie(1700);
   go(q('.puP'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14vh)'}],{delay:T0-450,duration:450,easing:'ease-in',fill:'forwards'});
   go(q('.puL'),[{opacity:1},{opacity:0}],{delay:T0-350,duration:500,fill:'forwards'});
-  each(c,(e,i,d)=>go(e,[{opacity:Z,transform:`translateY(-26vh) rotate(${i%2?4:-4}deg)`},{opacity:1,offset:.25},{opacity:1,transform:`translateY(1.2vh) rotate(${i%2?-1.4:1.4}deg)`,offset:.6},{opacity:1,transform:'none'}],{delay:d,duration:800,easing:OUT}));
+  const wies=(e,i,d)=>go(e,[{opacity:Z,transform:`translateY(-26vh) rotate(${i%2?4:-4}deg)`},{opacity:1,offset:.25},{opacity:1,transform:`translateY(1.2vh) rotate(${i%2?-1.4:1.4}deg)`,offset:.6},{opacity:1,transform:'none'}],{delay:d,duration:800,easing:OUT});
+  each(c,wies);dalsze(c,'zl',wies);
   showPlate(c,T0+ph.length*GAP);
 }
 

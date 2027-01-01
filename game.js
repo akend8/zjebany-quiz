@@ -55,7 +55,9 @@ function trapMove(n,qid){
   const to=rnd(same.length?same:c.parent?free.filter(x=>x.cat===c.parent||catOf(x.cat)?.parent===c.parent):[]);
   n.traps=[...n.traps.filter(id=>id!==qid),...(to?[to.id]:[])];
 }
-function trapCheck(n,qid){n.trapHit=null;if((n.traps||[]).includes(qid)&&!(n.trapDone||[]).includes(qid))trapMove(n,qid);if((n.traps||[]).includes(qid)&&!(n.trapDone||[]).includes(qid)){n.trapDone=[...(n.trapDone||[]),qid];n.trapHit=qid;const p=n.players.find(x=>x.id===n.current);if(p){(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).trap++}n.fx={id:uid(),type:'trap',p:n.current}}}
+// trapOn: pułapka trwa, aż prowadzący kliknie na pilocie; do tego czasu TV pokazuje zdjęcia, a telefony gości czekają
+const trapLive=()=>!!S&&S.phase==='question'&&!!S.qId&&S.trapOn===S.qId;
+function trapCheck(n,qid){n.trapHit=n.trapOn=null;if((n.traps||[]).includes(qid)&&!(n.trapDone||[]).includes(qid))trapMove(n,qid);if((n.traps||[]).includes(qid)&&!(n.trapDone||[]).includes(qid)){n.trapDone=[...(n.trapDone||[]),qid];n.trapHit=n.trapOn=qid;const p=n.players.find(x=>x.id===n.current);if(p){(p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0})).trap++}n.fx={id:uid(),type:'trap',p:n.current}}}
 function catGroups(){
   const P=playable(),G=new Map();
   for(const x of P){const top=x.c.parent||x.c.id;if(!G.has(top))G.set(top,{c:catOf(top)||x.c,n:0,kids:[]});const g=G.get(top);g.n+=x.n;g.kids.push(x)}
@@ -274,6 +276,8 @@ function catIcon(c){if(!c)return'';if(c.icon)return c.icon;const p=catOf(c.paren
   if(Q.some(q=>q.audioId))return'🎵';if(Q.some(q=>q.videoId))return'🎬';if(Q.some(q=>q.imageId))return'🖼️';return'❓'}
 const ALLPLAY=c=>['auc','num','map','vote','bomb','mina','rys','szp','ank','malarz','skala','globus','stoper','gluchy','zkola','czarna','cialo','dom','buzia'].some(k=>cFlag(c,k));
 const revIdOf=q=>q.revClip&&q.revClip.a===q.audioId&&q.revClip.from===(+q.audioStart||0)?q.revClip.id:null;
+// zdjęcia do pułapki wybrane dla tego quizu
+const viewTpp=()=>(bgMus?.trapPics||[]).filter(id=>{const z=bgMus?.trapPicQ?.[id];return !z||z.includes(S?.quiz?.id)});
 function viewFor(){
   const q=qOf(S?.qId);let vq=null;
   if(q){vq={preAI:q.answerImageId||null,preAV:(q.ansVideoId||(q.audioVideo?q.audioId:null))||null,preAVs:q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0),id:q.id,cat:q.cat,text:q.text,imageId:q.imageId||null,audioId:q.audioId||null,audioRev:!!(q.audioRev||cFlag(catOf(q.cat),'rev')),revId:revIdOf(q),hint:(S.hints?.txt||S.phase==='answer')?(q.hint||''):'',audioStart:+q.audioStart||0,audioAnsStart:+q.audioAnsStart||0,cytEnd:+q.audioCytEnd||0,lyr:!!cFlag(catOf(q.cat),'lyrics'),videoId:q.videoId||null,videoStart:+q.videoStart||0,videoStop:+q.videoStop||0,zoom:q.zoom||null,points:q.points};if(S.phase==='answer'){vq.ytId=q.ytId||null;vq.ansVideoId=q.ansVideoId||(q.audioVideo?q.audioId:null);vq.ansVideoStart=q.ansVideoId?(+q.ansVideoStart||0):(+q.audioAnsStart||0);vq.ytStart=+q.ytStart||0;vq.answer=q.answer;vq.answerImageId=q.answerImageId||null;vq.geo=q.geo||null}}
@@ -285,7 +289,7 @@ function viewFor(){
   const famC=c=>fam()?{...c,name:clean(c.famName||c.name),desc:clean(c.famDesc||c.desc||''),def:clean(c.def||'')}:c;
   // opis kategorii: TV dostaje samo adres dźwięku następnej piosenki od tyłu, żeby odwrócić ją przed pytaniem
   const nq=S?.phase==='desc'&&qOf(S.nq),nx=nq?.audioId&&(nq.audioRev||cFlag(catOf(nq.cat),'rev'))?{audioId:nq.audioId,revId:revIdOf(nq),audioStart:+nq.audioStart||0}:null;
-  return{nx,fin:finView(),cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),...Object.fromEntries(TGK.filter(k=>cFlag(c,k)).map(k=>[k,true])),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,trzy:!!cFlag(c,'trzy'),zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,rez:bgMus?.rez?.id||null,tpp:(bgMus?.trapPics||[]).filter(id=>{const z=bgMus?.trapPicQ?.[id];return !z||z.includes(S?.quiz?.id)}),tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},tpar:bgMus?.trapAR||{},wh:bgMus?.wheel?.id||null};
+  return{nx,fin:finView(),cats:cats.map(famC).map(c=>({icon:catIcon(cats.find(x=>x.id===c.id)||c),all:ALLPLAY(c),duel:cFlag(c,'duel'),auc:cFlag(c,'auc'),bomb:cFlag(c,'bomb'),draw:cFlag(c,'draw'),...Object.fromEntries(TGK.filter(k=>cFlag(c,k)).map(k=>[k,true])),lyrics:cFlag(c,'lyrics'),rev:cFlag(c,'rev'),vote:cFlag(c,'vote'),num:cFlag(c,'num'),map:cFlag(c,'map'),id:c.id,name:c.name,color:c.color,parent:c.parent||'',desc:c.desc||'',def:c.def||'',quote:!!c.quote,faces:!!c.faces,trzy:!!cFlag(c,'trzy'),zoom:!!c.zoom,kind:qs.some(q=>q.cat===c.id&&q.videoId)?'video':qs.some(q=>q.cat===c.id&&q.audioId)?'music':''})),q:vq,avail:playable().map(x=>({id:x.c.id,n:x.n})),pre:preIds(q),bg:bgMus?(bgMus.list||(bgMus.id?[{id:bgMus.id}]:[])).map(x=>x.id).filter(Boolean):[],bgn:bgMus?(bgMus.list||(bgMus.id?[bgMus]:[])).filter(x=>x?.id).map(x=>x.name||''):[],bgv:bgMus?.vol??.3,trs:bgMus?.trap?.id||null,rez:bgMus?.rez?.id||null,tpp:viewTpp(),tpf:bgMus?.trapFocus||{},tpfit:bgMus?.trapFit||{},tpar:bgMus?.trapAR||{},wh:bgMus?.wheel?.id||null};
 }
 // Podgląd menu kategorii w edytorze liczy się tym samym kodem co w prawdziwej grze
 window.ZQ_PV=(C,Q,quiz,o)=>{const k=[cats,qs,S,mode];cats=C;qs=Q;S={...o,quiz,used:[]};mode='pilot';try{return{...viewFor(),pre:[],bg:[],bgn:[]}}finally{[cats,qs,S,mode]=k}};
@@ -640,6 +644,9 @@ function pilRender(){
     h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.${lew?' Na sam koniec lew oddaje tron osobie, która wygrała, i dziękuje za grę.':''}</p>${lew?`<div class="mini">${B('newgame','Nowa gra','alt',' data-sure="1"')}</div>`:''}`;
     bar=lew?B('finPlain',`👑 Lew oddaje tron ▶<small>${esc(kto.name)}</small>`):B('newgame','Nowa gra','',' data-sure="1"');
   }
+  if(trapLive()){const ile=(viewTpp()||[]).length;
+    h=`<div class="whoP one" style="--c:${esc(who?.color)}"><small>${esc(catLabel(catOf(qOf(S.qId)?.cat)))}</small><b>${esc(who?.name)}</b></div><div class="box trapBox">🥃 PUŁAPKA! ${esc(who?.name)} pije</div><p class="lead">${ile>4?'Na TV lecą zdjęcia i co chwilę się zmieniają.':ile?'Na TV są zdjęcia.':'Na TV król ogłasza wyrok.'} Gra i telefony gości czekają, aż klikniesz.</p>`;
+    bar=B('trapGo','▶ Koniec pułapki, gramy')}
   skrTim();
   if(S?.sk){bk=null;h=`<h2>🎞️ Skrót wieczoru</h2><p class="lead">Na TV leci film z tego wieczoru${S.sk.T?`, razem około ${Math.round(S.sk.T/1e4)*10} s`:''}. Po nim podium włączy się samo.</p>`;bar=B('skSkip',"⏭ Pomiń skrót",'alt')}
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
@@ -654,8 +661,8 @@ function pilRender(){
   const tv=tvLabel();
   const top=`<div class="bar">${bk?`<button type="button" class="bk" data-a="${bk[0]}">‹ ${esc(bk[1])}</button>`:ph==='setup'?'<a class="bk" href="pc.html">‹ Edytor</a>':'<span></span>'}<span class="barR">${tv}${ph!=='setup'&&!menu?'<button type="button" data-a="menu">☰ Menu</button>':''}</span></div>`;
   // nowe przyciski na dole przez chwilę nie reagują, żeby podwójne kliknięcie nie przeskoczyło ekranu
-  const scr=[ph,S?.sk?.run,ph==='final'?S.fin.ph+(S.fin.run||''):'',S?.qId,S?.pen?.id,menu,S?.introHi,S?.introSelfie,S?.catParent].join(),sig=(bar.match(/data-(a|drawwin)="[^"]*"/g)||[]).join();
-  if(sig!==barSig){barSig=sig;barLock=Date.now()+450;clearTimeout(barT);barT=setTimeout(()=>root?.querySelector('.pBar')?.classList.remove('lock'),450)}
+  const scr=[ph,S?.sk?.run,ph==='final'?S.fin.ph+(S.fin.run||''):'',S?.qId,trapLive(),S?.pen?.id,menu,S?.introHi,S?.introSelfie,S?.catParent].join(),sig=(bar.match(/data-(a|drawwin)="[^"]*"/g)||[]).join();
+  if(sig!==barSig){const ms=/trapGo/.test(sig)?1500:450;barSig=sig;barLock=Date.now()+ms;clearTimeout(barT);barT=setTimeout(()=>root?.querySelector('.pBar')?.classList.remove('lock'),ms)}
   root.innerHTML=`<div class="pil">${top}<div class="pBody">${old}${rep}${h}${ph!=='setup'&&!menu?`<details class="scd"${scoreOpen?' open':''}><summary>Punktacja i poprawki</summary>${scoreHTML()}</details>`:''}</div>${bar?`<div class="pBar${Date.now()<barLock?' lock':''}">${bar}</div>`:''}</div>`;
   if(scr!==pilScr){pilScr=scr;scrollTo(0,0)}
   if(ph==='setup')dupCheck();
@@ -1169,6 +1176,7 @@ function pilClick(e){
   if(a==='spin')return act(n=>{const t=rnd(n.players).id;n.wheel={target:t,spin:uid()};n.current=null});
   if(a==='wheelGo')return act(n=>{n.lastSelf=null;n.catParent=null;n.current=n.wheel.target;n.picker=null;n.selfPick=false;n.phase='category'});
   if(a==='backCat')return act(n=>{n.phase='category'});
+  if(a==='trapGo')return trapLive()?act(n=>{n.trapOn=null;n.tq=Date.now()}):undefined;
   if(a==='undoQ')return act(n=>{c4Got(n,n.tg?.got,null);n.duel=null;n.auc=null;n.bomb=null;n.bombP=null;n.drawT=null;n.tg=null;n.used=(n.used||[]).filter(x=>x!==n.qId);n.qId=null;n.play=null;n.vplay=null;n.phase='category'});
   if(a==='backPick')return act(n=>{n.lastSelf=n.prevSelf||null;n.phase='pick';n.current=null;n.selfPick=false});
   if(a==='draw'){
@@ -1867,10 +1875,10 @@ function trapLayout(A){const R=innerWidth/innerHeight||16/9,W=100*R,H=92,g=-1,n=
       if(col){out[i]=[c,t+si/2,e,si];out[j]=[c,t+si+g+sj/2,e,sj]}else{out[i]=[t+si/2,c,si,e];out[j]=[t+si+g+sj/2,c,sj,e]}}
     pos+=e+g}
   return out.map(([x,y,w,h])=>[+(x/R).toFixed(1),+y.toFixed(1),+(w/R).toFixed(1),+h.toFixed(1)])}
-function trapPick(L,n){const out=[];if(!L.length)return out;let pool=L.filter(x=>!trapUsed.includes(x));
-  while(out.length<n){if(!pool.length){trapUsed=trapUsed.filter(x=>out.includes(x));pool=L.filter(x=>!out.includes(x));if(!pool.length)pool=[...L]}
+function trapPick(L,n,ost=[]){const out=[];if(!L.length)return out;let pool=L.filter(x=>!trapUsed.includes(x));
+  while(out.length<n){if(!pool.length){trapUsed=trapUsed.filter(x=>out.includes(x));pool=L.filter(x=>!out.includes(x)&&!ost.includes(x));if(!pool.length)pool=L.filter(x=>!out.includes(x));if(!pool.length)pool=[...L]}
     const x=pool.splice(Math.floor(Math.random()*pool.length),1)[0];out.push(x);trapUsed.push(x)}return out}
-function trapSnd(d){const id=V()?.trs;if(!id)return;duckUntil=Date.now()+d*1000;tvBg();setTimeout(tvBg,d*1000+60);
+function trapSnd(d){const id=V()?.trs;if(!id)return;duckUntil=Date.now()+d*1000;tvBg();if(d<1e6)setTimeout(tvBg,d*1000+60);
   clearInterval(trT);try{trA.pause()}catch{};trA.src=img(id);trA.loop=true;trA.currentTime=0;trA.volume=1;trA.play().catch(()=>{});
   const t0=Date.now();trT=setInterval(()=>{const el=(Date.now()-t0)/1000;if(el>=d){trA.pause();clearInterval(trT);return}if(el>d-.8)trA.volume=Math.max(0,(d-el)/.8)},50)}
 function wheelSnd(d){duckUntil=Date.now()+d*1000;if(mode==='tv'){tvBg();setTimeout(tvBg,d*1000+60)}const id=V()?.wh;if(!id){sfx.spin(d);return}
@@ -2425,11 +2433,13 @@ function trapEnd(v){v.classList.add('puOut');setTimeout(()=>v.remove(),520);clea
   const st=$('#stage');if(st){st.classList.remove('trapHold','sceneIn');void st.offsetWidth;st.classList.add('sceneIn')}
   if(!trA.paused){clearInterval(trT);const t0=Date.now(),v0=trA.volume;trT=setInterval(()=>{const k=1-(Date.now()-t0)/600;if(k<=0){trA.pause();clearInterval(trT)}else trA.volume=v0*k},50)}
   if(V()?.trs){duckUntil=0;tvBg()}}
+let trapQ=null;
 function tvFx(){
   if(!S)return;const f=S.fx,tr=document.querySelector('.verdict.pul:not(.puOut)');
-  if(tr&&(S.phase!=='question'||S.qId!==tr.dataset.q))trapEnd(tr);
-  if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return}
-  if(!f||f.id===seenFx)return;seenFx=f.id;
+  if(tr&&(S.phase!=='question'||S.qId!==tr.dataset.q||tr.dataset.zyje&&!trapLive()))trapEnd(tr);
+  const wroc=()=>{if(trapLive()&&trapQ!==S.qId)showFx({type:'trap',p:S.current})};// TV odświeżony w środku pułapki
+  if(!fxBootDone){fxBootDone=true;seenFx=f?.id??null;return wroc()}
+  if(!f||f.id===seenFx)return;seenFx=f.id;if(f.type!=='trap')wroc();
   const W=f.type==='vote'?2400:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'&&karOn(qOf(S.qId))?KAR_W:(f.type==='ok'||f.type==='bad')&&S.phase==='answer'?(tgK(qOf(S.qId))==='mina'||tgK(qOf(S.qId))==='rys'?4200:tgK(qOf(S.qId))==='tele'?S.tg?.n!=null?2000:1500+TELE_N*500:isC4(tgK(qOf(S.qId)))?S.tg?.auto?4600:S.tg?.res==='take'?2400:3400:isG5(tgK(qOf(S.qId)))?{malarz:4400,skala:4400,tabu:1600,kolej:5600,globus:4200+(S.tg?.res||[]).length*160,stoper:1500+(S.tg?.res||[]).length*450,pole:S.tg?.res==='boom'?1900:1300,gluchy:0,zkola:2600,czarna:5200,cialo:3600+(S.tg?.res||[]).length*120,dom:4200+(S.tg?.res||[]).length*120,buzia:4200+(S.tg?.res||[]).length*120,podaj:S.optPick!=null?4300:3400}[tgK(qOf(S.qId))]:qOf(S.qId)?.tri?(S.tg?.ok||[]).length>=qOf(S.qId).tri.length?1500:3600:qOf(S.qId)?.answerImageId||qOf(S.qId)?.opts?3600:2800):0;
   crownHold=Date.now()+W+3500;fxHold=W?f.id:null;fxSet(()=>showFx(f),W);
   if(W)fxSet(()=>fxWarm(f),W-900);
@@ -2483,20 +2493,23 @@ function showFx(f){
   if(f.type==='ok'){fxSet(()=>confetti(),220);sfx.ryk(window.ZQ_RYK?.ok,()=>sfx.ok(),.6)}
   else if(f.type==='bad'){sfx.bad();if(!low&&p)fxSet(()=>sfx.stamp(),650);fxSet(()=>sfx.mock(),700)}
   else if(f.type==='vote'){sfx.ok();fxSet(()=>sfx.mock(),600)}
-  else if(f.type==='trap'){const TP=V()?.tpp||[],pk=trapPick(TP,4),ph=pk.length?1:0,dur=trapDur();
-    const SL=trapLayout(pk.map(id=>V()?.tpfit?.[id]==='contain'?1.6:(+V()?.tpar?.[id]||1.5)));
-    const PU=window.ZQ_PUL?.[window.ZQ_PULV];
-    if(PU){v.classList.add('pul');v.dataset.q=S.qId||'';PU({v,p,fam:fam(),dur,esc,sfx,face:faceHTML,at:(ms,f)=>fxSet(()=>v.isConnected&&f(),ms),ph:pk.map((id,i)=>{const all=V()?.tpfit?.[id]==='contain',[x,y,w,h]=SL[i];return{src:img(id),x,y,w,h,all,pos:all?'50% 50%':(V()?.tpf?.[id]||[50,35]).join('% ')+'%'}})});fxSet(()=>v.classList.add('puOut'),dur-550)}
+  else if(f.type==='trap'){trapQ=S.qId;const PU=window.ZQ_PUL?.[window.ZQ_PULV],zyje=trapLive()&&!!PU,TP=V()?.tpp||[],pk=trapPick(TP,Math.min(4,TP.length)),ph=pk.length?1:0,dur=zyje?Infinity:trapDur();let ost=pk;
+    const uklad=pk=>trapLayout(pk.map(id=>V()?.tpfit?.[id]==='contain'?1.6:(+V()?.tpar?.[id]||1.5))),SL=uklad(pk);
+    const fot=(pk,SL)=>pk.map((id,i)=>{const all=V()?.tpfit?.[id]==='contain',[x,y,w,h]=SL[i];return{src:img(id),x,y,w,h,all,pos:all?'50% 50%':(V()?.tpf?.[id]||[50,35]).join('% ')+'%'}});
+    if(PU){v.classList.add('pul');v.dataset.q=S.qId||'';if(zyje)v.dataset.zyje='1';
+      PU({v,p,fam:fam(),dur,zyje,esc,sfx,face:faceHTML,at:(ms,f)=>fxSet(()=>v.isConnected&&!v.classList.contains('puOut')&&f(),ms),ph:fot(pk,SL),
+        next:zyje&&TP.length>4?()=>{ost=trapPick(TP,4,ost);return fot(ost,uklad(ost))}:null});
+      if(!zyje)fxSet(()=>v.classList.add('puOut'),dur-550)}
     else{v.innerHTML=`${ph?`<div class="trapPile">${pk.map((id,i)=>{const sd=Math.random()<.5?-1:1;return `<img class="trapPic" src="${esc(img(id))}" alt="" style="width:${SL[i][2]}vw;height:${SL[i][3]}vh;object-position:${(V()?.tpf?.[id]||[50,35]).join('% ')}%;${V()?.tpfit?.[id]==='contain'?'object-fit:contain!important;object-position:50% 50%!important;background:#0b0b0d;':''}--x:${(SL[i][0]+Math.random()*4-2).toFixed(1)}vw;--y:${(SL[i][1]+Math.random()*4-2).toFixed(1)}vh;--r:${(Math.random()*6-3).toFixed(1)}deg;--fx:${(sd*(70+Math.random()*20)).toFixed(0)}vw;--fy:${(Math.random()*80-40).toFixed(0)}vh;--fr:${(sd*(40+Math.random()*60)).toFixed(0)}deg;--d:${(5+i*.9).toFixed(1)}s">`}).join('')}</div>`:''}<div class="trap">🥃 PUŁAPKA!<small>${esc(p?.name)} pije!</small></div>`;v.classList.add('long');if(dur>5000)v.classList.add('trapL');if(dur<20000)v.classList.add('trapS');if(ph)v.classList.add('withPic');}
     if(V()?.trs)trapSnd(dur/1000);else{sfx.bad();fxSet(()=>sfx.ok(),500)}confetti(80);
     if(ph&&!PU)pk.forEach((_,i)=>fxSet(()=>{if(v.isConnected)sfx.whoosh?.()},(5+i*.9)*1000+300));
-    if(st){st.classList.add('trapHold');clearTimeout(window.__trapT);window.__trapT=fxSet(()=>{st.classList.remove('trapHold','sceneIn');void st.offsetWidth;st.classList.add('sceneIn')},dur)}}
+    if(st){st.classList.add('trapHold');clearTimeout(window.__trapT);if(!zyje)window.__trapT=fxSet(()=>{st.classList.remove('trapHold','sceneIn');void st.offsetWidth;st.classList.add('sceneIn')},dur)}}
   else if(f.type==='mock'){v.innerHTML=`<div class="mock">${esc(f.txt)}<small>${esc(p?.name)} −1</small></div>`;sfx.mock();st?.classList.remove('shake');void st?.offsetWidth;st?.classList.add('shake')}
   const qt=low&&(f.type==='ok'||f.type==='bad')?document.querySelector('.tv .qText'):null;
   if(qt){lockBox(cq);const w=String(f.type==='bad'?f.txt||'':'').split(/\s+/).filter(Boolean);
     qt.classList.remove('vrd','ok','bad');void qt.offsetWidth;qt.classList.add('vrd',f.type);
     qt.innerHTML=`<b>${f.type==='bad'?TX('CO ZA ZJEB!','PUDŁO!'):(f.faces?f.faces+'/4!':f.txt?esc(f.txt):'DOBRZE!')}</b> <em>${esc(fxWho(f))}</em>${w.length?`<span>${w.map((x,i)=>`<i style="animation-delay:${(.5+i*.12).toFixed(2)}s">${esc(x)}</i>`).join(' ')}</span>`:''}`}
-  else{if(!v.isConnected){document.body.append(v);if(v.classList.contains('fx'))fxPlace(v,low)}requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.remove('vPre')));fxSet(()=>v.remove(),f.type==='bad'?6000:f.type==='trap'?trapDur():3000)}
+  else{if(!v.isConnected){document.body.append(v);if(v.classList.contains('fx'))fxPlace(v,low)}requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.remove('vPre')));if(!v.dataset.zyje)fxSet(()=>v.remove(),f.type==='bad'?6000:f.type==='trap'?trapDur():3000)}
   const EF=window.ZQ_EF,gaz=()=>{if(EF?.seria&&f.type==='ok')[f.p,...(f.also||[])].forEach(id=>{const q=pl(id),t=$(`#tvScore [data-p="${CSS.escape(id||'')}"]`);if(q?.st?.row===3||q?.st?.row===5)if(t)EF.wGazie(q,t.getBoundingClientRect())})};
   if(fly&&EF?.monety&&gfxOf()!=='lite'){const n=+f.d;
     fxSet(()=>{const C=cells();if(!C.length)return;const pt=e=>{const z=(e.querySelector('.av')||e).getBoundingClientRect();return{x:z.left+z.width/2,y:z.top+z.height/2}},b=v.isConnected&&v.querySelector('.ok,.bad')?.getBoundingClientRect(),
