@@ -1,6 +1,7 @@
 // Ostatnia runda w czterech wyglądach (t.look: schody, kufle, mur, droga). Pełny ekran rysowany na płótnie 1600x900, które skaluje się do telewizora.
 // Ekran wynika tylko ze stanu t: {ph:'start'|'adv'|'q'|'show'|'go'|'win',pl:[{id,name,color,face,pts,pos,d}],no,text,opts,t0,len,sent:[id],ok,pick:{id:nr},x2:{id:1},duel:[id],win:id,best:{name,pts},look,v,fam}
 // W grze ('start') dochodzi rd:{id:1}: kto jest gotowy na telefonie, wtedy na ekranie jest też kod QR. nx = kto właśnie wygrał, także w dogrywce.
+// nal: 1, 2 albo 3 = w kuflach dolewa lew (nalej.js), bez tego piwo leci samo.
 // pos = schodek (0 to podłoga, 8 to tron), d = ostatnia zmiana, x2 = kto traci 2 lub więcej i za dobrą odpowiedź idzie o 2; ok i pick trafiają na stronę dopiero w 'show'. 'win' rysuje tron.js.
 (()=>{
 const {e,tog,replay}=window.ZQ_C4.kit;
@@ -20,10 +21,10 @@ const DR=[[170,58],[520,62],[800,62],[1080,62],[1385,168],[1190,352],[900,352],[
 const DP=`M170 ${H-50}H1180C1480 ${H-50} 1500 ${H-340} 1210 ${H-340}H560C330 ${H-340} 300 ${H-420} 280 ${H-505}`;
 const droga=()=>`<svg class="dS" viewBox="0 0 ${W} ${H}" aria-hidden="true"><g fill="none" stroke-linecap="round">${[['#2a0a10',116],['#e9b949',102],['#6b1a2a',86]].map(([c,w])=>`<path d="${DP}" stroke="${c}" stroke-width="${w}"/>`).join('')}<path d="${DP}" stroke="#a8404f" stroke-width="5" stroke-dasharray="4 26"/></g>${DR.map(([x,y],k)=>k&&k<TOP?`<g transform="translate(${x} ${H-y+4})"><ellipse rx="86" ry="36" fill="#34090f"/><ellipse rx="78" ry="31" cy="-3" fill="#f3cf78"/><text y="15" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="40" fill="#5a1623">${k}</text></g>`:'').join('')}<g transform="translate(${DR[TOP][0]} ${H-DR[TOP][1]+4})"><ellipse rx="170" ry="60" cy="14" fill="#2a0a10"/><ellipse rx="160" ry="54" cy="6" fill="#c8902f"/><ellipse rx="140" ry="44" fill="#8d2035"/></g></svg>${KOR}`;
 // Kufle: piwo to jeden klocek przesuwany w górę za szkłem
-const kufle=()=>'<div class="kL"></div>';
+const kufle=(n,t)=>(t.nal?'<div class="kB"></div>':'')+'<div class="kL"></div>';
 const SCN={schody:()=>`${TRON}<img class="fLw" src="lew.webp" alt="">${stairs()}`,mur,droga,kufle};
 const SAY={schody:['Schody do tronu','Dobra odpowiedź to schodek w górę. Kto pierwszy na tronie, ten wygrywa.','schodek','schodki','schodków','Do tronu'],mur:['Szturm na zamek','Dobra odpowiedź to szczebel w górę. Kto pierwszy na górze, wygrywa.','szczebel','szczeble','szczebli','Do szczytu'],droga:['Droga do korony','Dobra odpowiedź to jedno pole dalej. Kto pierwszy przy koronie, ten wygrywa.','pole','pola','pól','Do korony'],kufle:['Pełny kufel','Dobra odpowiedź dolewa piwa. Pierwszy pełny kufel wygrywa.','kreska','kreski','kresek','Do pełna']};
-const HTML=(t)=>`<div class="fn l-${t.look}"><div class="fS"><div class="fHd"></div>${SCN[t.look](t.pl.length)}<div class="fPl"></div></div><div class="fQ"><div class="fTm"><b></b><span><i></i></span><u></u></div><div class="fX"></div><div class="fO"></div><div class="fL"></div><div class="fR"></div></div><div class="fWn"></div></div>`;
+const HTML=(t)=>`<div class="fn l-${t.look}${t.nal?` nal n${t.nal}`:''}"><div class="fS"><div class="fHd"></div>${SCN[t.look](t.pl.length,t)}<div class="fPl"></div></div><div class="fQ"><div class="fTm"><b></b><span><i></i></span><u></u></div><div class="fX"></div><div class="fO"></div><div class="fL"></div><div class="fR"></div></div><div class="fWn"></div></div>`;
 const dbl=(P,p)=>Math.max(...P.map(x=>x.pos))-p.pos>1;
 
 // Rozstawienie twarzy: im więcej osób na schodku, tym mniejsze; na podłodze mieści się 12
@@ -46,11 +47,11 @@ function move(x,a,b,from,to,delay,z0,look){const s0=z0/b.h;if(from===to){if(a.x!
 const order=(t,was)=>[...t.pl].filter(p=>was[p.id]!=null&&p.pos!==was[p.id]).sort((a,b)=>a.pos-b.pos).map(p=>p.id);
 const tag=(t,p)=>t.ph==='start'?`${p.pts}<small> pkt</small>`:(t.ph==='adv'||t.ph==='go')&&p.d?'+'+p.d:'';
 const tcl=(t,p,h)=>(h?'in ':'')+(t.ph==='start'?'p':p.d>1&&t.ph==='go'?'x':'');
-function mugs(r,t,o){const B=r.querySelector('.kL'),n=t.pl.length,was=o?Object.fromEntries(o.pl.map(p=>[p.id,p.pos])):{},Q=o?order(t,was):[],gap=Math.min(420,2400/Math.max(1,Q.length)),cw=Math.min(236,1540/n);let end=0;(r.__s||[]).forEach(clearTimeout);r.__s=[];B.style.setProperty('--cw',cw.toFixed(1)+'px');
+function mugs(r,t,o){const B=r.querySelector('.kL'),n=t.pl.length,was=o?Object.fromEntries(o.pl.map(p=>[p.id,p.pos])):{},Q=o?order(t,was):[],gap=Math.min(420,2400/Math.max(1,Q.length)),cw=Math.min(236,1540/n);let end=0;(r.__s||[]).forEach(clearTimeout);r.__s=[];B.style.setProperty('--cw',cw.toFixed(1)+'px');[...B.children].forEach(x=>{if(!t.pl.some(p=>p.id===x.dataset.id))x.remove()});const N=t.nal&&window.ZQ_NALEJ?window.ZQ_NALEJ.plan(r,t,{was:o?was:null,Q,cw,n}):null;if(N)end=N.end;
   t.pl.forEach(p=>{let x=[...B.children].find(y=>y.dataset.id===p.id);const f=k=>`translateY(${(100-Math.min(TOP,k)/TOP*100).toFixed(1)}%)`;
     if(!x){B.insertAdjacentHTML('beforeend',`<div class="kK" data-id="${e(p.id)}"><div class="kG"><u class="fnkS"></u><div class="kI"><i style="transform:${f(p.pos)}"><s></s></i></div><div class="kO"></div>${'<b></b>'.repeat(TOP-1)}</div><div class="kF">${p.face}<b>${e(p.name)}</b><em></em></div></div>`);x=B.lastElementChild;x.querySelector('.kF>b').style.fontSize=Math.max(17,Math.min(26,(cw-18)/(.7*p.name.length))).toFixed(1)+'px'}
-    const i=Q.indexOf(p.id),dl=i<0?0:500+i*gap,b=x.querySelector('.kI i');b.style.transform=f(p.pos);tog(x,'z',!p.pos);tog(x,'nr',t.ph==='start'&&!!t.rd&&!t.rd[p.id]);
-    if(i>=0){const d=520+260*(p.pos-was[p.id]);b.animate([{transform:f(was[p.id])},{transform:f(p.pos)}],{duration:d,delay:dl+120,fill:'backwards',easing:'cubic-bezier(.3,.2,.4,1)'});x.querySelector('.fnkS').animate([{opacity:0,transform:'scaleY(0)'},{opacity:1,transform:'scaleY(1)',offset:.18},{opacity:1,transform:'scaleY(1)',offset:.86},{opacity:0,transform:'scaleY(1)'}],{duration:d+120,delay:dl});end=Math.max(end,dl+d+120);r.__s.push(setTimeout(()=>window.ZQ_C4.sfx?.tick?.(),dl+120));if(p.pos>=TOP)r.__s.push(setTimeout(()=>{tog(x,'full',true);window.ZQ_C4.sfx?.clink?.()},dl+d))}else tog(x,'full',p.pos>=TOP);
+    const i=N&&!N.at[p.id]?-1:Q.indexOf(p.id),dl=i<0?0:N?N.at[p.id][0]:500+i*gap,b=x.querySelector('.kI i');b.style.transform=f(p.pos);tog(x,'z',!p.pos);tog(x,'nr',t.ph==='start'&&!!t.rd&&!t.rd[p.id]);
+    if(i>=0){const d=N?N.at[p.id][1]:520+260*(p.pos-was[p.id]);const lej=[b.animate([{transform:f(was[p.id])},{transform:f(p.pos)}],{duration:d,delay:dl+120,fill:'backwards',easing:'cubic-bezier(.3,.2,.4,1)'}),x.querySelector('.fnkS').animate(N?[{opacity:1,transform:'scaleY(0)',easing:'ease-in'},{opacity:1,transform:'scaleY(1)',offset:120/(d+160)},{opacity:1,transform:'scaleY(1)',offset:d/(d+160)},{opacity:1,transform:'translateY(100%) scaleY(0)'}]:[{opacity:0,transform:'scaleY(0)'},{opacity:1,transform:'scaleY(1)',offset:.18},{opacity:1,transform:'scaleY(1)',offset:.86},{opacity:0,transform:'scaleY(1)'}],{duration:d+(N?160:120),delay:dl})];if(N)r.__na.push(...lej);end=Math.max(end,dl+d+120);r.__s.push(setTimeout(()=>window.ZQ_C4.sfx?.tick?.(),dl+120));if(p.pos>=TOP)r.__s.push(setTimeout(()=>{tog(x,'full',true);window.ZQ_C4.sfx?.clink?.()},dl+d))}else tog(x,'full',p.pos>=TOP);
     const m=x.querySelector('em'),h=tag(t,p);set(m,h,'in');m.className=tcl(t,p,h);m.style.animationDelay=(t.ph==='start'?0:dl/1000).toFixed(2)+'s'});return end}
 
 function people(r,t,o){if(t.look==='kufle')return mugs(r,t,o);const B=r.querySelector('.fPl'),L=PL[t.look](t.pl),old=o?PL[t.look](o.pl):null,was=o?Object.fromEntries(o.pl.map(p=>[p.id,p.pos])):{},go=!!o&&t.pl.some(p=>p.pos!==was[p.id]);
@@ -74,7 +75,7 @@ function sync(r,t,o){const Q=t.ph==='q'||t.ph==='show',win=t.ph==='win';tog(r,'q
   if(win){clearTimeout(r.__h);clearInterval(r.__t);if(r.__w===t.win)return 0;r.__w=t.win;const w=t.pl.find(p=>p.id===t.win);return window.ZQ_TRON.show(r.querySelector('.fWn'),{win:w,best:t.best,all:t.pl,v:t.v||1,fam:t.fam,t0:t.w0})}
   if(r.__w){r.__w=null;const x=r.querySelector('.fWn');x.firstElementChild?.__stop?.();x.replaceChildren()}
   const qr=t.ph==='start'&&t.rd&&window.ZQ_C4.qr?.()||'';if(r.__qr!==qr){r.__qr=qr;r.querySelector('.fS>.fGo')?.remove();if(qr)r.querySelector('.fS').insertAdjacentHTML('beforeend',`<div class="fGo">${qr}</div>`)}
-  if(!Q){t.pl.forEach(p=>p.pos>=TOP&&window.ZQ_TRON.preload(p.color));const end=people(r,t,o&&o.pl),h=title(t),X=r.querySelector('.fHd'),wd=t.look==='schody'?900:1240,mx=t.look==='schody'?72:62;
+  if(!Q){t.pl.forEach(p=>p.pos>=TOP&&window.ZQ_TRON.preload(p.color));const end=people(r,t,o&&o.pl),h=title(t),X=r.querySelector('.fHd'),wd=t.look==='schody'?900:t.nal?1100:1240,mx=t.look==='schody'?72:62;
     clearTimeout(r.__h);const put=()=>set(X,`<b style="font-size:${fz(h[0],mx,wd)}">${e(h[0])}</b><span>${e(h[1])}</span>`,'in');
     if(t.ph==='go'&&o&&!t.duel){set(X,'');r.__h=setTimeout(put,end)}else put();return end}
   const P=t.duel?t.pl.filter(p=>t.duel.includes(p.id)):t.pl,A=r.querySelector('.fO'),L=r.querySelector('.fL');
@@ -91,6 +92,6 @@ function sync(r,t,o){const Q=t.ph==='q'||t.ph==='show',win=t.ph==='win';tog(r,'q
   [...A.children].forEach((x,i)=>{const s=t.ph==='show';tog(x,'ok',s&&i===t.ok);tog(x,'no',s&&i!==t.ok);const F=s?P.filter(p=>t.pick[p.id]===i):[];set(x.querySelector('.fW'),F.map((p,j)=>`<i style="--j:${j};--f:${F.length>7?66:80}px;--g:${F.length>8?Math.floor((660-66)/(F.length-1)-66):6}px">${p.face}${i===t.ok&&!t.duel&&dbl(t.pl,p)?'<u>×2</u>':''}</i>`).join(''))});return 0}
 
 function fit(r){const b=r.parentNode;if(!b)return;const k=Math.min(b.clientWidth/W,b.clientHeight/H);r.style.transform=`translate(${((b.clientWidth-W*k)/2).toFixed(1)}px,${((b.clientHeight-H*k)/2).toFixed(1)}px) scale(${k.toFixed(4)})`}
-window.ZQ_FINAL={TOP,dbl,show(box,t){t={look:'schody',...t};let r=box.querySelector('.fn');if(!r||r.dataset.l!==t.look){box.innerHTML=HTML(t);box.firstElementChild.dataset.l=t.look;window.ZQ_TRON.preload();r=box.firstElementChild;const x=r;new ResizeObserver((_,o)=>x.isConnected?fit(x):o.disconnect()).observe(box);fit(r)}
+window.ZQ_FINAL={TOP,dbl,show(box,t){t={look:'schody',...t};let r=box.querySelector('.fn');if(!r||r.dataset.l!==t.look+(t.nal||'')){box.innerHTML=HTML(t);box.firstElementChild.dataset.l=t.look+(t.nal||'');window.ZQ_TRON.preload();r=box.firstElementChild;const x=r;new ResizeObserver((_,o)=>x.isConnected?fit(x):o.disconnect()).observe(box);fit(r)}
   const o=r.__o,end=sync(r,t,o?{pl:{pl:o.pl}}:null);r.__o=structuredClone(t);return end}};
 })();

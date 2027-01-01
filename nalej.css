@@ -1,0 +1,30 @@
+/* Ostatnia runda „Pełny kufel” z lwem, który dolewa (nalej.js). Kufle są tu trochę niższe, żeby nad nimi zmieścił się lew. */
+.kB{position:absolute;inset:0}.kB img{position:absolute;display:block;max-width:none}
+.nal .kG{height:360px}.nal .kG::before{top:72px;height:190px}.nal .kG>b{bottom:calc(14px + var(--k)*43.25px)}
+.nal .fnkS{width:24px;margin-left:-12px;border-radius:12px;top:var(--nt);height:calc(350px - var(--nt))}
+.nal .kG{background:linear-gradient(rgba(20,8,10,.62),rgba(20,8,10,.62)) 50% 0/calc(100% - 16px) calc(100% - 14px) no-repeat}.nal .kI{background:none}
+.n1{--nt:-36px}.n2{--nt:-12px}.n3{--nt:-26px}
+.nW{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}.nF,.nB{position:absolute;left:0;top:0;width:0;height:0}.nB{transform-origin:0 400px}
+.nI{left:-211px;top:0;width:430px;height:430px}
+.nO{left:-50px;top:135px;width:106px;height:33px;opacity:0;transform:translateY(-70px);transition:opacity .2s,transform .5s cubic-bezier(.3,1.5,.5,1)}.ok .nO{opacity:1;transform:none}
+.nA{left:-90px;top:-111px;width:260px;height:204px;transform-origin:34.6% 54.2%;will-change:transform}
+.qr .nW{opacity:0}.nW{transition:opacity .3s}
+.nM{position:absolute;right:430px;top:74px;padding:20px 30px;border-radius:30px 30px 6px 30px;background:#fff6dc;color:#34090f;font-weight:900;font-size:40px;line-height:1.1;white-space:nowrap;opacity:0;transform-origin:100% 100%}
+/* 2: szklana rura ze złotymi kranami */
+.n2 .nB{transform-origin:0 420px}.n2 .nM{right:450px;top:34px}
+.nR{position:absolute;left:-20px;right:-20px;top:258px;height:36px;overflow:hidden;border-radius:18px;background:#2a0d0c;box-shadow:0 7px 12px rgba(0,0,0,.45)}
+.nR i{position:absolute;top:5px;bottom:5px;background:linear-gradient(180deg,#ffe08a,#f0a51f 45%,#b5610a);transform:scaleX(0);will-change:transform}.nR .l{left:0;width:1235px;transform-origin:100% 50%}.nR .r{left:1235px;right:0;transform-origin:0 50%}
+.nR::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 142px,#7d5312 142px 145px,#ffe2a0 146px 152px,#d9a33a 152px 163px,#7d5312 163px 166px),linear-gradient(180deg,#ffe9b8 0 2px,#d9a33a 2px 6px,rgba(255,255,255,.38) 7px 11px,transparent 13px 27px,#d9a33a 30px 33px,#7d5312 34px)}
+.nT{position:absolute;top:286px;width:60px;height:60px;margin-left:-30px}.nT>svg{display:block;width:60px;height:60px}.nT>b{position:absolute;left:0;top:-40px;width:60px;height:60px;will-change:transform}.nT>b svg{display:block;width:60px;height:60px}
+.nZ{position:absolute;left:1203px;top:128px;width:24px;height:140px;border-radius:12px;background:linear-gradient(90deg,#ffe9b8,#d9a33a 45%,#7d5312);box-shadow:0 0 0 3px #4a2c06;transform-origin:50% 100%;transform:rotate(8deg);will-change:transform}.nZ u{position:absolute;left:-12px;top:-26px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a96,#c2273c 45%,#5d0d18);box-shadow:0 0 0 3px #3d1206}
+.n2 .nP{left:1186px;top:130px;width:142px;height:173px;transform-origin:20% 30%;will-change:transform}.n2 .nP{position:absolute}.n2 .nP img{width:100%;height:100%;transform:scaleX(-1)}
+.qr .nR,.qr .nT,.qr .nZ,.qr .nP{opacity:0}.nR,.nT,.nZ,.n2 .nP{transition:opacity .4s}
+/* 3: latająca beczka */
+.n3 .nB{transform-origin:0 240px}.n3 .nI{left:-176px;top:-4px;width:360px;height:360px;clip-path:inset(0 0 44% 0)}.n3 .nO,.n3 .ok .nO{left:-42px;top:108px;width:89px;height:28px;opacity:1;transform:none}
+.nV{position:absolute;left:-300px;top:120px;width:560px;height:230px;overflow:visible}.nS{position:absolute;left:-208px;top:86px;width:190px;height:130px;overflow:visible;transform-origin:96% 80%}.lot .nS{animation:nS .34s ease-in-out infinite alternate}
+@keyframes nS{from{transform:rotate(-7deg) scaleY(1)}to{transform:rotate(9deg) scaleY(.86)}}
+.n3 .nP{left:28px;top:118px;width:98px;height:119px;transform:rotate(38deg)}
+.nJ{position:absolute;left:-236px;top:243px}.nJ i{position:absolute;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0 40%,#ffeec2 62%,rgba(255,226,160,0) 72%);opacity:0}
+.lot .nJ i{animation:nJ .72s linear infinite}.nJ i:nth-child(2){animation-delay:-.12s!important}.nJ i:nth-child(3){animation-delay:-.24s!important}.nJ i:nth-child(4){animation-delay:-.36s!important}.nJ i:nth-child(5){animation-delay:-.48s!important}.nJ i:nth-child(6){animation-delay:-.6s!important}
+@keyframes nJ{0%{opacity:0;transform:scale(.35)}14%{opacity:1}100%{opacity:0;transform:translate(-210px,26px) scale(1.5)}}
+.nN{display:none;position:absolute;right:250px;top:206px;padding:16px 30px;border-radius:8px;background:#8d2035;border:4px solid #e9b949;color:#fff3d6;font-weight:900;font-size:38px;line-height:1.1;white-space:nowrap}
