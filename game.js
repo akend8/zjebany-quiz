@@ -137,7 +137,7 @@ addEventListener('storage',e=>{if(mode==='pilot'&&e.key==='zq-state'&&e.newValue
 /* --- co kilka sekund TV mówi, który ekran pokazuje; gdy coś zgubiło się po drodze, pilot wysyła stan jeszcze raz --- */
 let tvSeen=0,lastSend=0,staleG=false,atN=0;
 const idleG=()=>['setup','end'].includes(S?.phase||'setup');
-setInterval(()=>{if(mode==='tv'&&chan&&(!idleG()||atN++%4===0))chan.send({type:'broadcast',event:'tvat',payload:{g:S?.g||null,v:S?.v||0,gt:S?.gt||0,q:1,mz:window.ZQ_PAM?.info()||undefined}})},5000);
+setInterval(()=>{if(mode==='tv'&&chan&&(!idleG()||atN++%4===0))chan.send({type:'broadcast',event:'tvat',payload:{g:S?.g||null,v:S?.v||0,gt:S?.gt||0,q:1,mz:window.ZQ_PAM?.info()||undefined,kw:window.ZQ_KAW?.info()||undefined}})},5000);
 setInterval(()=>{if(mode==='pilot'&&!document.hidden&&tvOnline&&tvSeen&&Date.now()-tvSeen>(idleG()?50000:18000)){tvOnline=false;softDraw()}},3000);
 // szybkie potwierdzenia: TV od razu mówi, którą wersję ma (q:1). Gdy nie potwierdzi, pilot po około sekundzie wysyła ją jeszcze raz.
 let tvQ=false,tvMa={g:null,v:0},ackT=0,ackN=0,ackV=0,ackMs=300;
@@ -146,7 +146,7 @@ function ackGo(){clearTimeout(ackT);if(mode!=='pilot'||!tvQ||!tvOnline||!S?.g||a
 let tvOk=0;
 function tvPotw(m){clearTimeout(tvOk);tvOk=setTimeout(()=>{const x=m||S;chan?.send({type:'broadcast',event:'tvat',payload:{g:x?.g||null,v:x?.v||0,gt:x?.gt||0,q:1}})},60)}
 function tvAt(t){
-  if(!t)return;tvSeen=Date.now();if(t.mz&&String(t.mz)!==String(tvMz)){tvMz=t.mz;if(S?.menu)setTimeout(softDraw,0)}if(t.q){tvQ=true;if(t.g===S?.g&&t.v===S?.v&&!ackJest()&&!ackN)ackMs+=(Math.min(3000,Date.now()-lastSend)-ackMs)*.3}tvMa={g:t.g,v:t.v||0};if(ackJest())clearTimeout(ackT);const a=tvOnline,b=staleG;tvOnline=true;staleG=false;
+  if(!t)return;tvSeen=Date.now();if(t.kw)tvKw=t.kw;if(t.mz&&String(t.mz)!==String(tvMz)){tvMz=t.mz;if(S?.menu)setTimeout(softDraw,0)}if(t.q){tvQ=true;if(t.g===S?.g&&t.v===S?.v&&!ackJest()&&!ackN)ackMs+=(Math.min(3000,Date.now()-lastSend)-ackMs)*.3}tvMa={g:t.g,v:t.v||0};if(ackJest())clearTimeout(ackT);const a=tvOnline,b=staleG;tvOnline=true;staleG=false;
   if(S?.g){if(t.g!==S.g&&(t.gt||0)>(S.gt||0))staleG=true;else if(t.g===S.g&&(t.v||0)>(S.v||0)){if(adopt())softDraw()}else if((t.g!==S.g||(t.v||0)<(S.v||0))&&Date.now()-lastSend>1500)send()}
   if(a!==tvOnline||b!==staleG)softDraw();
 }
@@ -162,7 +162,7 @@ async function stayOn(){
   try{const w=wkL=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{if(wkL===w)wkL=null})}catch{}finally{wkB=false}
 }
 /* --- Cast (przycisk przesyłania na TV) --- */
-let castReady=false,castMsg='',tvRep=null,tvMz=null; // tvMz: ile utworów w tle pamięta TV (pamiec.js)
+let castReady=false,castMsg='',tvRep=null,tvMz=null,tvKw=null; // tvMz: ile utworów w tle pamięta TV (pamiec.js)
 const CAST_ERR={cancel:'Nie wybrano telewizora.',receiver_unavailable:'Telefon nie widzi telewizora, na którym można odpalić grę.',timeout:'Telewizor nie odpowiedział na czas.',session_error:'Telewizor odmówił uruchomienia gry.',channel_error:'Zerwane połączenie z telewizorem.',api_not_initialized:'Przesyłanie jeszcze się ładuje, spróbuj za chwilę.',extension_missing:'Ta przeglądarka nie obsługuje przesyłania.'};
 async function castGo(){try{castMsg='Szukam telewizora…';draw();await cast.framework.CastContext.getInstance().requestSession();castMsg=''}catch(e){const c=String(e?.code||e||'');castMsg='✗ '+(CAST_ERR[c]||'Nie udało się połączyć.')+' (kod: '+c+')';console.error(e)}draw()}
 function castInfo(){try{return{NO_DEVICES_AVAILABLE:'Nie widzę jeszcze telewizora w tym Wi-Fi',NOT_CONNECTED:'✓ Telewizor widoczny',CONNECTING:'Łączę…',CONNECTED:'✓ Połączono'}[cast.framework.CastContext.getInstance().getCastState()]||''}catch{return''}}
@@ -628,7 +628,7 @@ function pilRender(){
   if(S?.sk){bk=null;h=`<h2>🎞️ Skrót wieczoru</h2><p class="lead">Na TV leci krótki film z tego wieczoru. Po nim podium włączy się samo.</p>`;bar=B('skSkip',"⏭ Pomiń skrót",'alt')}
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
   if(menu){bk=['menu','Wróć do gry'];bar='';
-    h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div>${tvMz?`<div class="note">💾 TV pamięta ${tvMz[0]} z ${tvMz[1]} utworów i nie pobiera ich drugi raz. Z poprzednich gier: ${tvMz[2]}.</div>`:''}</div>`:''}
+    h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div>${tvMz?`<div class="note">💾 TV pamięta ${tvMz[0]} z ${tvMz[1]} utworów i nie pobiera ich drugi raz. Z poprzednich gier: ${tvMz[2]}.</div>`:''}${tvKw?`<div class="note">🎬 ${tvKw[0]?'Z piosenek i teledysków TV pobiera tylko potrzebny kawałek'+(tvKw[3]?`, od startu razem ${tvKw[3]} MB`:tvKw[2]?', a dzisiejsze miał już w pamięci':'')+'.':'Ten TV pobiera piosenki i teledyski w całości.'}</div>`:''}</div>`:''}
     <div class="box"><div class="lab">Wygląd TV</div><div class="row2">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>B('gfx_'+k,l,gfxOf()===k?'ok':'alt')).join('')}</div></div>${codeBox()}
     ${['final','end','ready','intro'].includes(ph)?'':finQs().length?`<div class="box"><div class="lab">Koniec wieczoru</div><div class="act">${B('finNew',`👑 Ostatnia runda<small>pytań: ${finQs().length}</small>`,'',' data-sure="1"')}</div><div class="note">Punkty z gry dają przewagę na start, a wygrać może każdy.</div></div>`:`<div class="box"><div class="lab">Koniec wieczoru</div><div class="note">👑 Ostatnia runda nie ma jeszcze pytań w tym quizie. Zaznacz je w edytorze w kategorii „Ostatnia runda”.</div></div>`}
     <div class="box"><div class="lab">Gra</div><div class="act">${ph==='intro'||ph==='ready'?'':B('toWheel','Skocz do koła fortuny','alt')}<a class="btnA" href="pc.html">✏️ Edytor pytań</a>${B('end','Zakończ grę i pokaż podium','alt',' data-sure="1"')}${B('newgame','Nowa gra (kasuje wyniki)','bad',' data-sure="1"')}</div></div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`}
@@ -1691,7 +1691,7 @@ function tvRender(){
       ${q?.imageId?`<div class="qImg"><img id="qimg" src="${img(q.imageId)}" alt="" style="opacity:0"><div class="zpts" id="zpts" hidden></div><img id="aimg" alt="" hidden></div>`:q?.videoId?`<div class="qImg vidBox"><video id="qvid" playsinline preload="auto"></video><div class="whatnext" id="whatnext" hidden>Co się stanie?!</div></div>`:q?.audioId&&!c?.lyrics?`<div class="qImg vbox">${discHTML()}<img id="aimg" alt="" hidden></div>`:'<div></div>'}
       <div style="display:grid;gap:2vh;justify-items:center">${c?.quote||c?.lyrics?quoteHTML(q,c):`<div class="qText${c?.szp||c?.gp?'':!c?.tylem&&(q?.text||'').length>110?' long':q?.text&&!c?.draw&&!c?.tylem&&!/[\p{L}\p{N}]/u.test(q.text)?' emo':''}">${c?.szp?'':c?.gp?'Tylko słowa na <b class="gpP">P</b>!':c?.tylem?'Tłumaczcie, ale nie mówcie hasła<br>ani jego części!':c?.draw?'✏️ '+esc(who?.name)+' rysuje, zgadujcie!':q?.tri?'':esc(q?.text||c?.def||(c?.faces?'Kto to jest?':''))}</div>`}<div id="hintSlot"></div><div id="ansSlot"></div></div>${q?.opts?optHTML(q):q?.tri?triHTML(q):''}</div>`;
       clipOff()?.pause();revStop();au.pause();if(q?.videoId)tvVidInit(q);
-      if(q?.audioId&&(window.ZQ_CAST||q.preAV!==q.audioId)){au.src=img(q.audioId);au.preload='auto';au.load()}if(q?.audioId){if(q.audioRev&&actx)revSeg(q).catch(e=>console.error(e))}
+      if(q?.audioId){auGotuj(q);if(q.audioRev&&actx)revSeg(q).catch(e=>console.error(e))}
       if(!q?.imageId&&(!q?.audioId||c?.lyrics)&&!q?.videoId){const w=st.querySelector('.qWrap');w.style.gridTemplateRows=q?.opts?'auto auto auto auto':'auto auto';w.style.alignContent='center'}
       if(q?.opts)st.querySelector('.qWrap').classList.add('abcd',q.imageId||q.videoId||q.audioId?'side':'full');
       if(W4()&&q?.opts&&q.cat==='zq-prawda'){const w=st.querySelector('.qWrap');w.classList.add('why4');w.style.gridTemplateRows='';w.insertAdjacentHTML('beforeend','<div class="whyT" id="whyT"></div>')}
@@ -1944,7 +1944,13 @@ async function playRev(q,dur){
   src.onended=()=>{if(revOn===me)revOn=null;if(!revOn)v?.classList.remove('spin','rev')}}catch(e){console.error(e)}
 }
 // mp4 jako piosenka: ten sam element gra fragment i potem teledysk (jedno pobieranie zamiast dwóch)
-function clipEl(){const q=qOf(S?.qId);return q?.preAV&&q.preAV===q.audioId&&preV&&preV.dataset.id===q.audioId?preV:au}
+function clipEl(){const q=qOf(S?.qId);return q?.preAV&&q.preAV===q.audioId&&preV&&!preV.dataset.kaw&&preV.dataset.id===q.audioId?preV:au}
+// TV ściąga z piosenki tylko potrzebne kawałki (kawalki.js). Gdy się nie da, bierze cały plik prosto z adresu
+const kaw=q=>window.ZQ_KAW?.dla(q)||null,kawA=q=>window.ZQ_KAW?.odp(q)||null;
+function auUst(u){if(au.dataset.u===u&&au.getAttribute('src'))return;au.dataset.u=u;au.preload='auto';au.src=u;au.load()}
+function auGotuj(q){const teraz=()=>S?.qId===q.id&&S.phase==='question',prosto=()=>{if(window.ZQ_CAST||q.preAV!==q.audioId)auUst(img(q.audioId));tvPreload()};
+  const k=S.phase==='question'?window.ZQ_KAW?.przyg(q,img):kaw(q);if(!k){if(teraz())prosto();return}
+  au.removeAttribute('src');k.gotF.then(f=>{if(f&&teraz()&&kaw(q)===k&&au.paused)auUst(f.u)}).catch(()=>{if(teraz())prosto()});k.gotA.then(()=>{if(S?.qId===q.id)tvPreload()}).catch(()=>{if(teraz())tvPreload()})}
 let clip=null; // fragment, który właśnie gra i jest pilnowany, żeby skończył się o czasie
 // Koniec pilnowania. Musi iść przed teledyskiem: ten sam element gra dalej od innego miejsca i pilnowanie zatrzymałoby go od razu.
 function clipOff(){const c=clip;clip=null;if(!c)return null;cancelAnimationFrame(c.raf);clearTimeout(c.t);clearInterval(c.fade);c.el.onplaying=null;if(c.ans||S?.phase!=='answer')c.disc?.classList.remove('spin');return c.el}
@@ -1981,7 +1987,9 @@ function tvPlay(){
   tvVidPlay();
   const q=qOf(S.qId);if(!q?.audioId||S.phase!=='question')return;
   const pl=S.play;if(!pl||pl.id===seenPlay)return;seenPlay=pl.id;
-  if(q.audioRev)playRev(q,MZ(q)[Math.min(pl.step,MUSMAX)][0]);else{tvPreload();playClip(q.audioStart,MZ(q)[Math.min(pl.step,MUSMAX)][0])}
+  if(q.audioRev)playRev(q,MZ(q)[Math.min(pl.step,MUSMAX)][0]);else{const d=MZ(q)[Math.min(pl.step,MUSMAX)][0],k=kaw(q);let raz=false;
+    const graj=()=>{if(raz||seenPlay!==pl.id||S?.qId!==q.id||S.phase!=='question')return;raz=true;const f=kaw(q)?.F;if(f){auUst(f.u);playClip(f.t,d,au)}else{window.ZQ_KAW?.teraz(q);if(au.dataset.u!==img(q.audioId))au.removeAttribute('src');tvPreload();playClip(q.audioStart,d)}};
+    if(k&&!k.F){k.gotF.then(graj,graj);setTimeout(graj,1200)}else graj()}
 }
 // od 7 osób wyniki stoją w dwóch kolumnach
 const two=L=>L.length>6?` two" style="--n:${Math.ceil(L.length/2)}`:'';
@@ -2197,13 +2205,14 @@ function castVid(q){
   const fit=()=>{const b=document.querySelector('.qImg')?.getBoundingClientRect();if(!b||!b.width)return;const c=[b.left+5,b.top+5,b.width-10,b.height-10].map(Math.round),k=c.join();if(k!==v.dataset.k){v.dataset.k=k;const pos=`left:${c[0]}px;top:${c[1]}px;width:${c[2]}px;height:${c[3]}px`;v.style.cssText=pos;iris.style.cssText=pos}};
   // najpierw płyta się rozkręca i znika, potem film otwiera się od środka
   const show=()=>{if(disc){disc.classList.remove('spin');disc.classList.add('warp');sfx.whoosh?.()}setTimeout(()=>{if(!mine())return;fit();document.querySelector('.tv').append(iris);v.classList.add('on');setTimeout(()=>iris.remove(),1100)},disc?950:0)};
-  let seen=false,tries=0;const from=+q.ansVideoStart||0,mine=()=>v.isConnected&&S?.qId===q.id&&S.phase==='answer';
+  let z=kawA(q),from=z?z.t:+q.ansVideoStart||0;
+  let seen=false,tries=0;const mine=()=>v.isConnected&&S?.qId===q.id&&S.phase==='answer';
   const play=()=>{if(!mine())return;const p=v.play();if(p&&p.catch)p.catch(e=>{if(mine())castReport(q,v,'play '+(e?.name||e))})};
   v.addEventListener('loadedmetadata',()=>{if(from)try{v.currentTime=from}catch{}play()},{once:true});
   v.addEventListener('timeupdate',()=>{if(!seen&&v.currentTime>from+.3){seen=true;show();castReport(q,v,'ok')}});
   v.addEventListener('error',()=>{if(mine())castReport(q,v,'error')});
-  document.querySelector('.tv').append(v);fit();{const f=setInterval(()=>mine()?fit():clearInterval(f),400)}v.src=img(q.ansVideoId);
-  const chk=()=>{if(seen||!mine())return;castReport(q,v,'stoi');if(++tries<3){if(v.error||v.readyState<1){v.src=img(q.ansVideoId);v.load();v.addEventListener('loadedmetadata',()=>{if(from)try{v.currentTime=from}catch{}play()},{once:true})}else play();setTimeout(chk,6000)}else v.remove()};
+  document.querySelector('.tv').append(v);fit();{const f=setInterval(()=>mine()?fit():clearInterval(f),400)}v.src=z?z.u:img(q.ansVideoId);
+  const chk=()=>{if(seen||!mine())return;castReport(q,v,'stoi');if(++tries<3){if(v.error||v.readyState<1){if(z){z=null;from=+q.ansVideoStart||0}v.src=img(q.ansVideoId);v.load();v.addEventListener('loadedmetadata',()=>{if(from)try{v.currentTime=from}catch{}play()},{once:true})}else play();setTimeout(chk,6000)}else v.remove()};
   setTimeout(chk,7000);
 }
 /* Karaoke po odpowiedzi: najpierw leci śpiewany cytat, a jego słowa zapalają się w tempie piosenki, potem wchodzi teledysk.
@@ -2214,18 +2223,18 @@ const karOn=q=>!!(q?.lyr&&q.audioId&&(q.ansVideoId||karCyt(q)));
 const lyT=L=>L.flatMap(l=>l.map((w,i)=>240+w.length*38+(/[.!?…]$/.test(w)?450:/[,;:]$/.test(w)?250:0)+(i===l.length-1?350:0)));
 function karStop(){const k=kar;kar=null;if(k){clearInterval(k.iv);clearInterval(k.fd);k.tm.forEach(clearTimeout)}}
 function karAns(q){
-  karStop();const tok=ansTok,cast=!!window.ZQ_CAST,vid=q.ansVideoId,cyt=karCyt(q),A=+q.audioStart||0,E=cyt?+q.cytEnd:0,N=+q.audioAnsStart||E||A;
+  karStop();const tok=ansTok,cast=!!window.ZQ_CAST,vid=q.ansVideoId,cyt=karCyt(q),z=kawA(q),A=z&&cyt?z.T[0]:+q.audioStart||0,E=cyt?z?z.T[1]:+q.cytEnd:0,N=z?z.t:+q.audioAnsStart||E||A;
   const f=S.fx,baner=fxBootDone&&f&&f.id!==seenFx&&(f.type==='ok'||f.type==='bad'),czekaj=baner?KAR_W+(f.type==='bad'?5700:2900):500;
   const k=kar={iv:0,fd:0,tm:[]},mine=()=>kar===k&&ansTok===tok&&S?.qId===q.id&&S.phase==='answer',at=(ms,fn)=>k.tm.push(setTimeout(()=>{if(mine())fn()},ms));
   const now=()=>performance.now(),t0=now(),W=[...document.querySelectorAll('.tv .quotes .lyr .w')],bq=document.querySelector('.tv .quotes .lyr');
   let v,gotowe=false,stan='czeka',zegar=0,ost=-1,ruch=0,lit=0;
   if(vid){
     document.getElementById('avid')?.remove();if(cast)castFree();else au.pause();
-    v=!cast&&preV?.dataset.id===vid?preV:null;preV=null;
-    if(!v){v=document.createElement('video');v.dataset.id=vid;v.preload='auto';v.playsInline=true;v.src=img(vid)}
+    v=!cast&&preV?.dataset.id===vid&&!!preV.dataset.kaw===!!z?preV:null;preV=null;
+    if(!v){v=document.createElement('video');v.dataset.id=vid;v.preload='auto';v.playsInline=true;v.src=z?z.u:img(vid)}
     v.id='avid';if(cast)v.className='castV';else v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none';
     v.pause();document.querySelector('.tv').append(v);if(cast)v.addEventListener('error',()=>{if(mine())castReport(q,v,'error')});
-  }else{v=au;v.pause();if(!v.getAttribute('src'))v.src=img(q.audioId)}
+  }else{v=au;v.pause();auUst(z?z.u:img(q.audioId))}
   const skok=(t,fn)=>{let d=false;const g=()=>{if(d||!mine())return;d=true;fn()},s=()=>{if(!mine())return;if(!v.seeking&&Math.abs(v.currentTime-t)<.05)return g();v.addEventListener('seeked',g,{once:true});try{v.currentTime=t}catch{g()}};if(v.readyState>=1)s();else v.addEventListener('loadedmetadata',s,{once:true})};
   const graj=()=>{v.muted=false;v.volume=1;const p=v.play();if(p&&p.catch)p.catch(e=>{if(mine()){console.error(e);if(cast&&vid)castReport(q,v,'play '+(e?.name||e))}})};
   const cicho=fn=>{let i=0;clearInterval(k.fd);k.fd=setInterval(()=>{if(!mine())return clearInterval(k.fd);v.volume=Math.max(0,1-(i+=.2));if(i>=1){clearInterval(k.fd);fn()}},45)};
@@ -2273,13 +2282,13 @@ function karAns(q){
 }
 function tvPreload(){
   if(window.ZQ_CAST)return;
-  const q=qOf(S?.qId);const id=q?.preAV;
+  const q=qOf(S?.qId);const id=q?.preAV,k=kaw(q),z=k?.A;if(k&&!z)return;
   if(!id||S.phase==='answer'&&document.getElementById('avid')?.dataset.id===id){return}
   if(preV&&preV.dataset.id===id)return;
   preV=document.createElement('video');preV.dataset.id=id;preV.preload='auto';preV.playsInline=true;preV.muted=true;
-  preV.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .5s';
-  preV.addEventListener('loadedmetadata',()=>{try{preV.currentTime=+q.preAVs||0}catch{}},{once:true});
-  preV.src=img(id);preV.load();
+  preV.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .5s';if(z)preV.dataset.kaw=1;
+  {const p=preV;p.addEventListener('loadedmetadata',()=>{try{p.currentTime=z?z.t:+q.preAVs||0}catch{}},{once:true})}
+  preV.src=z?z.u:img(id);preV.load();
 }
 // po odpowiedzi ramka ze zdjęciem, płytą albo filmem zostaje tej samej wielkości, a werdykt i odpowiedź wchodzą w pasek pytania
 function lockBox(q){const bx=document.querySelector('.tv .qImg'),w=document.querySelector('.tv .qWrap'),qt=document.querySelector('.tv .qText'),gq=catOf(q?.cat);
@@ -2345,16 +2354,16 @@ function tvAnswer(){
       box.classList.remove('flipOut','flipIn');box.classList.add('ytBox');
       if(q.ansVideoId&&window.ZQ_CAST){castVid(q);return}
       if(q.ansVideoId){
-        let v2=preV&&preV.dataset.id===q.ansVideoId?preV:null;preV=null;
+        const z=kawA(q),od=z?z.t:+q.ansVideoStart||0;let v2=preV&&preV.dataset.id===q.ansVideoId&&!!preV.dataset.kaw===!!z?preV:null;preV=null;
         const go=()=>{v2.muted=false;let done=false;const start=()=>{if(done)return;done=true;if(disc){v2.style.transition='none';v2.classList.add('fromDisc')}requestAnimationFrame(()=>{v2.style.opacity=1})};const p=v2.play();setTimeout(start,700);if(p&&p.then)p.then(()=>{v2.requestVideoFrameCallback?v2.requestVideoFrameCallback(()=>start()):start()}).catch(e=>{console.error(e);start()});else start()};
-        if(v2){v2.id='avid';box.append(v2);if(v2.readyState>=1){if(Math.abs(v2.currentTime-(+q.ansVideoStart||0))>.2)try{v2.currentTime=+q.ansVideoStart||0}catch{};go()}else v2.addEventListener('loadedmetadata',()=>{try{v2.currentTime=+q.ansVideoStart||0}catch{};go()},{once:true})}
-        else{box.insertAdjacentHTML('beforeend',`<video id="avid" playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .5s"></video>`);v2=$('#avid');v2.addEventListener('loadedmetadata',()=>{try{v2.currentTime=+q.ansVideoStart||0}catch{};go()},{once:true});v2.src=img(q.ansVideoId)}
+        if(v2){v2.id='avid';box.append(v2);if(v2.readyState>=1){if(Math.abs(v2.currentTime-od)>.2)try{v2.currentTime=od}catch{};go()}else v2.addEventListener('loadedmetadata',()=>{try{v2.currentTime=od}catch{};go()},{once:true})}
+        else{box.insertAdjacentHTML('beforeend',`<video id="avid" playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .5s"></video>`);v2=$('#avid');v2.addEventListener('loadedmetadata',()=>{try{v2.currentTime=od}catch{};go()},{once:true});v2.src=z?z.u:img(q.ansVideoId)}
         setTimeout(()=>{for(const c of [...box.children])if(c!==v2)c.remove()},600);
         return}
       box.innerHTML=`<iframe src="https://www.youtube.com/embed/${encodeURIComponent(q.ytId)}?autoplay=1&start=${+q.ytStart||0}&rel=0&controls=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
     },q.answerImageId?3200:q.ansVideoId?(disc&&!window.ZQ_CAST?1300:500):1200);
   }
-  else if(q?.audioId)setTimeout(()=>{if(live())playClip(q.audioAnsStart||q.audioStart,q.lyr?30:20)},q.answerImageId?900:300);
+  else if(q?.audioId)setTimeout(()=>{if(!live())return;const z=kawA(q);auUst(z?z.u:img(q.audioId));playClip(z?z.t:q.audioAnsStart||q.audioStart,q.lyr?30:20,au)},q.answerImageId?900:300);
   if(q?.videoId&&!q.ytId&&!q.ansVideoId){const v=$('#qvid');if(v){cancelAnimationFrame(vRaf);const w=$('#whatnext');if(w)w.hidden=true;setTimeout(()=>{if(!live())return;try{v.currentTime=q.videoStop||0}catch{};const p=v.play();if(p&&p.catch)p.catch(e=>console.error(e))},800)}}
   const box=document.querySelector('.qImg'),ai=$('#aimg');
   if(q?.answerImageId&&box&&ai){

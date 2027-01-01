@@ -1,15 +1,16 @@
 // Wycina z piosenki albo teledysku same potrzebne kawałki, w przeglądarce, bez ponownego kodowania (szybko i bez straty jakości).
 // ZQ_TNIJ(plik,[[od,do],…]) → {blob, video, czas:t=>nowa sekunda, dl}. Kawałki lecą w pliku jeden po drugim.
+// Plikiem może być też źródło {getSize,read} (TV czyta tak z internetu same potrzebne bajty). bezObrazu: sam dźwięk.
 // Obraz da się uciąć tylko na pełnej klatce, więc kawałek zaczyna się odrobinę wcześniej; czas() to uwzględnia.
-window.ZQ_TNIJ=(()=>{
+self.ZQ_TNIJ=(()=>{
 let M=null;const lib=()=>M||(M=import('./vendor/mediabunny/mediabunny.min.mjs').catch(e=>{M=null;throw e}));
 // kawałki, które prawie się stykają, zostają jednym
 const scal=(K,dl)=>{const L=K.map(([a,b])=>[Math.max(0,a),Math.min(dl,b)]).filter(([a,b])=>b>a+.05);if(L.length<2)return L;const [x,y]=L;return Math.max(x[0],y[0])-Math.min(x[1],y[1])<6?[[Math.min(x[0],y[0]),Math.max(x[1],y[1])]]:L};
-const otworz=async f=>{const m=await lib(),I=new m.Input({source:new m.BlobSource(f),formats:m.ALL_FORMATS});return{m,I,v:await I.getPrimaryVideoTrack(),a:await I.getPrimaryAudioTrack(),dl:await I.computeDuration()}};
-async function tnij(f,K,krok=()=>{}){
-  const {m,I,v,a,dl}=await otworz(f);if(!a)throw new Error('Ten plik nie ma dźwięku');
-  const L=scal(K,dl);if(!L.length)throw new Error('Pusty kawałek');
-  const mp3=!v&&a.codec==='mp3',T=new m.BufferTarget(),O=new m.Output({format:mp3?new m.Mp3OutputFormat():new m.Mp4OutputFormat({fastStart:'in-memory'}),target:T});
+const otworz=async f=>{const m=await lib(),I=new m.Input({source:f.read?new m.CustomSource(f):new m.BlobSource(f),formats:m.ALL_FORMATS});return{m,I,v:await I.getPrimaryVideoTrack(),a:await I.getPrimaryAudioTrack(),dl:await I.computeDuration()}};
+async function tnij(f,K,krok=()=>{},bezObrazu=false,spr=()=>{}){
+  const O_=await otworz(f),{m,I,a,dl}=O_,v=bezObrazu?null:O_.v;if(!a)throw new Error('Ten plik nie ma dźwięku');
+  spr(dl);const L=scal(K,dl);if(!L.length)throw new Error('Pusty kawałek');
+  const mp3=!O_.v&&a.codec==='mp3',T=new m.BufferTarget(),O=new m.Output({format:mp3?new m.Mp3OutputFormat():new m.Mp4OutputFormat({fastStart:'in-memory'}),target:T});
   const vs=v&&new m.EncodedVideoPacketSource(v.codec),as=new m.EncodedAudioPacketSource(a.codec);
   if(vs)O.addVideoTrack(vs,{rotation:v.rotation});O.addAudioTrack(as);await O.start();
   const vc=v&&await v.getDecoderConfig(),ac=await a.getDecoderConfig(),vk=v&&new m.EncodedPacketSink(v),ak=new m.EncodedPacketSink(a),mapa=[];
