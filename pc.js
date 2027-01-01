@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.226';
+const VER='1.231';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -616,6 +616,7 @@ function nwQuiz(){
   const kaf=(c,on)=>{const k=nI(c),n=qIn(c.id).length;return `<div class="nwKc${on?k?' on':' on zero':''}"><button type="button" class="nwKn" ${on?`data-nwz="${esc(z.id)}" data-nwzc="${esc(c.id)}" title="Otwórz pytania tej kategorii"`:`data-z2="${esc(c.id)}" title="Dodaj kategorię do quizu"`}><i>${esc(catIcon(c))}</i><span>${esc(c.name)}</span><small>${on?`<b>${k}</b> z ${n}`:n}</small></button><button type="button" class="nwKx" data-z2="${esc(c.id)}" title="${on?'Usuń z quizu':'Dodaj do quizu'}" aria-label="${on?'Usuń z quizu':'Dodaj do quizu'}: ${esc(c.name)}">${on?'✕':'+'}</button></div>`};
   const body=`<h3>W quizie<small>${In.length}</small></h3><div class="sum">Kliknij kategorię, żeby wybrać z niej pytania. Kolejność na TV jest taka jak na liście w „Pytaniach”.</div>${E.length?`<div class="sum nwE">🙈 Na TV się nie pokażą, bo nie mają włączonych pytań: <b>${E.map(c=>esc(c.name)).join(', ')}</b></div>`:''}<div class="nwKg">${In.map(c=>kaf(c,true)).join('')||'<div class="sum">Jeszcze nic. Kliknij kategorię niżej.</div>'}</div>
     ${finBox(z)}
+    ${tpBox(z)}
     ${Out.length?`<h3 style="margin-top:14px">Poza quizem<small>${Out.length}</small></h3><div class="sum">Kliknij, żeby dodać.</div><div class="nwKg">${Out.map(c=>kaf(c,false)).join('')}</div>`:''}
     <label class="sum nwAl"><input type="checkbox" data-zall="${i}"${!z.cats?' checked':''}> Wszystkie kategorie, też te dodane później</label>`;
   let R=$('#app>.nwQ');
@@ -697,6 +698,7 @@ function drawQuizzes(){const Z=quizList(),V=[...Z.keys()].filter(i=>!Z[i].done||
     <label class="sum" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-zall="${i}"${!L?' checked':''}> Wszystkie kategorie (też te dodane później)</label>
     ${L?L.map(c=>`<div class="card${inTv(c,z)?'':' offTv'}" draggable="true" data-zc="${esc(c.id)}" data-zfrom="${esc(z.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n" title="pytań w tym quizie">${nz(c.id,z)}</span><button type="button" class="x" data-zrm="${i}:${esc(c.id)}" title="Usuń z quizu">✕</button></div>`).join('')+`<div class="zone dOnly">Upuść tutaj, żeby dodać</div><select class="in" data-zadd="${i}"><option value="">+ Dodaj kategorię…</option>${T.filter(c=>!z.cats.includes(c.id)).map(c=>`<option value="${esc(c.id)}">${esc(catIcon(c))} ${esc(c.name)}</option>`).join('')}</select>`:'<div class="sum">Gra ze wszystkich kategorii. Odznacz, żeby wybrać ręcznie.</div>'}
     ${finBox(z)}
+    ${tpBox(z)}
     ${Z.length>1?`<button type="button" class="btn sm danger" data-zdel="${i}" style="margin-top:auto">🗑 Usuń quiz</button>`:''}`};
   // podglądy zostają na miejscu, wymienia się tylko reszta kolumny: ramka z TV nie ładuje się od nowa po każdym kliknięciu
   const key=V.map(i=>Z[i].id).join()+'|'+DN.length,R=$('#app>.qz');
@@ -757,6 +759,11 @@ function tpPan(){const n=tpC.size,L=tpZs();
   ${n?`<small class="hint">W których quizach mają się pokazywać?</small>${L.map(z=>{const c=[...tpC].filter(id=>tpHas(id,z)).length,st=c===n?'all':c?'some':'none';return `<div class="tpR" style="${qzCol(z)}"><button type="button" class="tpZ ${st}" data-tpz="${esc(z.id)}" aria-pressed="${st==='all'}"><i>${st==='all'?'✓':st==='some'?'–':''}</i><span>${qzIco(z)} ${esc(z.name||'Quiz')}</span><small>${st==='all'?'są tu':st==='some'?`${c} z ${n}`:'nie ma'}</small></button>${quizList().length>1?`<button type="button" class="btn sm" data-tponly="${esc(z.id)}">Tylko tu</button>`:''}</div>`}).join('')}${tpMore()}`:''}
   ${tpU?`<div class="tpUn"><span>${esc(tpU.t)}</span><button type="button" class="btn sm" id="tpUndo">↺ Cofnij</button></div>`:''}`}
 const tpThumb=(id,i)=>`<div class="tpT${(bgm?.trapAR?.[id]||1.5)<1?' pi':''}${!tpM&&tpSel===id?' sel':''}${tpM&&tpC.has(id)?' on':''}${tpNone(id)?' no':''}" data-tpsel="${esc(id)}" title="${tpM?'Kliknij, żeby zaznaczyć':'Kliknij, żeby ustawić kadr i quizy'}">${ZQmini.html(id,`style="object-position:${(bgm?.trapFocus?.[id]||[50,35]).join('% ')}%"`)}<i class="ck">✓</i><button type="button" class="btn sm danger" data-tprm="${i}" aria-label="Usuń zdjęcie">✕</button><span class="q">${tpQ(id)}</span></div>`;
+// pudełko w „Quizach”: które zdjęcia wyskoczą przy pułapce w tym quizie; kliknięte zdjęcie otwiera się w ustawieniach
+const tpAllZ=new Set();
+function tpBox(z){const P=(bgm?.trapPics||[]).filter(id=>tpHas(id,z)),N=12,all=tpAllZ.has(z.id)||P.length<=N+1,L=all?P:P.slice(0,N);
+  return `<div class="fnB tpBx${P.length?' on':''}"><div class="fnH"><i>🥃</i><div><b>Zdjęcia do pułapki</b><small>${P.length?`${tpPl(P.length)}${P.length>4?', TV losuje 4 naraz':''}`:'Brak, pułapka jest bez zdjęć'}</small></div><button type="button" class="btn sm" data-tpgo2="">${P.length?'Zmień':'Wybierz'} ›</button></div>
+  ${P.length?`<div class="tpL">${L.map(id=>`<button type="button" class="tpT${(bgm?.trapAR?.[id]||1.5)<1?' pi':''}" data-tpgo2="${esc(id)}" title="Ustaw kadr i quizy tego zdjęcia" aria-label="Ustaw to zdjęcie">${ZQmini.html(id,`style="object-position:${(bgm?.trapFocus?.[id]||[50,35]).join('% ')}%"`)}</button>`).join('')}</div><div class="tl">${P.length>N+1?`<button type="button" class="btn sm" data-tpall2="${esc(z.id)}">${all?'Pokaż mniej':`Pokaż wszystkie (${P.length})`}</button>`:''}<button type="button" class="btn sm" data-tpshow="${esc(z.id)}">▶ Zobacz jak na TV</button></div>`:''}</div>`}
 // odświeża same zaznaczenia i napisy, bez rysowania zdjęć od nowa
 function tpPaint(){const G=$('#tpG');if(!G||!tpM||!$('#tpB'))return render();
   G.querySelectorAll('.tpT').forEach(e=>{const id=e.dataset.tpsel;e.classList.toggle('on',tpC.has(id));e.classList.toggle('no',tpNone(id));e.querySelector('.q').innerHTML=tpQ(id)});
@@ -816,6 +823,8 @@ document.addEventListener('click',async e=>{
   if(b.dataset.psec){pSec=+b.dataset.psec;$$('.psec button').forEach(x=>x.classList.toggle('on',x===b));$('.pens').dataset.s=pSec;penGrow();scrollTo(0,0);return}
   if(b.id==='mImport'){$('#impIn').click();$('#menu').hidden=true;return}
   if(b.dataset.zfin){const [z,n]=b.dataset.zfin.split('|');return finPick(z,+n)}
+  if(b.dataset.tpall2){const k=b.dataset.tpall2;tpAllZ.has(k)?tpAllZ.delete(k):tpAllZ.add(k);return render()}
+  if(b.dataset.tpgo2!=null){const id=b.dataset.tpgo2,many=quizList().length>1;pSec=3;tpU=null;tpAll=false;tpC.clear();tpSel=id||null;tpM=!id&&many&&!!(bgm?.trapPics||[]).length;$('[data-tab=p]').click();requestAnimationFrame(()=>requestAnimationFrame(()=>(id&&$('#tpOne')||$('.tpHd'))?.scrollIntoView({block:'start'})));return}
   if(b.dataset.zfinq!=null){const c=finCat();if(!c)return;if(!nw())curQz='';$('[data-tab=q]').click();requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelector(`[data-cat="${CSS.escape(c.id)}"]`)?.click()));return}
   if(b.dataset.tab){flush();ed=null;edC=null;rightMode=null;selQ=null;mCat=false;tab=b.dataset.tab;$('#app').innerHTML='';return render()}
   if(b.id==='moreBtn'){$('#menu').hidden=!$('#menu').hidden;return}

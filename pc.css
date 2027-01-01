@@ -489,3 +489,6 @@ button.fd{border-radius:6px}button.fd:hover{background:#2a2d36;color:#fff}.fd.o{
 .lim .foot .btn.danger{white-space:normal}
 .pk.lim .foot{bottom:-22px;margin:auto -22px -22px;padding:12px 22px 22px;z-index:2}
 @media (max-width:760px){.pk.lim .foot{bottom:calc(-16px - env(safe-area-inset-bottom));margin:auto -14px calc(-16px - env(safe-area-inset-bottom));padding:12px 14px calc(16px + env(safe-area-inset-bottom))}}
+
+/* zdjęcia pułapki przy quizie */
+.tpL{display:flex;flex-wrap:wrap;gap:6px}.tpBx .tpT{padding:0;border:0;width:84px;height:60px;flex:none}.tpBx .tpT.pi{width:45px}.tpBx .tpT:hover{outline:2px solid #e9b949}.tpBx .tl{gap:8px}
