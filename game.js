@@ -357,16 +357,17 @@ function skrLog(was,n){
   if(l&&l!==n.lid?.at(-1))n.lid=[...(n.lid||[]),l].slice(-40)}
 let skrF=true,skT=0;try{skrF=localStorage.getItem('zq-skr')!=='0'}catch{}
 // Skrót leci raz: drugi raz dopiero, gdy od poprzedniego było nowe pytanie. TV odsyła, ile film potrwa; gdy milczy, gra idzie dalej sama
-function skrGo(win){
-  if(S.sk||!skrBedzie())return false;
+// Po ostatniej rundzie prowadzący ma przycisk zawsze (reczny), też po kilku pytaniach i drugi raz na życzenie
+function skrGo(win,reczny){
+  if(S.sk||!reczny&&!skrBedzie())return false;
   const P=S.players,st=p=>p.st||{},naj=k=>{const p=P.reduce((a,p)=>(st(p)[k]||0)>(st(a)[k]||0)?p:a,P[0]);return{p:p.id,ile:st(p)[k]||0}},w=S.wt&&qOf(S.wt.q),czy=t=>fam()?clean(t):t,my=S.my&&qOf(S.my.q),
     kt=Object.entries(S.kt||{}).map(([id,x])=>({c:catOf(id),...x})).filter(x=>x.c&&x.ok+x.bad>2&&x.bad>x.ok).sort((a,b)=>a.ok/(a.ok+a.bad)-b.ok/(b.ok+b.bad)||b.bad-a.bad)[0];
-  const D={pytan:S.np+(S.fin?.used?.length||0),dobrych:P.reduce((a,p)=>a+(st(p).ok||0),0),pudel:P.reduce((a,p)=>a+(st(p).bad||0),0),pulapek:(S.trapDone||[]).length,minut:Math.round((Date.now()-(S.t0||S.gt||Date.now()))/6e4),seria:naj('best'),magnes:naj('trap'),kary:naj('kar'),korona:S.lid||[],win:win||S.fin?.win||null,wtopa:w?{p:S.wt.p,pyt:czy(w.text),dal:S.wt.dal,ma:S.wt.ma}:null,
+  const D={pytan:(S.np||0)+(S.fin?.used?.length||0),dobrych:P.reduce((a,p)=>a+(st(p).ok||0),0),pudel:P.reduce((a,p)=>a+(st(p).bad||0),0),pulapek:(S.trapDone||[]).length,minut:Math.round((Date.now()-(S.t0||S.gt||Date.now()))/6e4),seria:naj('best'),magnes:naj('trap'),kary:naj('kar'),korona:S.lid||[],win:win||S.fin?.win||null,wtopa:w?{p:S.wt.p,pyt:czy(w.text),dal:S.wt.dal,ma:S.wt.ma}:null,
     mysl:my?.text?{p:S.my.p,pyt:czy(my.text),s:Math.round(S.my.ms/1000),ok:S.my.ok}:null,kat:kt?{n:czy(kt.c.name),i:catIcon(kt.c),ok:kt.ok,bad:kt.bad}:null};
   act(n=>{if(win)finWin(n,win);n.menu=false;n.sk={run:uid(),t0:Date.now(),D}});return true}
 function skrTim(){clearTimeout(skT);const k=S?.sk;if(k)skT=setTimeout(skrKoniec,Math.max(0,(k.T?k.t1+k.T-600:k.t0+7000)-Date.now()))}
-function skrKoniec(){clearTimeout(skT);if(!S?.sk)return;act(n=>{n.sk=null;n.skNp=n.np;penAdd(n);n.pen=null;n.penDue=null;n.phase='end'})}
-const skrBedzie=()=>skrF&&!!S.np&&S.skNp!==S.np;
+function skrKoniec(){clearTimeout(skT);if(!S?.sk)return;act(n=>{n.sk=null;n.skNp=n.np||0;penAdd(n);n.pen=null;n.penDue=null;n.phase='end'})}
+const skrBylo=()=>S.skNp===(S.np||0),skrBedzie=()=>skrF&&!!S.np&&!skrBylo();
 // „Cofnij wynik”: stan sprzed kliknięcia Dobrze/Źle
 let UNDO=null;try{UNDO=JSON.parse(localStorage.getItem('zq-undo')||'null')}catch{}
 const canUndo=()=>S?.phase==='answer'&&!!UNDO&&UNDO.g===S.g&&UNDO.q===S.qId;
@@ -648,14 +649,14 @@ function pilRender(){
     h=`<div class="whoP one" style="--c:${esc(who?.color)}"><small>${esc(catLabel(catOf(qOf(S.qId)?.cat)))}</small><b>${esc(who?.name)}</b></div><div class="box trapBox">🥃 PUŁAPKA! ${esc(who?.name)} pije</div><p class="lead">${ile>4?'Na TV lecą zdjęcia i co chwilę się zmieniają.':ile?'Na TV są zdjęcia.':'Na TV król ogłasza wyrok.'} Gra i telefony gości czekają, aż klikniesz.</p>`;
     bar=B('trapGo','▶ Koniec pułapki, gramy')}
   skrTim();
-  if(S?.sk){bk=null;h=`<h2>🎞️ Skrót wieczoru</h2><p class="lead">Na TV leci film z tego wieczoru${S.sk.T?`, razem około ${Math.round(S.sk.T/1e4)*10} s`:''}. Po nim podium włączy się samo.</p>`;bar=B('skSkip',"⏭ Pomiń skrót",'alt')}
+  if(S?.sk){bk=null;h=`<h2>🎞️ Podsumowanie wieczoru</h2><p class="lead">Na TV leci film z tego wieczoru${S.sk.T?`, razem około ${Math.round(S.sk.T/1e4)*10} s`:''}. Po nim podium włączy się samo.</p>`;bar=B('skSkip','⏭ Pomiń podsumowanie','alt')}
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
   if(menu){bk=['menu','Wróć do gry'];bar='';
     h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div>${tvMz?`<div class="note">💾 TV pamięta ${tvMz[0]} z ${tvMz[1]} utworów i nie pobiera ich drugi raz. Z poprzednich gier: ${tvMz[2]}.</div>`:''}${tvKw?`<div class="note">🎬 ${tvKw[0]?'Z piosenek i teledysków TV pobiera tylko potrzebny kawałek'+(tvKw[3]?`, od startu razem ${tvKw[3]} MB`:tvKw[2]?', a dzisiejsze miał już w pamięci':'')+'.':'Ten TV pobiera piosenki i teledyski w całości.'}</div>`:''}</div>`:''}
     <div class="box"><div class="lab">Wygląd TV</div><div class="row2">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>B('gfx_'+k,l,gfxOf()===k?'ok':'alt')).join('')}</div></div>${codeBox()}
     ${['final','end','ready','intro'].includes(ph)?'':finQs().length?`<div class="box"><div class="lab">Koniec wieczoru</div><div class="act">${B('finNew',`👑 Ostatnia runda<small>pytań: ${finQs().length}</small>`,'',' data-sure="1"')}</div><div class="note">Punkty z gry dają przewagę na start, a wygrać może każdy.</div></div>`:`<div class="box"><div class="lab">Koniec wieczoru</div><div class="note">👑 Ostatnia runda nie ma jeszcze pytań w tym quizie. Zaznacz je w edytorze w kategorii „Ostatnia runda”.</div></div>`}
     <div class="box"><div class="lab">Gra</div><div class="act">${ph==='intro'||ph==='ready'?'':B('toWheel','Skocz do koła fortuny','alt')}<a class="btnA" href="pc.html">✏️ Edytor pytań</a>${B('end','Zakończ grę i pokaż podium','alt',' data-sure="1"')}${B('newgame','Nowa gra (kasuje wyniki)','bad',' data-sure="1"')}</div></div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`}
-  if(menu&&!['end','ready','intro'].includes(ph))h=h.replace('<div class="box"><div class="lab">Gra</div>',m=>`<div class="box"><div class="lab">🎞️ Skrót wieczoru przed podium</div><div class="row2">${[['skr1','Leci'],['skr0','Bez skrótu']].map(([k,l])=>B(k,l,skrF===(k==='skr1')?'ok':'alt')).join('')}</div></div>`+m);
+  if(menu&&!['end','ready','intro','final'].includes(ph))h=h.replace('<div class="box"><div class="lab">Gra</div>',m=>`<div class="box"><div class="lab">🎞️ Podsumowanie, gdy kończysz bez ostatniej rundy</div><div class="row2">${[['skr1','Leci'],['skr0','Bez podsumowania']].map(([k,l])=>B(k,l,skrF===(k==='skr1')?'ok':'alt')).join('')}</div></div>`+m);
   const rep=tvRep?`<div class="box"><div class="lab">⚠️ TV: teledysk nie ruszył</div><div class="note">${esc(tvRep.q)}<br>${esc([tvRep.why,'t='+tvRep.t,'r'+tvRep.ready,'n'+tvRep.net,tvRep.w+'x'+tvRep.h,tvRep.err].filter(Boolean).join(' · '))}</div></div>`:'';
   const old=staleG&&ph!=='setup'?`<div class="box penBox"><div class="lab">Na TV leci nowsza gra</div><div class="note">Ktoś odpalił ją w innym oknie albo na innym telefonie. Ta gra jest starsza, więc TV jej nie słucha.</div><div class="mini">${B('takeTv','Pokaż tę grę na TV','alt',' data-sure="1"')}</div></div>`:'';
   const tv=tvLabel();
@@ -827,7 +828,7 @@ function finView(){const F=S?.fin;if(!F?.ph||!['final','end'].includes(S.phase))
   const {look,ph,rd,pos,d,no,run,duel,nx,win,plain,fix}=F,o={look,ph,rd,pos,d,no,run,duel,nx,win,plain,fix},q=(ph==='q'||ph==='show')&&qOf(F.q),w=t=>fam()?clean(t):t;
   if(q){Object.assign(o,{text:w(q.text),opts:optsOf(q).L.map(w),sent:Object.keys(F.pick),len:FIN_S,x2:finWho(F).filter(p=>finDbl(F,p.id)).map(p=>p.id)});if(ph==='show')Object.assign(o,{ok:F.ok,pick:F.pick})}
   if(ph==='q')o.age=Date.now()-F.t0;if(ph==='win')o.age=Date.now()-F.w0;return o}
-function finNew(n){n.fin={look:rnd(Object.keys(FIN_N)),ph:'start',rd:{},pos:{},d:{},no:0,used:n.fin?.used||[],pick:{},back:n.phase};n.menu=false;n.phase='final'}
+function finNew(n){n.skNp=null;n.fin={look:rnd(Object.keys(FIN_N)),ph:'start',rd:{},pos:{},d:{},no:0,used:n.fin?.used||[],pick:{},back:n.phase};n.menu=false;n.phase='final'}
 function finAsk(n,q){const F=n.fin;Object.assign(F,{ph:'q',q:q.id,used:[...F.used,q.id],run:uid(),t0:Date.now(),pick:{},d:{},fix:0,ok:null,prev:null,nx:null})}
 function finGo(n){const F=n.fin,hit=id=>F.pick[id]===F.ok;F.prev={pos:F.pos,duel:F.duel||null};F.d={};F.ph='go';F.nx=null;
   if(F.duel){const R=F.duel.filter(hit);if(R.length===1)F.nx=R[0];else if(R.length)F.duel=R;return}
@@ -870,8 +871,8 @@ function finPil(B){
   if(ph==='show'){const G=P.filter(p=>F.pick[p.id]===F.ok),Z=P.filter(p=>F.pick[p.id]!==F.ok);
     return{bk:['finBack','Popraw odpowiedzi'],h:`<h2>${head}</h2><div class="box"><div class="lab">Odpowiedź</div><div class="val ans">${abc(F.ok)}</div>${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div><div class="box"><div class="lab">✓ Dobrze</div><div class="val">${G.length?esc(finNm(G)):'Nikt'}</div>${Z.length?`<div class="lab" style="margin-top:10px">✗ Źle albo bez odpowiedzi</div><div class="note">${esc(finNm(Z))}</div>`:''}</div>`,bar:B('finGo',F.duel?'Kto wygrał? ▶':'Kto idzie dalej? ▶')}}
   const e=!F.nx&&!finLeft(F).length,w=pl(F.nx)||e&&finBest(F),mx=Math.max(...S.players.map(p=>F.pos[p.id]||0)),lead=S.players.filter(p=>(F.pos[p.id]||0)===mx);
-  return{bk:F.prev?['finBack','Cofnij']:null,h:`<h2>${w?`👑 ${esc(w.name)} wygrywa!`:F.duel?'Dogrywka!':'Kto idzie dalej'}</h2><p class="lead">${e?`Pytania się skończyły, więc wygrywa ta osoba, która zaszła najdalej.`:w?`Dalej ${skrBedzie()?'poleci skrót wieczoru, po nim podium':'będzie podium'}, a na samym końcu lew odda tron.`:F.duel?`${esc(finNm(P))} walczą o tron. Wygrywa ta osoba, która jako jedyna odpowie dobrze.`:`${lead.length>1?(lead.length>3?`Łeb w łeb, na czele ${lead.length===4?'są 4 osoby':'jest '+lead.length+' osób'}`:'Łeb w łeb: '+esc(finNm(lead))):'Prowadzi '+esc(lead[0].name)}. Kto traci 2 lub więcej, za dobrą odpowiedź idzie podwójnie.`}</p><div class="box"><div class="lab">${FIN_N[F.look][0]}</div>${tab()}</div>`,
-    bar:w?B('finCrown',skrBedzie()?'🎞️ Skrót wieczoru i podium ▶':'🏆 Podium i nagrody ▶'):B('finAsk',F.duel?'Pytanie dogrywki ▶':'Następne pytanie ▶')}}
+  return{bk:F.prev?['finBack','Cofnij']:null,h:`<h2>${w?`👑 ${esc(w.name)} wygrywa!`:F.duel?'Dogrywka!':'Kto idzie dalej'}</h2><p class="lead">${e?`Pytania się skończyły, więc wygrywa ta osoba, która zaszła najdalej.`:w?`Dalej ${skrBylo()?'będzie podium':'puść podsumowanie wieczoru. Po nim podium włączy się samo'}, a na samym końcu lew odda tron.`:F.duel?`${esc(finNm(P))} walczą o tron. Wygrywa ta osoba, która jako jedyna odpowie dobrze.`:`${lead.length>1?(lead.length>3?`Łeb w łeb, na czele ${lead.length===4?'są 4 osoby':'jest '+lead.length+' osób'}`:'Łeb w łeb: '+esc(finNm(lead))):'Prowadzi '+esc(lead[0].name)}. Kto traci 2 lub więcej, za dobrą odpowiedź idzie podwójnie.`}</p><div class="box"><div class="lab">${FIN_N[F.look][0]}</div>${tab()}</div>${w?`<div class="mini">${skrBylo()?B('finSkr','🎞️ Podsumowanie jeszcze raz','alt'):B('finCrown','⏭ Bez podsumowania, od razu podium','alt')}</div>`:''}`,
+    bar:w?skrBylo()?B('finCrown','🏆 Podium i nagrody ▶'):B('finSkr','🎞️ Pokaż podsumowanie ▶'):B('finAsk',F.duel?'Pytanie dogrywki ▶':'Następne pytanie ▶')}}
 function finClick(a,b){const F=S.fin;
   if(a==='finNew')return act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.sk=null;finNew(n)});
   if(a==='finPlain'){if(F?.win&&F.ph==='go')return act(finTron);const [x,y]=finTop();if(!x||y&&y.score===x.score)return;return act(n=>{n.fin={look:'schody',ph:'win',plain:1,win:x.id,nx:x.id,w0:Date.now(),run:uid(),rd:{},pos:{},d:{},used:[],pick:{}};n.phase='final'})}
@@ -882,7 +883,7 @@ function finClick(a,b){const F=S.fin;
   if(a==='finPut'&&F.ph==='q'){const id=b.dataset.p,i=+b.dataset.n;return act(n=>{const K=n.fin.pick;if(K[id]===i)delete K[id];else K[id]=i})}
   if(a==='finShow'&&F.ph==='q'){const O=optsOf(qOf(F.q));return act(n=>{n.fin.ph='show';n.fin.ok=O.ok;n.fin.fix=0})}
   if(a==='finGo'&&F.ph==='show')return act(finGo);
-  if(a==='finCrown'&&F.ph==='go'){const w=F.nx||finBest(F).id;return skrGo(w)||act(n=>{finWin(n,w);n.phase='end'})}}
+  if((a==='finCrown'||a==='finSkr')&&F.ph==='go'){const w=F.nx||finBest(F).id;return a==='finSkr'&&skrGo(w,true)||act(n=>{finWin(n,w);n.phase='end'})}}
 // Ekran na TV: osobna warstwa nad całą sceną. Zegar i zakończenie liczą się od wieku z pilota, więc odświeżenie TV niczego nie zaczyna od nowa.
 let finR={k:'',t:0},finK='',finP='';
 function tvFinal(){

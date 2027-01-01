@@ -92,17 +92,16 @@ window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:16e3,t:3200,b:[1,1.2
     d.querySelectorAll('strong,small').forEach((x,i)=>go(x,[{opacity:0},{opacity:1}],{duration:700,delay:2100+i*700}))});
   // 8. reżyseria: prowadzący zaprasza do zabawy
   const kto=fam?'ADRIAN':'MOCNY';
-  // dod.rezy: najpierw sam napis na środku, potem odjeżdża na swoje miejsce i powoli wyłania się zdjęcie, na końcu imię i zaproszenie
+  // dod.rezy: najpierw na środku „Reżyseria” i imię, potem oba napisy odjeżdżają na bok i powoli wyłania się zdjęcie, na końcu zaproszenie
   const po=dod.rezy;
-  kadr(po?12e3:8e3,`<div class="zwiV"><span class="zwiVf"><img src="${esc(rez||'fx/lew-tlo.webp')}" alt=""></span><i></i></div><div class="zwiVt"><small${po?' style="opacity:0"':''}>REŻYSERIA</small><b style="font-size:${fs(kto,24,W*.42)}vh">${kto}</b><em>Zapraszam do zabawy!</em></div>${po?'<strong class="zwiRz">REŻYSERIA</strong>':''}`,(d,ms)=>{
-    const wej=(x,delay,duration=1100)=>go(x,[{opacity:0,transform:'translateY(2.5vh)'},{opacity:1,transform:'none'}],{duration,delay}),V=d.querySelector('.zwiV'),T=[...d.querySelectorAll('.zwiVt>*')];
+  kadr(po?12e3:8e3,`<div class="zwiV"><span class="zwiVf"><img src="${esc(rez||'fx/lew-tlo.webp')}" alt=""></span><i></i></div><div class="zwiVt"><small>REŻYSERIA</small><b style="font-size:${fs(kto,24,W*.42)}vh">${kto}</b><em>Zapraszam do zabawy!</em></div>`,(d,ms)=>{
+    const wej=(x,delay,duration=1100)=>go(x,[{opacity:0,transform:'translateY(2.5vh)'},{opacity:1,transform:'none'}],{duration,delay}),V=d.querySelector('.zwiV'),G=d.querySelector('.zwiVt'),T=[...G.children];
     jasno(d,1200);if(!lekki)go(V.querySelector('img'),[{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:ms,easing:'linear'});
-    go(V,[{opacity:0},{opacity:1}],po?{duration:2400,delay:3500,easing:'ease-in-out'}:{duration:1600,delay:700,easing:'ease-in-out'});
+    go(V,[{opacity:0},{opacity:1}],po?{duration:2400,delay:4700,easing:'ease-in-out'}:{duration:1600,delay:700,easing:'ease-in-out'});
     if(!po)return T.forEach((x,i)=>wej(x,[2000,2700,3900][i],1000));
-    const r=d.querySelector('.zwiRz'),a=r.getBoundingClientRect(),c=T[0].getBoundingClientRect(),cel=`translate(${c.left+c.width/2-a.left-a.width/2}px,${c.top+c.height/2-a.top-a.height/2}px) scale(${c.width/a.width})`;
-    go(r,[{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'none'}],{duration:1100,delay:900,easing:'ease-out'});
-    go(r,[{transform:'none'},{transform:cel}],{duration:1700,delay:3000,easing:'ease-in-out',fill:'forwards'});
-    wej(T[1],6200);wej(T[2],7800)},'wol');
+    const R=x=>x.getBoundingClientRect(),e=R(d),g=R(G),a=R(T[0]),b=R(T[1]),k=1.3,gx=g.left+g.width/2,gy=g.top+g.height/2;
+    go(G,[{transform:`translate(${e.left+e.width/2-gx-k*(b.left+b.width/2-gx)}px,${e.top+e.height/2-gy-k*((a.top+b.bottom)/2-gy)}px) scale(${k})`},{transform:'none'}],{duration:1700,delay:4200,easing:'ease-in-out'});
+    wej(T[0],900);wej(T[1],1900);wej(T[2],7700)},'wol');
   at(t-2400,()=>dz?.cisza(mz,3));
   return t};
 })();

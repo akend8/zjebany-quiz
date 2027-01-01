@@ -23,7 +23,6 @@
 .zwiV>i{position:absolute;left:0;top:0;bottom:0;width:46.4vw;background:linear-gradient(90deg,rgba(5,3,4,.35),rgba(5,3,4,0) 22%,rgba(5,3,4,0) 62%,#050304)}
 .zwiVt{position:relative;justify-self:end;width:50vw;box-sizing:border-box;padding-right:4vw;display:grid;gap:1.4vh;justify-items:center;text-align:center}
 .zwiVt small{font-size:min(6vh,3.6vw);font-weight:800;letter-spacing:.22em;color:#e9b949}
-.zwiRz{position:absolute;left:0;right:0;top:50%;height:16vh;margin:-8vh auto 0;width:max-content;display:grid;place-items:center;font-size:min(13vh,7.6vw);line-height:1;font-weight:800;letter-spacing:.22em;color:#e9b949}
 .zwiVt b{font-weight:900;line-height:1;white-space:nowrap;color:#ffdf94;text-shadow:0 .7vh 0 #5a3206,0 1.2vh 0 #1c0d03}
 .zwiVt em{font-style:normal;font-size:min(6.6vh,4vw);font-weight:800;margin-top:2vh;color:#fff6e0}
 .zwiS.cm .zwiC{background:radial-gradient(circle at 50% 50%,#4a0f1a,#0b0506 70%)}
