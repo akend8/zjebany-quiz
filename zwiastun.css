@@ -70,3 +70,32 @@
 .zwi .zwiW .fc{--h:var(--w);display:block}
 .zwiE strong{font-size:min(6vh,5vw);font-weight:900;letter-spacing:.14em}
 .zwiE small{font-size:3.4vh;font-weight:600;opacity:1;color:#f3dcae}
+
+/* dodatki: „Występują”, gość, recenzje, pojedynek */
+.zwiKt{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(5,3,4,0) 30%,rgba(5,3,4,.78)),repeating-linear-gradient(90deg,#3c0711 0,#8d1a2b 3.4vw,#b22338 5vw,#6a1020 7.4vw,#3c0711 10vw)}
+.zwiRf{position:absolute;top:-14vh;width:70vh;height:150vh;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,236,180,.62),rgba(255,220,140,.2) 60%,rgba(255,214,120,0) 92%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+.zwiRf.a{left:4vw}.zwiRf.b{right:4vw}
+.zwiWy{position:relative;display:grid;justify-items:center;gap:2.6vh;text-align:center}
+.zwiWy b{display:flex;font-weight:900;line-height:1;letter-spacing:.03em;white-space:nowrap;color:#ffdf94;text-shadow:0 .7vh 0 #5a3206,0 1.2vh 0 #1c0d03}
+.zwiWy b span{display:block}
+.zwiWy>i{width:70vh;max-width:70vw;height:.7vh;border-radius:1vh;background:#e9b949}
+.zwiWy em{font-style:normal;font-size:min(5.4vh,3.6vw);font-weight:800;color:#fff6e0;text-shadow:0 .4vh 0 #2a0a10,0 0 2vh #2a0a10}
+.zwiGo{display:grid;place-items:center;width:52vh;height:52vh;box-sizing:border-box;border:1.3vh solid #d9a23a;border-radius:50%;background:radial-gradient(circle at 50% 38%,#7a1a2c,#1d070c 76%);font-size:29vh;line-height:1;font-style:normal}
+.zwiD small.g{font-size:4.6vh;letter-spacing:.06em;text-transform:uppercase;margin:0 0 1vh}
+.zwiCi{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(122,26,44,.5),rgba(5,3,4,.2) 70%)}
+.zwiRe{position:relative;display:grid;justify-items:center;gap:3.4vh;text-align:center;width:88vw}
+.zwiRe b{font-weight:900;line-height:1.16;color:#fff6e0;text-wrap:balance;max-width:150vh;text-shadow:0 .4vh 0 #1c0d03}
+.zwiRe small{font-size:min(5vh,3.4vw);font-weight:700;color:#e9b949}
+.zwiGw{display:flex;gap:1.6vh}
+.zwiGw i{width:10vh;height:10vh;background:#4b3a24;clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,79% 91%,50% 70%,21% 91%,31% 57%,2% 35%,38% 35%)}
+.zwiGw i.on{background:#ffcf5a}
+.zwiPj{position:absolute;inset:0;overflow:hidden}
+.zwiPo{position:absolute;top:0;bottom:0;width:62vw;display:grid;place-items:center;background:linear-gradient(180deg,rgba(5,3,4,.25),rgba(5,3,4,.72)),radial-gradient(circle at 50% 44%,rgba(255,255,255,.34),rgba(255,255,255,0) 46%),var(--c)}
+.zwiPo.a{left:0;clip-path:polygon(0 0,94% 0,68% 100%,0 100%);padding-right:12vw;box-sizing:border-box}
+.zwiPo.b{right:0;clip-path:polygon(32% 0,100% 0,100% 100%,6% 100%);padding-left:12vw;box-sizing:border-box}
+.zwiPf{display:grid;justify-items:center;gap:1.6vh;margin-bottom:10vh}
+.zwi .zwiPf .fc{--h:44vh;display:block}
+.zwiPf b{font-weight:900;line-height:1;white-space:nowrap;color:#fff6e0;text-shadow:0 .5vh 0 #2a1204,0 0 2vh #000}
+.zwiPl{position:absolute;inset:0;background:linear-gradient(180deg,#fff0c0,#e9b949 50%,#a8731c);clip-path:polygon(57.3vw 0,58.8vw 0,42.7vw 100%,41.2vw 100%)}
+.zwiVs{position:absolute;left:50%;top:44%;width:30vh;height:30vh;margin:-15vh 0 0 -15vh;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#b22338,#3c0711);border:1vh solid #ffdf94;box-sizing:border-box;font-size:13vh;font-weight:900;line-height:1;color:#ffdf94}
+.zwiPn{position:absolute;left:0;right:0;bottom:12.5vh;text-align:center;font-weight:900;letter-spacing:.04em;white-space:nowrap;color:#ffdf94;text-shadow:0 .5vh 0 #2a1204,0 0 2vh #000}

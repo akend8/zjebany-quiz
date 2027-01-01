@@ -19,11 +19,12 @@ const MU=[
  {id:'moja',n:'Moja piosenka',w:16000,t:3200,b:[1,1.25,1.5,1.75],od:0}],
  mu=id=>MU.find(m=>m.id===id)||MU[0];
 // muzyka od pierwszej planszy; własna piosenka gra najpierw stłumiona i otwiera się, gdy wchodzą gracze
-const film=m=>{if(m.id!=='moja')return graj(m.p,{gl:.95});const b=B.moja?.b;if(!b)return null;const w=m.w/1000,s0=m.od-w,h=graj('moja',{gl:.4,od:Math.max(0,s0),za:Math.max(0,-s0)});const c=ctx(),f=c.createBiquadFilter(),t=c.currentTime;f.type='lowpass';f.frequency.setValueAtTime(320,t);f.frequency.setValueAtTime(320,t+w*.6);f.frequency.exponentialRampToValueAtTime(1500,t+w-.25);f.frequency.setValueAtTime(20000,t+w);h.s.disconnect();h.s.connect(f).connect(h.g);const p=h.g.gain;p.setValueAtTime(.4,t+w-.25);p.linearRampToValueAtTime(.02,t+w-.02);p.setValueAtTime(.9,t+w);return h};
+const petla=(h,m)=>{if(h&&m.id!=='moja'){h.s.loopStart=m.w/1000;h.s.loopEnd=(m.w+Math.floor(6e4/(m.t*16))*16*m.t)/1000;h.s.loop=true}return h};
+const film=(m,dluga)=>{if(m.id!=='moja')return dluga?petla(graj(m.p,{gl:.95}),m):graj(m.p,{gl:.95});const b=B.moja?.b;if(!b)return null;const w=m.w/1000,s0=m.od-w,h=graj('moja',{gl:.4,od:Math.max(0,s0),za:Math.max(0,-s0)});const c=ctx(),f=c.createBiquadFilter(),t=c.currentTime;f.type='lowpass';f.frequency.setValueAtTime(320,t);f.frequency.setValueAtTime(320,t+w*.6);f.frequency.exponentialRampToValueAtTime(1500,t+w-.25);f.frequency.setValueAtTime(20000,t+w);h.s.disconnect();h.s.connect(f).connect(h.g);const p=h.g.gain;p.setValueAtTime(.4,t+w-.25);p.linearRampToValueAtTime(.02,t+w-.02);p.setValueAtTime(.9,t+w);return h};
 // skrót: wstęp gra przy odliczaniu 3, 2, 1, a mocne wejście trafia w tytuł (za = za ile sekund ma być tytuł)
 const skrot=(m,za=0)=>{const od=(m.id==='moja'?m.od:m.w/1000)-za,h=graj(m.id==='moja'?'moja':m.p,{gl:m.id==='moja'?.75:.7,od:Math.max(0,od),za:Math.max(0,-od)});
   // długi skrót: po pełnych taktach muzyka wraca do mocnego wejścia, bez przerwy
-  if(h&&m.id!=='moja'){h.s.loopStart=m.w/1000;h.s.loopEnd=(m.w+Math.floor(6e4/(m.t*16))*16*m.t)/1000;h.s.loop=true}return h};
+  return petla(h,m)};
 // kilka sekund na próbę
 let pr=null;const proba=m=>{cisza(pr,.1);pr=skrot(m);const h=pr;if(h)setTimeout(()=>cisza(h,1.5),1e4);return h};
 const wlasna=a=>{delete B.moja;const o=B.moja={};return ctx().decodeAudioData(a).then(b=>{o.b=b;return b.duration}).catch(()=>{delete B.moja;return 0})};
