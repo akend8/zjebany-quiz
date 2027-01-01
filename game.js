@@ -828,7 +828,8 @@ function finView(){const F=S?.fin;if(!F?.ph||!['final','end'].includes(S.phase))
   const {look,ph,rd,pos,d,no,run,duel,nx,win,plain,fix}=F,o={look,ph,rd,pos,d,no,run,duel,nx,win,plain,fix},q=(ph==='q'||ph==='show')&&qOf(F.q),w=t=>fam()?clean(t):t;
   if(q){Object.assign(o,{text:w(q.text),opts:optsOf(q).L.map(w),sent:Object.keys(F.pick),len:FIN_S,x2:finWho(F).filter(p=>finDbl(F,p.id)).map(p=>p.id)});if(ph==='show')Object.assign(o,{ok:F.ok,pick:F.pick})}
   if(ph==='q')o.age=Date.now()-F.t0;if(ph==='win')o.age=Date.now()-F.w0;return o}
-function finNew(n){n.skNp=null;n.fin={look:rnd(Object.keys(FIN_N)),ph:'start',rd:{},pos:{},d:{},no:0,used:n.fin?.used||[],pick:{},back:n.phase};n.menu=false;n.phase='final'}
+// Zawsze kufle z lwem barmanem, to symbol tego quizu (schody zostają w kodzie, ale gra ich nie losuje)
+function finNew(n){n.skNp=null;n.fin={look:'kufle',ph:'start',rd:{},pos:{},d:{},no:0,used:n.fin?.used||[],pick:{},back:n.phase};n.menu=false;n.phase='final'}
 function finAsk(n,q){const F=n.fin;Object.assign(F,{ph:'q',q:q.id,used:[...F.used,q.id],run:uid(),t0:Date.now(),pick:{},d:{},fix:0,ok:null,prev:null,nx:null})}
 function finGo(n){const F=n.fin,hit=id=>F.pick[id]===F.ok;F.prev={pos:F.pos,duel:F.duel||null};F.d={};F.ph='go';F.nx=null;
   if(F.duel){const R=F.duel.filter(hit);if(R.length===1)F.nx=R[0];else if(R.length)F.duel=R;return}
