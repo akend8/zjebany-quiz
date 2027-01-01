@@ -388,13 +388,13 @@ function sylTv(){
   duckUntil=Date.now()+left+SYLT;tvBg();document.querySelectorAll('video,audio').forEach(e=>{if(!e.muted&&!e.paused){e.muted=true;e.dataset.sym=1}});
   K.odlicz({zostalo:Math.max(0,left/1000),rok:Y.syl.rok,twarze:(Y.players||[]).map(p=>({html:faceHTML(p),imie:p.name})),sfx,trwa:SYLT/1000,lekko:gfxOf()==='lite',koniec(){duckUntil=0;tvBg();document.querySelectorAll('[data-sym]').forEach(e=>{e.muted=false;delete e.dataset.sym})}});
 }
-// pilot: od 27 grudnia do 1 stycznia w Menu jest ramka „Sylwester”, a sam zegar do północy włącza się 31 grudnia
+// pilot: od 27 do 31 grudnia w Menu jest ramka „Sylwester”, a sam zegar do północy włącza się 31 grudnia
 const sylPn=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()};
 const sylTrwa=()=>sylCele().some(t=>t-Date.now()<SYLP+6000&&t-Date.now()>-SYLT);
 function sylBox(B){
-  const d=new Date(),M=d.getMonth(),D=d.getDate();if(!(M===11&&D>=27||M===0&&D===1))return'';
-  const on=S.syl?.z>Date.now(),trwa=sylTrwa(),dz=M===11&&D===31;
-  return `<div class="box"><div class="lab">🎆 Sylwester</div><div class="act">${trwa?B('sylX','✕ Przerwij odliczanie','bad'):`${dz?B('sylZ',on?'✓ Zegar do północy działa<small>kliknij, żeby go wyłączyć</small>':'🕛 Włącz zegar do północy',on?'ok':''):''}${B('sylP','🎆 Odliczanie na próbę<small>20 sekund i fajerwerki</small>','alt')}`}</div><div class="note">${trwa?'Leci na TV. Gra czeka pod spodem.':dz?(on?'Zegar jest w rogu TV. O północy odliczanie i fajerwerki włączą się same. Tuż przed północą nie zaczynaj nowego pytania.':'Po włączeniu w rogu TV pokaże się zegar, a o północy same ruszą odliczanie i fajerwerki.'):M?'Zegar do północy włączysz tutaj 31 grudnia. Dziś możesz zrobić próbę.':'Możesz jeszcze raz puścić odliczanie i fajerwerki.'}</div></div>`;
+  const d=new Date(),M=d.getMonth(),D=d.getDate();const trwa=sylTrwa();if(!trwa&&!(M===11&&D>=27))return'';
+  const on=S.syl?.z>Date.now(),dz=M===11&&D===31;
+  return `<div class="box"><div class="lab">🎆 Sylwester</div><div class="act">${trwa?B('sylX','✕ Przerwij odliczanie','bad'):`${dz?B('sylZ',on?'✓ Zegar do północy działa<small>kliknij, żeby go wyłączyć</small>':'🕛 Włącz zegar do północy',on?'ok':''):''}${B('sylP','🎆 Odliczanie na próbę<small>20 sekund i fajerwerki</small>','alt')}`}</div><div class="note">${trwa?'Leci na TV. Gra czeka pod spodem.':dz?(on?'Zegar jest w rogu TV. O północy odliczanie i fajerwerki włączą się same. Tuż przed północą nie zaczynaj nowego pytania.':'Po włączeniu w rogu TV pokaże się zegar, a o północy same ruszą odliczanie i fajerwerki.'):'Zegar do północy włączysz tutaj 31 grudnia. Dziś możesz zrobić próbę.'}</div></div>`;
 }
 function sylClk(a){
   const now=Date.now(),rok=new Date(now+7*864e5).getFullYear(),z=S.syl?.z>now?S.syl.z:0;let Y;
