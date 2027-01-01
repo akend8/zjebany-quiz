@@ -77,7 +77,7 @@ function sync(r,t,o){const Q=t.ph==='q'||t.ph==='show',win=t.ph==='win';tog(r,'q
   const qr=t.ph==='start'&&t.rd&&window.ZQ_C4.qr?.()||'';if(r.__qr!==qr){r.__qr=qr;r.querySelector('.fS>.fGo')?.remove();if(qr)r.querySelector('.fS').insertAdjacentHTML('beforeend',`<div class="fGo">${qr}</div>`)}
   if(!Q){t.pl.forEach(p=>p.pos>=TOP&&window.ZQ_TRON.preload(p.color));const end=people(r,t,o&&o.pl),h=title(t),X=r.querySelector('.fHd'),wd=t.look==='schody'?900:t.nal?1100:1240,mx=t.look==='schody'?72:62;
     clearTimeout(r.__h);const put=()=>set(X,`<b style="font-size:${fz(h[0],mx,wd)}">${e(h[0])}</b><span>${e(h[1])}</span>`,'in');
-    if(t.ph==='go'&&o&&!t.duel){set(X,'');r.__h=setTimeout(put,end)}else put();return end}
+    if((t.ph==='go'||t.nal&&t.ph==='adv'&&end)&&o&&!t.duel){set(X,'');r.__h=setTimeout(put,end)}else put();return end}
   const P=t.duel?t.pl.filter(p=>t.duel.includes(p.id)):t.pl,A=r.querySelector('.fO'),L=r.querySelector('.fL');
   if(r.__no!==t.no){r.__no=t.no;set(r.querySelector('.fTm b'),t.duel?'Dogrywka':`Pytanie ${t.no}`);const X=r.querySelector('.fX');X.textContent=t.text;X.style.fontSize=t.text.length<34?'62px':t.text.length<70?'50px':'42px';replay(X,'in');
     const m=Math.max(...t.opts.map(x=>x.length)),s=m>34?32:m>22?38:m>13?46:56;A.innerHTML=t.opts.map((x,i)=>`<div class="fA" style="--i:${i}"><b>${'ABCD'[i]}</b><span style="font-size:${s}px">${e(x)}</span><div class="fW"></div></div>`).join('');

@@ -894,7 +894,7 @@ function tvFinal(){
   if(!b){tv.insertAdjacentHTML('beforeend','<div class="fnB on"></div>');b=tv.lastElementChild;finP=''}
   const was=finP.split('|')[0],R=F.run+F.ph;finK=key;finP=F.ph+(F.nx?'!':'')+'|'+pics;if(F.age!=null&&finR.k!==R)finR={k:R,t:Date.now()-F.age};
   const L=finTop(),best=L[0]&&!F.plain&&L[0].id!==F.win?{name:L[0].name,pts:L[0].score}:null;
-  window.ZQ_FINAL.show(b,{...F,pl:L.map(p=>({id:p.id,name:p.name,color:p.color,pts:p.score,pos:F.pos[p.id]||0,d:F.d[p.id]||0,face:faceHTML(p)})),t0:finR.t,w0:finR.t,best,v:1,fam:fam()});
+  window.ZQ_FINAL.show(b,{...F,nal:F.look==='kufle'&&!F.plain?1:0,pl:L.map(p=>({id:p.id,name:p.name,color:p.color,pts:p.score,pos:F.pos[p.id]||0,d:F.d[p.id]||0,face:faceHTML(p)})),t0:finR.t,w0:finR.t,best,v:1,fam:fam()});
   if(was&&was.replace('!','')!==F.ph){if(F.ph==='show')F.sent.some(id=>F.pick[id]===F.ok)?sfx.ok():sfx.bad();else if(F.ph!=='win')sfx.whoosh()}}
 // Wiadomości z telefonów: line = kreska, mv = głos na malarza, pos = wskazówka, geo = pinezka, gin i gout = gotowość, stop = czas stopera, gw = rysunek albo opis, cia = pinezka na ciele. Telefon i TV powtarzają je, aż pilot potwierdzi.
 let g5Buf={},stAt=Date.now();
