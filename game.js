@@ -38,6 +38,11 @@ const quizList=()=>quizzes&&quizzes.length?quizzes:[{id:'zjeb',name:'Zjeb-any Qu
 // Quiz bez żadnego pytania nie wskakuje sam, a po kliknięciu pilot ostrzega. Liczymy raz na zmianę danych.
 let qzM=null;const qzPusty=z=>{if(!qs.length||!cats.length||!z)return false;if(qzM?.q!==qs||qzM.c!==cats||qzM.z!==quizzes)qzM={q:qs,c:cats,z:quizzes,m:{}};
   return qzM.m[z.id]??=(()=>{const ok=new Set(cats.filter(c=>inQuiz(c,z)).map(c=>c.id));return!qs.some(q=>ok.has(q.cat)&&qOK(q,z))})()};
+// pierwszy ekran pilota: rozegrane quizy siedzą schowane pod jednym przyciskiem
+let qzRoz=false;
+function qzWyb(){const Z=quizList(),A=Z.filter(z=>!z.done),R=Z.filter(z=>z.done),on=dQz(),otw=qzRoz||!A.length||!!on?.done;
+  const b=z=>`<button type="button" data-qz="${esc(z.id)}" class="${on===z?'on':''}"${z.done||qzPusty(z)?' style="opacity:.6"':''}>${ZQquiz.ico(z,Z)} ${esc(z.name)}${qzPusty(z)?' · pusty':z.done?' · ✓ rozegrany':''}</button>`;
+  return`<label>Który quiz gramy?</label>${A.length?`<div class="seg${Z.length>2?' qzL':''}">${A.map(b).join('')}</div>`:''}${R.length?`${A.length&&!on?.done?`<button type="button" class="qzR" data-qzr aria-expanded="${otw}">✓ Rozegrane (${R.length})<i>${otw?'▴':'▾'}</i></button>`:''}${otw?`<div class="seg qzL">${R.map(b).join('')}</div>`:''}`:''}`}
 let draftTap=false;const dQz=()=>quizList().find(x=>x.id===draftQuiz&&(draftTap||!x.done&&!qzPusty(x)))||quizList().find(z=>!z.done&&!qzPusty(z))||quizList().find(z=>!z.done)||quizList()[0];
 const inQuiz=(c,qz)=>{qz=qz===undefined?S?.quiz:qz;if(!qz?.cats)return true;return !!c&&(qz.cats.includes(c.id)||qz.cats.includes(c.parent))};
 function rec(n,pid,ok){const p=n.players?.find(x=>x.id===pid);if(!p)return;const t=p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0});
@@ -458,7 +463,7 @@ function pilRender(){
   if(ph==='setup'){
     if(!draftPlayers)draftPlayers=(S?.players?.map(p=>p.name))||['',''];saveDraft();
     h=`<h2>Nowa gra</h2><p class="lead">Na telewizorze otwórz adres <b>is.gd/zjebquiz</b> (albo ${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv). Pokaże się 4-cyfrowy kod.</p>${codeBox()}
-    ${quizList().length>1?`<label>Który quiz gramy?</label><div class="seg${quizList().length>2?' qzL':''}">${[...quizList()].sort((a,b)=>!!a.done-!!b.done).map(z=>`<button type="button" data-qz="${esc(z.id)}" class="${dQz()===z?'on':''}"${z.done||qzPusty(z)?' style="opacity:.6"':''}>${ZQquiz.ico(z,quizList())} ${esc(z.name)}${qzPusty(z)?' · pusty':z.done?' · ✓ rozegrany':''}</button>`).join('')}</div>`:''}${qzPusty(dQz())?'<p class="hint" style="color:#ffb347;font-weight:800">⚠️ W tym quizie nie ma jeszcze żadnego pytania. Wybierz inny albo włącz pytania w edytorze.</p>':''}<div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
+    ${quizList().length>1?qzWyb():''}${qzPusty(dQz())?'<p class="hint" style="color:#ffb347;font-weight:800">⚠️ W tym quizie nie ma jeszcze żadnego pytania. Wybierz inny albo włącz pytania w edytorze.</p>':''}<div class="seg" id="gm"><button type="button" data-m="solo" class="${draftMode==='solo'?'on':''}">Osoby</button><button type="button" data-m="team" class="${draftMode==='team'?'on':''}">Drużyny</button></div>
     <label>${draftMode==='team'?'Drużyny':'Gracze'}</label>
     <div class="plist">${draftPlayers.map((n,i)=>`<div><input type="text" data-i="${i}" value="${esc(n)}" placeholder="${draftMode==='team'?'Nazwa drużyny':'Imię'} ${i+1}"><button type="button" data-rm="${i}">Usuń</button></div>`).join('')}</div><p class="hint dupM" id="dupM" hidden></p>
     <div class="act">${B('addp','+ Dodaj '+(draftMode==='team'?'drużynę':'gracza'),'alt')}</div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`;
@@ -1093,6 +1098,7 @@ function pilClick(e){
   if(b.dataset.sure&&!b.classList.contains('sure')){const t=b.textContent;b.classList.add('sure');b.textContent='Na pewno? Kliknij jeszcze raz';setTimeout(()=>{b.classList.remove('sure');b.textContent=t},3000);return}
   const a=b.dataset.a;
   if(b.dataset.qz){draftQuiz=b.dataset.qz;draftTap=true;return pilRender()}
+  if(b.dataset.qzr!=null){qzRoz=!qzRoz;return pilRender()}
   if(b.dataset.m){draftMode=b.dataset.m;return pilRender()}
   if(b.dataset.rm){draftPlayers.splice(+b.dataset.rm,1);namesSend();return pilRender()}
   if(b.dataset.adj){const d=+b.dataset.adj,id=b.dataset.p;return act(n=>{const p=n.players.find(x=>x.id===id);p.score+=d;n.fx={id:uid(),type:d>0?'plus':'minus',p:id,d}})}
