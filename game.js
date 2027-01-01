@@ -1832,14 +1832,16 @@ function tvAnnounce(){const tv=document.querySelector('.tv');if(!tv||!S?.players
   // zostaje na ekranie, aż pod spodem stanie koło (anStop); samo znika tylko, gdy pilot zamilknie
   window.__anT=setTimeout(()=>{tv.classList.remove('zapOn');el.classList.add('out');setTimeout(()=>el.remove(),600)},end+9000)}
 // Zwiastun filmowy (zwiastun.js) zamiast galerii. Pilot nie ma tego pliku, więc długość dla muzyki „Akcja” liczy tym samym wzorem
-const zwiT=n=>{const na=n>18?4:n>12?3:n>7?2:1,nq=n>16?3:n>8?2:1;return 39800+Math.ceil(n/na)*400*[8,10,12,14][na-1]+Math.ceil(n/nq)*800};
+const zwiT=n=>{const na=n>18?4:n>12?3:n>7?2:1,nq=n>16?3:n>8?2:1;return(n>1?67400:62600)+Math.ceil(n/na)*400*[8,10,12,14][na-1]+Math.ceil(n/nq)*800};
+// zwiastun ma planszę „Występują”, więc bierze utwór z dłuższym spokojnym początkiem (wy)
+const filmM=id=>{const m=window.ZQ_DZ.mu(id);return id==='akcja'?{...m,...m.wy}:m};
 // muzyka filmu pobiera się wcześniej, żeby weszła równo z obrazem; po filmie zwalnia pamięć
 const filmMu={};
-function filmWarm(id){const d=window.ZQ_DZ;if(!d||filmMu[id])return filmMu[id];const r=V()?.rez;if(r&&id==='akcja')(new Image()).src=img(r);return filmMu[id]=d.wczytaj(d.potrzebne(d.mu(id)))}
+function filmWarm(id){const d=window.ZQ_DZ;if(!d||filmMu[id])return filmMu[id];const r=V()?.rez;if(r&&id==='akcja')(new Image()).src=img(r);return filmMu[id]=d.wczytaj(d.potrzebne(filmM(id)))}
 // po skrócie muzyka gra dalej, aż na podium wyjdzie zwycięzca, i cichnie tuż przed rykiem; gdy podium zniknie wcześniej, kończy się od razu
 let podMu=null;
 function filmStop(el){const id=el.dataset.film,d=window.ZQ_DZ,za=id==='rock'&&window.ZQ_POD&&S?.phase==='end'?(POD.t1+.3)*1e3:0;filmUntil=Date.now()+(za?za+100:id==='akcja'?700:0);
-  const cisza=(s=.9)=>{clearTimeout(podMu?.t);podMu=null;d?.stop(s);setTimeout(()=>{if(document.getElementById('annc')?.dataset.film===id)return;d?.zwolnij(d.mu(id).p);d?.obr.czysc();filmMu[id]=null},1500)};
+  const cisza=(s=.9)=>{clearTimeout(podMu?.t);podMu=null;d?.stop(s);setTimeout(()=>{if(document.getElementById('annc')?.dataset.film===id)return;d?.zwolnij(filmM(id).p);d?.obr.czysc();filmMu[id]=null},1500)};
   if(za)podMu={t:setTimeout(cisza,za),stop:()=>{filmUntil=0;cisza()}};else cisza();tvBg()}
 // wspólna oprawa zwiastuna i skrótu: własna warstwa nad ekranem, scena pod spodem schowana, gra tylko muzyka filmu
 function tvFilm(id,klasa,rob,przed){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');ZQ_DZ.stop();
@@ -1847,10 +1849,10 @@ function tvFilm(id,klasa,rob,przed){const tv=document.querySelector('.tv');if(!t
   const live=f=>()=>{if(el.isConnected&&!el.dataset.stop)f()},at=(ms,f)=>setTimeout(live(f),ms);
   at(900,()=>tv.classList.add('zapOn'));
   Promise.race([filmWarm(id),new Promise(r=>setTimeout(r,3000))]).then(live(()=>{
-    const T=rob({el,esc,face:faceHTML,fam:fam(),at,dz:ZQ_DZ,mu:ZQ_DZ.mu(id),lekki:gfxOf()==='lite'});filmUntil=Date.now()+T+800;
+    const T=rob({el,esc,face:faceHTML,fam:fam(),at,dz:ZQ_DZ,mu:filmM(id),lekki:gfxOf()==='lite'});filmUntil=Date.now()+T+800;
     // zostaje na ekranie, aż pod spodem stanie następny ekran (anStop); samo znika tylko, gdy pilot zamilknie
     window.__anT=setTimeout(()=>{tv.classList.remove('zapOn');filmStop(el);el.classList.add('out');setTimeout(()=>el.remove(),650)},T+9000)}))}
-const tvZwi=()=>tvFilm('akcja','zwi',o=>ZQ_ZWI({...o,P:[...S.players].sort(()=>Math.random()-.5),rez:V()?.rez?img(V().rez):''}));
+const tvZwi=()=>tvFilm('akcja','zwi',o=>ZQ_ZWI({...o,dod:{wyst:1,gosc:1,rec:1,poj:1,rezy:1},P:[...S.players].sort(()=>Math.random()-.5),rez:V()?.rez?img(V().rez):''}));
 let skRun=null;
 function tvSkr(){const k=S.sk;if(k.run===skRun)return;skRun=k.run;if(!window.ZQ_SKR||(S.now||0)-k.t0>5000)return;
   ansAbort();// napisy „3 z rzędu”, piosenka i film z odpowiedzi nie wchodzą na skrót
