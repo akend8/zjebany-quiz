@@ -3,11 +3,15 @@
 .nal .kG{height:360px}.nal .kG::before{top:72px;height:190px}.nal .kG>b{bottom:calc(14px + var(--k)*43.25px)}
 .nal .fnkS{width:24px;margin-left:-12px;border-radius:12px;top:var(--nt);height:calc(350px - var(--nt))}
 .nal .kG{background:linear-gradient(rgba(20,8,10,.62),rgba(20,8,10,.62)) 50% 0/calc(100% - 16px) calc(100% - 14px) no-repeat}.nal .kI{background:none}
-.n1{--nt:-36px}.n2{--nt:-12px}.n3{--nt:-26px}
+.n1{--nt:-44px}.n1 .kG{height:320px}.n1 .kG::before{top:60px;height:174px}.n1 .kG>b{bottom:calc(14px + var(--k)*38.25px)}.nal.n1 .fnkS{width:18px;margin-left:-9px;height:calc(310px - var(--nt))}.n2{--nt:-12px}.n3{--nt:-26px}
 .nW{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}.nF,.nB{position:absolute;left:0;top:0;width:0;height:0}.nB{transform-origin:0 400px}
 .nI{left:-211px;top:0;width:430px;height:430px}
 .nO{left:-50px;top:135px;width:106px;height:33px;opacity:0;transform:translateY(-70px);transition:opacity .2s,transform .5s cubic-bezier(.3,1.5,.5,1)}.ok .nO{opacity:1;transform:none}
-.nA{left:-90px;top:-111px;width:260px;height:204px;transform-origin:34.6% 54.2%;will-change:transform}
+.n1 .nI{left:-206px;width:420px;height:420px}.n1 .nO{left:-48px;top:130px;width:103px;height:33px}.n1 .nB{transform-origin:0 420px}
+/* ręka: dłoń z kuflem obraca się w nadgarstku pod koronką rękawa, a rękaw wychodzi spod lewej poły płaszcza */
+.nA{position:absolute;left:-101.0px;top:273.5px;width:175.5px;height:137.7px;transform-origin:55.1px 77.0px;will-change:transform}
+.nD{left:32.7px;top:0;width:142.8px;height:128.3px;transform-origin:22.4px 77.0px;will-change:transform}.nE{left:-42.0px;top:28.0px;width:124.1px;height:142.3px}
+.nU{left:-206px;top:231.0px;width:182.0px;height:189.0px}
 .qr .nW{opacity:0}.nW{transition:opacity .3s}
 .nM{position:absolute;right:430px;top:74px;padding:20px 30px;border-radius:30px 30px 6px 30px;background:#fff6dc;color:#34090f;font-weight:900;font-size:40px;line-height:1.1;white-space:nowrap;opacity:0;transform-origin:100% 100%}
 /* 2: szklana rura ze złotymi kranami */
