@@ -18,6 +18,10 @@
 .pdB b{position:relative;font-weight:900;line-height:1.1;white-space:nowrap;color:#fff6e0}
 .pdB strong{position:relative;font-size:6vh;font-weight:900;line-height:1;color:var(--m1)}
 .pdB strong small{font-size:.5em}
+.zFin .pdB{padding-top:4.8vh}
+.zFin .pdB strong{font-size:4.8vh}
+.pdB em{position:relative;font:700 2.9vh/1.15 Montserrat;color:#ffeccb;white-space:nowrap}
+.w3 .tv .sala .r3 em small{font-size:.78em;opacity:.85}
 .pdB i{position:absolute;right:1.6vh;bottom:-1.4vh;font:900 20vh/1 Montserrat;color:var(--m2);opacity:.2}
 .pdG{position:absolute;left:50%;top:50%;width:150vh;height:150vh;margin:-84vh 0 0 -75vh;background:radial-gradient(circle,rgba(255,214,120,.42),rgba(255,214,120,0) 62%)}
 .w3 .tv .sala .rest.r3{position:relative;margin:0 auto!important}

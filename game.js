@@ -1438,18 +1438,22 @@ const restMany=L=>L.reduce((s,p)=>s+26.6+3*txtW(p.name),0)>166;
 const POD={kurt:1.3,t3:3.1,t2:4.9,t1:7.2,rest:8.8,nag:10};let podT=[];
 function podSala(st,{R,rk,pk,top,endT,fw}){
   const fresh=window.__endG!==S.g;if(fresh){window.__endG=S.g;window.__endT0=Date.now()}const el=(Date.now()-(window.__endT0||0))/1000,d=x=>(x-el).toFixed(2)+'s',W=innerWidth/innerHeight*100;
-  const fs=(t,max,w)=>Math.min(max,w/txtW(t)).toFixed(2),T={0:POD.t1,1:POD.t2,2:POD.t3},H={0:32,1:25.5,2:20},dl=R.length>3,nag=awardsHTML(POD.nag-3-el),pusto=!dl&&!nag;
+  const fs=(t,max,w)=>Math.min(max,w/txtW(t)).toFixed(2),T={0:POD.t1,1:POD.t2,2:POD.t3},H=fw?{0:33,1:27,2:22.5}:{0:32,1:25.5,2:20},dl=R.length>3,nag=awardsHTML(POD.nag-3-el),pusto=!dl&&!nag;
   const pre=fw?'Podium wieczoru':TX('A zjebem wieczoru… znaczy mistrzem zostaje…','A zwycięzcą zostaje…'),kon=fw?'A TERAZ PODIUM!':'KTO ZAKŁADA KORONĘ?',i=endT.indexOf(': ');
-  st.innerHTML=`<div class="endScr sala${pusto?' pusto':''}"><img class="pdT" src="sceny/tron.webp" alt=""><i class="pdC"></i>
+  st.innerHTML=`<div class="endScr sala${pusto?' pusto':''}${fw?' zFin':''}"><img class="pdT" src="sceny/tron.webp" alt=""><i class="pdC"></i>
   <h1 class="pdH"><span class="a" style="--d:${d(POD.kurt+.9)};--d2:${d(POD.t1-.1)};font-size:${fs(pre,7,W*.86)}vh">${pre}</span><span data-w style="--d:${d(POD.t1+.5)};font-size:${fs(endT,9,W*.86)}vh">${esc(endT.slice(0,i+2))}<u>${esc(endT.slice(i+2))}</u></span></h1>
-  <div class="pdP"><i class="pdG" style="--d:${d(POD.t1+.6)}"></i>${top.map(p=>{const r=R.indexOf(p),k=rk(p);return`<div class="pdK k${k+1}" style="--d:${d(T[r])};--w:${H[r]+(pusto?8:0)}vh">${faceHTML(p)}<div class="pdB"><i>${k+1}</i><b style="font-size:${fs(p.name,5,r?42:48)}vh">${esc(p.name)}</b><strong>${pk(p,1)}</strong></div></div>`}).join('')}</div>
-  ${dl?`<div class="rest r3${restMany(R.slice(3))?' many':''}" data-w style="--d:${d(POD.rest)}">${R.slice(3).map(p=>`<span style="--c:${esc(p.color)}"><i>${rk(p)+1}</i>${faceHTML(p)}<b>${esc(p.name)}</b><em>${pk(p)}</em></span>`).join('')}</div>`:''}${nag}
+  <div class="pdP"><i class="pdG" style="--d:${d(POD.t1+.6)}"></i>${top.map(p=>{const r=R.indexOf(p),k=rk(p);return`<div class="pdK k${k+1}" style="--d:${d(T[r])};--w:${H[r]+(pusto?8:0)}vh">${faceHTML(p)}<div class="pdB"><i>${k+1}</i><b style="font-size:${fs(p.name,5,r?42:48)}vh">${esc(p.name)}</b><strong>${pk(p,1)}</strong>${fw?`<em>cała gra: ${p.score} pkt</em>`:''}</div></div>`}).join('')}</div>
+  ${dl?`<div class="rest r3${restMany(R.slice(3))?' many':''}" data-w style="--d:${d(POD.rest)}">${R.slice(3).map(p=>`<span style="--c:${esc(p.color)}"><i>${rk(p)+1}</i>${faceHTML(p)}<b>${esc(p.name)}</b><em>${pk(p)}${fw?` <small>${p.score} pkt</small>`:''}</em></span>`).join('')}</div>`:''}${nag}
   <i class="pdZ l" style="--d:${d(POD.kurt)}"></i><i class="pdZ r" style="--d:${d(POD.kurt)}"></i><i class="pdN" style="--d:${d(POD.kurt+.5)}"></i><b class="pdX" style="--d:${d(POD.kurt-.5)};font-size:${fs(kon,13,W*.8)}vh">${kon}</b></div>`;
-  if(!fresh)return;podT.forEach(clearTimeout);const at=(t,f)=>setTimeout(()=>{if(S?.phase==='end')f()},t*1000);
+  if(!fresh)return;podT.forEach(clearTimeout);if(window.ZQ_RYK?.pod){rykWez(ZQ_RYK.pod);tailUntil=Math.max(tailUntil,Date.now()+(POD.t1+4.2)*1e3)}// muzyka w tle czeka, aż wybrzmi ryk
+  const at=(t,f)=>setTimeout(()=>{if(S?.phase==='end')f()},t*1000);
   podT=[at(POD.t3,()=>sfx.whoosh()),at(POD.t2,()=>sfx.whoosh()),at(POD.t1,()=>sfx.whoosh()),at(POD.t1+.6,()=>sfx.ryk(window.ZQ_RYK?.pod,()=>sfx.win()))]}
 function awardsHTML(off=0){
   const P=S.players||[],st=p=>p.st||{},best=(k,min=1)=>{let m=null;for(const p of P)if((st(p)[k]||0)>=min&&(!m||(st(p)[k]||0)>(st(m)[k]||0)))m=p;return m};
   const A=[[TX('💩','😅'),TX('Największy Zjeb wieczoru','Pechowiec wieczoru'),best('bad'),p=>st(p).bad+' '+odm(st(p).bad,'zła odpowiedź','złe odpowiedzi','złych odpowiedzi')],['🧠','Geniusz',best('best',2),p=>'seria '+st(p).best+' z rzędu'],['🎲','Hazardzista',best('self'),p=>st(p).self+'× wybrał siebie'],['🥃','Król kielonków',best('trap'),p=>st(p).trap+' '+odm(st(p).trap,'pułapka','pułapki','pułapek')]].filter(x=>x[2]);
+  // po ostatniej rundzie o miejscach decydują schody, więc najwięcej punktów z całej gry to osobna nagroda (przy remisie punkty i tak widać pod każdą osobą)
+  const F=S.view?.fin,M=Math.max(0,...P.map(p=>p.score||0)),kr=P.filter(p=>p.score===M);if(F?.win&&!F.plain&&M&&kr.length===1)A.splice(1,0,['👑','Król punktów',kr[0],()=>M+' pkt w całej grze']);
+  if(A.length>4)A.splice(A.findIndex(x=>x[1]==='Hazardzista'),1);
   if(!A.length)return'';
   const nf=t=>{const n=A.length,[m,w]=n>3?[3.6,18.5]:n>2?[3.6,36]:[5,54];return Math.min(m,w/Math.max(...String(t).split(/\s+/).map(txtW))).toFixed(2)};// najdłuższe słowo imienia ma się zmieścić w karcie
   if(W3())return `<div class="awards a3 n${A.length}">${A.map((x,i)=>`<div style="--c:${esc(x[2].color)};animation-delay:${off+3+i*1.2}s">${faceHTML(x[2],'',`<i class="bdg">${x[0]}</i>`)}<span class="aT"><b>${x[1]}</b><em style="font-size:${nf(x[2].name)}vh">${esc(x[2].name)}</em><small>${esc(x[3](x[2]))}</small></span></div>`).join('')}</div>`;
@@ -1637,6 +1641,7 @@ function tvRender(){
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
+  if(podMu&&ph!=='end')podMu.stop();
   if(S?.sk)tvSkr();else if(ph!=='intro')anStop();else if(S.introSelfie)filmWarm('akcja');
   if(ph==='answer')rysZap();if(ph==='category'&&S.np>1)window.ZQ_DZ?.pobierz('mu-rock');if(ph==='final'||ph==='answer'&&S.np>1&&!V()?.avail?.length)window.ZQ_SKR?.grzej?.();
   const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:'',S?.re||''].join('|');
@@ -1831,7 +1836,11 @@ const zwiT=n=>{const na=n>18?4:n>12?3:n>7?2:1,nq=n>16?3:n>8?2:1;return 39800+Mat
 // muzyka filmu pobiera się wcześniej, żeby weszła równo z obrazem; po filmie zwalnia pamięć
 const filmMu={};
 function filmWarm(id){const d=window.ZQ_DZ;if(!d||filmMu[id])return filmMu[id];const r=V()?.rez;if(r&&id==='akcja')(new Image()).src=img(r);return filmMu[id]=d.wczytaj(d.potrzebne(d.mu(id)))}
-function filmStop(el){const id=el.dataset.film;filmUntil=Date.now()+(id==='akcja'?700:0);const d=window.ZQ_DZ;d?.stop(.9);setTimeout(()=>{if(document.getElementById('annc')?.dataset.film===id)return;d?.zwolnij(d.mu(id).p);d?.obr.czysc();filmMu[id]=null},1500);tvBg()}
+// po skrócie muzyka gra dalej, aż na podium wyjdzie zwycięzca, i cichnie tuż przed rykiem; gdy podium zniknie wcześniej, kończy się od razu
+let podMu=null;
+function filmStop(el){const id=el.dataset.film,d=window.ZQ_DZ,za=id==='rock'&&window.ZQ_POD&&S?.phase==='end'?(POD.t1+.3)*1e3:0;filmUntil=Date.now()+(za?za+100:id==='akcja'?700:0);
+  const cisza=(s=.9)=>{clearTimeout(podMu?.t);podMu=null;d?.stop(s);setTimeout(()=>{if(document.getElementById('annc')?.dataset.film===id)return;d?.zwolnij(d.mu(id).p);d?.obr.czysc();filmMu[id]=null},1500)};
+  if(za)podMu={t:setTimeout(cisza,za),stop:()=>{filmUntil=0;cisza()}};else cisza();tvBg()}
 // wspólna oprawa zwiastuna i skrótu: własna warstwa nad ekranem, scena pod spodem schowana, gra tylko muzyka filmu
 function tvFilm(id,klasa,rob,przed){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');ZQ_DZ.stop();
   const el=document.createElement('div');el.id='annc';el.dataset.film=id;el.className=klasa;document.body.append(el);filmUntil=Date.now()+18e4;przed?.(el);tvBg();
@@ -1845,7 +1854,8 @@ const tvZwi=()=>tvFilm('akcja','zwi',o=>ZQ_ZWI({...o,P:[...S.players].sort(()=>M
 let skRun=null;
 function tvSkr(){const k=S.sk;if(k.run===skRun)return;skRun=k.run;if(!window.ZQ_SKR||(S.now||0)-k.t0>5000)return;
   ansAbort();// napisy „3 z rzędu”, piosenka i film z odpowiedzi nie wchodzą na skrót
-  tvFilm('rock','skr',o=>{const T=ZQ_SKR({...o,P:S.players,D:{...k.D,rysunki:rysWyb()}});[0,900,2200].forEach(ms=>setTimeout(()=>chan?.send({type:'broadcast',event:'sk',payload:{run:k.run,T:T-ms}}),ms));return T},el=>{el.classList.add('skr');ZQ_SKR.karta(el,{P:S.players,fam:fam(),esc,face:faceHTML,win:k.D.win})})}
+  if(window.ZQ_RYK?.pod)rykWez(ZQ_RYK.pod);
+  tvFilm('rock','skr',o=>{const T=ZQ_SKR({...o,kurtyna:!!window.ZQ_POD,P:S.players,D:{...k.D,rysunki:rysWyb()}});[0,900,2200].forEach(ms=>setTimeout(()=>chan?.send({type:'broadcast',event:'sk',payload:{run:k.run,T:T-ms}}),ms));return T},el=>{el.classList.add('skr');ZQ_SKR.karta(el,{P:S.players,fam:fam(),esc,face:faceHTML,win:k.D.win})})}
 // rysunki gości do skrótu: małe kopie zostają na TV, też po odświeżeniu
 let rysL={g:null,L:[]};try{rysL=JSON.parse(localStorage.getItem('zq-rys')||'null')||rysL}catch{}
 let rysK='';

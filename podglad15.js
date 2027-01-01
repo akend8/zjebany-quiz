@@ -18,7 +18,7 @@ const stop=()=>{ZQ_DZ.stop();tm.forEach(clearTimeout);tm=[];el?.remove();el=null
 // podczas filmu milczą dźwięki ekranu, który czeka pod spodem (kufel lwa, karty z zasadami); wracają przy kole fortuny i podium
 let S0=null;const glosno=t=>{const f=window.__pg.kit.sfx;S0=S0||{...f};for(const k in S0)f[k]=t?S0[k]:()=>{}};
 // co: z = zwiastun, s = skrót; n = ilu graczy; fam = quiz rodzinny; lekki = tryb lekki
-const graj=({co,n=6,fam=false,lekki=false,win=null,stare=false,krotko=false})=>{stop();g++;window.ZQ_POD=co!=='z'&&!stare;window.ZQ_RYK=stare?null:{pod:ryk+'2'};P=I.slice(0,n).map(([id,name,color,,score],i)=>({id,name,color,score,st:{ok:5+i%3,bad:3,self:i%2,row:0,best:i===3?5:2,brow:0,trap:i===5?3:1}}));
+const graj=({co,n=6,fam=false,lekki=false,win=null,stare=false,krotko=false})=>{stop();g++;window.ZQ_POD=co!=='z'&&!stare;window.ZQ_RYK=stare?null:{pod:ryk+'2'};P=I.slice(0,n).map(([id,name,color,,score],i)=>({id,name,color,score:win?[30,7,12,9,11,8][i]??score:score,st:{ok:5+i%3,bad:3,self:i%2,row:0,best:i===3?5:2,brow:0,trap:i===5?3:1}}));
   // wynik ostatniej rundy, gdy wygrana jest już znana
   const fin=win?{look:'schody',ph:'go',win,pos:Object.fromEntries(P.map((p,i)=>[p.id,p.id===win?8:[5,3,6,4,2,1,0][i%7]])),d:{},rd:{},no:7}:null;
   if(co==='p'){glosno(true);send({phase:'ready'},fam);at(250,()=>send({phase:'end'},fam,fin));return 16e3}
