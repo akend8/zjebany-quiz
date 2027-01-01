@@ -55,5 +55,5 @@ function show(box,o){const v=V[o.v]||V[1],w=o.win,D=v.end,T0=o.t0||Date.now(),th
   const fx=window.ZQ_C4.sfx,I=v.snd.filter(x=>x[0]>=el-60).map(([t,n])=>setTimeout(()=>{if(r.isConnected)fx?.[n]?.(n==='drum'?2:undefined)},Math.max(0,t-el)));r.__stop=()=>I.forEach(clearTimeout);
   return D}
 // Obrazki i płaszcz szykują się wcześniej, żeby samo wejście nie przycięło
-window.ZQ_TRON={show,preload:color=>{['fin-lew','fin-korona','lew-kufel','lew-okulary'].forEach(n=>load(n).catch(()=>{}));if(color)robe(color).catch(()=>{})}};
+window.ZQ_TRON={show,robe:async c=>{const a=await robe(c),b=a.cloneNode();b.getContext('2d').drawImage(a,0,0);return b},preload:color=>{['fin-lew','fin-korona','lew-kufel','lew-okulary'].forEach(n=>load(n).catch(()=>{}));if(color)robe(color).catch(()=>{})}};
 })();

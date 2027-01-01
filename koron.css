@@ -1,0 +1,47 @@
+/* Lew oddaje tron, nowe wersje (koron.js). Płótno 1600x900, w ruchu tylko transform i opacity. */
+.ltS{position:absolute;inset:0;overflow:hidden;font-family:Montserrat,sans-serif;color:#fff6e0;background:#1c0b08}
+.ltG,.ltV{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ltV{background:radial-gradient(ellipse at 50% 42%,rgba(12,5,3,0) 30%,rgba(12,5,3,.62))}
+.ltZ{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+.ltZ>*{position:absolute}.ltZ p{margin:0}
+.ltE{left:250px;top:-130px;width:1100px;height:1100px;background:radial-gradient(circle,rgba(255,206,110,.62),rgba(255,206,110,0) 62%)}
+.ltT{left:383px;top:0;width:834px;height:900px;z-index:1}.ltQ{z-index:3}
+.ltN{inset:0;z-index:2}
+.ltB{position:absolute;width:640px;height:640px;left:480px;top:172px;transform-origin:50% 100%;will-change:transform}
+.ltR{position:absolute;inset:0}.ltR img,.ltR canvas{position:absolute;display:block;max-width:none}.ltR canvas{inset:0;width:100%;height:100%}
+.ltM{position:absolute;inset:0}.ltK{transform-origin:6.6% 89.5%;will-change:transform}
+.ltF{position:absolute;left:50%;top:38%;width:0;height:0}.ltF .fc{--h:306px;position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
+.ltC{left:707px;top:194px;width:185px;height:129px;z-index:6;transform-origin:50% 100%;will-change:transform}
+/* cokół z imieniem: zasłania dół popiersia */
+.ltH{left:440px;top:752px;width:720px;height:148px;padding-bottom:20px;z-index:5;box-sizing:border-box;border-top:14px solid #d9a33a;background:linear-gradient(180deg,#8d1c2f,#4a0c18);border-radius:8px 8px 0 0;display:grid;place-items:center;text-align:center}
+.ltH::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:#8a5a12}
+.ltH span{grid-area:1/1;display:grid;justify-items:center;gap:2px}.ltH .a{font-weight:800;font-size:38px;color:#ffdf94}
+.ltH small{font-weight:800;font-size:25px;line-height:1.1;color:#ffdf94}.ltH b{font-weight:900;line-height:1;color:#fff6e0;white-space:nowrap}
+.ltv2 .ltH{border-top-color:#c98a2b;background:linear-gradient(180deg,#5d3416,#2a1407)}
+/* dymek lwa */
+.ltq{z-index:8;left:44px;width:390px;box-sizing:border-box;padding:22px 26px;border-radius:30px;background:#fff8e6;color:#34090f;font-weight:900;font-size:42px;line-height:1.12;text-align:center;opacity:0;box-shadow:0 0 0 5px #e9b949}
+.ltq::after{content:"";position:absolute;border:20px solid transparent}
+.ltq.s{top:236px;transform-origin:100% 60%}.ltq.s::after{right:-40px;top:50%;margin-top:-10px;border-left-color:#e9b949}
+.ltq.t{bottom:566px;transform-origin:50% 100%}.ltq.t::after{left:50%;margin-left:-20px;bottom:-40px;border-top-color:#e9b949}
+/* reszta graczy po prawej */
+.ltL{right:28px;bottom:42px;width:400px;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 0}
+.ltL small{width:100%;text-align:center;font-weight:800;font-size:30px;line-height:1.15;color:#ffdf94;opacity:0;text-shadow:0 3px 0 #34090f}
+.ltL i{position:relative;font-style:normal;display:grid;justify-items:center;gap:6px;width:calc(100%/var(--k));opacity:0}.ltL .fc{--h:inherit}
+.ltL>i>b{box-sizing:border-box;max-width:99%;padding:4px 7px;border-radius:9px;background:rgba(18,7,9,.88);font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltL>i>img{position:absolute;width:calc(var(--h)*.62);left:calc(50% + var(--h)*.18);bottom:20px;z-index:3;transform-origin:50% 100%}
+/* iskry przy koronie */
+.lti{left:796px;top:318px;width:18px;height:18px;margin:-9px 0 0 -9px;z-index:7;opacity:0;background:#ffe9b8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+/* portret: obraz w ramie, rama na wierzchu */
+.ltv3 .ltT{left:383px;top:-52px;z-index:3}
+.ltv3 .ltO{left:538px;top:118px;width:524px;height:562px;z-index:2;overflow:hidden;background:#1b100a}
+.ltO>*{position:absolute}.ltP{inset:0;background:radial-gradient(ellipse at 42% 34%,#7a5a34,#38220f 55%,#140a05)}
+.ltv3 .ltO .ltB{width:600px;height:600px;left:-38px;top:-12px}
+.ltv3 .ltO .ltF .fc{--h:286px}
+.ltv3 .ltO .ltC{left:175px;top:8px;width:174px;height:121px}
+.ltY{inset:0;background:#fff;opacity:0;z-index:9}
+.ltv3 .ltZ>.ltD{width:550px;height:550px;left:-30px;top:360px;z-index:6}
+.ltv3 .ltH{left:500px;top:756px;width:600px;height:118px;padding-bottom:4px;border:5px solid #7d5312;border-radius:12px;background:linear-gradient(160deg,#ffe9b8,#d9a33a 45%,#9a6a1c)}
+.ltv3 .ltH::before{display:none}.ltv3 .ltH .a,.ltv3 .ltH small,.ltv3 .ltH b{color:#34140a}
+.ltv3 .ltq.t{bottom:520px}
+.ltv3 .ltL{bottom:auto;top:150px}
+.ltv3 .lti{top:250px}
