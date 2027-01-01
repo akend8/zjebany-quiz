@@ -137,7 +137,7 @@ addEventListener('storage',e=>{if(mode==='pilot'&&e.key==='zq-state'&&e.newValue
 /* --- co kilka sekund TV mówi, który ekran pokazuje; gdy coś zgubiło się po drodze, pilot wysyła stan jeszcze raz --- */
 let tvSeen=0,lastSend=0,staleG=false,atN=0;
 const idleG=()=>['setup','end'].includes(S?.phase||'setup');
-setInterval(()=>{if(mode==='tv'&&chan&&(!idleG()||atN++%4===0))chan.send({type:'broadcast',event:'tvat',payload:{g:S?.g||null,v:S?.v||0,gt:S?.gt||0,q:1}})},5000);
+setInterval(()=>{if(mode==='tv'&&chan&&(!idleG()||atN++%4===0))chan.send({type:'broadcast',event:'tvat',payload:{g:S?.g||null,v:S?.v||0,gt:S?.gt||0,q:1,mz:window.ZQ_PAM?.info()||undefined}})},5000);
 setInterval(()=>{if(mode==='pilot'&&!document.hidden&&tvOnline&&tvSeen&&Date.now()-tvSeen>(idleG()?50000:18000)){tvOnline=false;softDraw()}},3000);
 // szybkie potwierdzenia: TV od razu mówi, którą wersję ma (q:1). Gdy nie potwierdzi, pilot po około sekundzie wysyła ją jeszcze raz.
 let tvQ=false,tvMa={g:null,v:0},ackT=0,ackN=0,ackV=0,ackMs=300;
@@ -146,7 +146,7 @@ function ackGo(){clearTimeout(ackT);if(mode!=='pilot'||!tvQ||!tvOnline||!S?.g||a
 let tvOk=0;
 function tvPotw(m){clearTimeout(tvOk);tvOk=setTimeout(()=>{const x=m||S;chan?.send({type:'broadcast',event:'tvat',payload:{g:x?.g||null,v:x?.v||0,gt:x?.gt||0,q:1}})},60)}
 function tvAt(t){
-  if(!t)return;tvSeen=Date.now();if(t.q){tvQ=true;if(t.g===S?.g&&t.v===S?.v&&!ackJest()&&!ackN)ackMs+=(Math.min(3000,Date.now()-lastSend)-ackMs)*.3}tvMa={g:t.g,v:t.v||0};if(ackJest())clearTimeout(ackT);const a=tvOnline,b=staleG;tvOnline=true;staleG=false;
+  if(!t)return;tvSeen=Date.now();if(t.mz&&String(t.mz)!==String(tvMz)){tvMz=t.mz;if(S?.menu)setTimeout(softDraw,0)}if(t.q){tvQ=true;if(t.g===S?.g&&t.v===S?.v&&!ackJest()&&!ackN)ackMs+=(Math.min(3000,Date.now()-lastSend)-ackMs)*.3}tvMa={g:t.g,v:t.v||0};if(ackJest())clearTimeout(ackT);const a=tvOnline,b=staleG;tvOnline=true;staleG=false;
   if(S?.g){if(t.g!==S.g&&(t.gt||0)>(S.gt||0))staleG=true;else if(t.g===S.g&&(t.v||0)>(S.v||0)){if(adopt())softDraw()}else if((t.g!==S.g||(t.v||0)<(S.v||0))&&Date.now()-lastSend>1500)send()}
   if(a!==tvOnline||b!==staleG)softDraw();
 }
@@ -162,7 +162,7 @@ async function stayOn(){
   try{const w=wkL=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{if(wkL===w)wkL=null})}catch{}finally{wkB=false}
 }
 /* --- Cast (przycisk przesyłania na TV) --- */
-let castReady=false,castMsg='',tvRep=null;
+let castReady=false,castMsg='',tvRep=null,tvMz=null; // tvMz: ile utworów w tle pamięta TV (pamiec.js)
 const CAST_ERR={cancel:'Nie wybrano telewizora.',receiver_unavailable:'Telefon nie widzi telewizora, na którym można odpalić grę.',timeout:'Telewizor nie odpowiedział na czas.',session_error:'Telewizor odmówił uruchomienia gry.',channel_error:'Zerwane połączenie z telewizorem.',api_not_initialized:'Przesyłanie jeszcze się ładuje, spróbuj za chwilę.',extension_missing:'Ta przeglądarka nie obsługuje przesyłania.'};
 async function castGo(){try{castMsg='Szukam telewizora…';draw();await cast.framework.CastContext.getInstance().requestSession();castMsg=''}catch(e){const c=String(e?.code||e||'');castMsg='✗ '+(CAST_ERR[c]||'Nie udało się połączyć.')+' (kod: '+c+')';console.error(e)}draw()}
 function castInfo(){try{return{NO_DEVICES_AVAILABLE:'Nie widzę jeszcze telewizora w tym Wi-Fi',NOT_CONNECTED:'✓ Telewizor widoczny',CONNECTING:'Łączę…',CONNECTED:'✓ Połączono'}[cast.framework.CastContext.getInstance().getCastState()]||''}catch{return''}}
@@ -628,7 +628,7 @@ function pilRender(){
   if(S?.sk){bk=null;h=`<h2>🎞️ Skrót wieczoru</h2><p class="lead">Na TV leci krótki film z tego wieczoru. Po nim podium włączy się samo.</p>`;bar=B('skSkip',"⏭ Pomiń skrót",'alt')}
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
   if(menu){bk=['menu','Wróć do gry'];bar='';
-    h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div></div>`:''}
+    h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div>${tvMz?`<div class="note">💾 TV pamięta ${tvMz[0]} z ${tvMz[1]} utworów i nie pobiera ich drugi raz. Z poprzednich gier: ${tvMz[2]}.</div>`:''}</div>`:''}
     <div class="box"><div class="lab">Wygląd TV</div><div class="row2">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>B('gfx_'+k,l,gfxOf()===k?'ok':'alt')).join('')}</div></div>${codeBox()}
     ${['final','end','ready','intro'].includes(ph)?'':finQs().length?`<div class="box"><div class="lab">Koniec wieczoru</div><div class="act">${B('finNew',`👑 Ostatnia runda<small>pytań: ${finQs().length}</small>`,'',' data-sure="1"')}</div><div class="note">Punkty z gry dają przewagę na start, a wygrać może każdy.</div></div>`:`<div class="box"><div class="lab">Koniec wieczoru</div><div class="note">👑 Ostatnia runda nie ma jeszcze pytań w tym quizie. Zaznacz je w edytorze w kategorii „Ostatnia runda”.</div></div>`}
     <div class="box"><div class="lab">Gra</div><div class="act">${ph==='intro'||ph==='ready'?'':B('toWheel','Skocz do koła fortuny','alt')}<a class="btnA" href="pc.html">✏️ Edytor pytań</a>${B('end','Zakończ grę i pokaż podium','alt',' data-sure="1"')}${B('newgame','Nowa gra (kasuje wyniki)','bad',' data-sure="1"')}</div></div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`}
@@ -1718,18 +1718,25 @@ function tvRender(){
   if(window.ZQ_5&&window.ZQ_W5){const q=ph==='question'||ph==='answer'?qOf(S?.qId):null,c=catOf(q?.cat||S?.catId);window.ZQ_5.ekran({S,c,par:catOf(c?.parent),q,who,fl:(x,k)=>cFlag(x,k),face:faceHTML,esc,lite:gfxOf()==='lite'})}
 }
 const bgA=new Audio();bgA.volume=0;let bgT=null,bgKey='',bgI=0,bgL=[],bgW=null;
+// utwór w tle: z pamięci TV, a gdy go tam nie ma, pobrany raz w całości. Do tego czasu gra poprzedni
+let bgId='',bgCz=false;
+function bgUst(id){bgId=id;bgCz=false;const P=window.ZQ_PAM,d=img(id);if(!P||P.wyl){bgA.src=d;return}P.gram(id);const g=P.gotowy(id);if(g){bgA.src=g;return}
+  bgCz=true;P.wez(id,d).catch(()=>d).then(u=>{if(bgId!==id||!bgCz)return;bgCz=false;bgA.src=u;tvBg()})}
+bgA.addEventListener('error',()=>{if(!/^blob:/.test(bgA.src)||!window.ZQ_PAM)return;const id=bgId;ZQ_PAM.zly(id);bgUst(id);tvBg()});
 let bgPos=0,npSeen='',npT=null,npQ=false,npW=null;
 // „Teraz gra” nie zasłania napisów: zwęża się do wolnego miejsca, a gdy go nie ma, czeka na ekran, na którym się zmieści
 function npFit(){const np=$('#nowP');if(!np||!npQ&&!np.classList.contains('on'))return;const W=innerWidth,H=innerHeight,x0=W*.016;let m=W*.264;
   for(const e of document.querySelectorAll('#stage .tag,#stage h1,#stage h2')){const b=e.getBoundingClientRect();if(b.width&&b.top<H*.075&&b.bottom>H*.01&&b.right>x0&&b.left<m)m=b.left}
   const w=m-x0-W*.008;if(w<W*.13){np.classList.remove('on');npQ=true;clearTimeout(npT);return}
   np.style.maxWidth=Math.min(w,W*.24)+'px';if(npQ){npQ=false;np.classList.add('on');clearTimeout(npT);npT=setTimeout(()=>np.classList.remove('on'),10000)}}
-bgA.addEventListener('playing',()=>{const k=bgKey+'|'+bgI;if(k===npSeen)return;npSeen=k;const v=V(),np=$('#nowP');if(!np)return;
+bgA.addEventListener('playing',()=>{if(bgCz)return;const k=bgKey+'|'+bgI;if(k===npSeen)return;npSeen=k;const v=V(),np=$('#nowP');if(!np)return;
   const nm=String((v?.bgn||[])[bgI]||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_]+/g,' ').trim();$('#nowPt').textContent=nm||'Muzyka';
   np.classList.remove('on');void np.offsetWidth;npQ=true;npFit()});
-bgA.addEventListener('timeupdate',()=>{if(!bgA.paused&&bgA.currentTime>0)bgPos=bgA.currentTime});
-window.__bgNext=(d=1)=>{if(bgL.length<2)return;bgPos=0;bgI=(bgI+(d<0?bgL.length-1:1))%bgL.length;const pl=!bgA.paused;bgA.src=img(bgL[bgI]);if(pl)bgA.play().catch(()=>{});tvBg()};
-bgA.addEventListener('ended',()=>{bgPos=0;if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgA.src=img(bgL[bgI]);bgA.play().catch(()=>{});setTimeout(tvBg,0)}});
+bgA.addEventListener('timeupdate',()=>{if(!bgA.paused&&bgA.currentTime>0&&!bgCz)bgPos=bgA.currentTime;
+  // następny utwór pobiera się pod koniec tego, żeby nie było ciszy
+  const P=window.ZQ_PAM,nx=bgL[(bgI+1)%bgL.length];if(P&&!P.wyl&&nx&&nx!==bgId&&!bgCz&&bgA.duration-bgA.currentTime<25&&!P.gotowy(nx))P.wez(nx,img(nx)).catch(()=>{})});
+window.__bgNext=(d=1)=>{if(bgL.length<2)return;bgPos=0;bgI=(bgI+(d<0?bgL.length-1:1))%bgL.length;const pl=!bgA.paused;bgUst(bgL[bgI]);if(pl&&!bgCz)bgA.play().catch(()=>{});tvBg()};
+bgA.addEventListener('ended',()=>{bgPos=0;if(bgL.length>1){bgI=(bgI+1)%bgL.length;bgUst(bgL[bgI]);if(!bgCz)bgA.play().catch(()=>{});setTimeout(tvBg,0)}});
 let duckUntil=0;
 function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.phase||'setup';
   const q=v?.q,qc=q&&catOf(q.cat),loud=!!(q&&(q.audioId||q.videoId||q.preAV||q.ytId||qc?.bomb||qc?.lyrics));
@@ -1737,9 +1744,9 @@ function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.
   {const w=Math.max(tailUntil,filmUntil);if(on&&Date.now()<w){clearTimeout(bgW);bgW=setTimeout(tvBg,w-Date.now()+50);on=false}}
   if(!on)$('#nowP')?.classList.remove('on');else if(npQ||$('#nowP')?.classList.contains('on')){clearTimeout(npW);requestAnimationFrame(npFit);npW=setTimeout(npFit,900)}
   const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3)))*(Date.now()<duckUntil?.35:1):0,k=L.join(',');
-  if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgPos=0;bgA.loop=L.length===1;bgA.src=img(L[0])}
-  else if(k&&bgL[bgI]&&!bgA.src.endsWith(String(bgL[bgI]).split('/').pop()))bgA.src=img(bgL[bgI]);
-  clearInterval(bgT);if(on&&bgA.paused){const want=bgPos;const fix=()=>{if(want>1&&Math.abs(bgA.currentTime-want)>2&&(!bgA.duration||want<bgA.duration-1))try{bgA.currentTime=want}catch{}};fix();bgA.play().then(fix).catch(()=>{})}
+  if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgPos=0;bgA.loop=L.length===1;window.ZQ_PAM?.ustaw(L);bgUst(L[0])}
+  else if(k&&bgL[bgI]&&!bgCz&&(bgId!==bgL[bgI]||!bgA.getAttribute('src')))bgUst(bgL[bgI]);
+  clearInterval(bgT);if(on&&bgA.paused&&!bgCz&&bgA.getAttribute('src')){const want=bgPos;const fix=()=>{if(want>1&&Math.abs(bgA.currentTime-want)>2&&(!bgA.duration||want<bgA.duration-1))try{bgA.currentTime=want}catch{}};fix();bgA.play().then(fix).catch(()=>{})}
   bgT=setInterval(()=>{const d=tgt-bgA.volume,st=on?.02:.015;if(Math.abs(d)<=st){bgA.volume=tgt;clearInterval(bgT);if(!on)bgA.pause();return}bgA.volume=Math.max(0,Math.min(1,bgA.volume+Math.sign(d)*st))},60)}
 const whA=new Audio();let whT=null;
 const trA=new Audio();let trT=null;
