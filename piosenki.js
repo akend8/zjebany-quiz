@@ -1,10 +1,11 @@
 /* Przygotowanie piosenek przed wgraniem. Pliki zostają na urządzeniu (pamięć przeglądarki), tu się ich słucha i ustawia momenty.
-   Dopiero „Gotowe” wycina potrzebne kawałki (wytnij.js), wgrywa je raz i tworzy pytanie. Na razie widać to tylko pod pc.html?piosenki */
+   Dopiero „Gotowe” wycina potrzebne kawałki (wytnij.js), wgrywa je raz i tworzy pytanie.
+   Otwiera je przycisk w kategoriach z muzyką, pozycja w menu albo link pc.html?piosenki */
 (()=>{
 const P=window.ZQpc,{ready,esc,toast,mm1,kids,catOf,cF,isM,quizList,liveQz,zHas,qzAdd,qzIco,qzCol,pvClip,pvStop,revCut,QDEF}=P;
 const SEK=45,MAX=50e6; // ile teledysku po odpowiedzi; limit jednego pliku w Supabase
 const MP3=[21,31]; // sama piosenka po odpowiedzi: zwykła i karaoke, tyle gra TV
-let L=[],cur=null,box=null,leci=false,dbp=null,pam=true;const url=new Map();
+let L=[],cur=null,kat=null,box=null,leci=false,dbp=null,pam=true;const url=new Map();
 // --- pamięć na urządzeniu ---
 const idb=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('zq-piosenki',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 const tx=async(m,f)=>{const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('p',m),r=f(t.objectStore('p'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
@@ -12,7 +13,7 @@ const zap=async x=>{if(!pam||x.st==='ok')return;const {id,file,name,cat,A,E,N,an
 const usun=async id=>{try{await tx('readwrite',s=>s.delete(id))}catch(e){console.error(e)}};
 const zapS=x=>{clearTimeout(x.zt);x.zt=setTimeout(()=>zap(x),500)};
 // --- pomocnicze ---
-const muz=()=>P.cats.filter(c=>!kids(c.id).length&&(cF(c,'lyrics')||cF(c,'rev')||c.kind==='music'||P.qs.some(q=>q.cat===c.id&&q.audioId)));
+const muz=()=>P.cats.filter(c=>!kids(c.id).length&&P.muzC(c));
 const rodz=x=>{const c=catOf(x.cat);return cF(c,'lyrics')?'kar':cF(c,'rev')?'rev':'mel'};
 const gra=x=>x.w?SEK:MP3[rodz(x)==='kar'?1:0];
 const tyt=n=>n.replace(/\.[^.]+$/,'').replace(/_+/g,' ').replace(/\s*[\[(][^\])]*(official|oficjaln|teledysk|lyric|video|audio|tekst|hd|4k|remaster)[^\])]*[\])]/gi,'').replace(/\s*\[[\w-]{11}\]\s*$/,'').replace(/\s+/g,' ').trim();
@@ -26,7 +27,7 @@ const Q=s=>box?.querySelector(s),ob=x=>{if(!url.has(x.id))url.set(x.id,URL.creat
 const STAN={czeka:'w kolejce…',tnie:'wycinam…',wgrywa:'wgrywam…'},praca=x=>!!STAN[x.st];
 // --- okno ---
 async function otworz(){
-  if(box)return;box=document.createElement('div');box.id='pio';box.setAttribute('role','dialog');box.setAttribute('aria-label','Przygotuj piosenki');
+  if(box)return;if(muz().some(c=>c.id===P.sel))kat=P.sel;box=document.createElement('div');box.id='pio';box.setAttribute('role','dialog');box.setAttribute('aria-label','Przygotuj piosenki');
   box.innerHTML=`<div class="pioH"><button type="button" class="btn pioB" data-pio="lista">‹ Lista</button><h2>🎬 Przygotuj piosenki</h2><button type="button" class="btn" data-pio="x">Zamknij</button></div><div class="pioC"><div class="pioL"><label class="drop" id="pioDrop"><b>+ Wybierz pliki</b><br>mp4 z teledyskiem albo mp3, może być kilka naraz<input type="file" accept="audio/*,video/*,.mp4,.mp3" multiple hidden id="pioIn"></label><div id="pioR"></div></div><div class="pioD" id="pioD"></div></div>`;
   document.body.append(box);
   if(!L.length){try{L=(await tx('readonly',s=>s.getAll())).sort((a,b)=>a.t-b.t).map(x=>({...x,qz:x.v?x.qz:[],st:''}))}catch(e){console.error(e);pam=false}}
@@ -56,7 +57,7 @@ ${r==='kar'?`<div class="f"><label for="pioX">Fragment tekstu <small>(każda lin
 <div class="pioF"><div class="sum" id="pioS">${stopka(x)}</div><button type="button" class="btn red" data-pio="gotowe" ${b||p?'disabled':''}>${p?STAN[x.st]:'✂️ Gotowe'}</button><button type="button" class="btn" data-pio="usun" ${p?'disabled':''}>${x.pew?'Na pewno?':'Usuń'}</button></div>`;
   if(fo&&/^pio/.test(fo)){const e=document.getElementById(fo);if(e?.matches('input,textarea')){e.focus();try{e.setSelectionRange(ca,ca)}catch{}}}}
 const stopka=x=>{const b=brak(x);if(x.st==='blad')return '⚠️ '+esc(x.blad);if(b)return b;const y=ile(x);return y?`Z ${mb(x.file.size)} pójdzie do Supabase około ${mb(y)}.`:'Wszystko ustawione.'};
-function dodaj(F){const M=muz(),c0=L.at(-1)?.cat||(M.some(c=>c.id===P.sel)?P.sel:M[0]?.id)||null;let n=0;
+function dodaj(F){const M=muz(),c0=kat||L.at(-1)?.cat||M[0]?.id||null;let n=0;
   for(const f of F){if(!/^(audio|video)\//.test(f.type)&&!/\.(mp4|mp3|m4a|mov|webm|ogg|wav)$/i.test(f.name))continue;const x={id:Math.random().toString(36).slice(2,12),file:f,name:f.name,cat:c0,A:null,E:null,N:null,ans:tyt(f.name),text:'',hint:'',qz:[],w:undefined,t:Date.now()+n,st:''};L.push(x);zap(x);if(!n++)cur=x.id}
   if(!n)return toast('To nie jest piosenka ani film');navigator.storage?.persist?.().catch(()=>{});rys();wid()}
 // --- wycinanie i wgrywanie, po kolei ---
@@ -87,7 +88,7 @@ document.addEventListener('click',e=>{if(!box)return;const b=e.target.closest('#
   if(d.pio==='pokaz'){zamknij();if(!P.pokaz(x.qid))toast('Jeszcze się wczytuje, spróbuj za chwilę');return}
   if(d.pio==='usun'){if(!x.pew){x.pew=1;return mom()}usun(x.id);L=L.filter(y=>y!==x);cur=isM()?null:L[0]?.id||null;rys();wid();return}
   if(d.pio==='gotowe'){if(brak(x))return;pvStop();Q('#pioV')?.pause();clearTimeout(x.zt);x.st='czeka';x.blad='';const n=L.find(y=>y.st===''&&y!==x);if(n&&!isM())cur=n.id;else if(isM())cur=null;rys();wid();kolej();return}
-  if(d.pioc){x.cat=d.pioc}
+  if(d.pioc){x.cat=kat=d.pioc}
   else if(d.pioz||d.pion){const v=Q('#pioV'),[k,o]=d.pioz?[d.pioz]:d.pion.split('|'),t=Math.round(Math.min((x.d||1e9)-.5,Math.max(0,d.pioz?v.currentTime:x[k]+ +o))*10)/10;if(k==='E'&&t<(x.A||0)+.5)return toast('Koniec cytatu musi być po jego początku');x[k]=t;if(k==='A'&&x.E!=null&&x.E<t+.5)x.E=null;if(d.pion)pvClip(v,k==='E'?Math.max(x.A,t-2):t,2)}
   else if(d.pioq){x.qz=x.qz.includes(d.pioq)?x.qz.filter(z=>z!==d.pioq):[...x.qz,d.pioq]}
   else if(d.piog)return slu(d.piog,x);else return;
@@ -98,7 +99,9 @@ document.addEventListener('change',e=>{if(e.target.id==='pioIn'){const F=[...e.t
 for(const t of ['dragover','drop'])document.addEventListener(t,e=>{if(!box||!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();e.stopPropagation();if(t==='drop')dodaj([...e.dataTransfer.files])},true);
 addEventListener('keydown',e=>{if(box&&e.key==='Escape'){e.stopPropagation();zamknij()}},true);
 addEventListener('beforeunload',e=>{if(L.some(praca))e.preventDefault()});
-// --- wejście: na razie tylko pod osobnym linkiem ---
-if(new URLSearchParams(location.search).has('piosenki')){const b=document.createElement('button');b.type='button';b.textContent='🎬 Przygotuj piosenki';b.onclick=otworz;document.getElementById('menu').prepend(b);const i=setInterval(()=>{if(ready.c&&ready.q){clearInterval(i);otworz()}},200)}
+// --- wejście ---
+{const b=document.createElement('button');b.type='button';b.textContent='🎬 Przygotuj piosenki';b.dataset.piootw='';document.getElementById('menu').prepend(b)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-piootw]')){document.getElementById('menu').hidden=true;otworz()}});
+if(new URLSearchParams(location.search).has('piosenki')){const i=setInterval(()=>{if(ready.c&&ready.q){clearInterval(i);otworz()}},200)}
 window.ZQpiosenki={otworz};
 })();

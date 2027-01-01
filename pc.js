@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.221';
+const VER='1.222';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -35,6 +35,8 @@ const tops=()=>{const z=quizList().find(x=>x.id===curQz);return cats.filter(c=>(
 const quizList=()=>quizzes&&quizzes.length?quizzes:[{id:'zjeb',name:'Zjeb-any Quiz',style:'zjeb',cats:null}];
 const cF=(c,k)=>!!(c&&(c[k]||catOf(c.parent)?.[k]));
 const qIn=id=>{const ids=new Set([id,...kids(id).map(x=>x.id)]);return qs.filter(q=>ids.has(q.cat))};
+// kategoria z piosenkami: wg ustawienia albo dlatego, że większość jej pytań ma piosenkę
+const muzC=c=>{if(!c)return false;const k=kids(c.id);if(k.length)return k.every(muzC);if(cF(c,'lyrics')||cF(c,'rev')||c.kind==='music')return true;const A=qs.filter(q=>q.cat===c.id);return A.length>0&&A.filter(q=>q.audioId).length>A.length/2};
 const byT=(a,b)=>(a.createdAt||0)-(b.createdAt||0);
 const curZ=()=>quizList().find(x=>x.id===curQz)||null;
 const inQz=(q,z)=>!z||!q.quizzes||q.quizzes.includes(z.id);
@@ -245,7 +247,7 @@ function drawCenter(){
   if(search)h+=`<div class="ch"><h1>🔍 „${esc(search)}”</h1><span class="crumb">${L.length} wyników</span><span style="flex:1"></span><button type="button" class="btn" id="clrSearch">✕ Wyczyść</button></div>`;
   else if(c){const top=c.parent?catOf(c.parent):c,inZ=z=>!z.cats||z.cats.includes(top.id),ks=kids(c.id),A=qIn(c.id);
     h+=`<div class="ch"><button type="button" class="btn mOnly" data-mback>‹ Kategorie</button><h1>${esc(catIcon(c))} ${c.parent?`<span style="color:var(--m)">${esc(top.name)} ›</span> `:''}${esc(c.name)}</h1><span class="crumb">${L.length} pyt.${ks.length?' · '+ks.length+' podkategorie':''}</span><span style="flex:1"></span><button type="button" class="btn" id="editCat">✏️ Ustawienia kategorii</button></div>
-    <div class="bar">${Z.length>1?`<span class="sum">W quizach:</span>${Z.map(z=>`<span class="chip${inZ(z)?'':' off'}" style="${qzCol(z)}" data-memb="${esc(z.id)}" title="Kliknij, żeby dodać albo usunąć">${inZ(z)?'✓':'✗'} ${qzIco(z)} ${esc(z.name)}${A.length?` <b class="cnt">${A.filter(q=>plays(q,z)).length}/${A.length}</b>`:''}</span>`).join('')}`:''}${Z.length>1&&A.some(q=>LV.some(z=>plays(q,z)))?'<button type="button" class="btn sm" id="qzNone" title="Wyłącza wszystkie pytania tej kategorii we wszystkich quizach. Pytania zostają w edytorze.">☐ Odznacz wszystkie pytania</button>':''}<span class="sp"></span><button type="button" class="btn" id="bulkImg">🖼️ Wiele zdjęć</button><button type="button" class="btn red" id="addQ">+ Pytanie</button></div>
+    <div class="bar">${Z.length>1?`<span class="sum">W quizach:</span>${Z.map(z=>`<span class="chip${inZ(z)?'':' off'}" style="${qzCol(z)}" data-memb="${esc(z.id)}" title="Kliknij, żeby dodać albo usunąć">${inZ(z)?'✓':'✗'} ${qzIco(z)} ${esc(z.name)}${A.length?` <b class="cnt">${A.filter(q=>plays(q,z)).length}/${A.length}</b>`:''}</span>`).join('')}`:''}${Z.length>1&&A.some(q=>LV.some(z=>plays(q,z)))?'<button type="button" class="btn sm" id="qzNone" title="Wyłącza wszystkie pytania tej kategorii we wszystkich quizach. Pytania zostają w edytorze.">☐ Odznacz wszystkie pytania</button>':''}<span class="sp"></span>${muzC(c)?'<button type="button" class="btn" data-piootw>🎬 Przygotuj piosenki</button>':'<button type="button" class="btn" id="bulkImg">🖼️ Wiele zdjęć</button>'}<button type="button" class="btn red" id="addQ">+ Pytanie</button></div>
     ${A.some(setNr)?drawSets(A):LV.length>1&&A.length&&!A.some(q=>LV.some(z=>plays(q,z)))?`<div class="desc pickQ"><b>Wybierz pytania</b>Na razie żadne nie gra. Klikaj przy pytaniu ${LV.map(z=>`${qzIco(z)} (${esc(z.name)})`).join(' albo ')}, a wejdzie do tego quizu.</div>`:''}
     ${c.desc?`<div class="desc"><b>Opis na TV</b>${esc(c.desc)}</div>`:''}`}
   else h+=`<div class="empty"><b>?!</b>Dodaj pierwszą kategorię po lewej.</div>`;
@@ -517,7 +519,7 @@ function nwCenter(){
   const add=q=>{const on=nwIn(q,z);return `<button type="button" class="nwA${on?' on':''}" data-nwadd="${esc(q.id)}" aria-pressed="${on}" title="${on?'Kliknij, żeby wyjąć z quizu':'Dodaj do: '+esc(z.name)}">${on?'✓ W quizie':'+ Dodaj'}</button>`};
   const tag=q=>`${WAS.has(q.id)?`<em class="was">✓ było ${wasIn(q).map(qzIco).join(' ')}</em>`:''}${setNr(q)?`<em>Zestaw ${setNr(q)}</em>`:''}${search||!top&&catOf(q.cat)?.parent?`<em>${esc(catOf(q.cat)?.name||'?')}</em>`:''}`;
   const all=L.length&&L.every(q=>checked.has(q.id));
-  C.innerHTML=`<div class="nwH"><div class="ch"><h1>${h1}</h1><span class="crumb">${cnt}</span><span style="flex:1"></span>${search?'<button type="button" class="btn sm" id="clrSearch">✕ Wyczyść szukanie</button>':'<button type="button" class="btn sm" id="editCat">✏️ Kategoria</button><button type="button" class="btn sm" id="bulkImg">🖼️ Wiele zdjęć</button><button type="button" class="btn sm red" id="addQ">+ Pytanie</button>'}</div>
+  C.innerHTML=`<div class="nwH"><div class="ch"><h1>${h1}</h1><span class="crumb">${cnt}</span><span style="flex:1"></span>${search?'<button type="button" class="btn sm" id="clrSearch">✕ Wyczyść szukanie</button>':'<button type="button" class="btn sm" id="editCat">✏️ Kategoria</button>'+(muzC(c)?'<button type="button" class="btn sm" data-piootw>🎬 Przygotuj piosenki</button>':'<button type="button" class="btn sm" id="bulkImg">🖼️ Wiele zdjęć</button>')+'<button type="button" class="btn sm red" id="addQ">+ Pytanie</button>'}</div>
     ${checked.size?bulk():filt}
     <div class="th"><input type="checkbox" id="chkAll"${all?' checked':''} title="Zaznacz wszystkie na liście"><span>#</span><span></span><span>Pytanie</span><span>Odpowiedź</span><span>Pkt</span><span class="tg">Typ</span>${z?'<span>Też w</span><span></span>':mq?'<span>Quizy</span>':''}</div></div>
    <div class="nwP">${!search&&B.some(setNr)?drawSets(B):''}
@@ -1099,5 +1101,5 @@ async function usageCalc(){const el=document.getElementById('usageTxt');if(!el)r
   const b=document.getElementById('usageBar');b.style.width=Math.max(pct,1)+'%';b.style.background=pct>90?'#ff4d6d':pct>70?'#ffd23f':'#3ddc97'}
 // dla osobnych okien edytora (piosenki.js): te same dane i funkcje, których używa edytor
 const audK=async()=>{revCtx=revCtx||new (window.AudioContext||window.webkitAudioContext)();await revCtx.resume();return revCtx};
-window.ZQpc={get cats(){return cats},get qs(){return qs},get db(){return db},get assets(){return assets},get sel(){return sel},ready,$,esc,toast,mm1,kids,catOf,cF,typeOf,plays,isM,quizList,pokaz(id){const q=qs.find(x=>x.id===id);if(!q)return false;flush();if(curZ()&&!plays(q,curZ())&&!nw()){curQz='';localStorage.setItem('zq-edit-quiz','')}search='';$('#search').value='';nwTop();checked.clear();if(tab!=='q'){tab='q';$('#app').innerHTML=''}edC=null;sel=q.cat;mCat=true;openQ(id);requestAnimationFrame(()=>requestAnimationFrame(()=>$('.tbl .tr.on')?.scrollIntoView({block:'center'})));return true},liveQz,curZ,multiQ,zHas,qzAdd,qzIco,qzCol,pvClip,pvStop,revCut,QDEF,audK,odTylu(b,n){pvStop();const s=revCtx.createBufferSource();s.buffer=b;s.connect(revCtx.destination);revNode=s;s.start(0,Math.max(0,b.duration-n),n)}};
+window.ZQpc={muzC,get cats(){return cats},get qs(){return qs},get db(){return db},get assets(){return assets},get sel(){return sel},ready,$,esc,toast,mm1,kids,catOf,cF,typeOf,plays,isM,quizList,pokaz(id){const q=qs.find(x=>x.id===id);if(!q)return false;flush();if(curZ()&&!plays(q,curZ())&&!nw()){curQz='';localStorage.setItem('zq-edit-quiz','')}search='';$('#search').value='';nwTop();checked.clear();if(tab!=='q'){tab='q';$('#app').innerHTML=''}edC=null;sel=q.cat;mCat=true;openQ(id);requestAnimationFrame(()=>requestAnimationFrame(()=>$('.tbl .tr.on')?.scrollIntoView({block:'center'})));return true},liveQz,curZ,multiQ,zHas,qzAdd,qzIco,qzCol,pvClip,pvStop,revCut,QDEF,audK,odTylu(b,n){pvStop();const s=revCtx.createBufferSource();s.buffer=b;s.connect(revCtx.destination);revNode=s;s.start(0,Math.max(0,b.duration-n),n)}};
 }
