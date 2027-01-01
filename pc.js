@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.224';
+const VER='1.226';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -181,7 +181,7 @@ function draw(){
   if(packName&&ready.s)askPack();
   if(askPtsOn&&ready.s)askPts();
   const keep=document.activeElement&&document.activeElement.closest('.right,.col,.pens')&&document.activeElement.matches('input,textarea,select');
-  if(tab==='z')return nw()?nwQuiz():drawQuizzes();
+  if(tab==='z'){nw()?nwQuiz():drawQuizzes();return mbFill()}
   if(tab==='p')return drawPens();
   const T=tops();if(sel&&sel!==HID&&!catOf(sel))sel=null;if(!sel&&!search&&T.length)sel=T[0].id;
   let app=$('#app .main');
@@ -601,13 +601,14 @@ document.addEventListener('keydown',e=>{if(!nw()||tab!=='q'||$('.ov'))return;con
 /* zakładka „Quizy”: lista z lewej, obok wybrany quiz w całości */
 function nwQuiz(){
   const Z=quizList();let i=Z.findIndex(z=>z.id===zSel);if(i<0)i=Math.max(0,Z.findIndex(z=>z.id===curQz),0);if(Z[i].done&&!zSel)i=Math.max(0,Z.findIndex(z=>!z.done));const z=Z[i];zSel=z.id;
-  const dt=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'}),inf=x=>{const L=nwQs(x),s=quizSec(L);return `${qNoFin(L).length} pyt.${finTxt(x)?' + 👑':''}${s?' · około '+minTxt(s):''}`};
+  const dt=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'}),inf=x=>{const L=nwQs(x),s=quizSec(L);return `${qNoFin(L).length} pyt.${finTxt(x)?' + 👑':''}${s?' · około '+minTxt(s):''}<span data-zmb="${esc(x.id)}" data-k="s" hidden></span>`};
   const card=x=>`<button type="button" class="nwZc${x===z?' on':''}" data-zpick="${esc(x.id)}" style="${qzCol(x)}" aria-pressed="${x===z}"><i>${qzIco(x)}</i><span><b>${esc(x.name)}</b><small>${x.done?'grany '+dt(x.done)+' · ':''}${inf(x)}</small></span></button>`;
   const A=Z.filter(x=>!x.done),D=Z.filter(x=>x.done).sort((a,b)=>b.done-a.done);
   const list=`<div class="lab">Twoje quizy</div>${A.map(card).join('')}<button type="button" class="addc" id="zNew">+ Nowy quiz</button>${D.length?`<div class="lab" style="margin-top:16px">✓ Rozegrane</div>${D.map(card).join('')}`:''}`;
   const T=noFin(cats.filter(c=>!c.parent||!catOf(c.parent))),L0=nwQs(z),s=quizSec(L0),L=qNoFin(L0),nI=c=>qIn(c.id).filter(q=>inQz(q,z)).length,In=T.filter(c=>zHas(z,c)),Out=T.filter(c=>!zHas(z,c)),E=In.filter(c=>!nI(c));
   const head=`<div class="zNm"><button type="button" class="zIc" data-zico="${i}" style="${qzCol(z)}" title="Zmień ikonkę quizu" aria-label="Zmień ikonkę quizu"><i>${qzIco(z)}</i><small>zmień</small></button><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"></div>
     <div class="nwN" style="${qzCol(z)}"><div><b>${L.length}</b><small>${nwPl(L.length,'pytanie','pytania','pytań')}</small></div><div><b>${In.length-E.length}</b><small>${nwPl(In.length-E.length,'kategoria','kategorie','kategorii')}</small></div><div title="Liczone z rodzaju pytań, przy około 6 osobach, razem z zasadami, selfie i podium"><b>${s?minTxt(s):'–'}</b><small>około, bez przerw</small></div></div>
+    <div class="zMb" data-zmb="${esc(z.id)}" hidden></div>
     <button type="button" class="btn red" data-nwz="${esc(z.id)}" style="justify-content:center">✏️ Układaj pytania</button>
     <div class="seg"><button type="button" data-zstyle="${i}:zjeb" class="${z.style!=='family'?'on':''}">🔞 Wulgarny</button><button type="button" data-zstyle="${i}:family" class="${z.style==='family'?'on':''}">👨‍👩‍👧 Rodzinny</button></div>
     <label class="chk zDn"><input type="checkbox" data-zdone="${i}"${z.done?' checked':''}> <span>✓ Rozegrany <small>${z.done?dt(z.done):'(chowa quiz i jego pytania)'}</small></span></label>`;
@@ -675,6 +676,13 @@ const QSEC={text:60,img:60,abcd:60,zoom:75,faces:75,music:75,rev:80,lyrics:90,vi
 // Do tego: pułapki i koła kary (średnio na pytanie), początek z zasadami i selfie razem z podium oraz ostatnia runda, w której gra tylko część pytań
 const QSEC_KARY=8,QSEC_START=480,QSEC_FIN=360;
 function quizSec(L){let s=0,fin=false;for(const q of L){const c=catOf(q.cat);if(cF(c,'fin')){fin=true;continue}const t=typeOf(q);s+=(QSEC[t==='duel'&&cF(c,'auc')?'auc':t]||60)+QSEC_KARY}return s||fin?s+QSEC_START+(fin?QSEC_FIN:0):0}
+// szacunek, ile jedna gra tego quizu pobierze z limitu Supabase (na TV, który nic jeszcze nie pamięta)
+const mbGra=z=>{const L=nwQs(z);if(!L.length)return null;const cicho=q=>{const c=catOf(q.cat);return !(q.audioId||q.videoId||q.ansVideoId||cF(c,'bomb')||cF(c,'lyrics'))};return window.ZQmiejsce?.gra?.(L.map(q=>q.audioId?{...q,rev:!!(q.audioRev||cF(catOf(q.cat),'rev'))}:q),quizSec(L.filter(cicho)))};
+const mbSp=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+'\u00a0MB';
+function mbFill(){if(tab!=='z')return;const Z=quizList(),M=new Map();$$('[data-zmb]').forEach(e=>{const id=e.dataset.zmb;if(!M.has(id)){const z=Z.find(x=>x.id===id);M.set(id,z?mbGra(z):null)}const g=M.get(id);e.hidden=!g;if(!g)return e.textContent='';
+  if(e.dataset.k){e.textContent=` · 📶 ${mbSp(g.all)}`;return}
+  e.title='Szacunek dla TV, który nie ma jeszcze żadnych plików tego quizu';e.innerHTML=`📶 Jedna gra pobierze około <b>${mbSp(g.all)}</b><small>${[['muzyka w tle',g.tlo],['piosenki i teledyski',g.pio],['zdjęcia',g.zdj]].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>`${x[0]} ${mbSp(x[1])}`).join(', ')}. Na miesiąc masz ${mbSp(5000)}.</small>`})}
+addEventListener('zq-pliki',()=>mbFill());
 const minTxt=s=>{const m=s/60,r=m<60?Math.max(5,Math.round(m/5)*5):Math.round(m/10)*10,h=Math.floor(r/60);return [h?h+' h':'',r%60?r%60+' min':''].filter(Boolean).join(' ').replace(/ /g,'\u00a0')};
 function drawQuizzes(){const Z=quizList(),V=[...Z.keys()].filter(i=>!Z[i].done||zOpen.has(Z[i].id)).sort((a,b)=>!!Z[a].done-!!Z[b].done),DN=[...Z.keys()].filter(i=>Z[i].done).sort((a,b)=>Z[b].done-Z[a].done),dt=t=>new Date(t).toLocaleDateString('pl-PL',{day:'numeric',month:'numeric'}),T0=cats.filter(c=>!c.parent||!catOf(c.parent)),T=noFin(T0),n=id=>qIn(id).length,at=c=>cats.indexOf(catOf(c.parent)||c)*1e4+cats.indexOf(c);
   const qList=z=>{const S=new Set();for(const c of (z.cats?z.cats.map(catOf).filter(Boolean):T0))for(const q of qIn(c.id))if(inQz(q,z))S.add(q);return [...S]},qcount=z=>qNoFin(qList(z)).length,qTime=z=>{const s=quizSec(qList(z));return s?'około\u00a0'+minTxt(s):''},nz=(id,z)=>{const a=qIn(id),b=a.filter(q=>inQz(q,z)).length;return b===a.length?b:`${b} z ${a.length}`};
@@ -682,8 +690,8 @@ function drawQuizzes(){const Z=quizList(),V=[...Z.keys()].filter(i=>!Z[i].done||
   const all=`<h3>📚 Wszystkie kategorie<small>${T.length}</small></h3><div class="sum">Przeciągnij kategorię do quizu obok.</div>${T.map(c=>`<div class="card" draggable="true" data-zc="${esc(c.id)}"><span class="h">⋮⋮</span>${esc(catIcon(c))} ${esc(c.name)}<span class="n">${n(c.id)}</span></div>`).join('')}`;
   // lista w quizie stoi w tej samej kolejności co kafelki na TV
   const LZ=Z.map(z=>z.cats?noFin(z.cats.map(catOf).filter(Boolean)).sort((a,b)=>at(a)-at(b)):null);
-  const head=(z,i)=>`<div class="zNm"><button type="button" class="zIc" data-zico="${i}" style="${qzCol(z)}" title="Zmień ikonkę quizu" aria-label="Zmień ikonkę quizu"><i>${qzIco(z)}</i><small>zmień</small></button><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"></div><div class="sum">${(LZ[i]||T).length} kat. · ${qcount(z)} pyt.${finTxt(z)?' · 👑 '+finTxt(z):''}</div>${qTime(z)?`<div class="zTm" title="Liczone z rodzaju pytań, przy około 6 osobach, razem z zasadami, selfie i podium">⏱ ${qTime(z)} <small>bez przerw</small></div>`:''}<label class="chk zDn"><input type="checkbox" data-zdone="${i}"${z.done?' checked':''}> <span>✓ Rozegrany <small>${z.done?dt(z.done):'(chowa quiz i jego pytania)'}</small></span></label>`;
-  const doneC=`<h3>✓ Rozegrane<small>${DN.length}</small></h3><div class="sum">Schowane na listach razem ze swoimi pytaniami. Nic się nie skasowało.</div>${DN.map(i=>{const z=Z[i],o=zOpen.has(z.id);return `<div class="zDc" style="${qzCol(z)}"><i>${qzIco(z)}</i><div><b>${esc(z.name)}</b><small>${dt(z.done)} · ${qcount(z)} pyt.${qTime(z)?' · '+qTime(z):''}</small></div><button type="button" class="btn sm" data-zopen="${esc(z.id)}">${o?'Schowaj':'Pokaż'}</button><button type="button" class="btn sm" data-zback="${i}" title="Odznacz, quiz i jego pytania wrócą na listy">↺ Cofnij</button></div>`}).join('')}`;
+  const head=(z,i)=>`<div class="zNm"><button type="button" class="zIc" data-zico="${i}" style="${qzCol(z)}" title="Zmień ikonkę quizu" aria-label="Zmień ikonkę quizu"><i>${qzIco(z)}</i><small>zmień</small></button><input class="in" data-zname="${i}" value="${esc(z.name)}" aria-label="Nazwa quizu"></div><div class="sum">${(LZ[i]||T).length} kat. · ${qcount(z)} pyt.${finTxt(z)?' · 👑 '+finTxt(z):''}</div>${qTime(z)?`<div class="zTm" title="Liczone z rodzaju pytań, przy około 6 osobach, razem z zasadami, selfie i podium">⏱ ${qTime(z)} <small>bez przerw</small></div>`:''}<div class="zMb" data-zmb="${esc(z.id)}" hidden></div><label class="chk zDn"><input type="checkbox" data-zdone="${i}"${z.done?' checked':''}> <span>✓ Rozegrany <small>${z.done?dt(z.done):'(chowa quiz i jego pytania)'}</small></span></label>`;
+  const doneC=`<h3>✓ Rozegrane<small>${DN.length}</small></h3><div class="sum">Schowane na listach razem ze swoimi pytaniami. Nic się nie skasowało.</div>${DN.map(i=>{const z=Z[i],o=zOpen.has(z.id);return `<div class="zDc" style="${qzCol(z)}"><i>${qzIco(z)}</i><div><b>${esc(z.name)}</b><small>${dt(z.done)} · ${qcount(z)} pyt.${qTime(z)?' · '+qTime(z):''}<span data-zmb="${esc(z.id)}" data-k="s" hidden></span></small></div><button type="button" class="btn sm" data-zopen="${esc(z.id)}">${o?'Schowaj':'Pokaż'}</button><button type="button" class="btn sm" data-zback="${i}" title="Odznacz, quiz i jego pytania wrócą na listy">↺ Cofnij</button></div>`}).join('')}`;
   const body=(z,i)=>{const L=LZ[i],off=(L||T).filter(c=>!inTv(c,z));return `${off.length?`<div class="sum pvN">🙈 Na TV się nie pokażą, bo nie mają włączonych pytań: <b>${off.map(c=>esc(c.name)).join(', ')}</b></div>`:''}
     <div class="seg"><button type="button" data-zstyle="${i}:zjeb" class="${z.style!=='family'?'on':''}">🔞 Wulgarny</button><button type="button" data-zstyle="${i}:family" class="${z.style==='family'?'on':''}">👨‍👩‍👧 Rodzinny</button></div>
     <label class="sum" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-zall="${i}"${!L?' checked':''}> Wszystkie kategorie (też te dodane później)</label>
