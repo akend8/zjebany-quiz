@@ -130,7 +130,9 @@ async function start(){
 }
 // gt = kiedy gra powstała. Starsza gra z zapomnianej karty nie może nadpisać nowszej.
 // dane dla chwili napięcia (wyglad5.js): czyja twarz i czy to pytanie dla jednej osoby
-const napi=n=>{const q=qOf(S?.qId),c=catOf(q?.cat);return{p:(n.players||[]).find(x=>x.id===n.fx?.p),lite:gfxOf()==='lite',wszyscy:!c||!!tgK(q)||['all','duel','auc','vote','num','map','bomb','draw','trzy','faces','fin'].some(k=>cFlag(c,k)),face:faceHTML,txt:TX('No i','I jest'),sfx}};
+// pytanie, w którym gra więcej niż jedna osoba
+const grupowa=q=>{const c=catOf(q?.cat);return!c||!!tgK(q)||['all','duel','auc','vote','num','map','bomb','draw','trzy','faces','fin'].some(k=>cFlag(c,k))};
+const napi=n=>{const q=qOf(S?.qId);return{p:(n.players||[]).find(x=>x.id===n.fx?.p),lite:gfxOf()==='lite',wszyscy:grupowa(q),face:faceHTML,txt:TX('No i','I jest'),sfx}};
 function take(d){
   if(S&&d.g!==S.g&&(d.gt||0)<(S.gt||0))return;
   if(S&&d.g===S.g&&(d.v||0)<=(S.v||0))return;
@@ -337,18 +339,27 @@ function act(fn){
 // Przez całą grę pilot notuje: ile było pytań, największą pomyłkę w liczbach i kto kiedy prowadził. „Cofnij wynik” cofa też te notatki
 function skrLog(was,n){
   if(!n.players)return;
+  const q=qOf(n.qId);
+  if(n.phase==='question'&&(was?.phase!=='question'||was.qId!==n.qId))n.tq=Date.now();
+  // kto ile razy kręcił kołem kar
+  if(n.pen?.id&&n.pen.id!==was?.pen?.id){const p=n.players.find(x=>x.id===n.pen.p);if(p){const t=p.st||(p.st={ok:0,bad:0,self:0,row:0,best:0,brow:0,trap:0});t.kar=(t.kar||0)+1}}
   if(was?.phase==='question'&&n.phase==='answer'){n.np=(n.np||0)+1;
+    // zwykłe pytania dla jednej osoby: dobre i złe w każdej kategorii oraz najdłuższe myślenie (powyżej 6 minut to raczej przerwa)
+    if(q&&(n.last==='ok'||n.last==='bad')&&!grupowa(q)){const ok=n.last==='ok',k={ok:0,bad:0,...n.kt?.[q.cat]},ms=Date.now()-(n.tq||0);k[n.last]++;n.kt={...n.kt,[q.cat]:k};
+      if(!q.audioId&&!q.videoId&&!q.zoom&&ms>=35e3&&ms<36e4&&ms>(n.my?.ms||0))n.my={p:n.current,q:n.qId,ms,ok}}
     const r=n.numRes?.at(-1),v=r?numVal(qOf(n.qId)?.answer):null;
     if(v!=null&&Math.abs(r.g)<1e9){const k=Math.abs(Math.log10((Math.abs(r.g)+1)/(Math.abs(v)+1)));if(k>.2&&k>(n.wt?.k||0))n.wt={p:r.p,q:n.qId,dal:r.g,ma:v,k:+k.toFixed(3)}}}
   const [a,b]=[...n.players].sort((x,y)=>y.score-x.score),l=a&&a.score>0&&a.score>(b?.score??-1e9)?a.id:null;
   if(l&&l!==n.lid?.at(-1))n.lid=[...(n.lid||[]),l].slice(-40)}
 let skrF=true,skT=0;try{skrF=localStorage.getItem('zq-skr')!=='0'}catch{}
 // Skrót leci raz: drugi raz dopiero, gdy od poprzedniego było nowe pytanie. TV odsyła, ile film potrwa; gdy milczy, gra idzie dalej sama
-function skrGo(){
+function skrGo(win){
   if(S.sk||!skrBedzie())return false;
-  const P=S.players,st=p=>p.st||{},naj=k=>{const p=P.reduce((a,p)=>(st(p)[k]||0)>(st(a)[k]||0)?p:a,P[0]);return{p:p.id,ile:st(p)[k]||0}},w=S.wt&&qOf(S.wt.q);
-  const D={pytan:S.np+(S.fin?.used?.length||0),pudel:P.reduce((a,p)=>a+(st(p).bad||0),0),pulapek:(S.trapDone||[]).length,minut:Math.round((Date.now()-(S.t0||S.gt||Date.now()))/6e4),seria:naj('best'),magnes:naj('trap'),korona:S.lid||[],fin:!!S.fin?.win,wtopa:w?{p:S.wt.p,pyt:fam()?clean(w.text):w.text,dal:S.wt.dal,ma:S.wt.ma}:null};
-  act(n=>{n.menu=false;n.sk={run:uid(),t0:Date.now(),D}});return true}
+  const P=S.players,st=p=>p.st||{},naj=k=>{const p=P.reduce((a,p)=>(st(p)[k]||0)>(st(a)[k]||0)?p:a,P[0]);return{p:p.id,ile:st(p)[k]||0}},w=S.wt&&qOf(S.wt.q),czy=t=>fam()?clean(t):t,my=S.my&&qOf(S.my.q),
+    kt=Object.entries(S.kt||{}).map(([id,x])=>({c:catOf(id),...x})).filter(x=>x.c&&x.ok+x.bad>2&&x.bad>x.ok).sort((a,b)=>a.ok/(a.ok+a.bad)-b.ok/(b.ok+b.bad)||b.bad-a.bad)[0];
+  const D={pytan:S.np+(S.fin?.used?.length||0),dobrych:P.reduce((a,p)=>a+(st(p).ok||0),0),pudel:P.reduce((a,p)=>a+(st(p).bad||0),0),pulapek:(S.trapDone||[]).length,minut:Math.round((Date.now()-(S.t0||S.gt||Date.now()))/6e4),seria:naj('best'),magnes:naj('trap'),kary:naj('kar'),korona:S.lid||[],win:win||S.fin?.win||null,wtopa:w?{p:S.wt.p,pyt:czy(w.text),dal:S.wt.dal,ma:S.wt.ma}:null,
+    mysl:my?.text?{p:S.my.p,pyt:czy(my.text),s:Math.round(S.my.ms/1000),ok:S.my.ok}:null,kat:kt?{n:czy(kt.c.name),i:catIcon(kt.c),ok:kt.ok,bad:kt.bad}:null};
+  act(n=>{if(win)finWin(n,win);n.menu=false;n.sk={run:uid(),t0:Date.now(),D}});return true}
 function skrTim(){clearTimeout(skT);const k=S?.sk;if(k)skT=setTimeout(skrKoniec,Math.max(0,(k.T?k.t1+k.T-600:k.t0+7000)-Date.now()))}
 function skrKoniec(){clearTimeout(skT);if(!S?.sk)return;act(n=>{n.sk=null;n.skNp=n.np;penAdd(n);n.pen=null;n.penDue=null;n.phase='end'})}
 const skrBedzie=()=>skrF&&!!S.np&&S.skNp!==S.np;
@@ -625,12 +636,12 @@ function pilRender(){
   }else if(ph==='final'){({h,bar,bk}=finPil(B));
   }else if(ph==='end'){
     // po ostatniej rundzie można wrócić do lwa, a bez niej lew oddaje tron osobie z największą liczbą punktów
-    const [a,b]=finTop(),lew=!S.fin?.win&&a&&!(b&&b.score===a.score);if(S.fin?.win)bk=['finBack','Lew i tron'];
-    h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.${lew?' Na sam koniec lew może oddać tron osobie, która wygrała.':''}</p>${lew?`<div class="mini">${B('newgame','Nowa gra','alt',' data-sure="1"')}</div>`:''}`;
-    bar=lew?B('finPlain',`👑 Lew oddaje tron ▶<small>${esc(a.name)}</small>`):B('newgame','Nowa gra','',' data-sure="1"');
+    const [a,b]=finTop(),kto=S.fin?.win?pl(S.fin.win):a&&!(b&&b.score===a.score)?a:null,lew=!!kto;if(S.fin?.win)bk=['finBack','Ostatnia runda'];
+    h=`<h2>Koniec gry!</h2><p class="lead">Na TV leci podium.${lew?' Na sam koniec lew oddaje tron osobie, która wygrała, i dziękuje za grę.':''}</p>${lew?`<div class="mini">${B('newgame','Nowa gra','alt',' data-sure="1"')}</div>`:''}`;
+    bar=lew?B('finPlain',`👑 Lew oddaje tron ▶<small>${esc(kto.name)}</small>`):B('newgame','Nowa gra','',' data-sure="1"');
   }
   skrTim();
-  if(S?.sk){bk=null;h=`<h2>🎞️ Skrót wieczoru</h2><p class="lead">Na TV leci krótki film z tego wieczoru. Po nim podium włączy się samo.</p>`;bar=B('skSkip',"⏭ Pomiń skrót",'alt')}
+  if(S?.sk){bk=null;h=`<h2>🎞️ Skrót wieczoru</h2><p class="lead">Na TV leci film z tego wieczoru${S.sk.T?`, razem około ${Math.round(S.sk.T/1e4)*10} s`:''}. Po nim podium włączy się samo.</p>`;bar=B('skSkip',"⏭ Pomiń skrót",'alt')}
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup';
   if(menu){bk=['menu','Wróć do gry'];bar='';
     h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div>${tvMz?`<div class="note">💾 TV pamięta ${tvMz[0]} z ${tvMz[1]} utworów i nie pobiera ich drugi raz. Z poprzednich gier: ${tvMz[2]}.</div>`:''}${tvKw?`<div class="note">🎬 ${tvKw[0]?'Z piosenek i teledysków TV pobiera tylko potrzebny kawałek'+(tvKw[3]?`, od startu razem ${tvKw[3]} MB`:tvKw[2]?', a dzisiejsze miał już w pamięci':'')+'.':'Ten TV pobiera piosenki i teledyski w całości.'}</div>`:''}</div>`:''}
@@ -817,11 +828,13 @@ function finGo(n){const F=n.fin,hit=id=>F.pick[id]===F.ok;F.prev={pos:F.pos,duel
   F.pos=pos;const W=n.players.filter(p=>pos[p.id]>=FIN_TOP).map(p=>p.id);if(W.length===1)F.nx=W[0];else if(W.length)F.duel=W}
 // pytania się skończyły: wygrywa ten, kto zaszedł najdalej, a przy remisie ma więcej punktów z gry
 const finBest=F=>[...finWho(F)].sort((a,b)=>(F.pos[b.id]||0)-(F.pos[a.id]||0)||b.score-a.score)[0];
-function finWin(n,id){const F=n.fin;F.last={nx:F.nx||null};Object.assign(F,{ph:'win',win:id,nx:id,w0:Date.now(),run:uid()})}
+// kolejność na koniec: ostatnia runda, skrót wieczoru, podium, a na samym końcu lew oddaje tron i dziękuje za grę
+function finWin(n,id){const F=n.fin;F.last={nx:F.nx||null};Object.assign(F,{win:id,nx:id})}
+function finTron(n){Object.assign(n.fin,{ph:'win',w0:Date.now(),run:uid()});n.phase='final'}
 function finBack(n){const F=n.fin;
-  if(n.phase==='end'){n.phase='final';return}
+  if(n.phase==='end'){n.phase='final';F.nx=F.last?.nx||null;F.win=null;return}
   if(F.plain){n.phase='end';n.fin=null;return}
-  if(F.ph==='win'){F.ph='go';F.nx=F.last?.nx||null;F.win=null}
+  if(F.ph==='win'){F.ph='go';n.phase='end'}
   else if(F.ph==='go'){F.ph='show';F.pos=F.prev.pos;F.duel=F.prev.duel;F.nx=null;F.d={}}
   else if(F.ph==='show'){F.ph='q';F.fix=1;F.t0=Date.now()-(FIN_S+1)*1000}
   else if(F.ph==='q'){F.no--;F.ph=F.no?'go':'adv';F.d={};F.prev=null;F.nx=null}
@@ -835,7 +848,7 @@ function finIn(v){if(finGot(v)||!S.players.some(p=>p.id===v.from))return;
 function finPil(B){
   const F=S.fin,ph=F.ph,P=finWho(F),chips=(L,f)=>`<div class="pick c2">${L.map(p=>`<button type="button" disabled style="--c:${esc(p.color)};opacity:1">${esc(p.name)} <small style="white-space:nowrap">${f(p)}</small></button>`).join('')}</div>`,
     tab=()=>chips([...S.players].sort((a,b)=>(F.pos[b.id]||0)-(F.pos[a.id]||0)||b.score-a.score),p=>`${F.pos[p.id]||0} z ${FIN_TOP}`);
-  if(ph==='win')return{bk:['finBack',F.plain?'Podium':'Cofnij'],h:`<h2>👑 ${esc(pl(F.win)?.name)} na tronie</h2><p class="lead">Na TV lew oddaje tron i dziękuje za grę. ${F.plain?'':skrBedzie()?'Dalej poleci skrót wieczoru, a po nim podium z nagrodami.':'Możesz na tym skończyć albo pokazać jeszcze podium z nagrodami.'}</p>`,bar:F.plain?B('newgame','Nowa gra','',' data-sure="1"'):B('end',skrBedzie()?'🎞️ Skrót wieczoru i podium ▶':'🏆 Podium i nagrody ▶')};
+  if(ph==='win')return{bk:['finBack','Podium'],h:`<h2>👑 ${esc(pl(F.win)?.name)} na tronie</h2><p class="lead">Na TV lew oddaje tron i dziękuje za grę. To już koniec wieczoru.</p>`,bar:B('newgame','Nowa gra','',' data-sure="1"')};
   if(ph==='start'){const n=S.players.filter(p=>F.rd[p.id]).length,q=finLeft(F).length;
     return{bk:['finBack','Wróć do gry'],h:`<h2>Ostatnia runda</h2><p class="lead"><b>${FIN_N[F.look][0]}.</b> Punkty z gry dają tylko przewagę na start, wygrać może każdy.</p><div class="box"><div class="lab">📱 Telefony gotowe: ${n} z ${S.players.length}</div><div class="note">Każdy skanuje kod z TV i klika swoje imię. Kto nie ma telefonu, powie odpowiedź Tobie.</div>${chips(S.players,p=>F.rd[p.id]?'✓':'⏳')}</div>${q<10?`<div class="box penBox"><div class="lab">Mało pytań: ${q}</div><div class="note">Najlepiej mieć zaznaczone 12 lub więcej. Jak się skończą, wygra ta osoba, która zaszła najdalej.</div></div>`:''}`,bar:B('finAdv',`▶ Rozdaj przewagę<small>telefony: ${n} z ${S.players.length}</small>`)}}
   if(ph==='adv')return{bk:['finBack','Telefony'],h:`<h2>${FIN_N[F.look][0]}</h2><p class="lead">Przewaga za punkty z gry: 1. miejsce ${finKr(F,3)}, 2. miejsce 2, 3. miejsce 1. Wygrywa ta osoba, która pierwsza ma ${FIN_TOP}.</p><div class="box"><div class="lab">Start</div>${tab()}</div>`,bar:B('finAsk','Pierwsze pytanie ▶')};
@@ -850,11 +863,11 @@ function finPil(B){
   if(ph==='show'){const G=P.filter(p=>F.pick[p.id]===F.ok),Z=P.filter(p=>F.pick[p.id]!==F.ok);
     return{bk:['finBack','Popraw odpowiedzi'],h:`<h2>${head}</h2><div class="box"><div class="lab">Odpowiedź</div><div class="val ans">${abc(F.ok)}</div>${q?.note?`<div class="note">${esc(q.note)}</div>`:''}</div><div class="box"><div class="lab">✓ Dobrze</div><div class="val">${G.length?esc(finNm(G)):'Nikt'}</div>${Z.length?`<div class="lab" style="margin-top:10px">✗ Źle albo bez odpowiedzi</div><div class="note">${esc(finNm(Z))}</div>`:''}</div>`,bar:B('finGo',F.duel?'Kto wygrał? ▶':'Kto idzie dalej? ▶')}}
   const e=!F.nx&&!finLeft(F).length,w=pl(F.nx)||e&&finBest(F),mx=Math.max(...S.players.map(p=>F.pos[p.id]||0)),lead=S.players.filter(p=>(F.pos[p.id]||0)===mx);
-  return{bk:F.prev?['finBack','Cofnij']:null,h:`<h2>${w?`👑 ${esc(w.name)} wygrywa!`:F.duel?'Dogrywka!':'Kto idzie dalej'}</h2><p class="lead">${e?`Pytania się skończyły, więc wygrywa ta osoba, która zaszła najdalej.`:w?'Kliknij niżej, a lew odda tron.':F.duel?`${esc(finNm(P))} walczą o tron. Wygrywa ta osoba, która jako jedyna odpowie dobrze.`:`${lead.length>1?(lead.length>3?`Łeb w łeb, na czele ${lead.length===4?'są 4 osoby':'jest '+lead.length+' osób'}`:'Łeb w łeb: '+esc(finNm(lead))):'Prowadzi '+esc(lead[0].name)}. Kto traci 2 lub więcej, za dobrą odpowiedź idzie podwójnie.`}</p><div class="box"><div class="lab">${FIN_N[F.look][0]}</div>${tab()}</div>`,
-    bar:w?B('finCrown',`👑 Na tron ▶<small>${esc(w.name)}</small>`):B('finAsk',F.duel?'Pytanie dogrywki ▶':'Następne pytanie ▶')}}
+  return{bk:F.prev?['finBack','Cofnij']:null,h:`<h2>${w?`👑 ${esc(w.name)} wygrywa!`:F.duel?'Dogrywka!':'Kto idzie dalej'}</h2><p class="lead">${e?`Pytania się skończyły, więc wygrywa ta osoba, która zaszła najdalej.`:w?`Dalej ${skrBedzie()?'poleci skrót wieczoru, po nim podium':'będzie podium'}, a na samym końcu lew odda tron.`:F.duel?`${esc(finNm(P))} walczą o tron. Wygrywa ta osoba, która jako jedyna odpowie dobrze.`:`${lead.length>1?(lead.length>3?`Łeb w łeb, na czele ${lead.length===4?'są 4 osoby':'jest '+lead.length+' osób'}`:'Łeb w łeb: '+esc(finNm(lead))):'Prowadzi '+esc(lead[0].name)}. Kto traci 2 lub więcej, za dobrą odpowiedź idzie podwójnie.`}</p><div class="box"><div class="lab">${FIN_N[F.look][0]}</div>${tab()}</div>`,
+    bar:w?B('finCrown',skrBedzie()?'🎞️ Skrót wieczoru i podium ▶':'🏆 Podium i nagrody ▶'):B('finAsk',F.duel?'Pytanie dogrywki ▶':'Następne pytanie ▶')}}
 function finClick(a,b){const F=S.fin;
   if(a==='finNew')return act(n=>{penAdd(n);n.pen=null;n.penDue=null;n.sk=null;finNew(n)});
-  if(a==='finPlain'){const [x,y]=finTop();if(!x||y&&y.score===x.score)return;return act(n=>{n.fin={look:'schody',ph:'win',plain:1,win:x.id,nx:x.id,w0:Date.now(),run:uid(),rd:{},pos:{},d:{},used:[],pick:{}};n.phase='final'})}
+  if(a==='finPlain'){if(F?.win&&F.ph==='go')return act(finTron);const [x,y]=finTop();if(!x||y&&y.score===x.score)return;return act(n=>{n.fin={look:'schody',ph:'win',plain:1,win:x.id,nx:x.id,w0:Date.now(),run:uid(),rd:{},pos:{},d:{},used:[],pick:{}};n.phase='final'})}
   if(!F?.ph)return;
   if(a==='finBack')return act(finBack);
   if(a==='finAdv'&&F.ph==='start'){const R=[...new Set(S.players.map(p=>p.score))].sort((x,y)=>y-x);return act(n=>{const G=n.fin;G.ph='adv';for(const p of n.players)G.pos[p.id]=G.d[p.id]=Math.max(0,3-R.indexOf(p.score))})}
@@ -862,7 +875,7 @@ function finClick(a,b){const F=S.fin;
   if(a==='finPut'&&F.ph==='q'){const id=b.dataset.p,i=+b.dataset.n;return act(n=>{const K=n.fin.pick;if(K[id]===i)delete K[id];else K[id]=i})}
   if(a==='finShow'&&F.ph==='q'){const O=optsOf(qOf(F.q));return act(n=>{n.fin.ph='show';n.fin.ok=O.ok;n.fin.fix=0})}
   if(a==='finGo'&&F.ph==='show')return act(finGo);
-  if(a==='finCrown'&&F.ph==='go'){const w=F.nx||finBest(F).id;return act(n=>finWin(n,w))}}
+  if(a==='finCrown'&&F.ph==='go'){const w=F.nx||finBest(F).id;return skrGo(w)||act(n=>{finWin(n,w);n.phase='end'})}}
 // Ekran na TV: osobna warstwa nad całą sceną. Zegar i zakończenie liczą się od wieku z pilota, więc odświeżenie TV niczego nie zaczyna od nowa.
 let finR={k:'',t:0},finK='',finP='';
 function tvFinal(){
@@ -1601,7 +1614,7 @@ function tvRender(){
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
   if(S?.sk)tvSkr();else if(ph!=='intro')anStop();else if(S.introSelfie)filmWarm('akcja');
-  if(ph==='answer')rysZap();if(ph==='category'&&S.np>1)window.ZQ_DZ?.pobierz('mu-rock');if(ph==='final')window.ZQ_SKR?.grzej?.();
+  if(ph==='answer')rysZap();if(ph==='category'&&S.np>1)window.ZQ_DZ?.pobierz('mu-rock');if(ph==='final'||ph==='answer'&&S.np>1&&!V()?.avail?.length)window.ZQ_SKR?.grzej?.();
   const key=[tvOnline,chanCode,S?.g,kph,S?.qId,S?.catId,S?.current,S?.picker,ph==='category'?playable().length+'/'+(S.catParent||''):'',ph==='pick'?S.players.length:'',S?.re||''].join('|');
   tvScore();
   const who=pl(S?.current),pk=pl(S?.picker);
@@ -1795,8 +1808,8 @@ const filmMu={};
 function filmWarm(id){const d=window.ZQ_DZ;if(!d||filmMu[id])return filmMu[id];const r=V()?.rez;if(r&&id==='akcja')(new Image()).src=img(r);return filmMu[id]=d.wczytaj(d.potrzebne(d.mu(id)))}
 function filmStop(el){const id=el.dataset.film;filmUntil=Date.now()+(id==='akcja'?700:0);const d=window.ZQ_DZ;d?.stop(.9);setTimeout(()=>{if(document.getElementById('annc')?.dataset.film===id)return;d?.zwolnij(d.mu(id).p);d?.obr.czysc();filmMu[id]=null},1500);tvBg()}
 // wspólna oprawa zwiastuna i skrótu: własna warstwa nad ekranem, scena pod spodem schowana, gra tylko muzyka filmu
-function tvFilm(id,klasa,rob){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');ZQ_DZ.stop();
-  const el=document.createElement('div');el.id='annc';el.dataset.film=id;el.className=klasa;document.body.append(el);filmUntil=Date.now()+15e4;tvBg();
+function tvFilm(id,klasa,rob,przed){const tv=document.querySelector('.tv');if(!tv||!S?.players?.length)return;document.getElementById('annc')?.remove();clearTimeout(window.__anT);tv.classList.remove('zapOn');ZQ_DZ.stop();
+  const el=document.createElement('div');el.id='annc';el.dataset.film=id;el.className=klasa;document.body.append(el);filmUntil=Date.now()+18e4;przed?.(el);tvBg();
   const live=f=>()=>{if(el.isConnected&&!el.dataset.stop)f()},at=(ms,f)=>setTimeout(live(f),ms);
   at(900,()=>tv.classList.add('zapOn'));
   Promise.race([filmWarm(id),new Promise(r=>setTimeout(r,3000))]).then(live(()=>{
@@ -1807,7 +1820,7 @@ const tvZwi=()=>tvFilm('akcja','zwi',o=>ZQ_ZWI({...o,P:[...S.players].sort(()=>M
 let skRun=null;
 function tvSkr(){const k=S.sk;if(k.run===skRun)return;skRun=k.run;if(!window.ZQ_SKR||(S.now||0)-k.t0>5000)return;
   ansAbort();// napisy „3 z rzędu”, piosenka i film z odpowiedzi nie wchodzą na skrót
-  tvFilm('rock','skr',o=>{const T=ZQ_SKR({...o,P:S.players,D:{...k.D,rysunki:rysWyb()}});[0,900,2200].forEach(ms=>setTimeout(()=>chan?.send({type:'broadcast',event:'sk',payload:{run:k.run,T:T-ms}}),ms));return T})}
+  tvFilm('rock','skr',o=>{const T=ZQ_SKR({...o,P:S.players,D:{...k.D,rysunki:rysWyb()}});[0,900,2200].forEach(ms=>setTimeout(()=>chan?.send({type:'broadcast',event:'sk',payload:{run:k.run,T:T-ms}}),ms));return T},el=>{el.classList.add('skr');ZQ_SKR.karta(el,{P:S.players,fam:fam(),esc,face:faceHTML,win:k.D.win})})}
 // rysunki gości do skrótu: małe kopie zostają na TV, też po odświeżeniu
 let rysL={g:null,L:[]};try{rysL=JSON.parse(localStorage.getItem('zq-rys')||'null')||rysL}catch{}
 let rysK='';
