@@ -1325,7 +1325,7 @@ const sfx={
   clink(){const t=T0()+.8;if(!mix())return;[2093,3136,4699].forEach((f,i)=>osc(f,t,1.1-i*.25,{vol:.08-i*.02}))},
   whoosh(){const t=T0();if(!mix())return;noise(t,.45,{vol:.18,bp:300,q:.8,to:3500})},
 };
-// ryk lwa (film/ryk-*.mp3): ZQ_RYK={ok:'g1',pod:'g2'} mówi, gdzie ryczy; gdy plik się nie pobrał, gra stary dźwięk
+// ryk lwa (film/ryk-*.mp3) przy zwycięzcy na podium: ZQ_RYK={pod:'d2'}; gdy plik się nie pobrał, gra stary dźwięk
 const RYK={},rykWez=n=>RYK[n]||(RYK[n]=actx?fetch(`film/ryk-${n}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(a=>actx.decodeAudioData(a)).then(b=>RYK[n]={b}).catch(()=>{delete RYK[n]}):null);
 sfx.ryk=(n,zam,gl=.8)=>{const b=n&&RYK[n]?.b;if(!b){if(n)rykWez(n);return zam?.()}if(!mix())return;const s=actx.createBufferSource(),g=actx.createGain();s.buffer=b;g.gain.value=gl;s.connect(g).connect(mix());s.start(T0())};
 // podczas filmu milczą dźwięki ekranu, który czeka pod spodem; odliczanie do północy słychać zawsze
@@ -2490,7 +2490,7 @@ function showFx(f){
   else tvScore();
   const cq=S.phase==='answer'?qOf(S.qId):null,low=fxLow(),pre=fxW?.id===f.id?fxW:null;
   const v=NOWE&&(f.type==='ok'||f.type==='bad')||f.type==='vote'?pre?.v||fxBanner(f,low):Object.assign(document.createElement('div'),{className:'verdict'});
-  if(f.type==='ok'){fxSet(()=>confetti(),220);sfx.ryk(window.ZQ_RYK?.ok,()=>sfx.ok(),.6)}
+  if(f.type==='ok'){fxSet(()=>confetti(),220);sfx.ok()}
   else if(f.type==='bad'){sfx.bad();if(!low&&p)fxSet(()=>sfx.stamp(),650);fxSet(()=>sfx.mock(),700)}
   else if(f.type==='vote'){sfx.ok();fxSet(()=>sfx.mock(),600)}
   else if(f.type==='trap'){trapQ=S.qId;const PU=window.ZQ_PUL?.[window.ZQ_PULV],zyje=trapLive()&&!!PU,TP=V()?.tpp||[],pk=trapPick(TP,Math.min(4,TP.length)),ph=pk.length?1:0,dur=zyje?Infinity:trapDur();let ost=pk;

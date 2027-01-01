@@ -15,13 +15,15 @@ const RE=[[[5,'Najlepszy wieczór, jakiego nie pamiętam','ktoś z poprzedniej e
 let cx=null;const szer=t=>{cx=cx||document.createElement('canvas').getContext('2d');cx.font='900 100px Montserrat';return Math.max(.6,cx.measureText(t).width/100)};
 const go=(e,k,o)=>e?.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.3,1)',...o});
 window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:16e3,t:3200,b:[1,1.25,1.5,1.75]},rez='',dod={}})=>{
+  // „Występują” leci jeszcze przy wolnej muzyce, więc wstęp jest wtedy o WY dłuższy, a mocne wejście trafia w pierwszą osobę
+  const WY=dod.wyst?6000:0;if(WY&&mu.wy)mu={...mu,...mu.wy};
   const n=P.length,S=[...R[fam?1:0]].sort(()=>Math.random()-.5),W=innerWidth/innerHeight*100,rola=i=>S[i%S.length];
   // rozmiar imienia w vh: tak duże, jak się da, ale mieści się w swojej części ekranu
   const fs=(t,max,w)=>Math.min(max,w/szer(t)).toFixed(2);
   el.classList.add('zwi');el.innerHTML='<div class="zwiK"></div><i class="zwiB a"></i><i class="zwiB b"></i>';const K=el.firstChild;
   go(el.querySelector('.zwiB.a'),[{transform:'translateY(-100%)'},{transform:'none'}],{duration:700});go(el.querySelector('.zwiB.b'),[{transform:'translateY(100%)'},{transform:'none'}],{duration:700});
   // muzyka: mu.w ms cichego wstępu, potem wejście i cięcia równo z bębnem co mu.t ms
-  let t=0,mz=null;at(0,()=>{mz=dz?.film(mu,t>72e3)}); // dłuższy film: muzyka wraca do mocnego wejścia
+  let t=0,mz=null;at(0,()=>{mz=dz?.film(mu,t>mu.w+56e3)}); // dłuższy film: muzyka wraca do mocnego wejścia
   // jedno ujęcie: twarde cięcie, poprzednie znika dopiero, gdy nowe już stoi; 'wol' = nowe samo się rozjaśnia nad poprzednim
   const kadr=(ms,html,f,k='')=>{const s=t;at(Math.max(0,s-1700),()=>dz?.obr.rozp(html));at(s,()=>{const d=document.createElement('div');d.className='zwiS '+k;d.innerHTML=html;K.append(d);const st=()=>{while(K.firstChild&&K.firstChild!==d&&d.isConnected)K.firstChild.remove()};k==='wol'?setTimeout(st,1250):st();f?.(d,ms)});t+=ms};
   const jazda=(d,ms,a=1.04,b=1.13)=>{if(!lekki)d.querySelectorAll('.zwiT').forEach(x=>{const m=x.dataset.m?-1:1;go(x,[{transform:`scale(${a*m},${a})`},{transform:`scale(${b*m},${b})`}],{duration:ms+200,easing:'linear'})})};
@@ -30,7 +32,7 @@ window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:16e3,t:3200,b:[1,1.2
   dz?.obr.pob([...new Set(P.flatMap((_,i)=>{const s=rola(i)[1];return PLIK.includes(s)?[s,s+'-l']:[s]}).concat('kino','tron',...(fam?['karty','teleturniej','stadion']:['wzory','impreza','scena'])))].map(x=>`sceny/${x}.webp`).concat('film/korona-hd.webp','fx/lew-tlo.webp',rez||[]));
   const napis=(d,ms,cz=0)=>{jazda(d,ms);d.querySelectorAll('.zwiN').forEach((x,i)=>go(x,[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none',offset:.22},{opacity:1,offset:.86},{opacity:0,transform:'scale(1.03)'}],{duration:ms-60-cz,delay:cz+i*180,easing:'ease-out'}))};
   // 1. plansza przed zwiastunem
-  const I=[.24,.25,.265,.245].map(x=>x*mu.w),jasno=(d,ms=1000)=>go(d,[{opacity:0},{opacity:1}],{duration:ms,easing:'ease-in-out'}); // plansze przenikają się powoli, bez twardych cięć
+  const I=[.24,.25,.265,.245].map(x=>x*(mu.w-WY)),jasno=(d,ms=1000)=>go(d,[{opacity:0},{opacity:1}],{duration:ms,easing:'ease-in-out'}); // plansze przenikają się powoli, bez twardych cięć
   kadr(I[0],`<div class="zwiO"><small>Zwiastun dla widzów</small><b>${fam?'OD 0 DO 100 LAT':'OD 0,5 PROMILA'}</b><span>${fam?'i dla cioci, która zaraz przyjdzie':'Trzeźwi oglądają na własną odpowiedzialność'}</span></div>`,(d,ms)=>{go(d.firstChild,[{opacity:0},{opacity:1,offset:.14},{opacity:1,offset:.9},{opacity:0}],{duration:ms,easing:'linear'})});
   // 2. wytwórnia
   kadr(I[1],`<div class="zwiL"><span class="zwiR"><img src="fx/lew-tlo.webp" alt=""></span><b>LEW Z KUFLEM PICTURES</b><small>przedstawia</small></div>`,(d,ms)=>{jasno(d,500);go(d.querySelector('.zwiR'),[{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'scale(.95)',offset:.3},{opacity:1,transform:'scale(1.05)'}],{duration:ms,easing:'ease-out'});d.querySelectorAll('b,small').forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(3vh)'},{opacity:1,transform:'none'}],{duration:700,delay:700+i*400}))},'wol');
@@ -40,11 +42,12 @@ window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:16e3,t:3200,b:[1,1.2
   kadr(I[2],tlo(fam?'karty':'wzory')+linia(T[0]),(d,ms)=>{jasno(d,1200);napis(d,ms,800)},'wol');
   kadr(I[3],tlo(fam?'teleturniej':'impreza')+linia(T[1]),(d,ms)=>{jasno(d,900);napis(d,ms,450)},'wol');
   const los=L=>L[Math.floor(Math.random()*L.length)],wn=(d,q,o)=>d.querySelectorAll(q).forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(3vh)'},{opacity:1,transform:'none'}],{duration:600,...o,delay:(o.delay||0)+i*(o.co||0)}));
-  // „Występują”: kurtyna, dwa reflektory i napis litera po literze, równo z mocnym wejściem muzyki
-  if(dod.wyst)kadr(mu.t*mu.b[0],`<i class="zwiKt"></i><i class="zwiRf a"></i><i class="zwiRf b"></i><div class="zwiWy"><b style="font-size:${fs('WYSTĘPUJĄ',25,W*.8/1.1)}vh">${[...'WYSTĘPUJĄ'].map(x=>`<span>${x}</span>`).join('')}</b><i></i><em>${fam?'Bez dublerów. Bez prób. Prosto od stołu.':'Bez dublerów. Bez prób. Bez hamulców.'}</em></div>`,(d,ms)=>{
-    d.querySelectorAll('.zwiRf').forEach((x,i)=>{const s=i?-1:1;go(x,lekki?[{transform:`rotate(${8*s}deg)`},{transform:`rotate(${8*s}deg)`}]:[{transform:`rotate(${-30*s}deg)`},{transform:`rotate(${20*s}deg)`,offset:.55},{transform:`rotate(${6*s}deg)`}],{duration:ms,easing:'ease-in-out'})});
-    d.querySelectorAll('.zwiWy b span').forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(6vh) scale(1.3)'},{opacity:1,transform:'none'}],{duration:420,delay:60+i*70}));
-    go(d.querySelector('.zwiWy>i'),[{transform:'scaleX(0)'},{transform:'none'}],{duration:700,delay:750});wn(d,'.zwiWy em',{delay:1000})});
+  // „Występują”: kurtyna wyłania się powoli jak plansze przed nią, reflektory ledwo się kołyszą, napis gaśnie tuż przed mocnym wejściem muzyki
+  if(WY)kadr(WY,`<i class="zwiKt"></i><i class="zwiRf a"></i><i class="zwiRf b"></i><div class="zwiWy"><b style="font-size:${fs('WYSTĘPUJĄ',25,W*.8/1.1)}vh">WYSTĘPUJĄ</b><i></i><em>${fam?'Bez dublerów. Bez prób. Prosto od stołu.':'Bez dublerów. Bez prób. Bez hamulców.'}</em></div><i class="zwiNo"></i>`,(d,ms)=>{
+    jasno(d,1200);d.querySelectorAll('.zwiRf').forEach((x,i)=>{const s=i?-1:1;go(x,[{opacity:0},{opacity:1}],{duration:1600,delay:700,easing:'ease-in-out'});if(!lekki)go(x,[{transform:`rotate(${-11*s}deg)`},{transform:`rotate(${7*s}deg)`}],{duration:ms,easing:'ease-in-out'})});
+    go(d.querySelector('.zwiWy b'),[{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:1400,delay:900,easing:'ease-out'});
+    go(d.querySelector('.zwiWy>i'),[{transform:'scaleX(0)'},{transform:'none'}],{duration:1100,delay:1700,easing:'ease-in-out'});go(d.querySelector('.zwiWy em'),[{opacity:0,transform:'translateY(2vh)'},{opacity:1,transform:'none'}],{duration:1000,delay:2300,easing:'ease-out'});
+    go(d.querySelector('.zwiNo'),[{opacity:0},{opacity:1}],{duration:650,delay:ms-650,easing:'ease-in'})},'wol');
   // 4. obsada: jedna osoba na ujęcie, przy dużej ekipie po dwie albo trzy
   const na=n>18?4:n>12?3:n>7?2:1,G=[];for(let i=0;i<n;i+=na)G.push(P.slice(i,i+na).map((p,j)=>[p,i+j]));
   const D=mu.t*mu.b[na-1]; // cięcie zawsze równo z bębnem
@@ -89,10 +92,17 @@ window.ZQ_ZWI=({el,P,fam,quiz='',esc,face,at,dz,lekki,mu={w:16e3,t:3200,b:[1,1.2
     d.querySelectorAll('strong,small').forEach((x,i)=>go(x,[{opacity:0},{opacity:1}],{duration:700,delay:2100+i*700}))});
   // 8. reżyseria: prowadzący zaprasza do zabawy
   const kto=fam?'ADRIAN':'MOCNY';
-  kadr(8000,`<div class="zwiV"><span class="zwiVf"><img src="${esc(rez||'fx/lew-tlo.webp')}" alt=""></span><i></i></div><div class="zwiVt"><small>REŻYSERIA</small><b style="font-size:${fs(kto,24,W*.42)}vh">${kto}</b><em>Zapraszam do zabawy!</em></div>`,(d,ms)=>{
-    // powoli: tytuł gaśnie, wyłania się zdjęcie, potem napisy jeden po drugim
-    jasno(d,1200);if(!lekki)go(d.querySelector('.zwiVf img'),[{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:ms,easing:'linear'});go(d.querySelector('.zwiV'),[{opacity:0},{opacity:1}],{duration:1600,delay:700,easing:'ease-in-out'});
-    d.querySelectorAll('.zwiVt>*').forEach((x,i)=>go(x,[{opacity:0,transform:'translateY(2.5vh)'},{opacity:1,transform:'none'}],{duration:1000,delay:[2000,2700,3900][i]}))},'wol');
+  // dod.rezy: najpierw sam napis na środku, potem odjeżdża na swoje miejsce i powoli wyłania się zdjęcie, na końcu imię i zaproszenie
+  const po=dod.rezy;
+  kadr(po?12e3:8e3,`<div class="zwiV"><span class="zwiVf"><img src="${esc(rez||'fx/lew-tlo.webp')}" alt=""></span><i></i></div><div class="zwiVt"><small${po?' style="opacity:0"':''}>REŻYSERIA</small><b style="font-size:${fs(kto,24,W*.42)}vh">${kto}</b><em>Zapraszam do zabawy!</em></div>${po?'<strong class="zwiRz">REŻYSERIA</strong>':''}`,(d,ms)=>{
+    const wej=(x,delay,duration=1100)=>go(x,[{opacity:0,transform:'translateY(2.5vh)'},{opacity:1,transform:'none'}],{duration,delay}),V=d.querySelector('.zwiV'),T=[...d.querySelectorAll('.zwiVt>*')];
+    jasno(d,1200);if(!lekki)go(V.querySelector('img'),[{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:ms,easing:'linear'});
+    go(V,[{opacity:0},{opacity:1}],po?{duration:2400,delay:3500,easing:'ease-in-out'}:{duration:1600,delay:700,easing:'ease-in-out'});
+    if(!po)return T.forEach((x,i)=>wej(x,[2000,2700,3900][i],1000));
+    const r=d.querySelector('.zwiRz'),a=r.getBoundingClientRect(),c=T[0].getBoundingClientRect(),cel=`translate(${c.left+c.width/2-a.left-a.width/2}px,${c.top+c.height/2-a.top-a.height/2}px) scale(${c.width/a.width})`;
+    go(r,[{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'none'}],{duration:1100,delay:900,easing:'ease-out'});
+    go(r,[{transform:'none'},{transform:cel}],{duration:1700,delay:3000,easing:'ease-in-out',fill:'forwards'});
+    wej(T[1],6200);wej(T[2],7800)},'wol');
   at(t-2400,()=>dz?.cisza(mz,3));
   return t};
 })();

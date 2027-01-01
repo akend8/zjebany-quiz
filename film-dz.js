@@ -1,5 +1,6 @@
 // Muzyka do zwiastuna i skrótu: pliki z film/, grane co do ułamka sekundy przez Web Audio
 // Sama muzyka, bez żadnych efektów. Jeden ciągły plik na utwór: w ms przytłumionego wstępu, potem 60 s od mocnego wejścia
+// wy = ten sam utwór z dłuższym spokojnym wstępem, gdy w zwiastunie jest jeszcze plansza „Występują”
 // MU: w = ile ms trwa wstęp, t = uderzenie w ms, b = ile uderzeń trwa ujęcie z 1, 2, 3 albo 4 osobami
 window.ZQ_DZ=(()=>{let C=null,G=[];const B={};
 const R={}; // pobrane pliki, jeszcze nierozpakowane
@@ -11,12 +12,12 @@ const graj=(n,{gl=1,od=0,za=0}={})=>{const b=B[n]?.b;if(!b)return null;const c=c
 const glos=(h,v,d=.25)=>{if(!h)return;const p=h.g.gain,t=ctx().currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(v,t+d)};
 const cisza=(h,d=.2)=>{if(!h)return;glos(h,0,d);try{h.s.stop(ctx().currentTime+d+.05)}catch{}};
 const MU=[
- {id:'akcja',n:'Akcja',p:'mu-akcja',w:16000,t:400,b:[8,10,12,14]},
+ {id:'akcja',n:'Akcja',p:'mu-akcja',w:16000,t:400,b:[8,10,12,14],wy:{p:'mu-akcja-w',w:22000}},
  {id:'rock',n:'Rock',p:'mu-rock',w:16286,t:428.6,b:[8,10,12,14]},
  {id:'latino',n:'Latino',p:'mu-latino',w:16805,t:466.9,b:[8,9,10,12]},
  {id:'lunapark',n:'Lunapark',p:'mu-lunapark',w:16552,t:827.6,b:[4,5,6,7]},
  {id:'klub',n:'Klub',p:'mu-klub',w:16440,t:411,b:[8,10,12,14]},
- {id:'moja',n:'Moja piosenka',w:16000,t:3200,b:[1,1.25,1.5,1.75],od:0}],
+ {id:'moja',n:'Moja piosenka',w:16000,t:3200,b:[1,1.25,1.5,1.75],od:0,wy:{w:22000}}],
  mu=id=>MU.find(m=>m.id===id)||MU[0];
 // muzyka od pierwszej planszy; własna piosenka gra najpierw stłumiona i otwiera się, gdy wchodzą gracze
 const petla=(h,m)=>{if(h&&m.id!=='moja'){h.s.loopStart=m.w/1000;h.s.loopEnd=(m.w+Math.floor(6e4/(m.t*16))*16*m.t)/1000;h.s.loop=true}return h};

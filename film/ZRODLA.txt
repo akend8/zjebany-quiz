@@ -2,6 +2,7 @@ Skąd jest muzyka i korona w zwiastunie i skrócie wieczoru
 
 Pięć utworów do wyboru. mu-NAZWA.mp3 to fragment (około 76 sekund).
 Zmiany w każdym: wycięty fragment, przytłumiony i cichszy początek, wyrównana głośność, wyciszenie na końcu; mu-akcja i mu-lunapark mają jedno powtórzenie.
+mu-akcja-w to ten sam utwór co mu-akcja, z dłuższym spokojnym początkiem.
 mu-akcja       „Hitman”, Kevin MacLeod (incompetech.com), wersja z gry Hedgewars (przeróbka: sheepluva).
                Licencja: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
 mu-rock        „Rock”, HSR (elhombresinremedio.com), z gry Hedgewars (www.hedgewars.org). Licencja: GNU GPL w wersji 2.
@@ -14,7 +15,7 @@ Przycięte wersje mają te same licencje co oryginały.
 
 korona-hd.webp zrobiona od zera do tego quizu.
 
-Ryk lwa: pliki ryk-a (Kinowy), b (Prawdziwy), c (Olbrzym), d (Dziki), e (Dwa ryki); 1 = krótki, 2 = długi
+Ryk lwa na podium: ryk-d2.mp3
                Złożone z trzech nagrań z wolnych programów:
                lew „scream-6-lion.wav” z programu ChucK (chuck.cs.princeton.edu), licencja GNU GPL 2 lub nowsza,
                ryk „roar.wav” z programu XBoard (www.gnu.org/software/xboard), licencja GNU GPL 3 lub nowsza,
