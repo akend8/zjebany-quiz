@@ -1,6 +1,6 @@
 /* Edytor (komputer i telefon): kategorie z przeciąganiem, tabela pytań, formularze wg rodzaju pytania, quizy. */
 {
-const VER='1.222';
+const VER='1.224';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#ff9f1c','#c77dff','#f72585','#90e0ef'];
@@ -162,12 +162,12 @@ const ptsTxt=q=>{const ty=typeOf(q);if(ty==='ank')return'3→1';if(ty==='wiem')r
 /* ---------- start ---------- */
 (async()=>{
   await ZQ.requireLogin();db=ZQ.db;assets=ZQ.assets;
-  setTimeout(()=>window.ZQlimit?.start(),1500);
-  db.collection('settings').onSnapshot(s=>{usageSoon();ready.s=1;const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;penPk=d?.data().pick||null;penPkF=d?.data().pickFam||null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');if(bgD)return;const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
+  setTimeout(()=>window.ZQlimit?.start(),1500);window.ZQmiejsce?.start(db);
+  db.collection('settings').onSnapshot(s=>{ready.s=1;const d=s.docs.find(x=>x.id==='penalties');pens=d?(d.data().list||[]):null;pensFam=d?(d.data().family||[]):null;penPk=d?.data().pick||null;penPkF=d?.data().pickFam||null;const z=s.docs.find(x=>x.id==='quizzes');quizzes=z?(z.data().list||[]):null;const mz=s.docs.find(x=>x.id==='music');if(bgD)return;const nb=mz?mz.data():null;const same=JSON.stringify(nb)===JSON.stringify(bgm);bgm=nb;if(!(same&&tab==='p'))render()});
   window.ZQfix?.();
   let subDone=false;const subOnce=()=>{if(subDone||!ready.c||!ready.q)return;subDone=true;window.ZQfixSub?.(qs,cats)};
   db.collection('categories').orderBy('createdAt').onSnapshot(s=>{cats=s.docs.map(d=>({id:d.id,...d.data()})).map(c=>window.ZQfixCat?.(c)||c).sort(byT);ready.c=1;render();subOnce()},fail);
-  db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).map(q=>window.ZQfixPod?.(q)||q).sort(byT);ready.q=1;render();usageSoon();window.ZQfixZoom?.(qs);revSoon();subOnce()},fail);
+  db.collection('questions').orderBy('createdAt').onSnapshot(s=>{qs=s.docs.map(d=>({id:d.id,...d.data()})).map(q=>window.ZQfixPod?.(q)||q).sort(byT);ready.q=1;render();window.ZQfixZoom?.(qs);revSoon();subOnce()},fail);
 })();
 
 /* ---------- render ---------- */
@@ -919,7 +919,7 @@ const ML=()=>bgm?.list||(bgm?.id?[{id:bgm.id,name:bgm.name}]:[]);
 const TRB=[['pulapka-dramat','Dramat'],['pulapka-syrena','Syrena']];
 const WHB=[['kolo-teleturniej','Teleturniej'],['werble','Werble'],['ruletka','Ruletka'],['bandyta','Jednoręki bandyta']];
 // zapisy idą po kolei: kolejne kliknięcie w trakcie zapisu dopisuje się zaraz po nim, więc szybkie klikanie nic nie gubi
-async function saveBg(o,paint){usageSoon();bgm={...(bgm||{}),list:ML(),vol:bgm?.vol??.3,wheel:bgm?.wheel||null,...o};delete bgm.id;delete bgm.name;paint?.();bgD=1;
+async function saveBg(o,paint){bgm={...(bgm||{}),list:ML(),vol:bgm?.vol??.3,wheel:bgm?.wheel||null,...o};delete bgm.id;delete bgm.name;paint?.();bgD=1;
   bgW??=(async()=>{try{while(bgD){bgD=0;await db.doc('settings/music').set(bgm)}}finally{bgD=0;bgW=null}})();
   try{await bgW;(paint||render)()}catch(err){console.error(err);toast('Nie udało się zapisać')}}
 const nm=f=>f.name.replace(/\.[^.]+$/,'');
@@ -1083,22 +1083,6 @@ function askPts(){askPtsOn=false;history.replaceState(history.state,'',location.
 if(isM())$('#menu').prepend($('#limit'),$('#usage'));
 if(isM())$('.top>.btn.red').removeAttribute('target');
 // V1.094 licznik miejsca na pliki
-const LIMIT_MB=1000;let usageT=null;
-function usageSoon(){clearTimeout(usageT);usageT=setTimeout(usageCalc,800)}
-async function usageCalc(){const el=document.getElementById('usageTxt');if(!el)return;
-  const ids=new Set();for(const q of qs)for(const k of ['imageId','answerImageId','audioId','videoId','ansVideoId'])if(q[k])ids.add(q[k]);
-  for(const q of qs)if(q.revClip?.id)ids.add(q.revClip.id);
-  for(const q of qs)if(typeOf(q)==='podaj')for(const [,u] of podL(q))if(u)ids.add(u);
-  const m=bgm||{};for(const t of (m.list||[]))if(t?.id)ids.add(t.id);for(const x of [m.wheel?.id,m.trap?.id,m.id,...(m.trapPics||[])])if(x)ids.add(x);
-  for(const x of [...ids])if(/^(sfx|narzedzia)\//.test(x))ids.delete(x);
-  let cache={};try{cache=JSON.parse(localStorage.getItem('zq-sizes')||'{}')}catch{}
-  const todo=[...ids].filter(id=>!(id in cache));
-  for(let i=0;i<todo.length;i+=6)await Promise.all(todo.slice(i,i+6).map(async id=>{try{const r=await fetch(ZQ.imgUrl(id),{method:'HEAD',cache:'no-store'});const n=+r.headers.get('content-length');if(r.ok&&n)cache[id]=n}catch{}}));
-  try{localStorage.setItem('zq-sizes',JSON.stringify(cache))}catch{}
-  let total=0,miss=0;for(const id of ids){if(cache[id])total+=cache[id];else miss++}
-  const mb=total/1048576,pct=Math.min(100,mb/LIMIT_MB*100);
-  el.textContent=`${mb<10?mb.toFixed(1):Math.round(mb)} z ${LIMIT_MB} MB`;document.getElementById('usage').title=`Zajęte ${Math.round(pct)}% darmowego limitu (1000 MB na wszystkie zdjęcia, piosenki i filmiki)${miss?'. '+miss+' plików nie udało się sprawdzić':''}`;
-  const b=document.getElementById('usageBar');b.style.width=Math.max(pct,1)+'%';b.style.background=pct>90?'#ff4d6d':pct>70?'#ffd23f':'#3ddc97'}
 // dla osobnych okien edytora (piosenki.js): te same dane i funkcje, których używa edytor
 const audK=async()=>{revCtx=revCtx||new (window.AudioContext||window.webkitAudioContext)();await revCtx.resume();return revCtx};
 window.ZQpc={muzC,get cats(){return cats},get qs(){return qs},get db(){return db},get assets(){return assets},get sel(){return sel},ready,$,esc,toast,mm1,kids,catOf,cF,typeOf,plays,isM,quizList,pokaz(id){const q=qs.find(x=>x.id===id);if(!q)return false;flush();if(curZ()&&!plays(q,curZ())&&!nw()){curQz='';localStorage.setItem('zq-edit-quiz','')}search='';$('#search').value='';nwTop();checked.clear();if(tab!=='q'){tab='q';$('#app').innerHTML=''}edC=null;sel=q.cat;mCat=true;openQ(id);requestAnimationFrame(()=>requestAnimationFrame(()=>$('.tbl .tr.on')?.scrollIntoView({block:'center'})));return true},liveQz,curZ,multiQ,zHas,qzAdd,qzIco,qzCol,pvClip,pvStop,revCut,QDEF,audK,odTylu(b,n){pvStop();const s=revCtx.createBufferSource();s.buffer=b;s.connect(revCtx.destination);revNode=s;s.start(0,Math.max(0,b.duration-n),n)}};

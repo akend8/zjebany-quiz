@@ -17,3 +17,5 @@ drop policy if exists "zalogowany wgrywa" on storage.objects;
 create policy "zalogowany wgrywa" on storage.objects for insert to authenticated with check (bucket_id = 'images');
 drop policy if exists "zalogowany usuwa" on storage.objects;
 create policy "zalogowany usuwa" on storage.objects for delete to authenticated using (bucket_id = 'images');
+drop policy if exists "zalogowany widzi" on storage.objects;
+create policy "zalogowany widzi" on storage.objects for select to authenticated using (bucket_id = 'images');

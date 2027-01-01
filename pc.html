@@ -20,11 +20,12 @@
     <button type="button" data-tab="p">⚙️ <span>Kary i ustawienia</span></button>
   </nav>
   <input id="search" type="search" placeholder="🔍 Szukaj pytania lub odpowiedzi…" autocomplete="off">
-  <div class="usage" id="usage" title="Darmowy limit Supabase: 1000 MB na wszystkie zdjęcia, piosenki i filmiki"><div class="ut">💾 <span id="usageTxt">liczę…</span></div><div class="ubar"><i id="usageBar"></i></div></div>
+  <div class="usage" id="usage" role="button" tabindex="0" title="Miejsce na pliki w Supabase"><div class="ut">💾 <span id="usageTxt">liczę…</span></div><div class="ubar"><i id="usageBar"></i></div></div>
   <div class="usage limit" id="limit" role="button" tabindex="0"><div class="ut">🌐 <span id="limitTxt">…</span></div><div class="ubar"><i id="limitBar"></i></div></div>
   <div class="more"><button type="button" id="moreBtn" class="btn">⋯ Więcej</button>
     <div class="menu" id="menu" hidden>
       <button type="button" id="mBackup">💾 Pobierz kopię zapasową</button>
+      <button type="button" id="mMiejsce" class="dOnly">💾 Miejsce na pliki</button>
       <button type="button" id="mLimit" class="dOnly">🌐 Ile pobierania zostało</button>
       <button type="button" id="mImport">📥 Import z pliku</button>
       <a href="tv.html" target="_blank" class="mOnly">📺 Ekran TV</a>
@@ -47,7 +48,8 @@
 <script src="gry7.js?v=1.220"></script>
 <script src="mini.js?v=1.220"></script>
 <script src="limit.js?v=1.220"></script>
-<script src="pc.js?v=1.222"></script>
+<script src="miejsce.js?v=1.224"></script>
+<script src="pc.js?v=1.224"></script>
 <script src="wytnij.js?v=1"></script>
 <script src="piosenki.js?v=3"></script>
 </body>
