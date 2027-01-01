@@ -6,7 +6,7 @@
 const go=(e,k,o)=>e?.animate(k,{fill:'both',easing:'cubic-bezier(.2,.8,.3,1)',...o});
 let cx=null;const szer=t=>{cx=cx||document.createElement('canvas').getContext('2d');cx.font='900 100px Montserrat';return Math.max(.6,cx.measureText(t).width/100)};
 const odm=(n,a,b,c)=>n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
-const L0=['sceny/tron.webp','sceny/kino.webp','sceny/stadion.webp','sceny/wzory.webp','sceny/noc.webp','sceny/sypialnia-l.webp','film/korona-hd.webp','fx/ef-plomien.webp'];// pobierają się dopiero przed filmem (grzej), nie przy starcie TV
+const L0=['sceny/tron.webp','sceny/sala.webp','sceny/kino.webp','sceny/stadion.webp','sceny/wzory.webp','sceny/noc.webp','sceny/sypialnia-l.webp','film/korona-hd.webp','fx/ef-plomien.webp'];// pobierają się dopiero przed filmem (grzej), nie przy starcie TV
 const grzej=()=>window.ZQ_DZ?.obr.pob(L0);
 const los=L=>L[Math.floor(Math.random()*L.length)];
 // ile ma stać plansza od chwili, gdy pojawi się ostatni napis: im dłuższy tekst, tym dłużej

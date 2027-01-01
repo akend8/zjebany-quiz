@@ -26,8 +26,8 @@
 /* reszta graczy po prawej */
 .ltL{right:28px;bottom:42px;width:400px;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 0}
 .ltL small{width:100%;text-align:center;font-weight:800;font-size:30px;line-height:1.15;color:#ffdf94;opacity:0;text-shadow:0 3px 0 #34090f}
-.ltL i{position:relative;font-style:normal;display:grid;justify-items:center;gap:6px;width:calc(100%/var(--k));opacity:0}.ltL .fc{--h:inherit}
-.ltL>i>b{box-sizing:border-box;max-width:99%;padding:4px 7px;border-radius:9px;background:rgba(18,7,9,.88);font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltL>i{position:relative;font-style:normal;display:grid;justify-items:center;gap:6px;width:calc(100%/var(--k));opacity:0}.ltL .fc{--h:inherit}
+.ltL>i>b{box-sizing:border-box;max-width:99%;padding:4px 7px;border-radius:9px;background:rgba(18,7,9,.88);font-weight:800;line-height:1.1;text-align:center;text-wrap:balance;overflow:hidden;text-overflow:ellipsis;max-height:2.9em}
 .ltL>i>img{position:absolute;width:calc(var(--h)*.62);left:calc(50% + var(--h)*.18);bottom:20px;z-index:3;transform-origin:50% 100%}
 /* iskry przy koronie */
 .lti{left:796px;top:318px;width:18px;height:18px;margin:-9px 0 0 -9px;z-index:7;opacity:0;background:#ffe9b8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}

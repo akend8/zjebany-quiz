@@ -889,9 +889,9 @@ function finClick(a,b){const F=S.fin;
 let finR={k:'',t:0},finK='',finP='';
 function tvFinal(){
   const tv=document.querySelector('.tv'),M=window.ZQ_C4,F=S?.phase==='final'&&S.view?.fin;if(F&&['q','show'].includes(F.ph)&&!F.opts)return;let b=tv?.querySelector(':scope>.fnB');
-  if(!F||!M||!window.ZQ_FINAL){if(b){b.querySelector('.tS')?.__stop?.();b.remove()}finK=finP='';return}
+  if(!F||!M||!window.ZQ_FINAL){if(b){b.querySelector('.tS,.ltS')?.__stop?.();b.remove()}finK=finP='';return}
   M.sfx=sfx;M.qr=qrSVG;const pics=S.players.map(p=>(picOf(p)||'').length).join(),key=JSON.stringify([{...F,age:0},pics]);if(b&&key===finK)return;
-  if(b&&finP&&finP.split('|')[1]!==pics){b.querySelector('.tS')?.__stop?.();b.replaceChildren()}
+  if(b&&finP&&finP.split('|')[1]!==pics){b.querySelector('.tS,.ltS')?.__stop?.();b.replaceChildren()}
   if(!b){tv.insertAdjacentHTML('beforeend','<div class="fnB on"></div>');b=tv.lastElementChild;finP=''}
   const was=finP.split('|')[0],R=F.run+F.ph;finK=key;finP=F.ph+(F.nx?'!':'')+'|'+pics;if(F.age!=null&&finR.k!==R)finR={k:R,t:Date.now()-F.age};
   const L=finTop(),best=L[0]&&!F.plain&&L[0].id!==F.win?{name:L[0].name,pts:L[0].score}:null;
@@ -1442,12 +1442,12 @@ function podSala(st,{R,rk,pk,top,endT,fw}){
   const fresh=window.__endG!==S.g;if(fresh){window.__endG=S.g;window.__endT0=Date.now()}const el=(Date.now()-(window.__endT0||0))/1000,d=x=>(x-el).toFixed(2)+'s',W=innerWidth/innerHeight*100;
   const fs=(t,max,w)=>Math.min(max,w/txtW(t)).toFixed(2),T={0:POD.t1,1:POD.t2,2:POD.t3},H=fw?{0:33,1:27,2:22.5}:{0:32,1:25.5,2:20},dl=R.length>3,nag=awardsHTML(POD.nag-3-el),pusto=!dl&&!nag;
   const pre=fw?'Podium wieczoru':TX('A zjebem wieczoru… znaczy mistrzem zostaje…','A zwycięzcą zostaje…'),kon=fw?'A TERAZ PODIUM!':'KTO ZAKŁADA KORONĘ?',i=endT.indexOf(': ');
-  st.innerHTML=`<div class="endScr sala${pusto?' pusto':''}${fw?' zFin':''}"><img class="pdT" src="sceny/tron.webp" alt=""><i class="pdC"></i>
+  st.innerHTML=`<div class="endScr sala${pusto?' pusto':''}${fw?' zFin':''}"><img class="pdT" src="sceny/sala.webp" alt=""><i class="pdC"></i>
   <h1 class="pdH"><span class="a" style="--d:${d(POD.kurt+.9)};--d2:${d(POD.t1-.1)};font-size:${fs(pre,7,W*.86)}vh">${pre}</span><span data-w style="--d:${d(POD.t1+.5)};font-size:${fs(endT,9,W*.86)}vh">${esc(endT.slice(0,i+2))}<u>${esc(endT.slice(i+2))}</u></span></h1>
   <div class="pdP"><i class="pdG" style="--d:${d(POD.t1+.6)}"></i>${top.map(p=>{const r=R.indexOf(p),k=rk(p);return`<div class="pdK k${k+1}" style="--d:${d(T[r])};--w:${H[r]+(pusto?8:0)}vh">${faceHTML(p)}<div class="pdB"><i>${k+1}</i><b style="font-size:${fs(p.name,5,r?42:48)}vh">${esc(p.name)}</b><strong>${pk(p,1)}</strong>${fw?`<em>cała gra: ${p.score} pkt</em>`:''}</div></div>`}).join('')}</div>
   ${dl?`<div class="rest r3${restMany(R.slice(3))?' many':''}" data-w style="--d:${d(POD.rest)}">${R.slice(3).map(p=>`<span style="--c:${esc(p.color)}"><i>${rk(p)+1}</i>${faceHTML(p)}<b>${esc(p.name)}</b><em>${pk(p)}${fw?` <small>${p.score} pkt</small>`:''}</em></span>`).join('')}</div>`:''}${nag}
   <i class="pdZ l" style="--d:${d(POD.kurt)}"></i><i class="pdZ r" style="--d:${d(POD.kurt)}"></i><i class="pdN" style="--d:${d(POD.kurt+.5)}"></i><b class="pdX" style="--d:${d(POD.kurt-.5)};font-size:${fs(kon,13,W*.8)}vh">${kon}</b></div>`;
-  if(!fresh)return;podT.forEach(clearTimeout);if(window.ZQ_RYK?.pod){rykWez(ZQ_RYK.pod);tailUntil=Math.max(tailUntil,Date.now()+(POD.t1+4.2)*1e3)}// muzyka w tle czeka, aż wybrzmi ryk
+  if(!fresh)return;window.ZQ_KOR?.preload(1,top[0]?.color);podT.forEach(clearTimeout);if(window.ZQ_RYK?.pod){rykWez(ZQ_RYK.pod);tailUntil=Math.max(tailUntil,Date.now()+(POD.t1+4.2)*1e3)}// muzyka w tle czeka, aż wybrzmi ryk
   const at=(t,f)=>setTimeout(()=>{if(S?.phase==='end')f()},t*1000);
   podT=[at(POD.t3,()=>sfx.whoosh()),at(POD.t2,()=>sfx.whoosh()),at(POD.t1,()=>sfx.whoosh()),at(POD.t1+.6,()=>sfx.ryk(window.ZQ_RYK?.pod,()=>sfx.win()))]}
 function awardsHTML(off=0){

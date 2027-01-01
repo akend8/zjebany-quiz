@@ -1,4 +1,4 @@
-// Lew oddaje tron, nowe wersje: ZQ_KOR.show(box,{win:{id,name,color,face},all:[{id,name,color,face}],v:1|2|3,fam,t0}) – v: 1 sala tronowa, 2 tron z kufli, 3 królewski portret.
+// Lew oddaje tron. W grze od V1.238 wersja 1 (sala tronowa, wybór Adriana z 1 stycznia 2027), pozostałe tylko w przykładach: ZQ_KOR.show(box,{win:{id,name,color,face},all:[{id,name,color,face}],v:1|2|3,fam,t0}) – v: 1 sala tronowa, 2 tron z kufli, 3 królewski portret.
 // Jedna oś czasu w animacjach transform/opacity, po odświeżeniu TV (t0 w przeszłości) wskakuje we właściwe miejsce. Płótno 1600x900, tło na cały ekran.
 (()=>{
 const {e}=window.ZQ_C4.kit,W=1600,H=900;
@@ -21,7 +21,8 @@ const C={},load=n=>C[n]||(C[n]=(async()=>{const i=new Image();i.src=n;await i.de
 const plik=v=>[V[v].bg,...(V[v].th?[`fx/${V[v].th}.webp`,`fx/${V[v].th}-p.webp`]:['fx/rama.webp'])];
 const lion=c=>`<div class="ltB ${c}"><div class="ltR">${im('fin-lew','inset:0;width:100%;height:100%')}<div class="ltM">${im('lew-okulary',pc(37.556,31,24.556,7.778),'ltOk')}${im('lew-kufel',pc(25,65.111,41.778,32.778),'ltK')}</div></div></div>`;
 // Reszta graczy: po prawej, w równych rzędach, nigdy na tronie
-const lud=(N,v,f)=>{const n=N.length,k=n<2?1:n<5?2:3,h=n<2?210:n<3?170:n<5?160:n<7?122:n<10?112:96;return n?`<div class="ltL" style="--k:${k};--h:${h}px"><small>${e(V[v].lud[f])}</small>${N.map(p=>`<i>${p.face}${v===2?'<img src="fx/kufelek.webp" alt="">':''}<b style="font-size:${Math.max(15.5,fz(p.name,h>150?26:20,404/k-16))}px">${e(p.name)}</b></i>`).join('')}</div>`:''};
+const imie=(s,max,w)=>{s=String(s);const x=s.length>10&&/\s/.test(s)?Math.max(...s.split(/\s+/).reduce((a,y)=>{const o=a[a.length-1];o&&(o+' '+y).length<=Math.ceil(s.length*.62)?a[a.length-1]=o+' '+y:a.push(y);return a},[]).map(y=>y.length)):s.length;return Math.max(15.5,Math.min(max,w/(.66*Math.max(4,x)))).toFixed(1)};
+const lud=(N,v,f)=>{const n=N.length,k=n<2?1:n<5?2:3,h=n<2?210:n<3?170:n<5?160:n<7?122:n<10?112:96;return n?`<div class="ltL" style="--k:${k};--h:${h}px"><small>${e(V[v].lud[f])}</small>${N.map(p=>`<i>${p.face}${v===2?'<img src="fx/kufelek.webp" alt="">':''}<b style="font-size:${imie(p.name,h>150?26:20,404/k-18)}px">${e(p.name)}</b></i>`).join('')}</div>`:''};
 
 function show(box,o){const v=V[o.v]?+o.v:1,X=V[v],f=o.fam?1:0,w=o.win,D=T.end,T0=o.t0||Date.now(),N=(o.all||[]).filter(p=>p.id!==w.id),st=matchMedia('(prefers-reduced-motion:reduce)').matches,d=new Date(),por=v===3;
   const ja=`<div class="ltB ltW"><div class="ltR"><i class="ltF">${w.face}</i>${im('lew-kufel',pc(25,65.111,41.778,32.778),'ltK')}</div></div>`,kor='<img class="ltC" src="fx/fin-korona.webp" alt="">';

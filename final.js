@@ -72,10 +72,10 @@ const title=t=>{const S=SAY[t.look];if(t.ph==='start')return[S[0],t.rd?'Zeskanuj
 const fz=(s,max,w)=>Math.min(max,w/(.6*Math.max(4,String(s).length))).toFixed(1)+'px';
 
 function sync(r,t,o){const Q=t.ph==='q'||t.ph==='show',win=t.ph==='win';tog(r,'q',Q);tog(r,'show',t.ph==='show');tog(r,'win',win);
-  if(win){clearTimeout(r.__h);clearInterval(r.__t);if(r.__w===t.win)return 0;r.__w=t.win;const w=t.pl.find(p=>p.id===t.win);return window.ZQ_TRON.show(r.querySelector('.fWn'),{win:w,best:t.best,all:t.pl,v:t.v||1,fam:t.fam,t0:t.w0})}
+  if(win){clearTimeout(r.__h);clearInterval(r.__t);if(r.__w===t.win)return 0;r.__w=t.win;const w=t.pl.find(p=>p.id===t.win);return (window.ZQ_KOR||window.ZQ_TRON).show(r.querySelector('.fWn'),{win:w,best:t.best,all:t.pl,v:t.v||1,fam:t.fam,t0:t.w0})}
   if(r.__w){r.__w=null;const x=r.querySelector('.fWn');x.firstElementChild?.__stop?.();x.replaceChildren()}
   const qr=t.ph==='start'&&t.rd&&window.ZQ_C4.qr?.()||'';if(r.__qr!==qr){r.__qr=qr;r.querySelector('.fS>.fGo')?.remove();if(qr)r.querySelector('.fS').insertAdjacentHTML('beforeend',`<div class="fGo">${qr}</div>`)}
-  if(!Q){t.pl.forEach(p=>p.pos>=TOP&&window.ZQ_TRON.preload(p.color));const end=people(r,t,o&&o.pl),h=title(t),X=r.querySelector('.fHd'),wd=t.look==='schody'?900:t.nal?1100:1240,mx=t.look==='schody'?72:62;
+  if(!Q){t.pl.forEach(p=>p.pos>=TOP&&grzej(p.color));const end=people(r,t,o&&o.pl),h=title(t),X=r.querySelector('.fHd'),wd=t.look==='schody'?900:t.nal?1100:1240,mx=t.look==='schody'?72:62;
     clearTimeout(r.__h);const put=()=>set(X,`<b style="font-size:${fz(h[0],mx,wd)}">${e(h[0])}</b><span>${e(h[1])}</span>`,'in');
     if((t.ph==='go'||t.nal&&t.ph==='adv'&&end)&&o&&!t.duel){set(X,'');r.__h=setTimeout(put,end)}else put();return end}
   const P=t.duel?t.pl.filter(p=>t.duel.includes(p.id)):t.pl,A=r.querySelector('.fO'),L=r.querySelector('.fL');
@@ -92,6 +92,8 @@ function sync(r,t,o){const Q=t.ph==='q'||t.ph==='show',win=t.ph==='win';tog(r,'q
   [...A.children].forEach((x,i)=>{const s=t.ph==='show';tog(x,'ok',s&&i===t.ok);tog(x,'no',s&&i!==t.ok);const F=s?P.filter(p=>t.pick[p.id]===i):[];set(x.querySelector('.fW'),F.map((p,j)=>`<i style="--j:${j};--f:${F.length>7?66:80}px;--g:${F.length>8?Math.floor((660-66)/(F.length-1)-66):6}px">${p.face}${i===t.ok&&!t.duel&&dbl(t.pl,p)?'<u>×2</u>':''}</i>`).join(''))});return 0}
 
 function fit(r){const b=r.parentNode;if(!b)return;const k=Math.min(b.clientWidth/W,b.clientHeight/H);r.style.transform=`translate(${((b.clientWidth-W*k)/2).toFixed(1)}px,${((b.clientHeight-H*k)/2).toFixed(1)}px) scale(${k.toFixed(4)})`}
-window.ZQ_FINAL={TOP,dbl,show(box,t){t={look:'schody',...t};let r=box.querySelector('.fn');if(!r||r.dataset.l!==t.look+(t.nal||'')){box.innerHTML=HTML(t);box.firstElementChild.dataset.l=t.look+(t.nal||'');window.ZQ_TRON.preload();r=box.firstElementChild;const x=r;new ResizeObserver((_,o)=>x.isConnected?fit(x):o.disconnect()).observe(box);fit(r)}
+// W grze na tronie jest nowa sala (koron.js), stara scena (tron.js) zostaje dla strony z przykładami
+const grzej=c=>window.ZQ_KOR?window.ZQ_KOR.preload(1,c):window.ZQ_TRON.preload(c);
+window.ZQ_FINAL={TOP,dbl,show(box,t){t={look:'schody',...t};let r=box.querySelector('.fn');if(!r||r.dataset.l!==t.look+(t.nal||'')){box.innerHTML=HTML(t);box.firstElementChild.dataset.l=t.look+(t.nal||'');grzej();r=box.firstElementChild;const x=r;new ResizeObserver((_,o)=>x.isConnected?fit(x):o.disconnect()).observe(box);fit(r)}
   const o=r.__o,end=sync(r,t,o?{pl:{pl:o.pl}}:null);r.__o=structuredClone(t);return end}};
 })();
