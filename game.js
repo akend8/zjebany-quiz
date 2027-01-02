@@ -2263,21 +2263,25 @@ function tvPreImgs(){
    a film dostaje osobną warstwę bez przezroczystości, zaokrągleń i animacji (inaczej bywa niewidoczny) */
 function castFree(){for(const a of [bgA,au,whA,trA]){try{a.pause();a.removeAttribute('src');a.load()}catch{}}}
 function castReport(q,v,why){const o={why,q:String(q?.answer||'').slice(0,40),t:+(v.currentTime||0).toFixed(1),ready:v.readyState,net:v.networkState,w:v.videoWidth,h:v.videoHeight,err:v.error?v.error.code+' '+String(v.error.message||'').slice(0,80):'',paused:v.paused};chan?.send({type:'broadcast',event:'tvrep',payload:o})}
+// Film w przystawce zajmuje osobną warstwę, a jej włączenie na chwilę zatrzymuje obraz. Dlatego najpierw zapada czerń (dwie gładkie połówki, gotowe wcześniej),
+// film włącza się pod nią i dopiero po ćwierć sekundy połówki się rozsuwają
+function castKurt(){document.querySelectorAll('.castIris').forEach(e=>e.remove());const d=document.createElement('div');d.className='castIris';d.innerHTML='<i></i><i></i>';return d}
+function castOdsl(v,d){d.classList.add('on');v.classList.add('on');setTimeout(()=>d.classList.add('go'),280);setTimeout(()=>d.remove(),1150)}
 function castVid(q){
   document.getElementById('avid')?.remove();document.querySelector('.castIris')?.remove();castFree();
-  const disc=q.answerImageId?null:document.querySelector('#qimg.vinyl'),iris=document.createElement('div');iris.className='castIris';iris.innerHTML='<i></i>';
+  const disc=q.answerImageId?null:document.querySelector('#qimg.vinyl'),iris=castKurt();
   const v=document.createElement('video');v.id='avid';v.className='castV';v.playsInline=true;v.preload='auto';v.dataset.id=q.ansVideoId;
   const fit=()=>{const b=document.querySelector('.qImg')?.getBoundingClientRect();if(!b||!b.width)return;const c=[b.left+5,b.top+5,b.width-10,b.height-10].map(Math.round),k=c.join();if(k!==v.dataset.k){v.dataset.k=k;const pos=`left:${c[0]}px;top:${c[1]}px;width:${c[2]}px;height:${c[3]}px`;v.style.cssText=pos;iris.style.cssText=pos}};
   // najpierw płyta się rozkręca i znika, potem film otwiera się od środka
-  const show=()=>{if(disc){disc.classList.remove('spin');disc.classList.add('warp');sfx.whoosh?.()}setTimeout(()=>{if(!mine())return;fit();document.querySelector('.tv').append(iris);v.classList.add('on');setTimeout(()=>iris.remove(),1100)},disc?950:0)};
+  const show=()=>{if(disc){disc.classList.remove('spin');disc.classList.add('warp');sfx.whoosh?.()}setTimeout(()=>{if(!mine())return;fit();castOdsl(v,iris)},disc?950:0)};
   let z=kawA(q),from=z?z.t:+q.ansVideoStart||0;
   let seen=false,tries=0;const mine=()=>v.isConnected&&S?.qId===q.id&&S.phase==='answer';
   const play=()=>{if(!mine())return;const p=v.play();if(p&&p.catch)p.catch(e=>{if(mine())castReport(q,v,'play '+(e?.name||e))})};
   v.addEventListener('loadedmetadata',()=>{if(from)try{v.currentTime=from}catch{}play()},{once:true});
   v.addEventListener('timeupdate',()=>{if(!seen&&v.currentTime>from+.3){seen=true;show();castReport(q,v,'ok')}});
   v.addEventListener('error',()=>{if(mine())castReport(q,v,'error')});
-  document.querySelector('.tv').append(v);fit();{const f=setInterval(()=>mine()?fit():clearInterval(f),400)}v.src=z?z.u:img(q.ansVideoId);
-  const chk=()=>{if(seen||!mine())return;castReport(q,v,'stoi');if(++tries<3){if(v.error||v.readyState<1){if(z){z=null;from=+q.ansVideoStart||0}v.src=img(q.ansVideoId);v.load();v.addEventListener('loadedmetadata',()=>{if(from)try{v.currentTime=from}catch{}play()},{once:true})}else play();setTimeout(chk,6000)}else v.remove()};
+  document.querySelector('.tv').append(v,iris);fit();{const f=setInterval(()=>mine()?fit():clearInterval(f),400)}v.src=z?z.u:img(q.ansVideoId);
+  const chk=()=>{if(seen||!mine())return;castReport(q,v,'stoi');if(++tries<3){if(v.error||v.readyState<1){if(z){z=null;from=+q.ansVideoStart||0}v.src=img(q.ansVideoId);v.load();v.addEventListener('loadedmetadata',()=>{if(from)try{v.currentTime=from}catch{}play()},{once:true})}else play();setTimeout(chk,6000)}else{v.remove();iris.remove()}};
   setTimeout(chk,7000);
 }
 /* Karaoke po odpowiedzi: najpierw leci śpiewany cytat, a jego słowa zapalają się w tempie piosenki, potem wchodzi teledysk.
@@ -2329,9 +2333,9 @@ function karAns(q){
     w.classList.add('kFilm');w.children[1]?.classList.length||!w.children[1]?w.insertBefore(box,w.children[1]||null):w.children[1].replaceWith(box);w.style.gridTemplateRows='';w.style.alignContent='';
     sfx.whoosh?.();at(KAR_TYT,tytul);
     if(!cast){v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000';v.classList.add('fromDisc');box.append(v);graj();return}
-    const iris=document.createElement('div');iris.className='castIris';iris.innerHTML='<i></i>';let c0='';
+    const iris=castKurt();document.querySelector('.tv').append(iris);let c0='';
     const fit=()=>{const b=box.getBoundingClientRect();if(!b.width)return;const c=[b.left+5,b.top+5,b.width-10,b.height-10].map(Math.round),x=c.join();if(x!==c0){c0=x;const pos=`left:${c[0]}px;top:${c[1]}px;width:${c[2]}px;height:${c[3]}px`;v.style.cssText=pos;iris.style.cssText=pos}};
-    graj();at(750,()=>{fit();document.querySelector('.tv').append(iris);v.classList.add('on');setTimeout(()=>iris.remove(),1100);const z=setInterval(()=>mine()?fit():clearInterval(z),400);const t=v.currentTime;at(5000,()=>castReport(q,v,v.currentTime>t+.5?'ok':'stoi'))});
+    fit();graj();at(750,()=>{fit();castOdsl(v,iris);const z=setInterval(()=>mine()?fit():clearInterval(z),400);const t=v.currentTime;at(5000,()=>castReport(q,v,v.currentTime>t+.5?'ok':'stoi'))});
   };
   k.iv=setInterval(()=>{
     if(!mine())return karStop();const n=now();
@@ -2536,7 +2540,8 @@ function showFx(f){
     fxSet(()=>{const C=cells();if(!C.length)return;const pt=e=>{const z=(e.querySelector('.av')||e).getBoundingClientRect();return{x:z.left+z.width/2,y:z.top+z.height/2}},b=v.isConnected&&v.querySelector('.ok,.bad')?.getBoundingClientRect(),
       od=b?.width?{x:b.left+b.width/2,y:b.top}:{x:innerWidth/2,y:innerHeight*.45},ids=C.map(c=>c.dataset.p);
       EF.lec(n,od,C.map(pt),(j,w)=>{const c=$(`#tvScore [data-p="${CSS.escape(ids[j])}"]`),b=c?.querySelector('b');if(b?.dataset.n!=null)b.textContent=+b.textContent+Math.sign(n)*w;if(c){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}},
-        ()=>{cells().forEach(c=>{const b=c.querySelector('b');if(b&&b.dataset.n!=null){b.textContent=b.dataset.n;delete b.dataset.n}boomPts(c,n)});crownHold=0;crownUpd();gaz()})},f.type==='bad'?1500:1000)}
+        ()=>{cells().forEach(c=>{const b=c.querySelector('b');if(b&&b.dataset.n!=null){b.textContent=b.dataset.n;delete b.dataset.n}boomPts(c,n)});crownHold=0;fxSet(crownUpd,40);fxSet(gaz,130)})},f.type==='bad'?1500:1000)}// po kolei, żeby wszystko naraz nie zatrzymało obrazu
+ 
   else if(fly){const n=+f.d,ch=pre?.ch||fxChip(f,low);
     fxSet(()=>{if(!ch.isConnected)document.body.append(ch);ch.classList.remove('vPre');sfx.whoosh?.()},f.type==='bad'?1300:900);
     fxSet(()=>{const t=$(`#tvScore [data-p="${CSS.escape(f.p||'')}"]`);if(!t){ch.remove();return}

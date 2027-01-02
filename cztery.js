@@ -9,7 +9,7 @@ const fit=(t,max,w)=>Math.min(max,w/(.6*Math.max(4,String(t).length))).toFixed(2
 let mC;const sz=t=>{mC=mC||document.createElement('canvas').getContext('2d');mC.font='800 100px Montserrat,sans-serif';return mC.measureText(t).width/100};
 const imF=(n,w,max=2.8)=>Math.max(1.9,Math.min(max,w/Math.max(1,...String(n||'').split(/\s+/).map(sz)))).toFixed(2)+'vh';
 const tog=(x,c,on)=>x&&x.classList.toggle(c,!!on);
-const replay=(x,c)=>{if(!x)return;x.classList.remove(c);void x.offsetWidth;x.classList.add(c)};
+const replay=(x,c)=>{if(!x)return;if(x.classList.contains(c)){x.classList.remove(c);void x.offsetWidth}x.classList.add(c)};
 const Q=q=>`<div class="c4Q" style="font-size:${fit(q.text,5.6,132)}">${e(q.text)}</div>`;
 const PTS=i=>i===0?3:i===1?2:1;
 

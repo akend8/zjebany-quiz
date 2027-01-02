@@ -44,9 +44,9 @@
 /* Cast: teledysk na osobnej warstwie */
 .tv video.castV{position:fixed;z-index:30;object-fit:contain;background:#000;opacity:1;border-radius:0;visibility:hidden}
 .tv video.castV.on{visibility:visible}
-.tv .castIris{position:fixed;z-index:31;overflow:hidden;pointer-events:none}
-.tv .castIris i{position:absolute;left:50%;top:50%;width:10vh;height:10vh;margin:-5vh;border-radius:50%;box-shadow:0 0 0 200vh #000;animation:irisOpen .9s cubic-bezier(.4,0,.3,1) both}
-@keyframes irisOpen{from{transform:scale(.01)}to{transform:scale(14)}}
+.tv .castIris{position:fixed;z-index:31;overflow:hidden;pointer-events:none;opacity:.004}.tv .castIris.on{opacity:1}
+.tv .castIris i{position:absolute;top:0;bottom:0;left:0;width:50.5%;background:#000;will-change:transform}.tv .castIris i+i{left:auto;right:0}
+.tv .castIris.go i{transform:translateX(-101%);transition:transform .75s cubic-bezier(.5,0,.3,1)}.tv .castIris.go i+i{transform:translateX(101%)}
 /* stała ramka: werdykt i odpowiedź w pasku pytania, bez zmiany wysokości */
 .tv .qWrap[data-lock] .qText.vrd,.tv .qWrap[data-lock] .ans{box-sizing:border-box;height:var(--qh);display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;padding-top:0;padding-bottom:0}
 .tv .qWrap[data-lock] .qText.vrd{column-gap:1.2vh}

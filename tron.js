@@ -10,7 +10,9 @@ const lion=`<div class="zTL"><div class="zTB">${im('fin-lew','inset:0;width:100%
 const RAY=`<svg class="zTR" viewBox="-100 -100 200 200" aria-hidden="true"><path fill="#ffd97a" fill-opacity=".22" d="${Array.from({length:16},(_,i)=>{const a=i*Math.PI/8,b=a+.19,p=x=>`${(100*Math.sin(x)).toFixed(1)} ${(-100*Math.cos(x)).toFixed(1)}`;return`M0 0L${p(a)} ${p(b)}Z`}).join('')}"/></svg>`;
 // Płaszcz w kolorze osoby, która wygrała: sukno barwione raz na płótnie, reszta obrazu bez zmian
 const C={},load=n=>C[n]||(C[n]=(async()=>{const i=new Image();i.src=`fx/${n}.webp`;await i.decode();return i})().catch(x=>{delete C[n];throw x})),RB={};
-const robe=color=>RB[color]||(RB[color]=(async()=>{const[a,b]=await Promise.all([load('fin-plaszcz'),load('fin-sukno')]),cv=()=>{const c=document.createElement('canvas');c.width=c.height=800;return c},c=cv(),m=cv(),k=c.getContext('2d'),g=m.getContext('2d');c.className='zTC';g.drawImage(b,0,0);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,800,800);
+// gotowa bitmapa rozpakowuje się poza głównym wątkiem; zwykły obrazek płótno rozpakowałoby dopiero przy rysowaniu i TV by na chwilę stanął
+const mapa=async n=>{try{return await createImageBitmap(await(await fetch(`fx/${n}.webp`)).blob())}catch{return load(n)}};
+const robe=color=>RB[color]||(RB[color]=(async()=>{const[a,b]=await Promise.all(['fin-plaszcz','fin-sukno'].map(mapa)),cv=()=>{const c=document.createElement('canvas');c.width=c.height=800;return c},c=cv(),m=cv(),k=c.getContext('2d'),g=m.getContext('2d');c.className='zTC';g.drawImage(b,0,0);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,800,800);
   k.drawImage(a,0,0);k.globalCompositeOperation='color';k.drawImage(m,0,0);k.globalCompositeOperation='soft-light';k.globalAlpha=.6;k.drawImage(m,0,0);k.globalAlpha=1;k.globalCompositeOperation='destination-in';k.drawImage(a,0,0);return c})().catch(x=>{delete RB[color];throw x}));
 const fz=(s,max,w)=>Math.min(max,w/(.62*Math.max(4,String(s).length))).toFixed(1)+'px';
 const IO='cubic-bezier(.45,0,.3,1)',OUT='cubic-bezier(.2,.8,.3,1)',IN='cubic-bezier(.6,0,.9,.5)';
@@ -55,5 +57,5 @@ function show(box,o){const v=V[o.v]||V[1],w=o.win,D=v.end,T0=o.t0||Date.now(),th
   const fx=window.ZQ_C4.sfx,I=v.snd.filter(x=>x[0]>=el-60).map(([t,n])=>setTimeout(()=>{if(r.isConnected)fx?.[n]?.(n==='drum'?2:undefined)},Math.max(0,t-el)));r.__stop=()=>I.forEach(clearTimeout);
   return D}
 // Obrazki i płaszcz szykują się wcześniej, żeby samo wejście nie przycięło
-window.ZQ_TRON={show,robe:async c=>{const a=await robe(c),b=a.cloneNode();b.getContext('2d').drawImage(a,0,0);return b},preload:color=>{['fin-lew','fin-korona','lew-kufel','lew-okulary'].forEach(n=>load(n).catch(()=>{}));if(color)robe(color).catch(()=>{})}};
+window.ZQ_TRON={show,robe:async c=>{const a=await robe(c);if(!a.isConnected)return a;const b=a.cloneNode();b.getContext('2d').drawImage(a,0,0);return b},preload:color=>{['fin-lew','fin-korona','lew-kufel','lew-okulary'].forEach(n=>load(n).catch(()=>{}));if(color)robe(color).catch(()=>{})}};
 })();
