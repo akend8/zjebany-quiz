@@ -165,7 +165,7 @@ const tvLabel=()=>chan&&tvOnline?'<span class="tvS on">● TV</span>':`<span cla
 /* --- telefon prowadzącego nie gaśnie w trakcie gry --- */
 let wkL=null,wkB=false;
 async function stayOn(){
-  const on=mode==='pilot'&&!document.hidden&&!!S&&(!idleG()||!!S.test);
+  const on=!document.hidden&&(mode==='tv'||mode==='pilot'&&!!S&&(!idleG()||!!S.test));// TV też: niektóre telewizory włączają w trakcie gry wygaszacz
   if(!on){if(wkL&&!document.hidden){wkL.release().catch(()=>{});wkL=null}return}
   if(wkL||wkB||!navigator.wakeLock)return;wkB=true;
   try{const w=wkL=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{if(wkL===w)wkL=null})}catch{}finally{wkB=false}
@@ -1646,7 +1646,7 @@ function tvRender(){
   if(mode!=='tv'||!root)return;{const g=gfxOf();document.documentElement.classList.toggle('lite',g==='lite');}
   krolSync();setTimeout(krolSync,0);
   setTimeout(tvBg,0);
-  setTimeout(warmCats,0);
+  setTimeout(warmCats,0);setTimeout(trapGrzej,1500);
   const st=$('#stage');if(!st)return;
   const ph=S?.phase||'setup';
   const kph=ph==='answer'?'question':ph;
@@ -1779,7 +1779,16 @@ const bgA=new Audio();bgA.volume=0;let bgT=null,bgKey='',bgI=0,bgL=[],bgW=null;
 // utwór w tle: z pamięci TV, a gdy go tam nie ma, pobrany raz w całości. Do tego czasu gra poprzedni
 let bgId='',bgCz=false;
 function bgUst(id){bgId=id;bgCz=false;const P=window.ZQ_PAM,d=img(id);if(!P||P.wyl){bgA.src=d;return}P.gram(id);const g=P.gotowy(id);if(g){bgA.src=g;return}
-  bgCz=true;P.wez(id,d).catch(()=>d).then(u=>{if(bgId!==id||!bgCz)return;bgCz=false;bgA.src=u;tvBg()})}
+  bgCz=true;P.wez(id,d).catch(()=>d).then(u=>{if(bgId!==id||!bgCz)return;bgCz=false;bgA.src=u;tvBg()});
+  // nie ma co czekać na cały plik: po 5 sekundach muzyka leci prosto z adresu
+  clearTimeout(bgW5);bgW5=setTimeout(()=>{if(bgId!==id||!bgCz)return;bgCz=false;bgA.src=d;P.przerwij(id);tvBg()},5000)}
+// strażnik: muzyka ma grać, a stoi. Najpierw próbuję ją ruszyć, potem wczytuję od nowa prosto z adresu
+let bgW5=0,bgOn=false,bgSt=0,bgSp=-1;
+setInterval(()=>{if(mode!=='tv')return;stayOn();if(actx?.state==='suspended'&&!$('#unlock'))actx.resume().catch(()=>{});
+  if(!bgOn||bgCz||!bgId||$('#unlock')){bgSt=0;bgSp=-1;return}
+  if(!bgA.paused&&bgA.currentTime!==bgSp){bgSp=bgA.currentTime;bgSt=0;return}
+  bgSt++;if(bgA.paused&&bgSt%4){bgA.play().catch(()=>{});return}
+  if(bgSt%4===0){const id=bgId;window.ZQ_PAM?.zly(id);bgA.src=img(id);bgA.load();bgA.play().catch(()=>{});tvBg()}},4000);
 bgA.addEventListener('error',()=>{if(!/^blob:/.test(bgA.src)||!window.ZQ_PAM)return;const id=bgId;ZQ_PAM.zly(id);bgUst(id);tvBg()});
 let bgPos=0,npSeen='',npT=null,npQ=false,npW=null;
 // „Teraz gra” nie zasłania napisów: zwęża się do wolnego miejsca, a gdy go nie ma, czeka na ekran, na którym się zmieści
@@ -1801,6 +1810,7 @@ function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.
   let on=!!L.length&&!$('#unlock')&&(['intro','wheel','pick','category','desc','final','end'].includes(ph)||((ph==='question'||ph==='answer')&&!loud))&&!S?.pen;
   {const w=Math.max(tailUntil,filmUntil);if(on&&Date.now()<w){clearTimeout(bgW);bgW=setTimeout(tvBg,w-Date.now()+50);on=false}}
   if(!on)$('#nowP')?.classList.remove('on');else if(npQ||$('#nowP')?.classList.contains('on')){clearTimeout(npW);requestAnimationFrame(npFit);npW=setTimeout(npFit,900)}
+  bgOn=on&&+(v?.bgv??.3)>0;
   const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3)))*(Date.now()<duckUntil?.35:1):0,k=L.join(',');
   if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgPos=0;bgA.loop=L.length===1;window.ZQ_PAM?.ustaw(L);bgUst(L[0])}
   else if(k&&bgL[bgI]&&!bgCz&&(bgId!==bgL[bgI]||!bgA.getAttribute('src')))bgUst(bgL[bgI]);
@@ -1899,6 +1909,11 @@ function trapLayout(A){const R=innerWidth/innerHeight||16/9,W=100*R,H=92,g=-1,n=
 function trapPick(L,n,ost=[]){const out=[];if(!L.length)return out;let pool=L.filter(x=>!trapUsed.includes(x));
   while(out.length<n){if(!pool.length){trapUsed=trapUsed.filter(x=>out.includes(x));pool=L.filter(x=>!out.includes(x)&&!ost.includes(x));if(!pool.length)pool=L.filter(x=>!out.includes(x));if(!pool.length)pool=[...L]}
     const x=pool.splice(Math.floor(Math.random()*pool.length),1)[0];out.push(x);trapUsed.push(x)}return out}
+// zdjęcia na najbliższą pułapkę są losowane i pobierane wcześniej, żeby nie czekały na internet dopiero na pułapce
+let trapGot=null;
+function trapGrzej(){const L=V()?.tpp||[];if(!L.length||S?.test||!['wheel','category','desc','pick'].includes(S?.phase)||!(S.traps||[]).some(x=>!(S.trapDone||[]).includes(x)))return;
+  if(trapGot?.k.every(id=>L.includes(id)))return;const k=trapPick(L,Math.min(4,L.length));trapGot={k,im:k.map(id=>{const i=new Image();i.src=img(id);return i})}}
+const trapWez=L=>{const g=trapGot;trapGot=null;return g&&g.k.length===Math.min(4,L.length)&&g.k.every(id=>L.includes(id))?g.k:trapPick(L,Math.min(4,L.length))};
 function trapSnd(d){const id=V()?.trs;if(!id)return;duckUntil=Date.now()+d*1000;tvBg();if(d<1e6)setTimeout(tvBg,d*1000+60);
   clearInterval(trT);try{trA.pause()}catch{};trA.src=img(id);trA.loop=true;trA.currentTime=0;trA.volume=1;trA.play().catch(()=>{});
   const t0=Date.now();trT=setInterval(()=>{const el=(Date.now()-t0)/1000;if(el>=d){trA.pause();clearInterval(trT);return}if(el>d-.8)trA.volume=Math.max(0,(d-el)/.8)},50)}
@@ -2518,7 +2533,7 @@ function showFx(f){
   if(f.type==='ok'){fxSet(()=>confetti(),220);sfx.ok()}
   else if(f.type==='bad'){sfx.bad();if(!low&&p)fxSet(()=>sfx.stamp(),650);fxSet(()=>sfx.mock(),700)}
   else if(f.type==='vote'){sfx.ok();fxSet(()=>sfx.mock(),600)}
-  else if(f.type==='trap'){trapQ=S.qId;const PU=window.ZQ_PUL?.[window.ZQ_PULV],zyje=trapLive()&&!!PU,TP=V()?.tpp||[],pk=trapPick(TP,Math.min(4,TP.length)),ph=pk.length?1:0,dur=zyje?Infinity:trapDur();let ost=pk;
+  else if(f.type==='trap'){trapQ=S.qId;const PU=window.ZQ_PUL?.[window.ZQ_PULV],zyje=trapLive()&&!!PU,TP=V()?.tpp||[],pk=trapWez(TP),ph=pk.length?1:0,dur=zyje?Infinity:trapDur();let ost=pk;
     const uklad=pk=>trapLayout(pk.map(id=>V()?.tpfit?.[id]==='contain'?1.6:(+V()?.tpar?.[id]||1.5))),SL=uklad(pk);
     const fot=(pk,SL)=>pk.map((id,i)=>{const all=V()?.tpfit?.[id]==='contain',[x,y,w,h]=SL[i];return{src:img(id),x,y,w,h,all,pos:all?'50% 50%':(V()?.tpf?.[id]||[50,35]).join('% ')+'%'}});
     if(PU){v.classList.add('pul');v.dataset.q=S.qId||'';if(zyje)v.dataset.zyje='1';
