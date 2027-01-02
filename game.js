@@ -146,7 +146,7 @@ addEventListener('storage',e=>{if(mode==='pilot'&&e.key==='zq-state'&&e.newValue
 /* --- co kilka sekund TV mówi, który ekran pokazuje; gdy coś zgubiło się po drodze, pilot wysyła stan jeszcze raz --- */
 let tvSeen=0,lastSend=0,staleG=false,atN=0;
 const idleG=()=>['setup','end'].includes(S?.phase||'setup');
-setInterval(()=>{if(mode==='tv'&&chan&&(!idleG()||atN++%4===0))chan.send({type:'broadcast',event:'tvat',payload:{g:S?.g||null,v:S?.v||0,gt:S?.gt||0,q:1,mz:window.ZQ_PAM?.info()||undefined,kw:window.ZQ_KAW?.info()||undefined}})},5000);
+setInterval(()=>{if(mode==='tv'&&chan&&(!idleG()||atN++%4===0))chan.send({type:'broadcast',event:'tvat',payload:{g:S?.g||null,v:S?.v||0,gt:S?.gt||0,q:1,mz:window.ZQ_PAM?.info()||undefined,dz:[actx?.state||'brak',+(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||0],kw:window.ZQ_KAW?.info()||undefined}})},5000);
 setInterval(()=>{if(mode==='pilot'&&!document.hidden&&tvOnline&&tvSeen&&Date.now()-tvSeen>(idleG()?50000:18000)){tvOnline=false;softDraw()}},3000);
 // szybkie potwierdzenia: TV od razu mówi, którą wersję ma (q:1). Gdy nie potwierdzi, pilot po około sekundzie wysyła ją jeszcze raz.
 let tvQ=false,tvMa={g:null,v:0},ackT=0,ackN=0,ackV=0,ackMs=300;
@@ -155,7 +155,7 @@ function ackGo(){clearTimeout(ackT);if(mode!=='pilot'||!tvQ||!tvOnline||!S?.g||a
 let tvOk=0;
 function tvPotw(m){clearTimeout(tvOk);tvOk=setTimeout(()=>{const x=m||S;chan?.send({type:'broadcast',event:'tvat',payload:{g:x?.g||null,v:x?.v||0,gt:x?.gt||0,q:1}})},60)}
 function tvAt(t){
-  if(!t)return;tvSeen=Date.now();if(t.kw)tvKw=t.kw;if(t.mz&&String(t.mz)!==String(tvMz)){tvMz=t.mz;if(S?.menu)setTimeout(softDraw,0)}if(t.q){tvQ=true;if(t.g===S?.g&&t.v===S?.v&&!ackJest()&&!ackN)ackMs+=(Math.min(3000,Date.now()-lastSend)-ackMs)*.3}tvMa={g:t.g,v:t.v||0};if(ackJest())clearTimeout(ackT);const a=tvOnline,b=staleG;tvOnline=true;staleG=false;
+  if(!t)return;tvSeen=Date.now();if(t.kw)tvKw=t.kw;if(t.dz)tvDz=t.dz;if(t.mz&&String(t.mz)!==String(tvMz)){tvMz=t.mz;if(S?.menu)setTimeout(softDraw,0)}if(t.q){tvQ=true;if(t.g===S?.g&&t.v===S?.v&&!ackJest()&&!ackN)ackMs+=(Math.min(3000,Date.now()-lastSend)-ackMs)*.3}tvMa={g:t.g,v:t.v||0};if(ackJest())clearTimeout(ackT);const a=tvOnline,b=staleG;tvOnline=true;staleG=false;
   if(S?.g){if(t.g!==S.g&&(t.gt||0)>(S.gt||0))staleG=true;else if(t.g===S.g&&(t.v||0)>(S.v||0)){if(adopt())softDraw()}else if((t.g!==S.g||(t.v||0)<(S.v||0))&&Date.now()-lastSend>1500)send()}
   if(a!==tvOnline||b!==staleG)softDraw();
 }
@@ -171,7 +171,7 @@ async function stayOn(){
   try{const w=wkL=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{if(wkL===w)wkL=null})}catch{}finally{wkB=false}
 }
 /* --- Cast (przycisk przesyłania na TV) --- */
-let castReady=false,castMsg='',tvRep=null,tvMz=null,tvKw=null; // tvMz: ile utworów w tle pamięta TV (pamiec.js)
+let castReady=false,castMsg='',tvRep=null,tvMz=null,tvKw=null,tvDz=null; // tvMz: ile utworów w tle pamięta TV (pamiec.js)
 const CAST_ERR={cancel:'Nie wybrano telewizora.',receiver_unavailable:'Telefon nie widzi telewizora, na którym można odpalić grę.',timeout:'Telewizor nie odpowiedział na czas.',session_error:'Telewizor odmówił uruchomienia gry.',channel_error:'Zerwane połączenie z telewizorem.',api_not_initialized:'Przesyłanie jeszcze się ładuje, spróbuj za chwilę.',extension_missing:'Ta przeglądarka nie obsługuje przesyłania.'};
 async function castGo(){try{castMsg='Szukam telewizora…';draw();await cast.framework.CastContext.getInstance().requestSession();castMsg=''}catch(e){const c=String(e?.code||e||'');castMsg='✗ '+(CAST_ERR[c]||'Nie udało się połączyć.')+' (kod: '+c+')';console.error(e)}draw()}
 function castInfo(){try{return{NO_DEVICES_AVAILABLE:'Nie widzę jeszcze telewizora w tym Wi-Fi',NOT_CONNECTED:'✓ Telewizor widoczny',CONNECTING:'Łączę…',CONNECTED:'✓ Połączono'}[cast.framework.CastContext.getInstance().getCastState()]||''}catch{return''}}
@@ -655,7 +655,7 @@ function pilRender(){
   const tst=!!(S?.test&&window.ZQ_TEST);if(tst){bk=null;({h,bar}=ZQ_TEST.ekran(S,B))}
   const bgN=(bgMus?.list||(bgMus?.id?[bgMus]:[])).length,menu=S?.menu&&ph!=='setup'&&!tst;
   if(menu){bk=['menu','Wróć do gry'];bar='';
-    h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div>${tvMz?`<div class="note">💾 TV pamięta ${tvMz[0]} z ${tvMz[1]} utworów i nie pobiera ich drugi raz. Z poprzednich gier: ${tvMz[2]}.</div>`:''}${tvKw?`<div class="note">🎬 ${tvKw[0]?'Z piosenek i teledysków TV pobiera tylko potrzebny kawałek'+(tvKw[3]?`, od startu razem ${tvKw[3]} MB`:tvKw[2]?', a dzisiejsze miał już w pamięci':'')+'.':'Ten TV pobiera piosenki i teledyski w całości.'}</div>`:''}</div>`:''}
+    h=`<h2>Menu</h2>${sylBox(B)}${bgN>1?`<div class="box"><div class="lab">Muzyka w tle</div><div class="row2">${B('bgPrev','⏮ Poprzedni','alt')}${B('bgNext','Następny ⏭','alt')}</div>${tvMz?`<div class="note">💾 TV pamięta ${tvMz[0]} z ${tvMz[1]} utworów i nie pobiera ich drugi raz. Z poprzednich gier: ${tvMz[2]}.</div>`:''}${tvDz?`<div class="note">🔊 TV: Chrome ${+tvDz[1]||'?'}, ${tvDz[0]==='running'?'dźwięki gry działają':'telewizor blokuje dźwięki gry'}.</div>`:''}${tvKw?`<div class="note">🎬 ${tvKw[0]?'Z piosenek i teledysków TV pobiera tylko potrzebny kawałek'+(tvKw[3]?`, od startu razem ${tvKw[3]} MB`:tvKw[2]?', a dzisiejsze miał już w pamięci':'')+'.':'Ten TV pobiera piosenki i teledyski w całości.'}</div>`:''}</div>`:''}
     <div class="box"><div class="lab">Wygląd TV</div><div class="row2">${[['lite','🪶 Lekki'],['norm','⚪ Zwykły']].map(([k,l])=>B('gfx_'+k,l,gfxOf()===k?'ok':'alt')).join('')}</div></div>${codeBox()}
     ${['final','end','ready','intro'].includes(ph)?'':finQs().length?`<div class="box"><div class="lab">Koniec wieczoru</div><div class="act">${B('finNew',`👑 Ostatnia runda<small>pytań: ${finQs().length}</small>`,'',' data-sure="1"')}</div><div class="note">Punkty z gry dają przewagę na start, a wygrać może każdy.</div></div>`:`<div class="box"><div class="lab">Koniec wieczoru</div><div class="note">👑 Ostatnia runda nie ma jeszcze pytań w tym quizie. Zaznacz je w edytorze w kategorii „Ostatnia runda”.</div></div>`}
     <div class="box"><div class="lab">Gra</div><div class="act">${ph==='intro'||ph==='ready'?'':B('toWheel','Skocz do koła fortuny','alt')}<a class="btnA" href="pc.html">✏️ Edytor pytań</a>${B('end','Zakończ grę i pokaż podium','alt',' data-sure="1"')}${B('newgame','Nowa gra (kasuje wyniki)','bad',' data-sure="1"')}</div></div><p class="verN">Wersja ${esc(document.getElementById('zqVer')?.textContent||'')}</p>`}
@@ -1782,9 +1782,12 @@ function bgUst(id){bgId=id;bgCz=false;const P=window.ZQ_PAM,d=img(id);if(!P||P.w
   bgCz=true;P.wez(id,d).catch(()=>d).then(u=>{if(bgId!==id||!bgCz)return;bgCz=false;bgA.src=u;tvBg()});
   // nie ma co czekać na cały plik: po 5 sekundach muzyka leci prosto z adresu
   clearTimeout(bgW5);bgW5=setTimeout(()=>{if(bgId!==id||!bgCz)return;bgCz=false;bgA.src=d;P.przerwij(id);tvBg()},5000)}
+// niesłyszalny ton: telewizor albo soundbar usypia dźwięk po chwili ciszy i zjada potem początek krótkiego fragmentu piosenki
+let czT=null;function czuwaj(){if(czT||!window.ZQ_CAST||actx?.state!=='running')return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=22;g.gain.value=.003;o.connect(g).connect(actx.destination);o.start();czT=o}
 // strażnik: muzyka ma grać, a stoi. Najpierw próbuję ją ruszyć, potem wczytuję od nowa prosto z adresu
 let bgW5=0,bgOn=false,bgSt=0,bgSp=-1;
 setInterval(()=>{if(mode!=='tv')return;stayOn();if(actx?.state==='suspended'&&!$('#unlock'))actx.resume().catch(()=>{});
+  czuwaj();
   if(!bgOn||bgCz||!bgId||$('#unlock')){bgSt=0;bgSp=-1;return}
   if(!bgA.paused&&bgA.currentTime!==bgSp){bgSp=bgA.currentTime;bgSt=0;return}
   bgSt++;if(bgA.paused&&bgSt%4){bgA.play().catch(()=>{});return}
@@ -1813,9 +1816,9 @@ function tvBg(){const v=V(),L=Array.isArray(v?.bg)?v.bg:(v?.bg?[v.bg]:[]),ph=S?.
   bgOn=on&&+(v?.bgv??.3)>0;
   const tgt=on?Math.max(0,Math.min(1,+(v?.bgv??.3)))*(Date.now()<duckUntil?.35:1):0,k=L.join(',');
   if(k&&k!==bgKey){bgKey=k;bgL=L;bgI=0;bgPos=0;bgA.loop=L.length===1;window.ZQ_PAM?.ustaw(L);bgUst(L[0])}
-  else if(k&&bgL[bgI]&&!bgCz&&(bgId!==bgL[bgI]||!bgA.getAttribute('src')))bgUst(bgL[bgI]);
+  else if(k&&bgL[bgI]&&!bgCz&&(on||!loud||!window.ZQ_CAST)&&(bgId!==bgL[bgI]||!bgA.getAttribute('src')))bgUst(bgL[bgI]);
   clearInterval(bgT);if(on&&bgA.paused&&!bgCz&&bgA.getAttribute('src')){const want=bgPos;const fix=()=>{if(want>1&&Math.abs(bgA.currentTime-want)>2&&(!bgA.duration||want<bgA.duration-1))try{bgA.currentTime=want}catch{}};fix();bgA.play().then(fix).catch(()=>{})}
-  bgT=setInterval(()=>{const d=tgt-bgA.volume,st=on?.02:.015;if(Math.abs(d)<=st){bgA.volume=tgt;clearInterval(bgT);if(!on)bgA.pause();return}bgA.volume=Math.max(0,Math.min(1,bgA.volume+Math.sign(d)*st))},60)}
+  bgT=setInterval(()=>{const d=tgt-bgA.volume,st=on?.02:.015;if(Math.abs(d)<=st){bgA.volume=tgt;clearInterval(bgT);if(!on){bgA.pause();if(loud&&window.ZQ_CAST&&!bgCz){bgA.removeAttribute('src');bgA.load()}}return}bgA.volume=Math.max(0,Math.min(1,bgA.volume+Math.sign(d)*st))},60)}
 const whA=new Audio();let whT=null;
 const trA=new Audio();let trT=null;
 let trapUsed=[];
@@ -2015,14 +2018,27 @@ function revSeg(q){
   return p;
 }
 function revStop(){const o=revOn;revOn=null;if(!o)return;try{const t=actx.currentTime;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(1,t);o.g.gain.linearRampToValueAtTime(0,t+.12);o.src.stop(t+.14)}catch{}}
-async function playRev(q,dur){
-  const v=$('#qimg'),id=seenPlay;clipStop();revStop();
+// Niektóre telewizory nie wpuszczają dźwięku z miksera gry. Wtedy piosenka od tyłu gra jako zwykły plik
+async function mikser(){if(!actx)return false;if(actx.state!=='running')try{await Promise.race([actx.resume(),new Promise(r=>setTimeout(r,700))])}catch{}return actx.state==='running'}
+function wav(b,od,ile){const r=b.sampleRate,k=Math.min(2,b.numberOfChannels),a=Math.max(0,Math.round(od*r)),n=Math.min(b.length-a,Math.round(ile*r)),D=new DataView(new ArrayBuffer(44+n*k*2)),T=(o,t)=>[...t].forEach((c,i)=>D.setUint8(o+i,c.charCodeAt(0)));
+  T(0,'RIFF');D.setUint32(4,36+n*k*2,true);T(8,'WAVEfmt ');D.setUint32(16,16,true);D.setUint16(20,1,true);D.setUint16(22,k,true);D.setUint32(24,r,true);D.setUint32(28,r*k*2,true);D.setUint16(32,k*2,true);D.setUint16(34,16,true);T(36,'data');D.setUint32(40,n*k*2,true);
+  const C=Array.from({length:k},(_,c)=>b.getChannelData(c));for(let i=0,o=44;i<n;i++)for(let c=0;c<k;c++,o+=2)D.setInt16(o,Math.max(-1,Math.min(1,C[c][a+i]))*32767,true);return new Blob([D],{type:'audio/wav'})}
+let wavU='';
+// gotowy dźwięk z miksera gry: d sekund od chwili od
+function grajBuf(b,od,d,rev){const v=$('#qimg'),src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime,K=rev?['spin','rev']:['spin'];src.buffer=b;src.connect(g);g.connect(actx.destination);const me=revOn={src,g};
+  v?.classList.add(...K);src.start(0,od,d);g.gain.setValueAtTime(1,t+Math.max(0,d-.2));g.gain.linearRampToValueAtTime(0,t+d);
+  src.onended=()=>{if(revOn===me)revOn=null;if(!revOn)v?.classList.remove('spin','rev')}}
+// drugie kliknięcie „Zagraj” przy tym samym pytaniu idzie inną drogą (mikser albo odtwarzacz), więc gdy TV jedną z nich milczy, druga zagra
+let grT={q:'',n:0};const innaDroga=q=>{grT=grT.q===q.id?{q:q.id,n:grT.n+1}:{q:q.id,n:1};return grT.n%2===0};
+async function playRev(q,dur,inna){
+  const id=seenPlay,mine=()=>S?.qId===q.id&&S.phase==='question'&&seenPlay===id;clipStop();revStop();
   if(!actx)return;try{
-  const b=await revSeg(q);if(S?.qId!==q.id||S.phase!=='question'||seenPlay!==id)return;
-  const d=Math.min(dur,b.duration),src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime;src.buffer=b;src.connect(g);g.connect(actx.destination);const me=revOn={src,g};
-  v?.classList.add('spin','rev');src.start(0,b.duration-d,d);g.gain.setValueAtTime(1,t+Math.max(0,d-.2));g.gain.linearRampToValueAtTime(0,t+d);
-  src.onended=()=>{if(revOn===me)revOn=null;if(!revOn)v?.classList.remove('spin','rev')}}catch(e){console.error(e)}
+  const b=await revSeg(q);if(!mine())return;const ma=!inna&&await mikser();if(!mine())return;const d=Math.min(dur,b.duration);
+  if(ma){grajBuf(b,b.duration-d,d,true);return}
+  if(wavU)URL.revokeObjectURL(wavU);wavU=URL.createObjectURL(wav(b,b.duration-d,d));auUst(wavU);playClip(0,d,au)}catch(e){console.error(e)}
 }
+async function playMix(f,q,d){const id=seenPlay,mine=()=>S?.qId===q.id&&S.phase==='question'&&seenPlay===id;
+  try{const r=await(await fetch(f.u)).blob();if(!mine())return true;if(r.size>1.5e6||!await mikser())return false;const b=await actx.decodeAudioData(await r.arrayBuffer());if(!mine())return true;clipStop();revStop();grajBuf(b,f.t,d);return true}catch(e){console.warn('mikser',e?.name);return false}}
 // mp4 jako piosenka: ten sam element gra fragment i potem teledysk (jedno pobieranie zamiast dwóch)
 function clipEl(){const q=qOf(S?.qId);return q?.preAV&&q.preAV===q.audioId&&preV&&!preV.dataset.kaw&&preV.dataset.id===q.audioId?preV:au}
 // TV ściąga z piosenki tylko potrzebne kawałki (kawalki.js). Gdy się nie da, bierze cały plik prosto z adresu
@@ -2063,12 +2079,17 @@ function tvVidPlay(){
   const watch=()=>{if(v.currentTime>=stop){v.pause();try{v.currentTime=stop}catch{};$('#whatnext').hidden=false;sfx.bad();return}vRaf=requestAnimationFrame(watch)};
   if(stop)vRaf=requestAnimationFrame(watch);
 }
+// płyta się kręci, a z kawałka piosenki nic nie słychać (TV go nie umie zagrać): od razu leci cała piosenka prosto z adresu
+function pilnuj(q,id,d){const c=clip,t0=Date.now();let on=0;const t=setInterval(()=>{if(clip!==c||seenPlay!==id||S?.qId!==q.id||S.phase!=='question')return clearInterval(t);
+  const B=au.webkitAudioDecodedByteCount,licznik=bgA.webkitAudioDecodedByteCount>0;if(c.on&&!on)on=Date.now();
+  if(!au.error&&!(on&&licznik&&B===0&&Date.now()-on>450)&&!(!on&&Date.now()-t0>2500)){if(on&&(B>0||Date.now()-on>1500))clearInterval(t);return}
+  clearInterval(t);window.ZQ_KAW?.zly(q);clipOff();auUst(img(q.audioId));playClip(q.audioStart,d,au)},150)}
 function tvPlay(){
   tvVidPlay();
   const q=qOf(S.qId);if(!q?.audioId||S.phase!=='question')return;
   const pl=S.play;if(!pl||pl.id===seenPlay)return;seenPlay=pl.id;
-  if(q.audioRev)playRev(q,MZ(q)[Math.min(pl.step,MUSMAX)][0]);else{const d=MZ(q)[Math.min(pl.step,MUSMAX)][0],k=kaw(q);let raz=false;
-    const graj=()=>{if(raz||seenPlay!==pl.id||S?.qId!==q.id||S.phase!=='question')return;raz=true;const f=kaw(q)?.F;if(f){auUst(f.u);playClip(f.t,d,au)}else{window.ZQ_KAW?.teraz(q);if(au.dataset.u!==img(q.audioId))au.removeAttribute('src');tvPreload();playClip(q.audioStart,d)}};
+  const inna=innaDroga(q);if(q.audioRev)playRev(q,MZ(q)[Math.min(pl.step,MUSMAX)][0],inna);else{const d=MZ(q)[Math.min(pl.step,MUSMAX)][0],k=kaw(q);let raz=false;
+    const graj=()=>{if(raz||seenPlay!==pl.id||S?.qId!==q.id||S.phase!=='question')return;raz=true;const f=kaw(q)?.F,el=()=>{if(seenPlay!==pl.id||S?.qId!==q.id||S.phase!=='question')return;auUst(f.u);playClip(f.t,d,au);pilnuj(q,pl.id,d)};if(f&&inna)playMix(f,q,d).then(ok=>ok||el());else if(f)el();else{window.ZQ_KAW?.teraz(q);if(au.dataset.u!==img(q.audioId))au.removeAttribute('src');tvPreload();playClip(q.audioStart,d)}};
     if(k&&!k.F){k.gotF.then(graj,graj);setTimeout(graj,1200)}else graj()}
 }
 // od 7 osób wyniki stoją w dwóch kolumnach
